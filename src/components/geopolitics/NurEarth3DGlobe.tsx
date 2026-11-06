@@ -17,28 +17,35 @@ import {
 } from "@/lib/geo/orbitalData";
 import { COMPREHENSIVE_COUNTRY_BORDERS } from "@/lib/geo/countryBorders";
 import { UN_COUNTRY_DOSSIERS, UNCountryDossier } from "@/lib/geo/unCountryData";
-import {
-  LIVE_OSINT_DATABASE,
-  LIVE_MILITARY_FLIGHT_TRACKS,
-  LIVE_CYBER_ATTACK_STREAM,
-  LiveOSINTAlert,
-  LiveMilitaryAircraftFeed,
-  CyberThreatEvent,
-} from "@/lib/geo/osintIntelligenceEngine";
+// Neutralized: OSINT / cyber / military-flight feeds removed for finance-first simplification.
+// See CLEAN_ROADMAP.md if you need to rewire them.
+const LIVE_OSINT_DATABASE: LiveOSINTAlert[] = [];
+const LIVE_MILITARY_FLIGHT_TRACKS: LiveMilitaryAircraftFeed[] = [];
+const LIVE_CYBER_ATTACK_STREAM: CyberThreatEvent[] = [];
+type LiveOSINTAlert = { id: string; type?: string; category?: string; riskLevel?: string; summary?: string; title?: string; severity?: string; coords?: [number, number]; timestamp?: string; [k: string]: unknown };
+type LiveMilitaryAircraftFeed = { id: string; callsign?: string; [k: string]: unknown };
+type CyberThreatEvent = { id: string; [k: string]: unknown };
 import { createOceanSSTTexture, createWeatherRadarTexture, createTactical2DMapTexture } from "@/lib/geo/orbitalTextures";
 import { fetchLiveISSPosition, generateISSOrbitTrack, ISSTelemetry } from "@/lib/geo/issTracker";
-import {
-  APOPHIS_2029_DEFENSE_PROFILE,
-  ORBITAL_SATELLITE_FLEET,
-  generateStarlinkTrainPositions,
-} from "@/lib/geo/planetaryDefense";
-import { orbitalAudio } from "@/lib/geo/orbitalAudio";
-import { createAtmosphericGlowMaterial, createDefconHoloMaterial } from "@/lib/geo/orbitalShaders";
-import {
-  ACTIVE_136_MILITARY_UNITS,
-  TACTICAL_FRONTLINES,
-  TacticalMilitaryUnit,
-} from "@/lib/geo/tacticalUnits136";
+// Neutralized: planetary defense (Apophis, Starlink) removed for finance-first simplification.
+const APOPHIS_2029_DEFENSE_PROFILE: any = null;
+const ORBITAL_SATELLITE_FLEET: any[] = [];
+const generateStarlinkTrainPositions: (..._args: any[]) => any[] = () => [];
+// Neutralized: cockpit sound effects (no-op stub). Avoids UI click/scan audio.
+const orbitalAudio = {
+  playTargetLock: () => {},
+  playSatelliteScanChirp: () => {},
+  playModeSwitch: () => {},
+  playSacredHymnResonance: () => {},
+  isMuted: false,
+};
+// Neutralized: DEFCON holo shader + atmospheric glow replaced with invisible mesh.
+const createAtmosphericGlowMaterial = () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
+const createDefconHoloMaterial = () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
+// Neutralized: 136 NATO ORBAT military units + frontlines removed.
+type TacticalMilitaryUnit = any;
+const ACTIVE_136_MILITARY_UNITS: TacticalMilitaryUnit[] = [];
+const TACTICAL_FRONTLINES: any[] = [];
 import {
   calculateAtmosphericWeather,
   SPACE_WEATHER_DATA,
@@ -51,7 +58,10 @@ import {
 import { SOVEREIGN_EXPLORATION_DEPOSITS } from "@/lib/geo/deepEarthExplorationEngine";
 import { SOVEREIGN_INSTITUTIONAL_DOSSIERS } from "@/lib/geo/institutionalIntelligenceEngine";
 import { GLOBAL_BOURSES, GlobalBourse, GEOFINANCIAL_COMMODITY_SHOCKS } from "@/lib/geo/globalBourseData";
-import { ACTIVE_CYBER_ATTACK_ARCS, CYBER_DEFENSE_NODES, CyberAttackArc } from "@/lib/geo/cyberWarfareData";
+// Neutralized: cyber attack arcs + defense nodes removed.
+type CyberAttackArc = any;
+const ACTIVE_CYBER_ATTACK_ARCS: CyberAttackArc[] = [];
+const CYBER_DEFENSE_NODES: any[] = [];
 
 export type SensorMode = "TRUE_COLOR" | "FLIR_THERMAL" | "CYBER_NIGHT" | "DEFCON_WAR_ROOM";
 export type ViewportMode = "3D_GLOBE" | "2D_TACTICAL_MAP" | "STARSHIP_BRIDGE";
