@@ -12,6 +12,7 @@
     "desktop:build": "next build && electron-builder"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.112.4",
     "@types/three": "^0.185.4",
     "ccxt": "^4.5.92",

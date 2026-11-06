@@ -1,4 +1,4 @@
-<#
+﻿<#
   NUR Finance — 24/7 Watchdog
   --------------------------------------------------------------
   Keeps `next start` (optionally the YouTube streamer and a Python
