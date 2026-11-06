@@ -33,8 +33,7 @@ const views: { id: PanelView; label: string; num?: number; group: string }[] = [
   { id: "wallet-gateway", label: "Web3 Wallet & Anonymous Settlement", group: "Trading" },
   { id: "backtest", label: "Backtesting Engine", group: "Trading" },
 
-  { id: "quant-copilot", label: "AI Quant Copilot & WISH", group: "Analysis" },
-  { id: "wish-framework", label: "🎯 W.I.S.H. Engine (Worldview & Discipline)", group: "Analysis" },
+  { id: "quant-copilot", label: "AI Quant Copilot", group: "Analysis" },
   { id: "macro-risk", label: "Macro Risk & Scenarios", group: "Analysis" },
   { id: "geopolitics", label: "NUR Earth 3D Geopolitics", group: "Analysis" },
   { id: "geophysics-resources", label: "⛏️ Geophysics & Subsurface Mining 3D", group: "Analysis" },
@@ -44,7 +43,6 @@ const views: { id: PanelView; label: string; num?: number; group: string }[] = [
   { id: "professional-ai", label: "🩺 Professional AI Hub (Medical, Engineering, Legal)", group: "Analysis" },
   { id: "ai-tools", label: "AI Analysis Tools", group: "Analysis" },
   { id: "data-ingest", label: "Data Ingestion", group: "Analysis" },
-  { id: "encyclopedia", label: "Financial Encyclopedia", group: "Analysis" },
 
   { id: "professional-social", label: "👥 Sovereign Professional Social Network", group: "Social" },
   { id: "user-profile", label: "👤 Sovereign User Profile & Credentials", group: "Social" },
@@ -58,7 +56,6 @@ const views: { id: PanelView; label: string; num?: number; group: string }[] = [
   { id: "research", label: "NFS Equity Research", group: "NFS" },
   { id: "pricing", label: "Pricing & Plans", group: "NFS" },
   { id: "nur-kids", label: "👨‍👩‍👧 NUR Kids", group: "NFS" },
-  { id: "nur-education", label: "🎓 NUR Education", group: "NFS" },
   { id: "compute-access", label: "⛏️ Smart Mining Free Access", group: "NFS" },
 ];
 

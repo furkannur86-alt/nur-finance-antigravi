@@ -17,17 +17,14 @@ const ProfessionalAIHubPanel = dynamic(() => import("@/components/professional/P
 const FinancialSocialPanel = dynamic(() => import("@/components/social/FinancialSocialPanel"), { ssr: false });
 const UserProfilePanel = dynamic(() => import("@/components/social/UserProfilePanel"), { ssr: false });
 const ProfessionHubPanel = dynamic(() => import("@/components/social/ProfessionHubPanel"), { ssr: false });
-const WISHFrameworkPanel = dynamic(() => import("@/components/trading/WISHFrameworkPanel"), { ssr: false });
 const BroadcastStudioPanel = dynamic(() => import("@/components/media/BroadcastStudioPanel"), { ssr: false });
 const UmayBossTerminal = dynamic(() => import("@/components/umay/UmayBossTerminal"), { ssr: false });
 const HoldingEcosystemPanel = dynamic(() => import("@/components/holding/HoldingEcosystemPanel"), { ssr: false });
 const TatarFinansPanel = dynamic(() => import("@/components/tatar/TatarFinansPanel"), { ssr: false });
 const NurKidsPanel = dynamic(() => import("@/components/kids/NurKidsPanel"), { ssr: false });
-const NurEducationPanel = dynamic(() => import("@/components/education/NurEducationPanel"), { ssr: false });
 const ComputeForAccessPanel = dynamic(() => import("@/components/compute/ComputeForAccessPanel"), { ssr: false });
 const PricingPanel = dynamic(() => import("@/components/pricing/PricingPanel"), { ssr: false });
 const VerificationPanel = dynamic(() => import("@/components/pricing/VerificationPanel"), { ssr: false });
-const EncyclopediaPanel = dynamic(() => import("@/components/encyclopedia/EncyclopediaPanel"), { ssr: false });
 const NewsFeedPanel = dynamic(() => import("@/components/news/NewsFeedPanel"), { ssr: false });
 const MarketBriefsPanel = dynamic(() => import("@/components/nfs/MarketBriefsPanel"), { ssr: false });
 const RiskAlertsPanel = dynamic(() => import("@/components/nfs/RiskAlertsPanel"), { ssr: false });
@@ -53,7 +50,6 @@ const OptionsPanel = dynamic(() => import("@/components/derivatives/OptionsPanel
 const AIToolsPanel = dynamic(() => import("@/components/ai/AIToolsPanel"), { ssr: false });
 const GalacticFleetPanel = dynamic(() => import("@/components/orbital/GalacticFleetPanel"), { ssr: false });
 const OrbitalCommandPanel = dynamic(() => import("@/components/orbital/OrbitalCommandPanel"), { ssr: false });
-const CivilizationTerminalPanel = dynamic(() => import("@/components/orbital/CivilizationTerminalPanel"), { ssr: false });
 const CivilizationArbitrageEngine = dynamic(() => import("@/components/trading/CivilizationArbitrageEngine"), { ssr: false });
 const MasterFleetMiningAdminPanel = dynamic(() => import("@/components/orbital/MasterFleetMiningAdminPanel"), { ssr: false });
 const UmayMasterTerminalPanel = dynamic(() => import("@/components/umay/UmayMasterTerminalPanel"), { ssr: false });
@@ -83,14 +79,10 @@ export default function FloatingWindowManager() {
         return <UserProfilePanel />;
       case "profession-hub":
         return <ProfessionHubPanel />;
-      case "wish-framework":
-        return <WISHFrameworkPanel />;
       case "galactic-fleet":
         return <GalacticFleetPanel />;
       case "orbital-command":
         return <OrbitalCommandPanel />;
-      case "civilization-terminals":
-        return <CivilizationTerminalPanel />;
       case "civilization-arbitrage":
         return <CivilizationArbitrageEngine />;
       case "master-fleet-mining":
@@ -107,16 +99,12 @@ export default function FloatingWindowManager() {
         return <TatarFinansPanel />;
       case "nur-kids":
         return <NurKidsPanel />;
-      case "nur-education":
-        return <NurEducationPanel />;
       case "compute-access":
         return <ComputeForAccessPanel />;
       case "pricing":
         return <PricingPanel />;
       case "verification-portal":
         return <VerificationPanel />;
-      case "encyclopedia":
-        return <EncyclopediaPanel />;
       case "news-feed":
         return <NewsFeedPanel />;
       case "news":

@@ -19,7 +19,6 @@ import GeopoliticsPanel from "@/components/geopolitics/GeopoliticsPanel";
 import FundamentalsPanel from "@/components/fundamentals/FundamentalsPanel";
 import ScreenerPanel from "@/components/screener/ScreenerPanel";
 import NewsFeedPanel from "@/components/news/NewsFeedPanel";
-import EncyclopediaPanel from "@/components/encyclopedia/EncyclopediaPanel";
 import PricingPanel from "@/components/pricing/PricingPanel";
 import MediaPanel from "@/components/media/MediaPanel";
 import LiveBroadcast from "@/components/media/LiveBroadcast";
@@ -42,7 +41,6 @@ import HoldingEcosystemPanel from "@/components/holding/HoldingEcosystemPanel";
 import UmayBossTerminal from "@/components/umay/UmayBossTerminal";
 import TatarFinansPanel from "@/components/tatar/TatarFinansPanel";
 import NurKidsPanel from "@/components/kids/NurKidsPanel";
-import NurEducationPanel from "@/components/education/NurEducationPanel";
 import ComputeForAccessPanel from "@/components/compute/ComputeForAccessPanel";
 import GeophysicsResourcesPanel from "@/components/geophysics/GeophysicsResourcesPanel";
 import InstitutionalSuitePanel from "@/components/institutional/InstitutionalSuitePanel";
@@ -52,7 +50,6 @@ import FinancialSocialPanel from "@/components/social/FinancialSocialPanel";
 import ResourceIntelligencePanel from "@/components/resources/ResourceIntelligencePanel";
 import ProfessionHubPanel from "@/components/social/ProfessionHubPanel";
 import UserProfilePanel from "@/components/social/UserProfilePanel";
-import WISHFrameworkPanel from "@/components/trading/WISHFrameworkPanel";
 import SovereignAuthModal from "@/components/auth/SovereignAuthModal";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
 import FinancialMatrixRain from "@/components/ui/FinancialMatrixRain";
@@ -60,7 +57,6 @@ import CockpitFrame from "@/components/cockpit/CockpitFrame";
 import FloatingWindowManager from "@/components/layout/FloatingWindowManager";
 import GalacticFleetPanel from "@/components/orbital/GalacticFleetPanel";
 import OrbitalCommandPanel from "@/components/orbital/OrbitalCommandPanel";
-import CivilizationTerminalPanel from "@/components/orbital/CivilizationTerminalPanel";
 import CivilizationArbitrageEngine from "@/components/trading/CivilizationArbitrageEngine";
 import MasterFleetMiningAdminPanel from "@/components/orbital/MasterFleetMiningAdminPanel";
 import UmayMasterTerminalPanel from "@/components/umay/UmayMasterTerminalPanel";
@@ -172,8 +168,6 @@ export default function Home() {
         return <TatarFinansPanel />;
       case "nur-kids":
         return <NurKidsPanel />;
-      case "nur-education":
-        return <NurEducationPanel />;
       case "compute-access":
         return <ComputeForAccessPanel />;
       case "geophysics-resources":
@@ -188,8 +182,6 @@ export default function Home() {
         return <GalacticFleetPanel />;
       case "orbital-command":
         return <OrbitalCommandPanel />;
-      case "civilization-terminals":
-        return <CivilizationTerminalPanel onClose={() => setActiveView("dashboard")} />;
       case "civilization-arbitrage":
         return <CivilizationArbitrageEngine onClose={() => setActiveView("dashboard")} />;
       case "master-fleet-mining":
@@ -204,8 +196,6 @@ export default function Home() {
         return <UserProfilePanel />;
       case "profession-hub":
         return <ProfessionHubPanel />;
-      case "wish-framework":
-        return <WISHFrameworkPanel />;
       case "dashboard":
         return <DashboardPanel />;
       case "portfolio":
@@ -244,8 +234,6 @@ export default function Home() {
         return <ScreenerPanel />;
       case "news-feed":
         return <NewsFeedPanel />;
-      case "encyclopedia":
-        return <EncyclopediaPanel />;
       case "pricing":
         return <PricingPanel />;
       case "media":

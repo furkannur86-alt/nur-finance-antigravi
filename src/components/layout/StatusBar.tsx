@@ -10,7 +10,7 @@ const viewLabels: Record<string, string> = {
   news: "NFS BRIEFS", alerts: "NFS ALERTS", research: "NFS RESEARCH",
   "global-markets": "GLOBAL MARKETS", "economic-data": "ECONOMIC DATA",
   "data-ingest": "DATA INGEST", geopolitics: "GEO INTEL", fundamentals: "FUNDAMENTALS",
-  screener: "SCREENER", "news-feed": "LIVE NEWS", encyclopedia: "ENCYCLOPEDIA",
+  screener: "SCREENER", "news-feed": "LIVE NEWS",
   pricing: "PLANS", media: "NFS MEDIA", "live-tv": "NUR TV LIVE",
   options: "OPTIONS", "ai-tools": "QUANT MODELS", "macro-risk": "MACRO RISK",
   "oms-ems": "OMS / EMS", "quant-copilot": "QUANT STRATEGIST",
@@ -18,7 +18,7 @@ const viewLabels: Record<string, string> = {
   "wallet-gateway": "WALLET GATEWAY", "nur-coin": "NUR COIN",
   "umay-boss": "UMAY GÜL NUR", "holding-ecosystem": "7 GROWTH ARMS",
   "tatar-finans": "TATAR FINANS", "nur-kids": "NUR KIDS",
-  "nur-education": "NUR EDUCATION", "compute-access": "COMPUTE ACCESS",
+  "compute-access": "COMPUTE ACCESS",
 };
 
 const legalLinks = [

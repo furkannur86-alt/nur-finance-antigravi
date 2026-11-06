@@ -1331,8 +1331,8 @@ function generateHTML(ship) {
 }
 
 // Generate files for Desktop and public/
-const desktopDir = "c:/Users/mfn/OneDrive/Desktop";
-const publicDir = "c:/Users/mfn/OneDrive/Desktop/Umay_Gul_Nur/public";
+const desktopDir = path.join(process.env.USERPROFILE || process.env.HOME || ".", "Desktop");
+const publicDir = path.resolve("./public");
 
 let generatedCount = 0;
 for (const ship of SHIPS) {

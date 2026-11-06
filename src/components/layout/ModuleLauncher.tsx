@@ -45,9 +45,7 @@ const MODULES: Module[] = [
   { id: "institutional-suite", label: "Institutional ($8.5K)", icon: "🏛️", desc: "7-Pillar Sovereign Intelligence Matrix", color: "#06b6d4", group: "ANALYSIS" },
   { id: "orbital-telemetry", label: "Orbital Telemetry", icon: "🛰️", desc: "Downlink & RF Spectrum Telemetry (13·35·42·55·54751113)", color: "#00f0ff", group: "ANALYSIS" },
   { id: "professional-ai",   label: "Professional AI",  icon: "🩺", desc: "Medical, engineering, legal & education AI", color: "#10b981", group: "ANALYSIS" },
-  { id: "wish-framework",    label: "W.I.S.H. Engine",  icon: "🎯", desc: "Worldview, Indicators, Setup, Discipline", color: "#10b981", group: "ANALYSIS" },
   { id: "data-ingest",       label: "Data Ingest",      icon: "📥", desc: "Pipeline & data ingestion",  color: "#f59e0b", group: "ANALYSIS" },
-  { id: "encyclopedia",      label: "Wiki",             icon: "📚", desc: "Financial encyclopedia",     color: "#f59e0b", group: "ANALYSIS" },
 
   // MEDIA & NFS
   { id: "live-tv",           label: "NUR TV",           icon: "📺", desc: "24/7 broadcast channel",     color: "#e879f9", group: "MEDIA" },
@@ -63,14 +61,12 @@ const MODULES: Module[] = [
   { id: "professional-social", label: "Sovereign Social", icon: "👥", desc: "Closed-loop professional financial network", color: "#a855f7", group: "SOCIAL" },
   { id: "user-profile",      label: "User Profile",     icon: "👤", desc: "Sovereign identity & credentials", color: "#a855f7", group: "SOCIAL" },
   { id: "profession-hub",    label: "Profession Hub",   icon: "🌐", desc: "Cross-disciplinary verification hub", color: "#a855f7", group: "SOCIAL" },
-  { id: "nur-education",     label: "Education",        icon: "🎓", desc: "Financial education hub",    color: "#34d399", group: "SOCIAL" },
   { id: "nur-kids",          label: "Nur Kids",         icon: "👨‍👩‍👧", desc: "Family finance platform",   color: "#34d399", group: "SOCIAL" },
   { id: "compute-access",    label: "Free Access",      icon: "⛏️", desc: "Compute-for-access mining",  color: "#34d399", group: "SOCIAL" },
 
   // GALACTIC
   { id: "galactic-fleet",    label: "Galactic Fleet",   icon: "🚀", desc: "3D C4ISR Globe & 36 Ships",  color: "#2E8B57", group: "GALACTIC" },
   { id: "orbital-command",   label: "Orbital Command",  icon: "🛸", desc: "Starship Cockpit & Bridge",   color: "#eab308", group: "GALACTIC" },
-  { id: "civilization-terminals", label: "Medeniyet Panelleri", icon: "🏛️", desc: "18 Medeniyet & Warp Kokpiti", color: "#00f0ff", group: "GALACTIC" },
   { id: "civilization-arbitrage", label: "Filo Arbitraj & OMS", icon: "⚡", desc: "Çapraz Kur & Yüksek Frekans", color: "#10b981", group: "GALACTIC" },
   { id: "master-fleet-mining",    label: "Master Filo Mining",   icon: "⛏️", desc: "36 Gemi Kripto & Hazine Havuzu", color: "#f59e0b", group: "GALACTIC" },
   { id: "fleet-miner",            label: "Fleet Miner",           icon: "⛏",  desc: "Tarayıcı & Python mining botu — PoW · telemetri · indir", color: "#00e5ff", group: "GALACTIC" },
