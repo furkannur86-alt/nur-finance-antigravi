@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!.env.local.template
 
 # vercel
 .vercel
@@ -41,3 +43,8 @@ yarn-error.log*
 next-env.d.ts
 output/
 __pycache__/
+
+# NUR Finance runtime artifacts
+.ops/
+scratch/
+.stream-tmp/
