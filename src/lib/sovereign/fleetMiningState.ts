@@ -12,6 +12,11 @@ export interface ShipTelemetry {
 }
 
 export const fleetMiningState: Record<string, ShipTelemetry> = {
+  "TR-NORTH":   { hashrateMhs: 14850, activeWorkers: 3420, totalBlocksMined: 41200, unclaimedTokens: 185000, walletAddress: "0xNUR_TR_NORTH_EurasiaNode",  lastPing: Date.now() },
+  "EU-CENTRAL": { hashrateMhs: 12400, activeWorkers: 2890, totalBlocksMined: 36800, unclaimedTokens: 142000, walletAddress: "0xNUR_EU_CENTRAL_Frankfurt",  lastPing: Date.now() },
+  "US-EAST":    { hashrateMhs: 11900, activeWorkers: 2650, totalBlocksMined: 33400, unclaimedTokens: 138000, walletAddress: "0xNUR_US_EAST_WallStreet",    lastPing: Date.now() },
+  "APAC-SOUTH": { hashrateMhs: 8200,  activeWorkers: 1980, totalBlocksMined: 22100, unclaimedTokens: 95000,  walletAddress: "0xNUR_APAC_SOUTH_Singapore",  lastPing: Date.now() },
+  "GLOBAL-HUB": { hashrateMhs: 5400,  activeWorkers: 1450, totalBlocksMined: 14800, unclaimedTokens: 62000,  walletAddress: "0xNUR_GLOBAL_DistributedMesh",lastPing: Date.now() },
   TR_SOV: { hashrateMhs: 4250, activeWorkers: 1420, totalBlocksMined: 840,  unclaimedTokens: 14200.50, walletAddress: "NUR-TR-SOV-54751113-BOZKURT",   lastPing: Date.now() },
   TR_LIB: { hashrateMhs: 3890, activeWorkers: 1210, totalBlocksMined: 720,  unclaimedTokens: 11840.00, walletAddress: "NUR-TR-LIB-54751113-TULIP",     lastPing: Date.now() },
   UK_SOV: { hashrateMhs: 5120, activeWorkers: 1890, totalBlocksMined: 1150, unclaimedTokens: 19450.20, walletAddress: "NUR-UK-SOV-54751113-CROWN",     lastPing: Date.now() },
