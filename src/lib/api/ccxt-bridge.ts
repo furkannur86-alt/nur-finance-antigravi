@@ -10,7 +10,7 @@
  */
 
 import ccxt from "ccxt";
-import type { Exchange, OHLCV, Order, Ticker, Trade } from "ccxt";
+import type { Exchange, OHLCV, Order, Ticker, Trade, OrderBook, Balances } from "ccxt";
 
 const SUPPORTED_IDS: string[] = (ccxt as unknown as { exchanges: string[] }).exchanges ?? [];
 
@@ -83,7 +83,7 @@ export async function fetchOHLCV(
   }
 }
 
-export async function fetchOrderBook(exchangeId: string, symbol: string, limit = 10): Promise<ccxt.OrderBook | null> {
+export async function fetchOrderBook(exchangeId: string, symbol: string, limit = 10): Promise<OrderBook | null> {
   const ex = getExchange(exchangeId);
   if (!ex) return null;
   try {
@@ -125,7 +125,7 @@ export async function compareQuotes(symbol: string, exchangeIds: string[]): Prom
 }
 
 // ─── Trading (private — needs credentials) ────────────────────────────────────
-export async function fetchBalance(exchangeId: string): Promise<ccxt.Balances | null> {
+export async function fetchBalance(exchangeId: string): Promise<Balances | null> {
   const ex = getExchange(exchangeId);
   if (!ex || !ex.apiKey) return null;
   try {

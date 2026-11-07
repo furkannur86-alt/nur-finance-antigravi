@@ -19,12 +19,12 @@ import { COMPREHENSIVE_COUNTRY_BORDERS } from "@/lib/geo/countryBorders";
 import { UN_COUNTRY_DOSSIERS, UNCountryDossier } from "@/lib/geo/unCountryData";
 // Neutralized: OSINT / cyber / military-flight feeds removed for finance-first simplification.
 // See CLEAN_ROADMAP.md if you need to rewire them.
-const LIVE_OSINT_DATABASE: LiveOSINTAlert[] = [];
-const LIVE_MILITARY_FLIGHT_TRACKS: LiveMilitaryAircraftFeed[] = [];
-const LIVE_CYBER_ATTACK_STREAM: CyberThreatEvent[] = [];
-type LiveOSINTAlert = { id: string; type?: string; category?: string; riskLevel?: string; summary?: string; title?: string; severity?: string; coords?: [number, number]; timestamp?: string; [k: string]: unknown };
-type LiveMilitaryAircraftFeed = { id: string; callsign?: string; [k: string]: unknown };
-type CyberThreatEvent = { id: string; [k: string]: unknown };
+const LIVE_OSINT_DATABASE: any[] = [];
+const LIVE_MILITARY_FLIGHT_TRACKS: any[] = [];
+const LIVE_CYBER_ATTACK_STREAM: any[] = [];
+type LiveOSINTAlert = any;
+type LiveMilitaryAircraftFeed = any;
+type CyberThreatEvent = any;
 import { createOceanSSTTexture, createWeatherRadarTexture, createTactical2DMapTexture } from "@/lib/geo/orbitalTextures";
 import { fetchLiveISSPosition, generateISSOrbitTrack, ISSTelemetry } from "@/lib/geo/issTracker";
 // Neutralized: planetary defense (Apophis, Starlink) removed for finance-first simplification.
@@ -414,35 +414,35 @@ export default function NurEarth3DGlobe() {
     ];
 
     // Live OSINT Events
-    LIVE_OSINT_DATABASE.forEach((ev) => {
+    LIVE_OSINT_DATABASE.forEach((ev: any) => {
       list.push({
         id: ev.id,
         type: "OSINT_EVENT",
         name: `📡 ${ev.headline}`,
         code: `${ev.source} • ${ev.classification}`,
-        lat: ev.location.lat,
-        lon: ev.location.lon,
-        riskScore: ev.financialImpact.immediateRiskLevel === "SEVERE" ? 98 : 85,
-        riskLevel: ev.financialImpact.immediateRiskLevel === "SEVERE" ? "CRITICAL" : "HIGH",
-        details: `${ev.details} | Affected: ${ev.financialImpact.affectedSectors.join(", ")}`,
-        correlatedAssets: ev.financialImpact.correlatedAssets.map((a) => `${a.ticker} (${a.expectedMove})`),
+        lat: ev.location?.lat ?? 0,
+        lon: ev.location?.lon ?? 0,
+        riskScore: ev.financialImpact?.immediateRiskLevel === "SEVERE" ? 98 : 85,
+        riskLevel: ev.financialImpact?.immediateRiskLevel === "SEVERE" ? "CRITICAL" : "HIGH",
+        details: `${ev.details} | Affected: ${(ev.financialImpact?.affectedSectors || []).join(", ")}`,
+        correlatedAssets: (ev.financialImpact?.correlatedAssets || []).map((a: any) => `${a.ticker} (${a.expectedMove})`),
       });
     });
 
     // SIGINT Military Aircraft Tracks
-    LIVE_MILITARY_FLIGHT_TRACKS.forEach((ac) => {
+    LIVE_MILITARY_FLIGHT_TRACKS.forEach((ac: any) => {
       list.push({
         id: `sigint-${ac.icao24}`,
         type: "SIGINT_AIRCRAFT",
         name: `🛩️ ${ac.callsign} (${ac.type})`,
         code: `${ac.operator} • SQUAWK: ${ac.squawk}`,
-        lat: ac.lat,
-        lon: ac.lon,
-        altitudeKm: ac.altitudeMeters / 1000,
+        lat: Number(ac.lat ?? 0),
+        lon: Number(ac.lon ?? 0),
+        altitudeKm: (Number(ac.altitudeMeters ?? 0)) / 1000,
         speed: `${ac.speedKnots} kts (Hdg: ${ac.heading}°)`,
         riskScore: ac.interceptRisk === "CRITICAL" ? 96 : 75,
         riskLevel: ac.interceptRisk === "CRITICAL" ? "CRITICAL" : "HIGH",
-        details: `Theater: ${ac.theater} | Profile: ${ac.missionProfile} | Altitude: ${ac.altitudeMeters.toLocaleString()}m`,
+        details: `Theater: ${ac.theater} | Profile: ${ac.missionProfile} | Altitude: ${ac.altitudeMeters?.toLocaleString() ?? 0}m`,
         correlatedAssets: ["DEFENSE_ETF", "BRENT", "BDI"],
       });
     });
@@ -907,8 +907,8 @@ export default function NurEarth3DGlobe() {
     });
 
     // SIGINT Military Aircraft Tracks (Layer 16)
-    LIVE_MILITARY_FLIGHT_TRACKS.forEach((ac) => {
-      const pos = latLonToVec3(ac.lat, ac.lon, 1.035);
+    LIVE_MILITARY_FLIGHT_TRACKS.forEach((ac: any) => {
+      const pos = latLonToVec3(Number(ac.lat ?? 0), Number(ac.lon ?? 0), 1.035);
       const planeGeo = new THREE.ConeGeometry(0.016, 0.04, 4);
       const planeMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
       const planeMesh = new THREE.Mesh(planeGeo, planeMat);
@@ -931,8 +931,8 @@ export default function NurEarth3DGlobe() {
     });
 
     // NASA FIRMS Thermal Events
-    LIVE_OSINT_DATABASE.filter((e) => e.category === "NASA_FIRMS_THERMAL").forEach((firm) => {
-      const pos = latLonToVec3(firm.location.lat, firm.location.lon, 1.007);
+    LIVE_OSINT_DATABASE.filter((e: any) => e.category === "NASA_FIRMS_THERMAL").forEach((firm: any) => {
+      const pos = latLonToVec3(Number(firm.location?.lat ?? 0), Number(firm.location?.lon ?? 0), 1.007);
       const fireGeo = new THREE.SphereGeometry(0.018, 8, 8);
       const fireMat = new THREE.MeshBasicMaterial({ color: 0xff3300 });
       const fireMesh = new THREE.Mesh(fireGeo, fireMat);
@@ -1184,7 +1184,7 @@ export default function NurEarth3DGlobe() {
   };
 
   const activeCountryDossier = UN_COUNTRY_DOSSIERS[selectedCountryCode] || UN_COUNTRY_DOSSIERS["TUR"];
-  const currentTickerAlert = LIVE_OSINT_DATABASE[activeOSINTTickerIndex] || LIVE_OSINT_DATABASE[0];
+  const currentTickerAlert: any = (LIVE_OSINT_DATABASE[activeOSINTTickerIndex] || LIVE_OSINT_DATABASE[0]) ?? null;
 
   return (
     <div
@@ -1323,6 +1323,7 @@ export default function NurEarth3DGlobe() {
 
 
         {/* Live Real-Time OSINT Alert Ticker Bar */}
+        {currentTickerAlert?.headline && (
         <div className="flex items-center justify-between px-3 py-1 bg-black/70 border-y border-red-500/30 text-[9px] font-mono">
           <div className="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
             <span className="px-1.5 py-0.5 rounded bg-red-500 text-black font-bold shrink-0">
@@ -1331,7 +1332,7 @@ export default function NurEarth3DGlobe() {
             <span className="text-slate-400 shrink-0">[{currentTickerAlert.source}]</span>
             <span className="text-white font-bold truncate">{currentTickerAlert.headline}</span>
             <span className="text-amber-300 shrink-0">
-              Market Impact: {currentTickerAlert.financialImpact.correlatedAssets.map((a) => `${a.ticker} ${a.expectedMove}`).join(", ")}
+              Market Impact: {currentTickerAlert.financialImpact?.correlatedAssets?.map((a: any) => `${a.ticker} ${a.expectedMove}`).join(", ")}
             </span>
           </div>
           <button
@@ -1344,6 +1345,7 @@ export default function NurEarth3DGlobe() {
             TARGET IN 3D ➔
           </button>
         </div>
+        )}
 
         {/* 16 Layer Toggle Grid */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
@@ -1485,9 +1487,9 @@ export default function NurEarth3DGlobe() {
 
               {/* Frontlines on 2D Map */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none z-10">
-                {TACTICAL_FRONTLINES.map((flot) => {
-                  const pathStr = flot.points
-                    .map((p, idx) => {
+                {TACTICAL_FRONTLINES.map((flot: any) => {
+                  const pathStr = (flot.points || [])
+                    .map((p: any, idx: number) => {
                       const xPct = ((p[1] + 180) / 360) * 100;
                       const yPct = ((90 - p[0]) / 180) * 100;
                       return `${idx === 0 ? "M" : "L"} ${xPct}% ${yPct}%`;
@@ -1580,7 +1582,7 @@ export default function NurEarth3DGlobe() {
 
           {/* OSINT Alerts List */}
           <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-            {LIVE_OSINT_DATABASE.map((alert) => (
+            {LIVE_OSINT_DATABASE.map((alert: any) => (
               <div
                 key={alert.id}
                 className="p-3 rounded-xl border border-white/10 bg-slate-950/80 hover:border-red-500/50 transition-all space-y-2 cursor-pointer"
@@ -1600,7 +1602,7 @@ export default function NurEarth3DGlobe() {
                 <div className="pt-1 border-t border-white/5 space-y-1 text-[9px]">
                   <div className="text-slate-400">FINANCIAL CORRELATION & PRICING:</div>
                   <div className="flex flex-wrap gap-1">
-                    {alert.financialImpact.correlatedAssets.map((ast, idx) => (
+                    {alert.financialImpact?.correlatedAssets?.map((ast: any, idx: number) => (
                       <span key={idx} className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 font-bold">
                         {ast.ticker}: {ast.expectedMove}
                       </span>
@@ -1613,7 +1615,7 @@ export default function NurEarth3DGlobe() {
             {/* Live Cyber Attacks */}
             <div className="pt-2 border-t border-red-500/30 space-y-2">
               <div className="text-[9px] font-bold text-purple-400 uppercase">🛡️ CISA / ZERO-DAY CYBER THREAT INTRUSIONS</div>
-              {LIVE_CYBER_ATTACK_STREAM.map((cyb) => (
+              {LIVE_CYBER_ATTACK_STREAM.map((cyb: any) => (
                 <div key={cyb.id} className="p-2.5 rounded-lg bg-purple-950/20 border border-purple-500/30 space-y-1 text-[9px]">
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-purple-300">{cyb.targetSector}</span>
