@@ -9,43 +9,55 @@
   "ollama": {
     "baseUrl": "http://localhost:11434",
     "models": {
+      "orchestrator": "qwen2.5:3b",
+      "coder": "qwen2.5-coder:3b",
+      "reviewer": "qwen2.5:3b"
+    },
+    "modelsFullSpec": {
+      "_comment": "Use these if you upgrade to 16GB+ RAM or external GPU",
       "orchestrator": "hermes3:8b",
       "coder": "qwen2.5-coder:7b",
       "reviewer": "hermes3:8b"
     },
-    "defaultTimeout": 120000
+    "defaultTimeout": 180000,
+    "hardware": {
+      "ram": "8GB",
+      "gpu": "Intel HD 620 (no CUDA)",
+      "inference": "CPU-only",
+      "note": "3B models recommended. Only run ONE model at a time."
+    }
   },
   "agents": {
     "aider": {
       "type": "cli",
       "command": "aider",
-      "args": ["--model", "ollama_chat/qwen2.5-coder:7b", "--no-auto-commits", "--yes"],
+      "args": ["--model", "ollama_chat/qwen2.5-coder:3b", "--no-auto-commits", "--yes"],
       "maxConcurrent": 1
     },
     "opencode": {
       "type": "cli",
       "command": "opencode",
-      "env": { "OPENCODE_MODEL": "ollama/qwen2.5-coder:7b" },
+      "env": { "OPENCODE_MODEL": "ollama/qwen2.5-coder:3b" },
       "maxConcurrent": 1
     },
     "hermes": {
       "type": "daemon",
       "command": "hermes",
-      "args": ["--provider", "ollama", "--model", "hermes3:8b"],
+      "args": ["--provider", "ollama", "--model", "qwen2.5:3b"],
       "maxConcurrent": 1
     },
     "kilocode": {
       "type": "vscode-extension",
       "id": "kilocode.kilo-code",
       "provider": "ollama",
-      "model": "qwen2.5-coder:7b",
+      "model": "qwen2.5-coder:3b",
       "mode": "orchestrator"
     },
     "cline": {
       "type": "vscode-extension",
       "id": "saoudrizwan.claude-dev",
       "provider": "ollama",
-      "model": "qwen2.5-coder:7b"
+      "model": "qwen2.5-coder:3b"
     }
   },
   "taskQueue": {
