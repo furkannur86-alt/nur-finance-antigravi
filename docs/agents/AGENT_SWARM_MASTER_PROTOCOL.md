@@ -71,3 +71,4 @@ flowchart TD
 * **Protokol:**
   - Terminaldeki tüm AI çıktılarının BaFin ve MiFID II standartlarında yasal uyarı (`MANDATORY_DISCLAIMERS`) taşımasını zorunlu kılar.
   - Kullanıcıların API anahtarlarının sunucuya asla düz metin (plaintext) gitmemesini, istemci tarafında şifrelenmesini denetler.
+

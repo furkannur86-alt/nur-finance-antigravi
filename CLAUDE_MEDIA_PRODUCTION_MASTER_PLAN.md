@@ -1,3 +1,5 @@
+> **MERGED** into [ROADMAP.md](./ROADMAP.md) on 2026-11-07. Kept for history.
+
 # 🎬 NUR MEDIA, NUR TV & VIRTUAL AVATARS PRODUCTION MASTER PLAN
 **System Architecture & Agent Task Delegation Protocol (Antigravity & Claude Code)**
 

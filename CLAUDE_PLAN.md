@@ -1,3 +1,5 @@
+> **MERGED** into [ROADMAP.md](./ROADMAP.md) on 2026-11-07. Kept for history.
+
 # 🏛️ CLAUDE CODE — SOVEREIGN IMPLEMENTATION PLAN
 > **Target System:** NUR Finance Sovereign Ecosystem (Next.js 16 + Hardhat + Electron + Video Engine)  
 > **Partner Agent:** Antigravity (Frontend UI, Client-Crypto, AI Avatars, Domain Hubs)  

@@ -1,6 +1,64 @@
-# NUR Finance AntiGravi IDE v3.0
+# NUR Finance
 
-Bloomberg/Reuters-tier financial terminal built with Next.js 16, React 19, and Tailwind CSS 4.
+**NUR Finance — institutional-grade terminal (Bloomberg/Reuters alternative) with DePIN mining, NurCoin ledger, multi-broker gateway, and 24/7 AI broadcast.**
+
+Version: **v3.0.0**
+Latest commit: `590c895` (2026-11-07)
+
+---
+
+## Architecture — Three Canonical Routes
+
+| Route | Audience | Purpose |
+|---|---|---|
+| `/` | Public | Landing, product overview, compliance footer, sign-in entry |
+| `/terminal/free` | Registered users | Compute-for-access tier: live markets, basic charts, news, DePIN mining opt-in |
+| `/terminal/pro` | Paid subscribers | Full 33-panel institutional desk: OMS/EMS, backtester, broadcast studio, VIP, Quant Copilot |
+
+---
+
+## Quick Start
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment
+cp .env.example .env.local
+# Fill in EODHD, FRED, Supabase, and any broker keys you plan to use
+
+# 3. Run the dev server
+npm run dev
+
+# 4. Open the terminal
+# http://localhost:3000
+```
+
+Desktop (Electron) build:
+
+```bash
+npm run desktop         # dev
+npm run desktop:build   # production bundle via electron-builder
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16.3.3 (App Router, Turbopack) |
+| UI | React 19.2, Tailwind CSS 4 |
+| State | Zustand 5 |
+| Database / Auth | Supabase (PostgreSQL + RLS) |
+| Market Data | EODHD, FRED, ACLED |
+| Crypto / Brokers | CCXT 4.5, Alpaca, IBKR, OANDA, Matriks, BtcTurk |
+| Smart Contracts | Hardhat + Solidity (`contracts/NurCoin.sol`) |
+| Charts / 3D | Chart.js 4, Three.js 0.186 |
+| TTS / Media | msedge-tts, FFmpeg, Pillow |
+| Desktop | Electron (`electron-main.js`) |
+
+---
 
 ## Features
 
@@ -21,53 +79,38 @@ Bloomberg/Reuters-tier financial terminal built with Next.js 16, React 19, and T
 - **NUR Kids** — Parent-supervised child financial tracking
 - **Crypto-Only Settlement** — Zero-PII multi-chain payment (USDT/USDC on Polygon, Arbitrum, Ethereum, TRON, BTC)
 
-## Tech Stack
+---
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | Next.js 16.3.3 (Turbopack) |
-| UI | React 19, Tailwind CSS 4 |
-| State | Zustand |
-| Database | Supabase (PostgreSQL) |
-| Market Data | EODHD API |
-| Economic Data | FRED API |
-| Media | Pillow, ffmpeg |
+## Documentation
 
-## Getting Started
+- [ROADMAP.md](./ROADMAP.md) — canonical delivery plan (Phases 1–7) and external-key blockers
+- [docs/agents/AGENT_SWARM_MASTER_PROTOCOL.md](./docs/agents/AGENT_SWARM_MASTER_PROTOCOL.md) — multi-agent swarm coordination contract
 
-1. Clone the repository
-2. Copy `.env.example` to `.env.local` and fill in your API keys:
-   ```bash
-   cp .env.example .env.local
-   ```
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-4. Run the development server:
-   ```bash
-   npm run dev
-   ```
-5. Open [http://localhost:3000](http://localhost:3000)
-
-## Environment Variables
-
-See `.env.example` for all required variables. At minimum you need:
-
-- `EODHD_API_TOKEN` — Market data from [EODHD](https://eodhd.com/)
-- `FRED_API_KEY` — Economic data from [FRED](https://fred.stlouisfed.org/)
-- `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Database
+---
 
 ## Project Structure
 
 ```
 src/
-├── app/           # Next.js routes and API endpoints
-├── components/    # React components (layout, panels, editors)
-├── lib/           # Market data clients, utilities
-└── stores/        # Zustand state management
+  app/          Next.js routes and API endpoints
+  components/   Panels, layout, editors
+  lib/          Market clients, video, broadcast, mining, crypto
+  stores/       Zustand stores
+contracts/      NurCoin.sol and auxiliary Solidity
+scripts/        Hardhat deploy, YouTube streamer, ingest jobs
+supabase/       SQL migrations and seed data
+electron/       Desktop shell
 ```
 
-## License
+---
 
-Proprietary — NUR Finance GmbH (i.Gr.)
+## Legal & Compliance
+
+NUR Finance GmbH (i.Gr.) — operated under German financial-services law.
+
+- **BaFin / MiFID II**: product disclosures, suitability flows, and risk warnings are rendered on every trading surface. See `/impressum`, `/datenschutz`, `/agb`, `/widerruf`.
+- **§32 KWG disclaimer**: **NFS does not place orders. The platform connects to users' own broker accounts (Alpaca, IBKR, OANDA, Matriks, BtcTurk, CCXT venues) via credentials the user supplies. All execution is on the user's authority at the user's own broker.**
+- Non-custodial sovereign wallet design — private keys never leave the client.
+- All trading involves substantial risk. Past performance is not indicative of future results.
+
+License: Proprietary — NUR Finance GmbH (i.Gr.)

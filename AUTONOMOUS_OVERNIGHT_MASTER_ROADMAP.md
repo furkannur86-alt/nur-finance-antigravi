@@ -1,3 +1,5 @@
+> **MERGED** into [ROADMAP.md](./ROADMAP.md) on 2026-11-07. Kept for history.
+
 # 🌌 UMEY GÜL NUR HOLDING — 2126 SOVEREIGN OVERNIGHT AUTONOMOUS MASTER ROADMAP
 **Autonomous Synchronized Multi-Agent Blueprint: Antigravity (Frontend/UI/3D/WebGPU) ✕ Claude Code (Backend/Quant/Media/Ingestion)**  
 **Version:** 3.5.0-SOVEREIGN-ENTERPRISE  
