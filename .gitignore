@@ -51,3 +51,9 @@ scratch/
 lintout.txt
 .aider*
 *.db
+
+# Swarm runtime state (logs and task queue are ephemeral)
+.swarm/logs/
+.swarm/tasks/active/
+.swarm/tasks/completed/
+.swarm/bridge-state.json

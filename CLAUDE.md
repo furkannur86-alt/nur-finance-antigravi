@@ -68,6 +68,16 @@ A NUR Finance R user who wants to switch to NUR Finance B must:
 - **Market Data**: EODHD API
 - **Design System**: CSS custom properties (--ag-accent, --ag-bg, --ag-surface, etc.)
 
+## AI Swarm Infrastructure
+
+- **Location**: `.swarm/` directory
+- **Purpose**: Zero-cost 24/7 autonomous coding via local Ollama models
+- **Components**: orchestrator.mjs (task dispatch), bridge.mjs (HTTP bus on :7777), 3 agent profiles (planner/coder/reviewer)
+- **Models**: qwen2.5-coder:3b (coding), qwen2.5:3b (orchestration/review) — CPU-only, 8GB RAM
+- **Launch**: `powershell -File .swarm/launch.ps1` or desktop shortcut
+- **Task source**: ROADMAP.md (`- [ ]` items are parsed as pending tasks)
+- **Commit prefix**: `swarm:` for all auto-commits
+
 ## Security
 
 - API keys must NEVER be committed to the repository

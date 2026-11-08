@@ -71,7 +71,7 @@ Legend: `[x]` = done (commit SHA attached), `[ ]` = pending.
 - [x] `public/nur-tv-broadcast.html` and broadcast HTML scaffolding (590c895)
 - [x] `/api/youtube` route stub (590c895)
 - [x] `msedge-tts` dependency wired (590c895)
-- [ ] Server-side TTS endpoint (`/api/ai/tts`) returning audio + viseme/phoneme timestamps
+- [x] Server-side TTS endpoint (`/api/ai/tts`) returning audio + viseme/phoneme timestamps (803a774)
 - [ ] `src/lib/video/videoRenderer.ts`: FFmpeg 1080p60 MP4 renderer with chart burn-in, lower-third, waveform sync
 - [ ] 4 automated templates: DAILY_MARKET_BRIEF, STOCK_DEEP_DIVE, DEPIN_COMPUTE_METRICS, BREAKING_FLASH
 - [ ] 1280x720 YouTube thumbnail generator with Eagle crest watermark
@@ -100,6 +100,25 @@ Legend: `[x]` = done (commit SHA attached), `[ ]` = pending.
 - [ ] Health endpoints: `/api/health/db`, `/api/health/broker`, `/api/health/stream`
 - [ ] Structured JSON logs to Supabase `logs` table with trace correlation IDs
 - [ ] Dashboard: p50/p95 latency, error rate, active miners, RTMP uptime
+
+## Phase 8 — AI Swarm Infrastructure
+
+> Zero-cost 24/7 autonomous coding via local Ollama models + multi-agent orchestration.
+> Architecture: Orchestrator (Hermes/Qwen) → Bridge (HTTP bus) → Agents (Aider/OpenCode/KiloCode/Cline)
+> Config: `.swarm/config.json` | Launch: `.swarm/launch.ps1` | Daemon: `node .swarm/orchestrator.mjs --daemon`
+
+- [x] Swarm orchestrator (`orchestrator.mjs`) — ROADMAP parser, task decomposition, Aider dispatch, tsc gate, auto-commit (this session)
+- [x] Inter-agent bridge (`bridge.mjs`) — HTTP message bus on port 7777, task/artifact/message endpoints (this session)
+- [x] Agent profiles: planner (Hermes 3:8b), coder (Qwen 2.5 Coder:7b via Aider), reviewer (Hermes 3:8b + BaFin/MiFID II) (this session)
+- [x] One-click setup (`setup-swarm.ps1`) — Ollama + models + Aider + OpenCode + VS Code extensions (this session)
+- [x] One-click launcher (`launch.ps1`) — Ollama → Bridge → VS Code → Orchestrator (this session)
+- [x] Windows boot auto-start (`nur-finance-startup.bat`) — Ollama + Bridge + Antigravity IDE (this session)
+- [x] Desktop shortcut (NUR Finance Swarm.lnk) → launch.ps1 (this session)
+- [ ] Claude Code ↔ Bridge integration: register Claude as an agent via `/register`, poll `/messages` for orchestrator directives
+- [ ] Swarm dashboard panel in terminal UI — live task queue, agent status, Ollama model health
+- [ ] Auto-seed from ROADMAP.md on commit hooks (new `- [ ]` items → `.swarm/tasks/pending/`)
+- [ ] Review gate: require reviewer agent approval before auto-commit (currently commits on tsc pass alone)
+- [ ] Metrics: tasks/hour, success rate, avg completion time, model token usage
 
 ---
 
