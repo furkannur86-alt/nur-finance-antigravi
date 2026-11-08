@@ -1,32 +1,92 @@
-# Autonomous Coder Handoff — NUR Finance
+# NUR Finance AI Swarm — 24/7 Autonomous Coding
 
-When Claude Code quota is exhausted, use this playbook to continue development
-with local/free AI coding agents. The goal: 24/7 coding never stops.
+When Claude Code quota is exhausted, this swarm takes over. Multiple local
+AI agents coordinate through a shared message bus, all running on free
+local models via Ollama. Zero API cost.
+
+## Architecture
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                   NUR Finance AI Swarm                        │
+│                                                              │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  Orchestrator (.swarm/orchestrator.mjs)               │   │
+│  │  Reads ROADMAP.md → decomposes → dispatches → commits │   │
+│  └────────┬─────────────────┬────────────────┬──────────┘   │
+│           │                  │                │              │
+│  ┌────────▼──────┐  ┌──────▼───────┐  ┌────▼──────────┐   │
+│  │ Hermes Agent  │  │    Aider     │  │   Kilo Code   │   │
+│  │ (Planner)     │  │   (Coder)    │  │  (VS Code)    │   │
+│  │ hermes3:8b    │  │ qwen-coder   │  │  Orchestrator │   │
+│  └───────────────┘  └──────────────┘  │  mode         │   │
+│                                        └───────────────┘   │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  Bridge (.swarm/bridge.mjs) — localhost:7777          │   │
+│  │  HTTP message bus: /message /task /status /artifact    │   │
+│  │  Any AI agent can POST/GET to coordinate work         │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                                              │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  Ollama (localhost:11434) — all models local & free    │   │
+│  │  hermes3:8b (planning) + qwen2.5-coder:7b (coding)   │   │
+│  └──────────────────────────────────────────────────────┘   │
+└──────────────────────────────────────────────────────────────┘
+```
 
 ## Stack
 
-| Tool       | Purpose                    | Command             |
-|------------|----------------------------|----------------------|
-| Ollama     | Local LLM runtime          | `ollama serve`       |
-| Qwen 2.5 Coder 7B | Code generation model | `ollama pull qwen2.5-coder:7b` |
-| Aider      | Git-aware AI pair programmer | `aider --model ollama_chat/qwen2.5-coder:7b` |
-| OpenCode   | Terminal AI coding agent    | `opencode`           |
+| Tool           | Purpose                         | Command                           |
+|----------------|----------------------------------|-----------------------------------|
+| Ollama         | Local LLM runtime                | `ollama serve`                    |
+| Hermes 3 8B    | Planning & orchestration model   | `ollama pull hermes3:8b`          |
+| Qwen 2.5 Coder | Code generation model           | `ollama pull qwen2.5-coder:7b`   |
+| Aider          | Git-aware AI pair programmer     | `aider --model ollama_chat/...`   |
+| OpenCode       | Terminal AI coding agent         | `opencode`                        |
+| Hermes Agent   | Nous Research multi-agent shell  | `hermes`                          |
+| Kilo Code      | VS Code autonomous agent         | VS Code extension                 |
+| Cline          | VS Code autonomous agent         | VS Code extension                 |
+| Continue.dev   | AI autocomplete in editor        | VS Code extension                 |
 
-## Setup (one-time)
+## Quick Start
 
 ```powershell
-# 1. Start Ollama (runs as service after install)
-ollama serve
+# One-click setup (installs everything):
+powershell -ExecutionPolicy Bypass -File .swarm/setup-swarm.ps1
 
-# 2. Pull the coding model (~4.7 GB)
-ollama pull qwen2.5-coder:7b
+# Or manual:
+ollama serve                                    # 1. Start LLM backend
+ollama pull hermes3:8b                          # 2. Pull planner model
+ollama pull qwen2.5-coder:7b                    # 3. Pull coder model
+node .swarm/bridge.mjs                          # 4. Start message bus
+node .swarm/orchestrator.mjs --daemon           # 5. Start 24/7 loop
+```
 
-# 3. Verify
-ollama list   # should show qwen2.5-coder:7b
+## Swarm Commands
 
-# 4. Launch Aider with local model
-cd "C:\Users\Windows 11\Desktop\nur-finance-antigravi"
-aider --model ollama_chat/qwen2.5-coder:7b --no-auto-commits
+```powershell
+node .swarm/orchestrator.mjs --status           # Check swarm health
+node .swarm/orchestrator.mjs --seed             # Load tasks from ROADMAP.md
+node .swarm/orchestrator.mjs --task "fix X"     # Run a single task
+node .swarm/orchestrator.mjs --daemon           # Start 24/7 daemon
+```
+
+## Inter-Agent Communication
+
+The bridge server (port 7777) lets ANY AI agent join the swarm:
+
+```bash
+# Register an agent
+curl -X POST localhost:7777/register -d '{"name":"my-agent","capabilities":["code"]}'
+
+# Send a message to the coder
+curl -X POST localhost:7777/message -d '{"from":"planner","to":"coder","content":"implement X"}'
+
+# Submit a task
+curl -X POST localhost:7777/task -d '{"description":"add error handling to sec.ts","agent":"aider"}'
+
+# Check swarm status
+curl localhost:7777/status
 ```
 
 ## What to Feed the Agents
@@ -40,35 +100,16 @@ Point them at these files in order:
 
 ## Priority Tasks for Local Agents
 
-### Batch A — API Routes (no external keys needed)
-```
-/ask Create src/app/api/quant/ingest/route.ts — POST endpoint that accepts
-{symbols: string[], startDate, endDate} and returns a job ID. Use the
-pattern from src/app/api/quant/sec-facts/route.ts as reference.
+### Batch A — API Routes [DONE]
+- `/api/quant/ingest` — created (372552c)
+- `/api/quant/iasam-signals` — created (372552c)
+- `/api/quant/backtest` — created (372552c)
 
-/ask Create src/app/api/quant/iasam-signals/route.ts — GET endpoint that
-returns macro regime classification (RISK_ON / RISK_OFF / NEUTRAL) based
-on yield curve slope, VIX level, and credit spreads. Pure computation,
-no external API calls needed for the skeleton.
+### Batch B — Claude Hooks [DONE]
+- `.claude/hooks/protect-env.cjs` — created (4c53b48)
+- `.claude/hooks/tsc-check.cjs` — created (4c53b48)
 
-/ask Create src/app/api/quant/backtest/route.ts — POST endpoint accepting
-{strategy, symbols, startDate, endDate, initialCapital}. Import metrics
-from src/lib/quant/metrics.ts (sharpe, sortino, maxDrawdown, calmar, alpha, beta).
-Return equity curve + stats JSON.
-```
-
-### Batch B — Claude Hooks & Subagent Configs
-```
-/ask Create .claude/hooks/protect-env.cjs — PreToolUse hook that blocks
-any Write/Edit to .env or .env.local files. Console.log a warning and
-exit(1) if the target file matches /.env/.
-
-/ask Create .claude/hooks/tsc-check.cjs — PostToolUse hook that runs
-"npx tsc --noEmit" after any Write/Edit to .ts/.tsx files. Exit(1) if
-tsc reports errors.
-```
-
-### Batch C — TTS & Media
+### Batch C — TTS & Media [REMAINING]
 ```
 /ask In src/lib/media/marketRecapRenderer.ts, add WordBoundary metadata
 parsing from msedge-tts. The TTS toFile() method can return metadata
