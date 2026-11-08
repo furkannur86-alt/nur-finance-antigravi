@@ -48,3 +48,4 @@ __pycache__/
 .ops/
 scratch/
 .stream-tmp/
+lintout.txt

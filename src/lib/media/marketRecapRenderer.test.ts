@@ -30,26 +30,22 @@ vi.mock("child_process", () => ({
 
 // Virtual msedge-tts: writes a tiny fake MP3 to the work dir and returns its
 // path. Avoids opening a WebSocket to Microsoft.
-vi.mock(
-  "msedge-tts",
-  () => ({
-    MsEdgeTTS: class {
-      async setMetadata(): Promise<void> {}
-      async toFile(dir: string): Promise<{ audioFilePath: string; metadataFilePath: null }> {
-        const { writeFile } = await import("fs/promises");
-        const { join } = await import("path");
-        const p = join(dir, "voice.mp3");
-        await writeFile(p, Buffer.alloc(1024, 0));
-        return { audioFilePath: p, metadataFilePath: null };
-      }
-      close(): void {}
-    },
-    OUTPUT_FORMAT: {
-      AUDIO_24KHZ_48KBITRATE_MONO_MP3: "audio-24khz-48kbitrate-mono-mp3",
-    },
-  }),
-  { virtual: true },
-);
+vi.mock("msedge-tts", () => ({
+  MsEdgeTTS: class {
+    async setMetadata(): Promise<void> {}
+    async toFile(dir: string): Promise<{ audioFilePath: string; metadataFilePath: null }> {
+      const { writeFile } = await import("fs/promises");
+      const { join } = await import("path");
+      const p = join(dir, "voice.mp3");
+      await writeFile(p, Buffer.alloc(1024, 0));
+      return { audioFilePath: p, metadataFilePath: null };
+    }
+    close(): void {}
+  },
+  OUTPUT_FORMAT: {
+    AUDIO_24KHZ_48KBITRATE_MONO_MP3: "audio-24khz-48kbitrate-mono-mp3",
+  },
+}));
 
 // Stat/existsSync shim so the mux-verify stage sees a "large enough" file
 // without any real ffmpeg output on disk.
