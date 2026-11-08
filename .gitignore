@@ -49,3 +49,4 @@ __pycache__/
 scratch/
 .stream-tmp/
 lintout.txt
+.aider*

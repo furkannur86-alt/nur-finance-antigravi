@@ -1,0 +1,11 @@
+{
+  "id": "135a611e",
+  "description": "Test task: verify bridge-orchestrator communication",
+  "agent": "coder",
+  "priority": "low",
+  "status": "pending",
+  "createdAt": "2026-11-08T17:48:17.388Z",
+  "submittedBy": "bridge",
+  "attempts": 0,
+  "maxRetries": 3
+}
