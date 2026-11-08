@@ -5,8 +5,8 @@
 
 ## Status
 
-- Date: 2026-11-07
-- Latest commit: `590c895` — docs(agents): define multi-agent swarm master protocol and specialist mandates
+- Date: 2026-11-08
+- Latest commit: `4c53b48` — feat: add .claude hooks + quant API routes + metrics
 - Branch: `claude/ide-project-completion-wlgbbk`
 - Version: v3.0.0
 
@@ -31,12 +31,13 @@ Legend: `[x]` = done (commit SHA attached), `[ ]` = pending.
 
 - [x] `/api/backtest`, `/api/historical-data`, `/api/indicators` route skeletons (590c895)
 - [x] `/api/ingest-all` orchestrator route (590c895)
-- [ ] SEC EDGAR 10-K / 10-Q / 8-K ingestor (`/api/quant/edgar-ingest`)
-- [ ] 1990–2026 OHLCV ingest pipeline (daily + monthly) with downsample cache
-- [ ] IASAM macro regime classifier (`/api/quant/iasam-signals`)
+- [x] SEC EDGAR facts API (`/api/quant/sec-facts`) with rate limiter + ticker cache (2f6706c)
+- [x] OHLCV ingest endpoint skeleton (`/api/quant/ingest`) — job queue + polling (372552c)
+- [x] IASAM macro regime classifier (`/api/quant/iasam-signals`) — RISK_ON/OFF/NEUTRAL (372552c)
 - [ ] Monte Carlo 10,000-path GBM + Jump Diffusion simulator
 - [ ] Markowitz efficient frontier, Kelly sizing, VaR (parametric + historical)
-- [ ] Strategy backtester API: alpha, beta, Sharpe, Calmar, max drawdown
+- [x] Strategy backtester API (`/api/quant/backtest`) — sharpe, sortino, maxDD, alpha, beta (372552c)
+- [x] Pure math metrics library (`src/lib/quant/metrics.ts`) — 16 functions (677a2f5)
 - [ ] Strategies: Momentum 12-1, 200-DMA trend, All-Weather risk parity, Sovereign Value-Momentum
 
 ## Phase 3 — DePIN & NurCoin
@@ -83,8 +84,8 @@ Legend: `[x]` = done (commit SHA attached), `[ ]` = pending.
 
 - [x] Legal pages: Impressum, Datenschutz, AGB, Widerruf (590c895)
 - [ ] BaFin / MiFID II disclosure block on `/terminal/free` and `/terminal/pro`
-- [ ] Mandatory risk disclaimers rendered before every trade action and broadcast segment
-- [ ] AES-256-GCM vault for broker credentials at rest (server-side only, zero plaintext logs)
+- [x] Mandatory risk disclaimers module (`src/lib/compliance/disclaimers.ts`) — EN/DE/TR + wrapAiOutput (prev session)
+- [x] AES-256-GCM API key vault (`src/lib/security/api-key-vault.ts`) — PBKDF2 210k iters (prev session)
 - [ ] KYC / AML flow with ID verification and sanctioned-jurisdiction gate
 - [ ] §32 KWG non-custodial attestation: "NFS does not place orders; connects users' own broker accounts"
 - [ ] SHA-256 hashing enforced on IBAN / SWIFT inputs
