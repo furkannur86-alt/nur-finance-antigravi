@@ -96,10 +96,13 @@ async function generateElevenLabsTTS(text: string, apiKey: string, voiceId?: str
  */
 async function synthesizeEdgeNeuralHD(text: string, voiceName: string, rate = "+22%"): Promise<{ audio: Buffer; wordBoundaries: { offsetMs: number; durationMs: number; text: string }[] }> {
   const tts = new MsEdgeTTS();
-  await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+  await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, {
+    wordBoundaryEnabled: true,
+    sentenceBoundaryEnabled: false,
+  });
 
   return new Promise((resolve, reject) => {
-    const { audioStream } = tts.toStream(text, {
+    const { audioStream, metadataStream } = tts.toStream(text, {
       rate: rate,
       pitch: "+0Hz",
     });
@@ -107,9 +110,27 @@ async function synthesizeEdgeNeuralHD(text: string, voiceName: string, rate = "+
     const chunks: Buffer[] = [];
     const wordBoundaries: { offsetMs: number; durationMs: number; text: string }[] = [];
     audioStream.on("data", (chunk: Buffer) => chunks.push(chunk));
-    audioStream.on("WordBoundary", (e: { offset: number; duration: number; text: string }) => {
-      wordBoundaries.push({ offsetMs: e.offset, durationMs: e.duration, text: e.text });
-    });
+
+    if (metadataStream) {
+      const metaChunks: Buffer[] = [];
+      metadataStream.on("data", (chunk: Buffer) => metaChunks.push(chunk));
+      metadataStream.on("end", () => {
+        try {
+          const raw = JSON.parse(Buffer.concat(metaChunks).toString("utf-8"));
+          const items = Array.isArray(raw?.Metadata) ? raw.Metadata : Array.isArray(raw) ? raw : [];
+          for (const m of items) {
+            if (m?.Type === "WordBoundary" && m?.Data) {
+              wordBoundaries.push({
+                offsetMs: m.Data.Offset / 10_000,
+                durationMs: m.Data.Duration / 10_000,
+                text: m.Data.text?.Text ?? "",
+              });
+            }
+          }
+        } catch { /* metadata parse failed, wordBoundaries stays empty */ }
+      });
+    }
+
     audioStream.on("end", () => resolve({ audio: Buffer.concat(chunks), wordBoundaries }));
     audioStream.on("error", (err: Error) => reject(err));
   });
