@@ -16,7 +16,7 @@ const viewLabels: Record<string, string> = {
   "oms-ems": "OMS / EMS", "quant-copilot": "QUANT STRATEGIST",
   "broadcast-studio": "BROADCAST STUDIO", "verification-portal": "VERIFICATION",
   "wallet-gateway": "WALLET GATEWAY", "nur-coin": "NUR COIN",
-  "umay-boss": "UMAY GÜL NUR", "holding-ecosystem": "7 GROWTH ARMS",
+  "master-admin": "MASTER ADMIN", "holding-ecosystem": "7 GROWTH ARMS",
   "tatar-finans": "TATAR FINANS", "nur-kids": "NUR KIDS",
   "compute-access": "COMPUTE ACCESS",
 };

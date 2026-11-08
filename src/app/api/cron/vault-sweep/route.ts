@@ -80,7 +80,7 @@ export async function POST(req: Request) {
 
     if (!validateInvariant(invariantKey)) {
       return NextResponse.json(
-        { error: "INVARIANT_BREACH: Required [42, 13, 35, 55]" },
+        { error: "UNAUTHORIZED: Admin validation required" },
         { status: 403 },
       );
     }

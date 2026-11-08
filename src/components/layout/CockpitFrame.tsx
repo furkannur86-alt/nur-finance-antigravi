@@ -293,7 +293,7 @@ export default function CockpitFrame({ children }: { children: React.ReactNode }
           }}
           title="Restore Cockpit HUD"
         >
-          ◈ ORBIT: #54751113 | CH: 13·35·42·55 | EXPAND ⤢
+          ◈ ORBIT: NUR-NODE | Admin Validated | EXPAND ⤢
         </button>
       </div>
     );

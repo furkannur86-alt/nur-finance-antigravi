@@ -117,7 +117,7 @@ export default function ComputeForAccessPanel() {
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
 
   useEffect(() => {
-    let w = getStoredSovereignWallet();
+    const w = getStoredSovereignWallet();
     if (!w) {
       generateSovereignWallet().then((nw) => {
         setWallet(nw);

@@ -479,7 +479,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
       "orbital-telemetry": "🛰️ Orbital Telemetry HUD (13·35·42·55·54751113)",
       "professional-ai": "🩺 Professional AI Hub & DePIN Cluster",
       "professional-social": "👥 NUR Sovereign Financial Social Network",
-      "umay-boss": "👑 Umay Boss Sovereign Terminal",
+      "master-admin": "👑 Master Admin Terminal",
       "holding-ecosystem": "🏛️ Holding Ecosystem Command",
       charts: "📈 High-Resolution Multi-Chart Station",
       "oms-ems": "⚡ OMS / EMS Sovereign Execution Desk",

@@ -353,7 +353,7 @@ export default function BroadcastStudioPanel() {
                   <div className="w-full h-[1px] bg-cyan-500/30 absolute" />
                   <div className="h-full w-[1px] bg-cyan-500/30 absolute" />
                   <div className="absolute top-1/4 left-1/4 px-2 py-0.5 rounded bg-red-500/30 text-red-300 font-mono text-[9px]">
-                    RADAR: PASS #54751113
+                    RADAR: PASS NUR-NODE
                   </div>
                 </div>
               </div>

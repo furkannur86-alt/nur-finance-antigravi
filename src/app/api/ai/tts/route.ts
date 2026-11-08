@@ -94,7 +94,7 @@ async function generateElevenLabsTTS(text: string, apiKey: string, voiceId?: str
 /**
  * Calls Microsoft Edge Neural HD engine (EmelNeural, AriaNeural, etc.)
  */
-async function synthesizeEdgeNeuralHD(text: string, voiceName: string, rate = "+22%"): Promise<Buffer> {
+async function synthesizeEdgeNeuralHD(text: string, voiceName: string, rate = "+22%"): Promise<{ audio: Buffer; wordBoundaries: { offsetMs: number; durationMs: number; text: string }[] }> {
   const tts = new MsEdgeTTS();
   await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
 
@@ -105,8 +105,12 @@ async function synthesizeEdgeNeuralHD(text: string, voiceName: string, rate = "+
     });
 
     const chunks: Buffer[] = [];
+    const wordBoundaries: { offsetMs: number; durationMs: number; text: string }[] = [];
     audioStream.on("data", (chunk: Buffer) => chunks.push(chunk));
-    audioStream.on("end", () => resolve(Buffer.concat(chunks)));
+    audioStream.on("WordBoundary", (e: { offset: number; duration: number; text: string }) => {
+      wordBoundaries.push({ offsetMs: e.offset, durationMs: e.duration, text: e.text });
+    });
+    audioStream.on("end", () => resolve({ audio: Buffer.concat(chunks), wordBoundaries }));
     audioStream.on("error", (err: Error) => reject(err));
   });
 }
@@ -166,7 +170,7 @@ export async function POST(req: NextRequest) {
 
     // 2. Microsoft Edge Studio Neural HD (EmelNeural / AriaNeural)
     try {
-      const neuralBuffer = await synthesizeEdgeNeuralHD(text, voiceConfig.voice, activeRate);
+      const { audio: neuralBuffer, wordBoundaries } = await synthesizeEdgeNeuralHD(text, voiceConfig.voice, activeRate);
       const base64 = neuralBuffer.toString("base64");
       return NextResponse.json({
         success: true,
@@ -177,6 +181,7 @@ export async function POST(req: NextRequest) {
         voice: voiceConfig.name,
         voiceId: voiceConfig.voice,
         rate: activeRate,
+        wordBoundaries,
       });
     } catch (edgeErr) {
       console.error("[Edge TTS Error]:", edgeErr);
@@ -215,7 +220,7 @@ export async function GET(req: NextRequest) {
     }
 
     // 2. Microsoft Edge Studio Neural HD
-    const audioBuf = await synthesizeEdgeNeuralHD(text, voiceConfig.voice, activeRate);
+    const { audio: audioBuf } = await synthesizeEdgeNeuralHD(text, voiceConfig.voice, activeRate);
     return new NextResponse(new Uint8Array(audioBuf), {
       headers: {
         "Content-Type": "audio/mpeg",
@@ -227,4 +232,3 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: (err as Error).message }, { status: 500 });
   }
 }
-

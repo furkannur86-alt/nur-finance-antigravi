@@ -91,7 +91,7 @@ export default function FloatingWindowManager() {
         return <UmayMasterTerminalPanel />;
       case "broadcast-studio":
         return <BroadcastStudioPanel />;
-      case "umay-boss":
+      case "master-admin":
         return <UmayBossTerminal />;
       case "holding-ecosystem":
         return <HoldingEcosystemPanel />;

@@ -124,3 +124,4 @@ export async function connectWeb3Wallet(): Promise<WalletState> {
     };
   }
 }
+

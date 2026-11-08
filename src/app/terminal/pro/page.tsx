@@ -70,7 +70,7 @@ const DEFAULT_CONSOLE_HEIGHT = 200;
 
 const FULLSCREEN_VIEWS = [
   "umay-master",
-  "umay-boss",
+  "master-admin",
   "holding-ecosystem",
   "tatar-finans",
   "nur-kids",
@@ -160,7 +160,7 @@ export default function Home() {
     switch (activeView) {
       case "umay-master":
         return <UmayMasterTerminalPanel />;
-      case "umay-boss":
+      case "master-admin":
         return <UmayBossTerminal />;
       case "holding-ecosystem":
         return <HoldingEcosystemPanel />;

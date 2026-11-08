@@ -46,7 +46,7 @@ export default function WebGPUMiningNodePanel() {
   const [webGPUAvailable, setWebGPUAvailable] = useState<boolean>(true);
 
   useEffect(() => {
-    let w = getStoredSovereignWallet();
+    const w = getStoredSovereignWallet();
     if (w) {
       setWalletAddress(w.address);
     } else {

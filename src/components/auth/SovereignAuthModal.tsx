@@ -47,7 +47,7 @@ export default function SovereignAuthModal() {
           category: "COMPLIANCE",
         });
 
-        setActiveView("umay-boss");
+        setActiveView("master-admin");
       } else {
         setError(true);
         cyberSound.playClick();
@@ -115,7 +115,7 @@ export default function SovereignAuthModal() {
               <button
                 onClick={() => {
                   setSovereignAuthModalOpen(false);
-                  setActiveView("umay-boss");
+                  setActiveView("master-admin");
                 }}
                 className="py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black transition-all font-mono"
               >

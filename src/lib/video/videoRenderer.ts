@@ -681,14 +681,14 @@ export async function renderToFrames(opts: RenderOptions): Promise<ServerFrameRe
   };
 
   // Dynamic import — only available server-side (npm i canvas)
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+   
   const { createCanvas } = await (async () => {
     try { return await import("canvas" as string); }
     catch { throw new Error("'canvas' npm package required for server-side rendering: npm i canvas"); }
   })();
 
   const canvas = createCanvas(fullOpts.width, fullOpts.height);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const ctx = canvas.getContext("2d") as unknown as CanvasRenderingContext2D;
 
   const totalFrames = Math.round(fullOpts.fps * fullOpts.durationMs / 1000);
@@ -837,7 +837,7 @@ export async function renderToVideo(opts: VideoEncodeOptions): Promise<VideoEnco
 
   // Render and pipe frames
   const canvas = createCanvas(fullOpts.width, fullOpts.height);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const ctx = canvas.getContext("2d") as unknown as CanvasRenderingContext2D;
 
   for (let f = 0; f < totalFrames; f++) {

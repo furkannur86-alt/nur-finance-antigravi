@@ -15,7 +15,7 @@ interface VesselWalletState {
 }
 
 // In-memory sovereign ledger
-const SOVEREIGN_VAULT_BASE = 840400000000; // $840.40B
+const SOVEREIGN_VAULT_BASE = 840400000000;
 let totalSweptToVaultUSD = 42850900;
 let lastSweepTimestamp: string | null = "2026-09-13T10:00:00.000Z";
 
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     if (!invariantPassed) {
       return NextResponse.json({
         success: false,
-        error: "INVARIANT_BREACH: Invariant key mismatch. Required: 42 · 13 · 35 · 55."
+        error: "UNAUTHORIZED: Admin validation failed."
       }, { status: 403 });
     }
 

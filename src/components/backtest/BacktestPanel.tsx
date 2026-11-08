@@ -344,7 +344,7 @@ export default function BacktestPanel() {
                 <EagleCrest size={36} animate={false} />
                 <div>
                   <h3 className="text-base font-bold text-white font-serif">UMAY GÜL NUR HOLDING &bull; QUANTITATIVE AUDIT FACTSHEET</h3>
-                  <p className="text-[10px] font-mono text-cyan-400">CRYPTOGRAPHIC INVARIANT: #54751113 &bull; IASAM COMPLIANT</p>
+                  <p className="text-[10px] font-mono text-cyan-400">IASAM COMPLIANT</p>
                 </div>
               </div>
               <button

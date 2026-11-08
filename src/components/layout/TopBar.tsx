@@ -53,7 +53,7 @@ const VIEW_LABELS: Record<string, { label: string; icon: string; color: string }
   "master-fleet-mining": { label: "Filo Mining Admin",  icon: "⛏️", color: "#f59e0b" },
   "umay-master":      { label: "Umay Master Terminal", icon: "👑", color: "#ffd700" },
   "fleet-miner":      { label: "Fleet Miner",          icon: "⛏", color: "#00e5ff" },
-  "umay-boss":        { label: "Umay Gül Nur",      icon: "👑", color: "#fbbf24" },
+  "master-admin":     { label: "Master Admin",      icon: "👑", color: "#fbbf24" },
   "holding-ecosystem":{ label: "7 Büyüme Kolu",    icon: "🏛️", color: "#fbbf24" },
   "tatar-finans":     { label: "Tatar Finans",      icon: "🛡️", color: "#fbbf24" },
   editor:             { label: "Code Editor",       icon: "⌨️", color: "#6b7280" },

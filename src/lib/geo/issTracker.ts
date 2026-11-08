@@ -62,7 +62,7 @@ export async function fetchLiveISSPosition(): Promise<ISSTelemetry> {
     const phase = ((epochSec % orbitPeriodSec) / orbitPeriodSec) * Math.PI * 2;
     const inclinationRad = (51.64 * Math.PI) / 180;
     const lat = Math.asin(Math.sin(inclinationRad) * Math.sin(phase)) * (180 / Math.PI);
-    let lon = (((epochSec / 15) % 360) - 180);
+    const lon = (((epochSec / 15) % 360) - 180);
     return {
       latitude: lat,
       longitude: lon,

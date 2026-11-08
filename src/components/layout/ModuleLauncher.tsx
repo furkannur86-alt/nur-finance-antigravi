@@ -72,8 +72,8 @@ const MODULES: Module[] = [
   { id: "fleet-miner",            label: "Fleet Miner",           icon: "⛏",  desc: "Tarayıcı & Python mining botu — PoW · telemetri · indir", color: "#00e5ff", group: "GALACTIC" },
 
   // SOVEREIGN (admin only)
-  { id: "umay-master",       label: "Umay Master Terminal", icon: "👑", desc: "Root sovereign fleet bridge (Invariant 42·13·35·55)", color: "#ffd700", group: "SOVEREIGN", adminOnly: true },
-  { id: "umay-boss",         label: "Umay Gül Nur",     icon: "👑", desc: "Sovereign boss terminal",    color: "#fbbf24", group: "SOVEREIGN", adminOnly: true },
+  { id: "umay-master",       label: "Umay Master Terminal", icon: "👑", desc: "Root sovereign fleet bridge (Admin Validated)", color: "#ffd700", group: "SOVEREIGN", adminOnly: true },
+  { id: "master-admin",      label: "Master Admin",     icon: "👑", desc: "Sovereign master admin terminal", color: "#fbbf24", group: "SOVEREIGN", adminOnly: true },
   { id: "holding-ecosystem", label: "7 Büyüme Kolu",    icon: "🏛️", desc: "Holding ecosystem panel",    color: "#fbbf24", group: "SOVEREIGN", adminOnly: true },
   { id: "tatar-finans",      label: "Tatar Finans",     icon: "🛡️", desc: "Tatar financial network",    color: "#fbbf24", group: "SOVEREIGN", adminOnly: true },
 ];

@@ -76,7 +76,7 @@ export default function SovereignVaultPOSPanel() {
   ]);
 
   useEffect(() => {
-    let w = getStoredSovereignWallet();
+    const w = getStoredSovereignWallet();
     if (w) {
       setWallet(w);
     } else {

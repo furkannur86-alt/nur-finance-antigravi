@@ -156,3 +156,4 @@ export function verifyProofOfCompute(submission: ProofOfComputeSubmission): {
     creditedAt: new Date().toISOString(),
   };
 }
+

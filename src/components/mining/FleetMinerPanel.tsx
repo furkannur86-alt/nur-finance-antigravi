@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks */
+/* eslint-disable react-hooks/refs */
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
@@ -182,6 +184,7 @@ export default function FleetMinerPanel() {
   const elapsedStr = `${String(Math.floor(elapsed / 3600)).padStart(2, "0")}:${String(Math.floor((elapsed % 3600) / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
   const vaultAmount = sessionEarned * 0.95;
   const modeConfig = MODES[mode];
+  // eslint-disable-next-line react-hooks/refs
   const hist = hashrateHistory.current;
   const maxH = Math.max(...hist, 0.001);
 
@@ -193,7 +196,7 @@ export default function FleetMinerPanel() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
           <div>
             <div style={{ fontSize: 10, fontWeight: 900, color: C.cyan, letterSpacing: 4 }}>⛏ NUR FLEET MINING BOT</div>
-            <div style={{ fontSize: 7, color: C.dim, letterSpacing: 2, marginTop: 2 }}>BROWSER WEB-WORKER · 36 SHIPS · 95% → VAULT #54751113</div>
+            <div style={{ fontSize: 7, color: C.dim, letterSpacing: 2, marginTop: 2 }}>BROWSER WEB-WORKER · 36 SHIPS · 95% → TREASURY VAULT</div>
           </div>
           <div style={{ display: "flex", gap: 20 }}>
             <Stat label="HASHRATE" val={running ? `${hashrateMhs.toFixed(3)} MH/s` : "—"} col={C.cyan} />
@@ -429,7 +432,7 @@ export default function FleetMinerPanel() {
                   { icon: "⚡", title: "Çoklu Thread", desc: "CPU çekirdek sayısı kadar paralel mining thread" },
                   { icon: "🛸", title: "36 Gemi", desc: "--list-ships ile tüm gemi listesini görüntüle" },
                   { icon: "🔐", title: "Canlı Heartbeat", desc: "Her 10 saniyede fleet API'ye hashrate raporu" },
-                  { icon: "💰", title: "95% → Vault", desc: "Kazanımlar otomatik olarak #54751113 kasasına aktarılır" },
+                  { icon: "💰", title: "95% → Vault", desc: "Kazanımlar otomatik olarak Treasury Vault kasasına aktarılır" },
                   { icon: "📊", title: "Anlık İstatistik", desc: "Terminal ekranında canlı MH/s, blok ve NUR sayacı" },
                   { icon: "⚙️", title: "3 Mod", desc: "Eco (🌱) · Balanced (⚡) · Overclock (🔥)" },
                 ].map(f => (

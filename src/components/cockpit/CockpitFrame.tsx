@@ -213,7 +213,7 @@ function Starfield() {
 type TelemRow = { key: string; val: string; unit: string; category?: 'ORBIT' | 'SPACE_WX' | 'DEFENSE' | 'QUANTUM' };
 function useLiveTelemetry() {
   const [rows, setRows] = useState<TelemRow[]>([
-    { key: "QUANTUM HASH SEED", val: "#54751113", unit: "SOVEREIGN", category: 'QUANTUM' },
+    { key: "QUANTUM HASH SEED", val: "NUR-NODE", unit: "SOVEREIGN", category: 'QUANTUM' },
     { key: "ORBITAL ALTITUDE", val: "418.55", unit: "km (SEC-13)", category: 'ORBIT' },
     { key: "ORBITAL VELOCITY", val: "27,580", unit: "km/h (35.42 km/s Rel)", category: 'ORBIT' },
     { key: "TELEMETRY CHANNELS", val: "CH-13 · 35 · 42 · 55", unit: "LOCKED", category: 'DEFENSE' },
@@ -221,7 +221,7 @@ function useLiveTelemetry() {
     { key: "SOLAR WIND VEL.", val: "442.8", unit: "km/s (Kp 3.5)", category: 'SPACE_WX' },
     { key: "APOPHIS (99942)", val: "31,600", unit: "km (2029 APR 13)", category: 'DEFENSE' },
     { key: "DEFCON MATRIX NO.", val: "42,013", unit: "NODE-55", category: 'DEFENSE' },
-    { key: "LEO RECON SATS", val: "3,420", unit: "ACTIVE (#54751113)", category: 'DEFENSE' },
+    { key: "LEO RECON SATS", val: "3,420", unit: "ACTIVE", category: 'DEFENSE' },
   ]);
 
   useEffect(() => {
@@ -256,7 +256,7 @@ function TelemetryPanel({
       <div className="cockpit-telem-panel-minimized" onClick={onToggleMinimize} title="Click to Expand Telemetry">
         <span className="animate-ping w-2 h-2 rounded-full bg-cyan-400" />
         <span className="text-[10px] font-mono font-bold text-cyan-300">
-          ◈ ORBIT: #54751113 | CH: 13·35·42·55 | EXPAND ⤢
+          ◈ ORBIT: NUR-NODE | Admin Validated | EXPAND ⤢
         </span>
       </div>
     );
@@ -408,7 +408,7 @@ export default function CockpitFrame({
       {hudMode === 'BACKDROP' && (
         <div className="absolute top-4 left-4 z-50 flex items-center gap-2 p-2 rounded-xl bg-black/80 backdrop-blur-md border border-amber-500/40 shadow-2xl font-mono text-xs">
           <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-          <span className="text-amber-300 font-bold">BACKSTAGE MODE ACTIVE (#54751113 • 13·35·42·55)</span>
+          <span className="text-amber-300 font-bold">BACKSTAGE MODE ACTIVE (Admin Validated)</span>
           <button
             onClick={() => setHudMode('FULL')}
             className="px-2.5 py-1 rounded bg-amber-500 text-black font-bold text-[10px] hover:brightness-110 transition-all shadow"
@@ -445,7 +445,7 @@ export default function CockpitFrame({
         <span className="cockpit-status-sep">◆</span>
         <span className="cockpit-status-id">ISS ORBIT 418.55 KM · 27,580 km/s</span>
         <span className="cockpit-status-sep">◆</span>
-        <span className="cockpit-status-gold">SEED #54751113 · 13 · 35 · 42 · 55</span>
+        <span className="cockpit-status-gold">NUR-NODE · Admin Validated</span>
       </div>
     </div>
   );

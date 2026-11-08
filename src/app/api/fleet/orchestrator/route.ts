@@ -17,7 +17,7 @@ interface FleetRemoteConfig {
   }>;
 }
 
-let activeFleetConfig: FleetRemoteConfig = {
+const activeFleetConfig: FleetRemoteConfig = {
   globalMiningEnabled: true,
   masterVaultSweepRatio: 0.95,
   hftArbitrageEnabled: true,

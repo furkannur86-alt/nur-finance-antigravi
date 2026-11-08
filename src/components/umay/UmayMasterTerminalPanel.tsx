@@ -44,7 +44,7 @@ export default function UmayMasterTerminalPanel() {
   const [auditLogs, setAuditLogs] = useState<Array<{ id: string; time: string; text: string }>>([
     { id: "1", time: "10:00:12", text: "Invariant [42·13·35·55] consensus check PASSED." },
     { id: "2", time: "10:15:44", text: "Global fleet telemetry synced: 36/36 vessels operational." },
-    { id: "3", time: "11:30:00", text: "Automated 95% revenue cascade routed to Vault #54751113." },
+    { id: "3", time: "11:30:00", text: "Automated 95% revenue cascade routed to Treasury Vault." },
   ]);
 
   const fetchTelemetry = async () => {
@@ -89,7 +89,7 @@ export default function UmayMasterTerminalPanel() {
       if (data.success) {
         addNotification({
           title: "Sovereign Sweep Completed",
-          message: `Successfully swept $${data.sweptToVaultUSD.toLocaleString()} (95%) into Vault #54751113!`,
+          message: `Successfully swept $${data.sweptToVaultUSD.toLocaleString()} (95%) into the Treasury Vault.`,
           severity: "SUCCESS",
           category: "EXECUTION"
         });
@@ -97,7 +97,7 @@ export default function UmayMasterTerminalPanel() {
           {
             id: String(Date.now()),
             time: new Date().toLocaleTimeString(),
-            text: `SWEEP EXEC: +$${data.sweptToVaultUSD.toLocaleString()} to Vault #54751113 (Invariant 42·13·35·55 Verified).`
+            text: `SWEEP EXEC: +$${data.sweptToVaultUSD.toLocaleString()} to Treasury Vault (Admin Verified).`
           },
           ...prev
         ]);
@@ -167,7 +167,7 @@ export default function UmayMasterTerminalPanel() {
                 UMAY GÜL NUR — ROOT SOVEREIGN MASTER TERMINAL
               </h1>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">
-                VAULT #54751113
+                TREASURY VAULT
               </span>
             </div>
             <p className="text-xs text-slate-300 mt-0.5">
@@ -320,7 +320,7 @@ export default function UmayMasterTerminalPanel() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono font-bold text-amber-300 flex items-center gap-1.5">
                 <span>⚡</span>
-                <span>SOVEREIGN INVARIANT SWEEP (95/5)</span>
+                <span>TREASURY VAULT SWEEP (95/5)</span>
               </span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                 ACTIVE
@@ -339,7 +339,7 @@ export default function UmayMasterTerminalPanel() {
                 className="w-full px-3 py-2 rounded-lg bg-black/60 border border-amber-500/40 text-amber-300 font-mono text-center font-black tracking-widest text-sm focus:outline-none focus:border-amber-300"
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
-                Sweeps 95% of total mined crypto ($148,250) directly to Vault #54751113. 5% remains in local ship reserve.
+                Sweeps 95% of total mined crypto ($148,250) directly to the Treasury Vault. 5% remains in local ship reserve.
               </span>
             </div>
 
@@ -348,7 +348,7 @@ export default function UmayMasterTerminalPanel() {
               disabled={isSweeping}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-mono text-xs font-black tracking-wider shadow-lg shadow-amber-500/20 transition-all disabled:opacity-50"
             >
-              {isSweeping ? "EXECUTING INVARIANT SWEEP..." : "EXECUTE 95% REVENUE SWEEP &rarr;"}
+              {isSweeping ? "EXECUTING TREASURY SWEEP..." : "EXECUTE 95% REVENUE SWEEP &rarr;"}
             </button>
           </div>
 

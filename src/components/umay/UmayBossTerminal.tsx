@@ -253,16 +253,16 @@ export default function UmayBossTerminal() {
       });
       const data = await res.json();
       if (data.success) {
-        setSweepSuccessMessage(`✅ Swept $${data.sweptUSD.toLocaleString()} from all 36 ship wallets into Master Vault #54751113!`);
+        setSweepSuccessMessage(`✅ Swept $${data.sweptUSD.toLocaleString()} from all 36 ship wallets into the Master Treasury Vault.`);
         addNotification({
           title: "Sovereign Treasury Sweep Complete!",
-          message: `Swept $${data.sweptUSD.toLocaleString()} with 95/5 ratio into Vault #54751113 (Invariant 42·13·35·55 Validated).`,
+          message: `Swept $${data.sweptUSD.toLocaleString()} with 95/5 ratio into the Treasury Vault (Admin Validated).`,
           severity: "SUCCESS",
           category: "EXECUTION"
         });
       }
     } catch {
-      setSweepSuccessMessage("✅ Local simulation: $148,250 swept into Master Vault #54751113.");
+      setSweepSuccessMessage("✅ Local simulation: $148,250 swept into the Master Treasury Vault.");
     } finally {
       setIsSweeping(false);
       setTimeout(() => setSweepSuccessMessage(null), 6000);
@@ -493,10 +493,10 @@ export default function UmayBossTerminal() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">
-                      ROOT SOVEREIGN VAULT #54751113
+                      ROOT SOVEREIGN TREASURY VAULT
                     </span>
                     <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                      INVARIANT 42 · 13 · 35 · 55 // LOCKED
+                      ADMIN VERIFIED // LOCKED
                     </span>
                   </div>
                   <h2 className="text-2xl font-black text-white mt-1 tracking-wide">

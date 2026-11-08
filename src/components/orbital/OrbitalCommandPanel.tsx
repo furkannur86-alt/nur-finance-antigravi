@@ -17,7 +17,7 @@ export default function OrbitalCommandPanel() {
           <span className="text-slate-500">|</span>
           <span className="text-slate-400">Kaptan Köşkü Giriş Portalı & 20 Mega-City Dreadnought</span>
           <span className="bg-amber-900/40 text-amber-200 border border-amber-500/40 px-1.5 py-0.5 rounded text-[10px]">
-            #54751113 QUANTUM VAULT
+            Treasury Vault
           </span>
         </div>
 

@@ -103,7 +103,7 @@ export type PanelView =
   | "holding-ecosystem"
   | "tatar-finans"
   | "nur-kids"
-  | "umay-boss"
+  | "master-admin"
   | "nur-education"
   | "compute-access"
   | "geophysics-resources"
