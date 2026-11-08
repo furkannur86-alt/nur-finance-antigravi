@@ -1,0 +1,64 @@
+{
+  "swarm": {
+    "name": "NUR Finance AI Swarm",
+    "version": "1.0.0",
+    "projectRoot": ".",
+    "roadmapFile": "ROADMAP.md",
+    "handoffFile": "AUTONOMOUS_CODER_HANDOFF.md"
+  },
+  "ollama": {
+    "baseUrl": "http://localhost:11434",
+    "models": {
+      "orchestrator": "hermes3:8b",
+      "coder": "qwen2.5-coder:7b",
+      "reviewer": "hermes3:8b"
+    },
+    "defaultTimeout": 120000
+  },
+  "agents": {
+    "aider": {
+      "type": "cli",
+      "command": "aider",
+      "args": ["--model", "ollama_chat/qwen2.5-coder:7b", "--no-auto-commits", "--yes"],
+      "maxConcurrent": 1
+    },
+    "opencode": {
+      "type": "cli",
+      "command": "opencode",
+      "env": { "OPENCODE_MODEL": "ollama/qwen2.5-coder:7b" },
+      "maxConcurrent": 1
+    },
+    "hermes": {
+      "type": "daemon",
+      "command": "hermes",
+      "args": ["--provider", "ollama", "--model", "hermes3:8b"],
+      "maxConcurrent": 1
+    },
+    "kilocode": {
+      "type": "vscode-extension",
+      "id": "kilocode.kilo-code",
+      "provider": "ollama",
+      "model": "qwen2.5-coder:7b",
+      "mode": "orchestrator"
+    },
+    "cline": {
+      "type": "vscode-extension",
+      "id": "saoudrizwan.claude-dev",
+      "provider": "ollama",
+      "model": "qwen2.5-coder:7b"
+    }
+  },
+  "taskQueue": {
+    "pendingDir": ".swarm/tasks/pending",
+    "activeDir": ".swarm/tasks/active",
+    "completedDir": ".swarm/tasks/completed",
+    "pollIntervalMs": 30000,
+    "maxRetries": 3
+  },
+  "rules": {
+    "neverModify": [".env", ".env.local", "contracts/NurCoin.sol"],
+    "alwaysRunAfterEdit": "npx tsc --noEmit",
+    "commitPrefix": "swarm:",
+    "branchPrefix": "swarm/"
+  }
+}
