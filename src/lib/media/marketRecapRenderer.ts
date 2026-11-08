@@ -56,6 +56,12 @@ export interface MarketRecapOptions {
   onProgress?: (p: { stage: MarketRecapStage; pct: number }) => void;
 }
 
+export interface WordBoundary {
+  offsetMs: number;
+  durationMs: number;
+  text: string;
+}
+
 export interface MarketRecapResult {
   outputPath: string;
   durationSec: number;
@@ -63,6 +69,8 @@ export interface MarketRecapResult {
   audioCodec: string; // "aac"
   bitrateKbps: number;
   renderedAt: string; // ISO timestamp
+  wordBoundaries: WordBoundary[];
+  wordBoundariesPath: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -145,7 +153,11 @@ export async function renderMarketRecapVideo(
   try {
     // ── Stage 1 — TTS ────────────────────────────────────────────────────
     emit("tts", 0);
-    const ttsPath = await synthesiseVoice(opts.summary, voice, workDir);
+    const { audioFilePath: ttsPath, wordBoundaries } = await synthesiseVoice(
+      opts.summary,
+      voice,
+      workDir,
+    );
     const ttsDurationSec = await probeDurationSec(ttsPath);
     emit("tts", 100);
 
@@ -185,6 +197,8 @@ export async function renderMarketRecapVideo(
     }
     const finalDuration = await probeDurationSec(opts.outputPath);
     const bitrateKbps = Math.round((outStat.size * 8) / Math.max(finalDuration, 0.1) / 1000);
+    const wordBoundariesPath = wordBoundariesSidecarPath(opts.outputPath);
+    await writeFile(wordBoundariesPath, JSON.stringify(wordBoundaries, null, 2), "utf8");
     emit("mux", 100);
 
     return {
@@ -194,6 +208,8 @@ export async function renderMarketRecapVideo(
       audioCodec: "aac",
       bitrateKbps,
       renderedAt: new Date().toISOString(),
+      wordBoundaries,
+      wordBoundariesPath,
     };
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
@@ -204,18 +220,38 @@ export async function renderMarketRecapVideo(
 // Stage 1 — TTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-async function synthesiseVoice(text: string, voice: string, workDir: string): Promise<string> {
+async function synthesiseVoice(
+  text: string,
+  voice: string,
+  workDir: string,
+): Promise<{ audioFilePath: string; wordBoundaries: WordBoundary[] }> {
   // msedge-tts ships with its own type declarations; dynamic import so that
   // the module loads lazily and any WS init failures surface at call time.
   const mod = await import("msedge-tts");
   const tts = new mod.MsEdgeTTS();
-  await tts.setMetadata(voice, mod.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-  const { audioFilePath } = await tts.toFile(workDir, text);
+  await tts.setMetadata(
+    voice,
+    mod.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3,
+    { wordBoundaryEnabled: true },
+  );
+  const { audioStream } = tts.toStream(text);
+  const chunks: Buffer[] = [];
+  const wordBoundaries: WordBoundary[] = [];
+  await new Promise<void>((resolve, reject) => {
+    audioStream.on("data", (chunk: Buffer) => chunks.push(chunk));
+    audioStream.on("WordBoundary", (e: { offset: number; duration: number; text: string }) => {
+      wordBoundaries.push({ offsetMs: e.offset, durationMs: e.duration, text: e.text });
+    });
+    audioStream.on("end", () => resolve());
+    audioStream.on("error", (err: Error) => reject(err));
+  });
   tts.close();
-  if (!existsSync(audioFilePath)) {
+  const audioFilePath = join(workDir, `voice-${Date.now()}.mp3`);
+  await writeFile(audioFilePath, Buffer.concat(chunks));
+  if (!existsSync(audioFilePath) || chunks.length === 0) {
     throw new Error(`tts: expected audio file not written at ${audioFilePath}`);
   }
-  return audioFilePath;
+  return { audioFilePath, wordBoundaries };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -367,6 +403,10 @@ function formatPrice(n: number): string {
 function formatPct(n: number): string {
   const sign = n >= 0 ? "+" : "";
   return `${sign}${n.toFixed(2)}%`;
+}
+
+function wordBoundariesSidecarPath(outputPath: string): string {
+  return outputPath.replace(/\.mp4$/i, ".word-boundaries.json");
 }
 
 function xmlEscape(s: string): string {

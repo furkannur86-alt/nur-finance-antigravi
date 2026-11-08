@@ -33,6 +33,28 @@ vi.mock("child_process", () => ({
 vi.mock("msedge-tts", () => ({
   MsEdgeTTS: class {
     async setMetadata(): Promise<void> {}
+    toStream(): {
+      audioStream: {
+        on: (event: string, cb: (...args: unknown[]) => void) => void;
+      };
+      metadataStream: null;
+    } {
+      const handlers: Record<string, Array<(...args: unknown[]) => void>> = {};
+      const on = (event: string, cb: (...args: unknown[]) => void) => {
+        (handlers[event] ??= []).push(cb);
+      };
+      queueMicrotask(() => {
+        (handlers["WordBoundary"] ?? []).forEach((cb) =>
+          cb({ offset: 0, duration: 5000000, text: "Markets" }),
+        );
+        (handlers["WordBoundary"] ?? []).forEach((cb) =>
+          cb({ offset: 5000000, duration: 4000000, text: "closed" }),
+        );
+        (handlers["data"] ?? []).forEach((cb) => cb(Buffer.alloc(1024, 0)));
+        (handlers["end"] ?? []).forEach((cb) => cb());
+      });
+      return { audioStream: { on }, metadataStream: null };
+    }
     async toFile(dir: string): Promise<{ audioFilePath: string; metadataFilePath: null }> {
       const { writeFile } = await import("fs/promises");
       const { join } = await import("path");
@@ -53,7 +75,7 @@ vi.mock("fs", async (orig) => {
   const actual: any = await (orig as () => Promise<unknown>)();
   return {
     ...actual,
-    existsSync: () => true,
+    existsSync: (target: string) => !String(target).includes("canvas"),
   };
 });
 
@@ -62,6 +84,7 @@ vi.mock("fs/promises", async (orig) => {
   return {
     ...actual,
     stat: async () => ({ size: 5 * 1024 * 1024 }),
+    writeFile: async () => {},
   };
 });
 
@@ -143,6 +166,13 @@ describe("videoRenderer / happy path (fully mocked)", () => {
     expect(result.bitrateKbps).toBeGreaterThan(0);
     expect(typeof result.renderedAt).toBe("string");
     expect(new Date(result.renderedAt).toString()).not.toBe("Invalid Date");
+
+    // Word boundaries captured and sidecar path derived from outputPath.
+    expect(result.wordBoundaries).toEqual([
+      { offsetMs: 0, durationMs: 5000000, text: "Markets" },
+      { offsetMs: 5000000, durationMs: 4000000, text: "closed" },
+    ]);
+    expect(result.wordBoundariesPath).toBe("C:/tmp/out.word-boundaries.json");
 
     // ffmpeg actually ran with the expected codec flags.
     expect(lastFfmpegArgs).not.toBeNull();

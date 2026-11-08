@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks */
+/* eslint-disable react-hooks/set-state-in-effect -- periodic fleet refresh sets loading state intentionally */
 /* eslint-disable react-hooks/refs */
 "use client";
 
@@ -87,18 +87,19 @@ export default function FleetMinerPanel() {
     return () => { if (tickRef.current) clearInterval(tickRef.current); };
   }, []);
 
-  useEffect(() => {
-    if (tick % 5 === 0) loadFleetStats();
-  }, [tick]);
 
-  const loadFleetStats = async () => {
+  const loadFleetStats = useCallback(async () => {
     setFleetLoading(true);
     try {
       const r = await fetch("/api/fleet/mining");
       const d = await r.json();
       if (d.ships) setFleetStats(d.ships);
     } finally { setFleetLoading(false); }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (tick % 5 === 0) void loadFleetStats();
+  }, [tick, loadFleetStats]);
 
   const startMiner = useCallback(() => {
     if (running || typeof window === "undefined") return;
