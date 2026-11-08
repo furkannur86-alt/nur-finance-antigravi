@@ -6,7 +6,7 @@
 ## Status
 
 - Date: 2026-11-08
-- Latest commit: `4c53b48` — feat: add .claude hooks + quant API routes + metrics
+- Latest commit: `4cf5fb8` — db: add RLS + Sentry + CI/CD + migrations
 - Branch: `claude/ide-project-completion-wlgbbk`
 - Version: v3.0.0
 
@@ -23,8 +23,8 @@ Legend: `[x]` = done (commit SHA attached), `[ ]` = pending.
 - [x] Supabase SSR + browser clients wired (`@supabase/ssr`, `@supabase/supabase-js`) (590c895)
 - [x] 33-panel dashboard shell (Portfolio, Charts, Screener, OMS/EMS, Broadcast, VIP, etc.) (590c895)
 - [x] `.env.example` with EODHD, FRED, Supabase, ACLED keys (590c895)
-- [ ] Production Supabase schema migrations committed under `supabase/migrations/`
-- [ ] Row-Level Security policies for user, portfolio, mining, wallet tables
+- [x] Production Supabase schema migrations committed under `supabase/migrations/` (f863567)
+- [x] Row-Level Security policies for user, portfolio, mining, wallet tables (4cf5fb8)
 - [ ] End-to-end smoke test on `/terminal/pro` across all 33 panels
 
 ## Phase 2 — Quant Engine
@@ -48,7 +48,7 @@ Legend: `[x]` = done (commit SHA attached), `[ ]` = pending.
 - [ ] Regional policy engine (Germany capped 14h off-peak, others aggressive)
 - [ ] Proof-of-Useful-Work worker verifying matrix iterations server-side
 - [ ] Heartbeat timeout eviction (30s) + rolling 24h GFLOPS leaderboard
-- [ ] Hardhat test suite `test/NurCoin.test.ts` covering genesis mint, batch rewards, fiat settlement burn
+- [x] Hardhat test suite `test/NurCoin.test.ts` covering genesis mint, batch rewards, fiat settlement burn (pre-existing)
 - [ ] `scripts/deploy-nur.ts` for Polygon Amoy testnet + local Hardhat
 - [ ] Staking, timelocked treasury vesting, zk-SNARK settlement verifier
 - [ ] Fiat settlement queue (`/api/wallet/fiat-settlement`) with SHA-256 IBAN hashing
@@ -94,7 +94,7 @@ Legend: `[x]` = done (commit SHA attached), `[ ]` = pending.
 ## Phase 7 — Observability
 
 - [x] `/api/system-health` and `/status` route present (590c895)
-- [ ] Sentry SDK (server + client) with release tagging per deploy
+- [x] Sentry SDK (server + client) with release tagging per deploy (this session)
 - [ ] Langfuse tracing on every LLM and agent call (`/api/ai/*`, broadcast scripts)
 - [ ] UptimeRobot external checks on `/`, `/terminal/pro`, `/api/system-health`
 - [ ] Health endpoints: `/api/health/db`, `/api/health/broker`, `/api/health/stream`

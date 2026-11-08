@@ -1,8 +1,8 @@
-// PostToolUse hook: runs tsc --noEmit after Write/Edit to .ts/.tsx files
+﻿// PostToolUse hook: runs tsc --noEmit after Write/Edit to .ts/.tsx files
 // Exits non-zero if type errors are found, signaling the AI to fix them
 
-const { execSync } = require("child_process");
-const fs = require("fs");
+import { execSync } from "child_process";
+import fs from "fs";
 
 const input = fs.readFileSync(0, "utf-8");
 let event;

@@ -1,7 +1,7 @@
-// PreToolUse hook: blocks Write/Edit to .env files
+﻿// PreToolUse hook: blocks Write/Edit to .env files
 // Prevents accidental secret exposure via AI edits
 
-const fs = require("fs");
+import fs from "fs";
 
 const input = fs.readFileSync(0, "utf-8");
 let event;
