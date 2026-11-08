@@ -47,6 +47,7 @@ export default function GlobalMarketsPanel() {
   const [activeTab, setActiveTab] = useState<TabId>("indices");
   const [region, setRegion] = useState("All");
   const [data, setData] = useState<MarketItem[]>([]);
+  const [dataSource, setDataSource] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
   // Stock explorer state
@@ -68,8 +69,10 @@ export default function GlobalMarketsPanel() {
       const res = await fetch(`/api/global-markets?${params}`);
       const json = await res.json();
       setData(json.data || []);
+      setDataSource(json.source || "");
     } catch {
       setData([]);
+      setDataSource("");
     }
     setLoading(false);
   }, [activeTab, region]);
@@ -149,13 +152,26 @@ export default function GlobalMarketsPanel() {
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold" style={{ color: "var(--ag-text)" }}>Global Markets</h2>
         {activeTab !== "stocks" && (
-          <button
-            onClick={fetchData}
-            className="text-[10px] px-2 py-0.5 rounded border"
-            style={{ borderColor: "var(--ag-border)", color: "var(--ag-muted)" }}
-          >
-            Refresh
-          </button>
+          <div className="flex items-center gap-2">
+            {dataSource && dataSource !== "eodhd" && (
+              <span
+                className="text-[9px] px-1.5 py-0.5 rounded font-mono"
+                style={{
+                  background: dataSource === "mock" ? "rgba(245,158,11,0.15)" : "rgba(99,102,241,0.15)",
+                  color: dataSource === "mock" ? "var(--ag-warning, #f59e0b)" : "var(--ag-accent2, #6366f1)",
+                }}
+              >
+                {dataSource.toUpperCase()}
+              </span>
+            )}
+            <button
+              onClick={fetchData}
+              className="text-[10px] px-2 py-0.5 rounded border"
+              style={{ borderColor: "var(--ag-border)", color: "var(--ag-muted)" }}
+            >
+              Refresh
+            </button>
+          </div>
         )}
       </div>
 
