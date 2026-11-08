@@ -50,3 +50,4 @@ scratch/
 .stream-tmp/
 lintout.txt
 .aider*
+*.db
