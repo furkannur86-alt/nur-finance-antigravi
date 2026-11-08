@@ -13,7 +13,7 @@ shortcut.Save()
 `;
   const scriptPath = path.join(process.env.TEMP || "C:\\Temp", "make_shortcut.vbs");
   fs.writeFileSync(scriptPath, vbsScript, "utf8");
-  require("child_process").execSync(`cscript //Nologo "${scriptPath}"`);
+  execSync(`cscript //Nologo "${scriptPath}"`);
   try { fs.unlinkSync(scriptPath); } catch (e) {}
 }
 

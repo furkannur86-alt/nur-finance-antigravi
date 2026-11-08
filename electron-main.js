@@ -1,4 +1,6 @@
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { app, BrowserWindow, Menu, globalShortcut } = require("electron");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const path = require("path");
 
 let mainWindow;
@@ -21,6 +23,7 @@ function createWindow() {
     frame: true,
   });
 
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { spawn } = require("child_process");
 
   // Ensure Next.js dev server is spawned if not running

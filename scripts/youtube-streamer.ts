@@ -357,7 +357,7 @@ async function main() {
   let segIdx = 0;
   let consecutiveErrors = 0;
 
-  // eslint-disable-next-line no-constant-condition
+   
   while (true) {
     const seg = SEGMENTS[segIdx % SEGMENTS.length];
 

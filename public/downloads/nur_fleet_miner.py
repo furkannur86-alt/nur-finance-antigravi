@@ -74,7 +74,7 @@ MODES = {
     "overclock": {"difficulty": 2, "batch": 8000, "sleep": 0.001,"intensity": 4.0},
 }
 
-SOVEREIGN_VAULT = "#54751113"
+SOVEREIGN_VAULT = "NUR-NODE"
 REPORT_INTERVAL = 10  # seconds between API reports
 
 # ─── State ──────────────────────────────────────────────────────────────────
