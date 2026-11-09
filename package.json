@@ -13,6 +13,22 @@
     "desktop": "concurrently \"next dev\" \"wait-on http://localhost:3000 && electron .\"",
     "desktop:build": "next build && electron-builder"
   },
+  "build": {
+    "appId": "com.nurfinance.terminal",
+    "productName": "NUR Finance Sovereign Terminal",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "mac": {
+      "target": ["dmg", "zip"]
+    },
+    "linux": {
+      "target": ["AppImage", "deb"]
+    }
+  },
   "dependencies": {
     "@sentry/nextjs": "^11.11.0",
     "@supabase/ssr": "^0.12.7",
