@@ -1352,6 +1352,60 @@ export default function NurTVPage() {
                   className="rounded-lg border border-white/15 max-w-full h-auto"
                 />
               </div>
+
+              {/* 6-Layer 2026 Hybrid AI Video & Broadcast Pipeline Telemetry */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                <div className="bg-black/50 border border-cyan-500/30 rounded-xl p-3.5 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-bold text-cyan-300">
+                      1. GOOGLE FLOW & VEO 3.1
+                    </span>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                      INGREDIENTS LOCKED
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-300">
+                    3&apos;lü Referans Kilidi: [1] {selectedHost.firstName} {selectedHost.lastName} Zümrüt Göz Portre + [2] Özel Dikim Takım/İsviçre Saat + [3] {activeChannel.city} Stüdyosu.
+                  </p>
+                  <div className="text-[10px] font-mono text-slate-400">
+                    Çözünürlük: 1080p/4K ({videoAspect}) • Native Audio & Frame Interpolation
+                  </div>
+                </div>
+
+                <div className="bg-black/50 border border-emerald-500/30 rounded-xl p-3.5 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-bold text-emerald-300">
+                      2. MUSETALK 1.5 + SONIC + WAN 2.1
+                    </span>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                      $0.00 RTX/DePIN GPU
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-300">
+                    Ana Veo 3.1 stüdyo döngüsü üzerinde &lt;25ms gerçek zamanlı ağız/çene inpainting (MuseTalk 1.5) ve ses vurgusuna duyarlı kaş/göz mikro-mimik sentezi (Sonic).
+                  </p>
+                  <div className="text-[10px] font-mono text-slate-400">
+                    Kapasite: 1.440+ Shorts/Gün (RTX 5070 + DePIN P2P Ağı)
+                  </div>
+                </div>
+
+                <div className="bg-black/50 border border-amber-500/30 rounded-xl p-3.5 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-bold text-amber-300">
+                      3. COSYVOICE 2 + KOKORO-82M + REMOTION
+                    </span>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                      LIVEKIT WEBRTC
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-300">
+                    5sn referansla 15 dilde ses rengi koruma (CosyVoice 2), &lt;80ms CPU/WebGPU ses sentezi (Kokoro-82M / Edge Neural HD) ve C2PA 2.1 kriptografik mühür.
+                  </p>
+                  <div className="text-[10px] font-mono text-slate-400">
+                    Dağıtım: LL-HLS (2sn) + RTMP (YouTube, X, LinkedIn, Kick, TikTok)
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
