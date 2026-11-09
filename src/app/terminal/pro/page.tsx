@@ -82,6 +82,7 @@ export default function Home() {
       const urlParams = new URLSearchParams(window.location.search);
       const popout = urlParams.get("popout");
       const viewParam = urlParams.get("view");
+      const splitParam = urlParams.get("split");
       const symParam = urlParams.get("symbol");
       if (symParam) {
         setActiveSymbol(symParam);
@@ -91,6 +92,9 @@ export default function Home() {
         setIsPopoutMode(true);
       } else if (viewParam) {
         setActiveView(viewParam as PanelView);
+      }
+      if (splitParam) {
+        setSecondarySplitView(splitParam as PanelView);
       }
 
       if ("BroadcastChannel" in window) {
