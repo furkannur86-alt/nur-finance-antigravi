@@ -9,6 +9,7 @@ import GlobalMarketsPanel from "@/components/markets/GlobalMarketsPanel";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
 import ComputeAndWalletDock from "@/components/compute/ComputeAndWalletDock";
 import ComplianceBanner from "@/components/compliance/ComplianceBanner";
+import VoiceQuantConcierge from "@/components/ai/VoiceQuantConcierge";
 
 type ActiveTab = "charts" | "markets" | "news" | "copilot";
 
@@ -164,6 +165,9 @@ export default function FreeWebTerminal() {
           </Link>
         </div>
       </footer>
+
+      {/* Floating AI Quant Voice Concierge */}
+      <VoiceQuantConcierge />
     </div>
   );
 }
