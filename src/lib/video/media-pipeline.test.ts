@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { generateThumbnailSvg } from "../src/lib/video/thumbnailGenerator";
-import { buildC2PAManifest, serializeC2PAManifest } from "../src/lib/video/c2pa-injector";
-import { YouTubeUploader } from "../src/lib/broadcast/youtubeUploader";
+import { generateThumbnailSvg } from "./thumbnailGenerator";
+import { buildC2PAManifest, serializeC2PAManifest } from "./c2pa-injector";
+import { YouTubeUploader } from "../broadcast/youtubeUploader";
 
 describe("Phase 5: Media & Video Pipeline", () => {
   it("generates 1280x720 SVG thumbnail with badges and eagle crest watermark", () => {
