@@ -455,3 +455,4 @@ export default function VoiceQuantConcierge({ defaultOpen = false }: VoiceQuantC
     </div>
   );
 }
+

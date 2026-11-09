@@ -300,3 +300,4 @@ export function simulateMonteCarlo(config: MonteCarloConfig): MonteCarloResult {
     timeSteps: totalSteps,
   };
 }
+

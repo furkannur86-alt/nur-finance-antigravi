@@ -63,3 +63,4 @@ describe("Monte Carlo Stochastic Simulation Engine", () => {
     expect(res.ruinProbability).toBeLessThanOrEqual(1.0);
   });
 });
+

@@ -465,3 +465,4 @@ export function computeBlackLittermanReturns(
   const combinedVector = term1.map((v, i) => v + term2[i]);
   return matMulVec(posteriorCov, combinedVector);
 }
+

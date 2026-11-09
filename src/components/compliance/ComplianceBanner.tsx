@@ -144,3 +144,4 @@ export default function ComplianceBanner({ compact = false, className = "" }: Co
     </aside>
   );
 }
+
