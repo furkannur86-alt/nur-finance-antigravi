@@ -2,14 +2,32 @@
 const { app, BrowserWindow, Menu, globalShortcut } = require("electron");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const path = require("path");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const fs = require("fs");
+
+const logFile = path.join(__dirname, "electron-debug.log");
+function log(...args) {
+  const line = `[${new Date().toISOString()}] ${args.join(" ")}\n`;
+  try {
+    fs.appendFileSync(logFile, line);
+  } catch {}
+  console.log(...args);
+}
+
+process.on("uncaughtException", (err) => {
+  log("[CRASH] uncaughtException:", err.stack || err);
+});
+process.on("unhandledRejection", (reason) => {
+  log("[CRASH] unhandledRejection:", reason);
+});
 
 let mainWindow = null;
 
-console.log("[Electron] Starting main process...");
+log("[Electron] Starting main process...");
 
 function createWindow() {
   try {
-    console.log("[Electron] Initializing BrowserWindow...");
+    log("[Electron] Initializing BrowserWindow...");
     mainWindow = new BrowserWindow({
       width: 1600,
       height: 950,
@@ -29,10 +47,20 @@ function createWindow() {
     });
 
     const startUrl = process.env.ELECTRON_START_URL || "http://localhost:3000/terminal/pro";
-    console.log("[Electron] Loading URL:", startUrl);
+    log("[Electron] Loading URL:", startUrl);
+
+    mainWindow.webContents.on("did-finish-load", () => {
+      log("[Electron] did-finish-load successfully");
+    });
+    mainWindow.webContents.on("did-fail-load", (event, errorCode, errorDescription) => {
+      log("[Electron] did-fail-load:", errorCode, errorDescription);
+    });
+    mainWindow.webContents.on("render-process-gone", (event, details) => {
+      log("[Electron] render-process-gone:", JSON.stringify(details));
+    });
 
     mainWindow.loadURL(startUrl).catch((err) => {
-      console.warn("[Electron] Initial load failed, retrying in 2s:", err.message);
+      log("[Electron] Initial load failed, retrying in 2s:", err.message);
       setTimeout(() => {
         mainWindow && mainWindow.loadURL(startUrl);
       }, 2000);
@@ -41,18 +69,18 @@ function createWindow() {
     mainWindow.maximize();
 
     mainWindow.on("closed", () => {
-      console.log("[Electron] MainWindow closed.");
+      log("[Electron] MainWindow closed.");
       mainWindow = null;
     });
 
-    console.log("[Electron] BrowserWindow initialized successfully.");
+    log("[Electron] BrowserWindow initialized successfully.");
   } catch (err) {
-    console.error("[Electron] Fatal error in createWindow:", err);
+    log("[Electron] Fatal error in createWindow:", err.stack || err);
   }
 }
 
 app.whenReady().then(() => {
-  console.log("[Electron] app.whenReady resolved.");
+  log("[Electron] app.whenReady resolved.");
   createWindow();
 
   try {
@@ -62,23 +90,21 @@ app.whenReady().then(() => {
       }
     });
   } catch (err) {
-    console.warn("[Electron] Global shortcut registration failed:", err);
+    log("[Electron] Global shortcut registration failed:", err);
   }
 
   Menu.setApplicationMenu(null);
 }).catch((err) => {
-  console.error("[Electron] app.whenReady rejected:", err);
+  log("[Electron] app.whenReady rejected:", err.stack || err);
 });
 
 app.on("window-all-closed", () => {
-  console.log("[Electron] All windows closed.");
+  log("[Electron] All windows closed event triggered. platform:", process.platform);
   if (process.platform !== "darwin") {
     app.quit();
   }
 });
 
-app.on("activate", () => {
-  if (mainWindow === null) {
-    createWindow();
-  }
+app.on("quit", (event, exitCode) => {
+  log("[Electron] app quit event triggered with code:", exitCode);
 });
