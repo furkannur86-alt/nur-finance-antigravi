@@ -219,7 +219,7 @@ export function generateInstantFilingUnboxingShow(symbol: string): InstantFiling
   }) bundan tam 12 saniye önce yayınlandı. NUR-DeepReason adli muhasebe motorumuz tüm dipnotları taradı: ${cleanSym} için Beneish M-Skoru ${
     forensic.beneishMScore
   } (${
-    forensic.beneishVerdict === "CLEAN" ? "Bilanço Makyajı Yok / Temiz" : "Dikkat: Tahakkuk Anomalisi"
+    forensic.beneishStatus === "CLEAN" ? "Bilanço Makyajı Yok / Temiz" : "Dikkat: Tahakkuk Anomalisi"
   }), Altman Z-Skoru ${forensic.altmanZScore} ve Piotroski F-Skoru 9 üzerinden ${
     forensic.piotroskiFScore
   }. Konuğumuz ${guest.displayName} ile birlikte kurumsal emir tahtasını açıyoruz.`;
@@ -228,7 +228,7 @@ export function generateInstantFilingUnboxingShow(symbol: string): InstantFiling
     isBist ? "KAP Official Filing" : "SEC EDGAR 10-K XBRL Filing"
   }) dropped 12 seconds ago. Our NUR-DeepReason forensic engine parsed all footnotes: Beneish M-Score is ${
     forensic.beneishMScore
-  } (${forensic.beneishVerdict}), Altman Z-Score is ${
+  } (${forensic.beneishStatus}), Altman Z-Score is ${
     forensic.altmanZScore
   }, and Piotroski F-Score is ${forensic.piotroskiFScore}/9.`;
 
@@ -243,7 +243,7 @@ export function generateInstantFilingUnboxingShow(symbol: string): InstantFiling
     academicCommentator: guest.displayName,
     forensicVerdict: {
       beneishMScore: forensic.beneishMScore,
-      manipulationRisk: forensic.beneishVerdict,
+      manipulationRisk: forensic.beneishStatus,
       altmanZScore: forensic.altmanZScore,
       piotroskiFScore: forensic.piotroskiFScore,
     },
