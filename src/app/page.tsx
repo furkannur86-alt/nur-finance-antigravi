@@ -648,9 +648,9 @@ export default function LandingPage() {
                     </svg>
 
                     <div className="flex items-center justify-between text-[10px] text-[#7a8090] border-t border-[#181d2a] pt-1.5">
-                      <span className="text-[#ff4d6a]">P5 (Stress): ${mcResult.percentile5.toFixed(2)}</span>
+                      <span className="text-[#ff4d6a]">P5 (Stress): ${mcResult.percentiles[5]?.toFixed(2) ?? "N/A"}</span>
                       <span className="text-[#00d4ff]">Median: ${mcResult.medianTerminalPrice.toFixed(2)}</span>
-                      <span className="text-[#00c896]">P95 (Upside): ${mcResult.percentile95.toFixed(2)}</span>
+                      <span className="text-[#00c896]">P95 (Upside): ${mcResult.percentiles[95]?.toFixed(2) ?? "N/A"}</span>
                     </div>
                   </div>
 
@@ -1254,7 +1254,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <EagleCrest width={24} height={24} />
+                <EagleCrest size={24} />
                 <span className="font-extrabold text-white text-sm">NUR FINANCE</span>
               </div>
               <p className="text-[11px] text-[#7a8090] leading-relaxed">
