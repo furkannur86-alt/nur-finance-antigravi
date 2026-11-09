@@ -713,7 +713,7 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 - [x] DePIN PoC Miner & Web3 Zero-Knowledge Vault Dock (`ComputeAndWalletDock.tsx`) mounted in `/terminal/free` and `/terminal/pro` (c5c07a0e)
 - [x] Elimination of all legacy sci-fi/civilization fantasy files across codebase and Desktop (Waves 1–5 complete) (84009684)
 - [x] Supabase SSR + browser clients and RLS migrations under `supabase/migrations/` (4cf5fb8)
-- [ ] Replace remaining demo/autofill invitation placeholders in `VerificationPanel.tsx` and `/api/verify-invitation/route.ts` with strict environment/HMAC cryptographic verification
+- [x] Replace remaining demo/autofill invitation placeholders in `VerificationPanel.tsx` and `/api/verify-invitation/route.ts` with strict environment/HMAC cryptographic verification (3f26707b)
 - [ ] End-to-end smoke test and responsive polish across all 33 panels in `/terminal/pro` and pop-out multi-monitor windows
 - [ ] Interactive product tour & keyboard shortcut overlay (`Ctrl+K` / Bloomberg function codes `QUOTE`, `GP`, `FA`, `OVME`, `PORT`) on `/` and `/terminal/free`
 
@@ -723,10 +723,10 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 - [x] SEC EDGAR direct XBRL facts API (`/api/quant/sec-facts`) with ticker cache and rate limiter (2f6706c)
 - [x] IASAM macro regime classifier (`/api/quant/iasam-signals`) — `RISK_ON` / `RISK_OFF` / `NEUTRAL` (372552c)
 - [x] Strategy backtester API (`/api/quant/backtest`) — Sharpe, Sortino, MaxDD, Alpha, Beta (372552c)
-- [ ] Monte Carlo 10,000-path GBM + Merton Jump-Diffusion + GARCH(1,1) simulator in `src/lib/quant/monte-carlo.ts`
-- [ ] Hierarchical Risk Parity (HRP), Black-Litterman Bayesian views, and Fractional Continuous Kelly optimizer in `src/lib/quant/portfolio-optimizer.ts`
-- [ ] Options Implied Volatility Surface (SVI parametrization) & Dealer Gamma Exposure ($GEX$, Vanna, Charm) calculator in `src/lib/quant/options-surface.ts`
-- [ ] 1990–2026 multi-asset historical regime stress-testing datasets wired to `BacktestPanel.tsx`
+- [x] Monte Carlo 10,000-path GBM + Merton Jump-Diffusion + GARCH(1,1) simulator in `src/lib/quant/monte-carlo.ts` (6932f2ac)
+- [x] Hierarchical Risk Parity (HRP), Black-Litterman Bayesian views, and Fractional Continuous Kelly optimizer in `src/lib/quant/portfolio-optimizer.ts` (1437ad90)
+- [x] Options Implied Volatility Surface (SVI parametrization) & Dealer Gamma Exposure ($GEX$, Vanna, Charm) calculator in `src/lib/quant/options-surface.ts` (1437ad90)
+- [x] 1990–2026 multi-asset historical regime stress-testing datasets wired to `BacktestPanel.tsx` (511415d7)
 
 ## Phase 3 — DePIN Compute-For-Access & `$NUR` Blockchain (`NurCoin.sol`)
 
@@ -780,7 +780,7 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 
 - [x] Local 24/7 AI Swarm orchestrator (`.swarm/orchestrator.mjs`), HTTP bridge (`.swarm/bridge.mjs` on `:7777`), and launcher scripts (4cf5fb8)
 - [x] 4 Antigravity subagents defined (`orchestrator-agent`, `debug-sentinel`, `quant-code-agent`, `depin-crypto-agent`) and verified
-- [ ] Real-time Voice Quant Concierge component (`src/components/ai/VoiceQuantConcierge.tsx`) integrating Web Speech / Deepgram STT + `/api/ai/tts` + live avatar lip-sync
+- [x] Real-time Voice Quant Concierge component (`src/components/ai/VoiceQuantConcierge.tsx`) integrating Web Speech / mic STT + `/api/ai/tts` + live avatar lip-sync viseme animation (a26eea0b)
 - [ ] Persistent user investment memory (`src/lib/ai/user-memory.ts`) backed by Supabase `pgvector` for personalized portfolio recall
 - [ ] Swarm status & live task queue telemetry panel inside `/terminal/pro`
 
