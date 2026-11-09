@@ -128,3 +128,4 @@ export function verifyChainIntegrity(chain: AuditLogEntry[] = memoryAuditChain):
 export function getAuditChain(): AuditLogEntry[] {
   return [...memoryAuditChain];
 }
+

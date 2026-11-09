@@ -115,3 +115,4 @@ export class OpenBBMcpBridge {
 }
 
 export const openBBMcpBridge = new OpenBBMcpBridge();
+

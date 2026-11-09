@@ -39,3 +39,4 @@ describe("Phase 6: Compliance Audit Logger & WORM Hash Chaining", () => {
     expect(originalHash).not.toBe(tamperedHash);
   });
 });
+

@@ -84,3 +84,4 @@ export async function fetchTEFASFunds(fundType?: string): Promise<TEFASFundInfo[
 
   return TEFAS_BENCHMARK_FUNDS;
 }
+

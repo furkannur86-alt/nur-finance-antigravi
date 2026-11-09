@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     NUR Finance Sovereign Encrypted Backup Script (Restic over Tailscale Mesh)
 .DESCRIPTION
@@ -58,3 +58,4 @@ if (Get-Command restic -ErrorAction SilentlyContinue) {
 }
 
 Write-Host "🚀 Sovereign Backup Completed Successfully!" -ForegroundColor Cyan
+

@@ -99,3 +99,4 @@ export async function fetchKAPDisclosures(companyCode?: string): Promise<KAPDisc
 
   return KAP_MOCK_DISCLOSURES;
 }
+

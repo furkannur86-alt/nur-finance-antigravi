@@ -110,3 +110,4 @@ export const STRATEGIC_CHOKEPOINTS: MaritimeChokepoint[] = [
 export async function fetchChokepointTelemetry(): Promise<MaritimeChokepoint[]> {
   return STRATEGIC_CHOKEPOINTS;
 }
+

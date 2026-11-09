@@ -140,3 +140,4 @@ export function buildC2PAManifest(
 export function serializeC2PAManifest(manifest: C2PAManifestRecord): string {
   return JSON.stringify(manifest, null, 2);
 }
+

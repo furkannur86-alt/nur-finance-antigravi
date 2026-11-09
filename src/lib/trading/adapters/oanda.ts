@@ -146,3 +146,4 @@ export class OANDAAdapter {
 }
 
 export const oandaAdapter = new OANDAAdapter();
+

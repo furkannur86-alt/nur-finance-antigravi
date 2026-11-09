@@ -56,3 +56,4 @@ export async function recallUserContextForCopilot(
   const mem = await getUserInvestmentMemory(userId);
   return `[USER PORTFOLIO CONTEXT: Risk=${mem.riskTolerance}, MaxDD=${mem.maxAcceptableDrawdownPct}%, Favored=[${mem.favoredAssetClasses.join(", ")}], ActiveWatchlist=[${mem.watchlistTickers.join(", ")}]]`;
 }
+

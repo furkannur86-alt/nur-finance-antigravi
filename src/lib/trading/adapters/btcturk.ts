@@ -85,3 +85,4 @@ export class BtcTurkAdapter {
 }
 
 export const btcTurkAdapter = new BtcTurkAdapter();
+

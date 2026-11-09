@@ -101,3 +101,4 @@ export function getTelemetrySummary() {
     recentSpans: traceLog.slice(-20),
   };
 }
+
