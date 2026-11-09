@@ -13,6 +13,13 @@ import {
   FloatingWindowConfig,
 } from "@/types";
 import { sampleFiles } from "@/lib/sample-files";
+import {
+  NurAiBrainId,
+  WorkspaceChoreographyPlan,
+  GenerativeWidgetDSL,
+  parseAndChoreograph,
+  synthesizeGenerativeWidget,
+} from "@/lib/terminal/omni-engine";
 
 
 const INITIAL_ORDERS: SimulatedOrder[] = [
@@ -161,7 +168,21 @@ interface IDEState {
   focusedCoordinates: [number, number] | null;
   expandedPanel: string | null;
 
+  // Doctoral v5.0 Omni-Command & Multi-Brain State
+  activeSymbol: string;
+  selectedBrain: NurAiBrainId;
+  secondarySplitView: PanelView | null;
+  forensicSubTab: string;
+  lastChoreographyPlan: WorkspaceChoreographyPlan | null;
+  savedCustomWidgets: GenerativeWidgetDSL[];
+
   // Actions
+  setActiveSymbol: (symbol: string) => void;
+  setSelectedBrain: (brain: NurAiBrainId) => void;
+  setSecondarySplitView: (view: PanelView | null) => void;
+  setForensicSubTab: (tab: string) => void;
+  executeOmniCommand: (rawInput: string) => WorkspaceChoreographyPlan;
+  saveCustomWidget: (widget: GenerativeWidgetDSL) => void;
   setExpandedPanel: (panel: string | null) => void;
   setFocusedCoordinates: (coords: [number, number] | null) => void;
   openFile: (node: FileNode) => void;
