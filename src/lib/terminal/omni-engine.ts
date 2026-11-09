@@ -834,7 +834,7 @@ export function parseAndChoreograph(
       secondarySplitView: matchedCommand.secondaryView || null,
       subTabHint: matchedCommand.subTabHint,
       summaryResponse: `[${matchedCommand.classicOrigin} Kodu: ${matchedCommand.code}] → ${detectedSymbol} için "${matchedCommand.title}" ekranı açıldı. ${matchedCommand.description}`,
-      taughtShortcutCode: `${detectedSymbol} ${matchedCommand.code}`,
+      taughtShortcutCode: matchedCommand.requiresSymbol ? `${detectedSymbol} ${matchedCommand.code}` : matchedCommand.code,
       proactiveSuggestions: buildProactiveSuggestions(detectedSymbol, matchedCommand.targetView),
     };
   }
