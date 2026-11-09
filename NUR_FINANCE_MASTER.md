@@ -500,6 +500,23 @@ Piyasa durumu her gün 4 ortogonal boyut üzerinden değerlendirilerek $S_{\text
 
 ---
 
+### 4.5. Hawkes Öz-Uyarımlı Emir Akışı Mikroyapısı, Almgren-Chriss Kapalı Form İcra & TMS 29 Enflasyon Muhasebesi Alfa Motoru (`src/lib/quant/hawkes-almgren-tms29.ts`)
+
+1. **Hawkes Öz-Uyarımlı Süreç (Self-Exciting Hawkes Order Flow & Flash-Crash Toxicity):**
+   Yüksek frekanslı piyasa emir gelişlerinin birbirini tetikleme yoğunluğu $\lambda(t)$ ve dallanma oranı (branching ratio $n = \alpha / \beta$):
+   $$\lambda(t) = \mu + \sum_{t_i < t} \alpha\,e^{-\beta(t - t_i)}, \quad n = \frac{\alpha}{\beta}$$
+   - $n < 0.50$: Normal likidite rejimi.
+   - $0.50 \le n < 0.85$: Kurumsal algoritma kümelenmesi (Iceberg/Sweep tespiti).
+   - $n \ge 0.85$: Kritik endojen geri besleme (**Flash-Crash / Toxic Flow Uyarısı** $\rightarrow$ Piyasa emirleri durdurulur, pasif limit emir moduna geçilir).
+2. **Almgren-Chriss Optimal Emir Parçalama Kapalı Form Trajektorisi:**
+   $X_0$ büyüklüğündeki kurumsal pozisyonun $[0, T]$ aralığında $N$ dilimde, riskten kaçınma katsayısı $\lambda$, volatilite $\sigma$ ve geçici piyasa etkisi $\eta$ altında kalan envanter yolu:
+   $$x_j = \frac{\sinh\!\left(\kappa(T - t_j)\right)}{\sinh(\kappa T)}\,X_0, \quad \kappa = \sqrt{\frac{\lambda \sigma^2}{\eta}}$$
+3. **TMS 29 (IAS 29) Borsa İstanbul Enflasyon Muhasebesi Düzeltmeli Gerçek Nakit Alfa Modeli:**
+   Yüksek enflasyon dönemlerinde BIST şirketlerinin bilançolarındaki parasal net pozisyon kazanç/kayıplarını ($\text{MON\_NET}$) ayrıştırarak sahte muhasebe kârlarını filtreler ve **Reel Nakit F/K** ile **Enflasyondan Arındırılmış ROIC** üretir:
+   $$\text{Adj. Cash Earnings} = \text{Net Profit}_{\text{TMS29}} - \text{Monetary Net Gain} + \text{Real Operating Cash Flow Adjustment}$$
+
+---
+
 <a id="bölüm-5"></a>
 ## 🏦 BÖLÜM 5 — DÜNYA BROKERLERİ BAĞLANTI AĞI (NON-CUSTODIAL §32 KWG DMA GATEWAY)
 
