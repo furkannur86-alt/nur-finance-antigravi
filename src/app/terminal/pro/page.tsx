@@ -122,6 +122,8 @@ export default function Home() {
         return <OMSEMSPanel />;
       case "quant-copilot":
         return <AIQuantCopilot />;
+      case "swarm":
+        return <SwarmTelemetryPanel />;
       case "global-markets":
         return <GlobalMarketsPanel />;
       case "economic-data":
