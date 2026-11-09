@@ -66,6 +66,7 @@ export default function Home() {
     setActiveView,
     secondarySplitView,
     setSecondarySplitView,
+    activeSymbol,
     setActiveSymbol,
     sidebarOpen,
     addConsoleMessage,
@@ -75,6 +76,7 @@ export default function Home() {
   const [consoleHeight, setConsoleHeight] = useState(DEFAULT_CONSOLE_HEIGHT);
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
   const [isPopoutMode, setIsPopoutMode] = useState(false);
+  const [showSov6Strip, setShowSov6Strip] = useState(false);
   const dragging = useRef(false);
   const startY = useRef(0);
   const startHeight = useRef(0);
