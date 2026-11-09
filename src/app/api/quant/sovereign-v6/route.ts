@@ -1,66 +1,84 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  computeHawkesIntensity,
+  computeHawkesOrderFlowToxicity,
   computeAlmgrenChrissTrajectory,
-  computeTms29AdjustedMetrics,
+  computeTms29InflationAdjustedValuation,
 } from "@/lib/quant/hawkes-almgren-tms29";
 import {
-  verifyDeterministicPoUW,
-  evaluateHardwareSafetyEnvelope,
+  computeDeterministicPoUWHash,
+  verifyNodePoUWSubmission,
+  evaluateThermalAndBatterySafety,
   calculateEpochNurReward,
 } from "@/lib/depin/pouw-verifier";
-import { runSovereignRegulatoryAudit } from "@/lib/compliance/regulatory-audit-sentinel";
+import {
+  runAutonomousRegulatoryAudit,
+  CANONICAL_MAX_SUPPLY_NUR,
+} from "@/lib/compliance/regulatory-audit-sentinel";
 import { generateInstantFilingUnboxingShow } from "@/lib/media/google-flow-veo-pipeline";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const symbol = (searchParams.get("symbol") || "THYAO").toUpperCase();
 
-  const hawkes = computeHawkesIntensity(0.45, 0.9, 1.4, [0.08, 0.22, 0.41, 0.75, 1.15]);
-  const almgrenChriss = computeAlmgrenChrissTrajectory(120000, 8, 1e-6, 0.022, 2.5e-6, 1.5e-5);
-  const tms29 = computeTms29AdjustedMetrics(symbol, 48.5, 42.92, 0.34, 1.65);
-
-  const pouwVerification = verifyDeterministicPoUW({
-    jobId: `job-${symbol}-v6`,
-    workerNodeId: "node-tr-ist-rtx4090-01",
-    modelId: "Qwen2.5-7B-Instruct-Q4_K_M",
-    promptSeedHash: "seed-sovereign-2026-v6",
-    layerIndices: [8, 16, 24],
-    claimedChecksum: "",
-    reportedTokens: 1024,
-    latencyMs: 610,
+  const nowMs = Date.now();
+  const hawkes = computeHawkesOrderFlowToxicity({
+    eventTimestampsMs: [nowMs - 4200, nowMs - 2800, nowMs - 1400, nowMs - 600],
+    nowMs,
+    mu: 0.9,
+    alpha: 0.42,
+    beta: 1.1,
   });
 
-  // Self-verify deterministic checksum for live telemetry preview
-  const verifiedPoUW = verifyDeterministicPoUW({
-    jobId: `job-${symbol}-v6`,
-    workerNodeId: "node-tr-ist-rtx4090-01",
-    modelId: "Qwen2.5-7B-Instruct-Q4_K_M",
-    promptSeedHash: "seed-sovereign-2026-v6",
-    layerIndices: [8, 16, 24],
-    claimedChecksum: pouwVerification.expectedChecksum,
-    reportedTokens: 1024,
-    latencyMs: 610,
+  const almgrenChriss = computeAlmgrenChrissTrajectory({
+    totalShares: 120_000,
+    horizonSteps: 8,
+    riskAversionLambda: 1e-6,
+    volatilitySigma: 0.022,
+    tempImpactEta: 2.5e-6,
+    permImpactGamma: 1.5e-5,
   });
 
-  const hardwareSafety = evaluateHardwareSafetyEnvelope({
-    gpuTempC: 61,
-    batteryPercent: 94,
-    isOnBattery: false,
-    userIdleSeconds: 180,
-    vramAvailableGb: 16,
+  const tms29 = computeTms29InflationAdjustedValuation({
+    symbol,
+    marketCapTryM: 430_000,
+    reportedNetProfitTryM: 112_000,
+    monetaryNetPositionGainTryM: 14_500,
   });
 
-  const epochReward = calculateEpochNurReward(850000, 12500000, 50000, 0.996, true);
+  const basePoUWPayload = {
+    taskId: `task-llm-70b-${symbol}`,
+    nodeAddress: "0x71C9482910482910482910482910482910482910",
+    taskType: "NUR_AI_LLM_INFERENCE" as const,
+    gflopsContributed: 840,
+    layerActivationVector: [0.1245, -0.8421, 1.4022, 0.0319],
+    outputDigest: `sha256:out-${symbol}`,
+  };
+  const proofHash = computeDeterministicPoUWHash(basePoUWPayload);
+  const verifiedPoUW = verifyNodePoUWSubmission({
+    ...basePoUWPayload,
+    submittedProofHash: proofHash,
+  });
+
+  const hardwareSafety = evaluateThermalAndBatterySafety({
+    gpuTempCelsius: 61,
+    onBatteryPower: false,
+    batteryLevelPct: 96,
+  });
+
+  const epochReward = calculateEpochNurReward({
+    epochPoolNur: 50_000,
+    nodeGflops: 840,
+    nodeUptimeWeight: 0.996,
+    networkTotalWeightedGflops: 125_000,
+    pouwValid: verifiedPoUW.valid,
+  });
+
   const unboxingShow = generateInstantFilingUnboxingShow(symbol);
-  const regulatoryAudit = runSovereignRegulatoryAudit({
-    jurisdiction: "GLOBAL",
-    textOutput: `${unboxingShow.broadcastScriptTr} — YATIRIM TAVSİYESİ DEĞİLDİR (SPK / SEC / MiCA / EU AI Act Madde 50).`,
-    hasC2paManifest: true,
-    c2paManifestId: unboxingShow.c2paManifestId,
-    includesRetailLeverageCta: false,
-    includesGuaranteedReturnClaim: false,
-    includesExecutableTradeOrder: false,
+  const regulatoryAudit = runAutonomousRegulatoryAudit({
+    proposedOrderNotionalUsd: 45_000,
+    mintedSupplyNur: CANONICAL_MAX_SUPPLY_NUR,
+    c2paManifestPresent: Boolean(unboxingShow.c2paManifestId),
+    aiDisclaimerAttached: true,
   });
 
   return NextResponse.json({
@@ -82,4 +100,3 @@ export async function GET(request: NextRequest) {
     phase15_regulatoryAudit: regulatoryAudit,
   });
 }
-
