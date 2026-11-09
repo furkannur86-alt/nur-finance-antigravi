@@ -79,6 +79,7 @@ export default function TopBar() {
     { id: "global-markets" as const, icon: "🌍" },
     { id: "oms-ems" as const, icon: "⚡" },
     { id: "quant-copilot" as const, icon: "🤖" },
+    { id: "swarm" as const, icon: "🧠" },
   ];
 
   return (
