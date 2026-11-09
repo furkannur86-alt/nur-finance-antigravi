@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
-// Master Fleet Remote Orchestrator & Configuration Engine
-// Allows the Central Umay Gül Nur Master Bridge to configure regional ships and terminals remotely.
+// DePIN & Mining Remote Orchestrator & Configuration Engine
+// Allows the central admin console to configure regional nodes and telemetry parameters.
 
-interface FleetRemoteConfig {
+interface DePINRemoteConfig {
   globalMiningEnabled: boolean;
-  masterVaultSweepRatio: number; // e.g. 0.95 = 95% to master vault, 5% local worker incentive
+  masterVaultSweepRatio: number;
   hftArbitrageEnabled: boolean;
   neuralSpeechEnabled: boolean;
   breakingNewsOverride: string | null;
-  shipsConfig: Record<string, {
+  regionsConfig: Record<string, {
     miningActive: boolean;
     orderRoutingActive: boolean;
     customTickerAlert: string | null;
@@ -17,22 +17,28 @@ interface FleetRemoteConfig {
   }>;
 }
 
-const activeFleetConfig: FleetRemoteConfig = {
+const activeDePINConfig: DePINRemoteConfig = {
   globalMiningEnabled: true,
-  masterVaultSweepRatio: 0.95,
+  masterVaultSweepRatio: Number(process.env.NUR_VAULT_SWEEP_RATIO ?? 0.95),
   hftArbitrageEnabled: true,
   neuralSpeechEnabled: true,
-  breakingNewsOverride: "NUR 2126: $840.4B SOVEREIGN TREASURY SYNCHRONIZATION ACTIVE ACROSS ALL 18 CIVILIZATIONS",
-  shipsConfig: {}
+  breakingNewsOverride: null,
+  regionsConfig: {
+    "TR-NORTH": { miningActive: true, orderRoutingActive: true, customTickerAlert: null, difficultyMultiplier: 1.0 },
+    "EU-CENTRAL": { miningActive: true, orderRoutingActive: true, customTickerAlert: null, difficultyMultiplier: 1.0 },
+    "US-EAST": { miningActive: true, orderRoutingActive: true, customTickerAlert: null, difficultyMultiplier: 1.0 },
+    "APAC-SOUTH": { miningActive: true, orderRoutingActive: true, customTickerAlert: null, difficultyMultiplier: 1.0 },
+    "GLOBAL-HUB": { miningActive: true, orderRoutingActive: true, customTickerAlert: null, difficultyMultiplier: 1.0 },
+  },
 };
 
 export async function GET() {
   return NextResponse.json({
     success: true,
-    masterAuthority: "UMAY_GUL_NUR_ROOT_CONSOLE",
-    vaultTarget: "54751113",
-    config: activeFleetConfig,
-    timestamp: new Date().toISOString()
+    protocol: "NUR-DePIN-V3",
+    vaultTarget: process.env.NUR_VAULT_ID ?? "nur-vault-default",
+    config: activeDePINConfig,
+    timestamp: new Date().toISOString(),
   });
 }
 
@@ -43,28 +49,27 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: "CONFIG_PAYLOAD_REQUIRED" }, { status: 400 });
   }
 
-  // Update in-memory configuration
-  if (typeof body.globalMiningEnabled === "boolean") activeFleetConfig.globalMiningEnabled = body.globalMiningEnabled;
-  if (typeof body.masterVaultSweepRatio === "number") activeFleetConfig.masterVaultSweepRatio = body.masterVaultSweepRatio;
-  if (typeof body.hftArbitrageEnabled === "boolean") activeFleetConfig.hftArbitrageEnabled = body.hftArbitrageEnabled;
-  if (typeof body.neuralSpeechEnabled === "boolean") activeFleetConfig.neuralSpeechEnabled = body.neuralSpeechEnabled;
+  if (typeof body.globalMiningEnabled === "boolean") activeDePINConfig.globalMiningEnabled = body.globalMiningEnabled;
+  if (typeof body.masterVaultSweepRatio === "number") activeDePINConfig.masterVaultSweepRatio = body.masterVaultSweepRatio;
+  if (typeof body.hftArbitrageEnabled === "boolean") activeDePINConfig.hftArbitrageEnabled = body.hftArbitrageEnabled;
+  if (typeof body.neuralSpeechEnabled === "boolean") activeDePINConfig.neuralSpeechEnabled = body.neuralSpeechEnabled;
   if (typeof body.breakingNewsOverride === "string" || body.breakingNewsOverride === null) {
-    activeFleetConfig.breakingNewsOverride = body.breakingNewsOverride;
+    activeDePINConfig.breakingNewsOverride = body.breakingNewsOverride;
   }
 
-  if (body.shipUpdate && body.shipUpdate.shipId) {
-    const sId = body.shipUpdate.shipId;
-    activeFleetConfig.shipsConfig[sId] = {
-      ...(activeFleetConfig.shipsConfig[sId] || { miningActive: true, orderRoutingActive: true, customTickerAlert: null, difficultyMultiplier: 1.0 }),
-      ...body.shipUpdate
+  if (body.regionUpdate && body.regionUpdate.regionCode) {
+    const rCode = body.regionUpdate.regionCode;
+    activeDePINConfig.regionsConfig[rCode] = {
+      ...(activeDePINConfig.regionsConfig[rCode] || { miningActive: true, orderRoutingActive: true, customTickerAlert: null, difficultyMultiplier: 1.0 }),
+      ...body.regionUpdate,
     };
   }
 
   return NextResponse.json({
     success: true,
-    message: "FLEET_REMOTE_CONFIG_PROPAGATED",
-    config: activeFleetConfig,
-    affectedShips: 36,
-    propagatedAt: new Date().toISOString()
+    message: "DEPIN_REMOTE_CONFIG_PROPAGATED",
+    config: activeDePINConfig,
+    affectedRegions: Object.keys(activeDePINConfig.regionsConfig).length,
+    propagatedAt: new Date().toISOString(),
   });
 }

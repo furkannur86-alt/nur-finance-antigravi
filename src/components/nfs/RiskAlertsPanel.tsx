@@ -65,20 +65,20 @@ const STRESS_PRESETS: StressPreset[] = [
     vixDelta: 9.5,
     crudeDelta: -1.8,
     ratesDeltaBps: -20,
-    assets: ["EUR/USD", "USD/JPY", "Sovereign Bond Basket"],
+    assets: ["EUR/USD", "USD/JPY", "Government Bond Basket"],
     description: "Automated HFT order book vacuum drained top-tier FX liquidity in Frankfurt/London cross sessions.",
     impactPortfolioPct: -3.2,
   },
   {
-    id: "quantum_breach",
-    name: "🛡️ SWIFT Zero-Trust Quantum Anomaly",
+    id: "swift_outage",
+    name: "🛡️ SWIFT Network Disruption Alert",
     category: "cyber",
     severity: "critical",
     vixDelta: 14.2,
     crudeDelta: 0.0,
     ratesDeltaBps: 0,
-    assets: ["BTC", "NUR", "Interbank Clearing"],
-    description: "Algorithmic anomaly detected in post-quantum key exchange layer. All nodes failover to Sovereign Nur Lattice Hash.",
+    assets: ["EUR/USD", "GBP/USD", "Interbank Clearing"],
+    description: "Partial SWIFT messaging outage detected across APAC corridor. Cross-border settlement delays expected for 4-6 hours.",
     impactPortfolioPct: -2.1,
   },
 ];
@@ -244,7 +244,7 @@ export default function RiskAlertsPanel() {
           </div>
           <div className="bg-slate-950/60 p-2 rounded border border-slate-800">
             <span className="text-slate-500 block text-[9px]">SOVEREIGN PROTOCOL</span>
-            <span className="text-emerald-400 font-bold text-xs">ACTIVE (NUR-54751113)</span>
+            <span className="text-emerald-400 font-bold text-xs">ACTIVE (NUR-VAULT)</span>
           </div>
         </div>
 

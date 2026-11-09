@@ -124,8 +124,8 @@ const COMMANDS: Record<string, { desc: string; category: string; fn: (args: stri
   CLS:   { desc:"Clear terminal output (alias)", category:"SYSTEM", fn:()=>[line("info","__CLEAR__")] },
   VER:   { desc:"Show system version", category:"SYSTEM", fn:()=>[
     line("info","NUR Finance Quantitative Terminal  v3.0.0-PRO"),
-    line("data","Build: 2026.09.11 · Engine: AntiGravi IDE · Node: 22.x"),
-    line("data","Licensed: NUR Sovereign Institutional — All rights reserved"),
+    line("data","Build: 2026.09.11 · Engine: NUR Finance · Node: 22.x"),
+    line("data","Licensed: NUR Finance — All rights reserved"),
   ]},
   STATUS: { desc:"System health ping", category:"SYSTEM", fn:()=>[
     line("success","◉ SYSTEM STATUS: ALL SYSTEMS NOMINAL"),
@@ -309,16 +309,15 @@ const COMMANDS: Record<string, { desc: string; category: string; fn: (args: stri
       line("data",   "  Next Halving: ~2028-04  Block: 851,234"),
     ];
   }},
-  NUR: { desc:"$NUR Coin ecosystem status", category:"CRYPTO", fn:()=>[
-    line("info",   "  $NUR SOVEREIGN TOKEN  ——  v1.0 Genesis"),
+  NUR: { desc:"NUR Finance platform status", category:"SYSTEM", fn:()=>[
+    line("info",   "  NUR FINANCE PLATFORM STATUS"),
     line("sep",    "  " + "─".repeat(45)),
-    line("data",   "  Network     : Ethereum Mainnet (ERC-20)"),
-    line("data",   "  Symbol      : NUR"),
-    line("data",   "  Supply      : 21,000,000 (hard cap, à la BTC)"),
-    line("success","  Staking APY : 8.4%  (NUR Finance B holders)"),
-    line("data",   "  Utility     : Access · Governance · Yield"),
-    line("data",   "  Contract    : 0xNUR...SOVEREIGN"),
-    line("info",   "  Phase       : Testnet → Mainnet Q1 2027"),
+    line("success","  Terminal    : v3.0-PRO  (active)"),
+    line("data",   "  Data Feeds : EODHD + Yahoo Finance fallback"),
+    line("data",   "  AI Engine  : OpenRouter (Gemini 2.0 Flash)"),
+    line("data",   "  Geo Intel  : ACLED + UCDP conflict data"),
+    line("data",   "  Macro Data : FRED economic series"),
+    line("success","  Uptime     : 99.97% (30d)"),
   ]},
   DEFI: { desc:"DeFi protocol overview", category:"CRYPTO", fn:()=>[
     line("data",   "  TOP DEFI PROTOCOLS  (TVL)"),
@@ -335,10 +334,10 @@ const COMMANDS: Record<string, { desc: string; category: string; fn: (args: stri
   OMS: { desc:"Open orders & OMS status", category:"TRADING", fn:()=>[
     line("info",   "  OMS/EMS — ORDER MANAGEMENT SYSTEM"),
     line("sep",    "  " + "─".repeat(50)),
-    line("success","  ● CONNECTED  to NUR Sovereign Broker Gateway"),
+    line("success","  ● CONNECTED  (Paper Trading Mode)"),
     line("data",   "  Open orders  :  0   |  Filled today: 0"),
-    line("data",   "  Buying power :  $0  (Paper mode — connect wallet)"),
-    line("info",   "  → Use WALLET command to connect MetaMask"),
+    line("data",   "  Buying power :  $0  (simulated)"),
+    line("info",   "  → Use the OMS/EMS panel for order management"),
   ]},
   WALLET: { desc:"Wallet connection status", category:"TRADING", fn:()=>[
     line("info",   "  DIGITAL WALLET GATEWAY"),

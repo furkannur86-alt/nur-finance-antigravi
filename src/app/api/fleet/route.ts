@@ -1,19 +1,17 @@
 import { NextResponse } from "next/server";
-import {
-  allFleet,
-  getFleetStats,
-  CIVILIZATIONS_LIST,
-} from "@/lib/broadcast/civilizationalShips";
+import { listDePINRegions, getDePINTotals } from "@/lib/mining/regions";
 
 export async function GET() {
   try {
-    const stats = getFleetStats();
+    const totals = getDePINTotals();
+    const regions = listDePINRegions();
+
     return NextResponse.json({
       success: true,
       timestamp: new Date().toISOString(),
-      stats,
-      civilizations: CIVILIZATIONS_LIST,
-      fleet: allFleet,
+      protocol: "NUR-DePIN-V3",
+      telemetry: totals,
+      regions,
     });
   } catch (error) {
     return NextResponse.json(

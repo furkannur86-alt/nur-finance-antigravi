@@ -329,7 +329,7 @@ export default function EagleCrest({
                   DOMINUS ORIENTIS ET OCCIDENTIS
                 </h3>
                 <p className="text-xs text-emerald-400 font-medium mt-0.5">
-                  &ldquo;Lord of East and West&rdquo; &bull; NUR Finance Sovereign Emblem
+                  &ldquo;Lord of East and West&rdquo; &bull; NUR Finance Emblem
                 </p>
               </div>
             </div>
@@ -346,9 +346,9 @@ export default function EagleCrest({
 
               <div className="grid grid-cols-2 gap-3 text-[11px]">
                 <div className="p-2.5 rounded bg-black/40 border border-white/10 space-y-1">
-                  <span className="font-bold text-cyan-300">👑 Sovereign Quantitative Architecture</span>
+                  <span className="font-bold text-cyan-300">Quantitative Architecture</span>
                   <p className="text-[10px] text-slate-400">
-                    Decentralized, independent, cross-border quantitative execution protocol. Zero PII (No Personal Data) and cryptographic absolute sovereignty standard.
+                    Independent, cross-border quantitative research and execution platform.
                   </p>
                 </div>
                 <div className="p-2.5 rounded bg-black/40 border border-white/10 space-y-1">

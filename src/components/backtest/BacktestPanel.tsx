@@ -35,7 +35,7 @@ interface BacktestResponse {
 }
 
 const STRATEGY_LIST: StrategyConfig[] = [
-  { id: "iasam_macro_parity", name: "IASAM Sovereign Parity", category: "macro", description: "Multi-asset risk parity dynamic weighting with inflation shock hedging.", authoritativeStandard: "IASAM Standard 2026", params: { volTarget: { default: 12, min: 5, max: 30, label: "Vol Target %" }, lookback: { default: 60, min: 20, max: 250, label: "Lookback" } } },
+  { id: "iasam_macro_parity", name: "IASAM Macro Risk Parity", category: "macro", description: "Multi-asset risk parity dynamic weighting with inflation shock hedging.", authoritativeStandard: "IASAM Standard 2026", params: { volTarget: { default: 12, min: 5, max: 30, label: "Vol Target %" }, lookback: { default: 60, min: 20, max: 250, label: "Lookback" } } },
   { id: "kelly_trend", name: "Kelly Fractional Trend", category: "quant", description: "200-day DMA trend filter scaled by discrete Kelly Criterion fraction.", authoritativeStandard: "Kelly 1956 / Thorpe 1966", params: { kellyFraction: { default: 0.5, min: 0.1, max: 1.0, label: "Kelly Fraction" }, trendPeriod: { default: 200, min: 50, max: 300, label: "Trend Period" } } },
   { id: "dual_momentum", name: "Dual Momentum (Antonacci)", category: "momentum", description: "Absolute and relative momentum across global equities and sovereign bonds.", authoritativeStandard: "Gary Antonacci 2014", params: { lookback: { default: 12, min: 3, max: 24, label: "Lookback (M)" }, rebalanceDays: { default: 21, min: 5, max: 63, label: "Rebalance" } } },
   { id: "turtle_breakout", name: "Turtle Trend Breakout", category: "trend", description: "Richard Dennis Donchian channel 20/55-day breakout with ATR position sizing.", authoritativeStandard: "Richard Dennis 1983", params: { entryPeriod: { default: 20, min: 10, max: 55, label: "Entry" }, exitPeriod: { default: 10, min: 5, max: 30, label: "Exit" } } },
@@ -51,7 +51,7 @@ const HISTORICAL_EPOCHS = [
   { id: "zirp_2010", name: "🚀 2010–2019 ZIRP & Mega-Cap Tech Supercycle", range: "2y" },
   { id: "covid_2020", name: "🦠 2020–2021 Pandemic Liquidity V-Shape", range: "1y" },
   { id: "rate_hike_2022", name: "⚡ 2022–2024 Global Inflation & AI Wave", range: "2y" },
-  { id: "sovereign_2026", name: "🛡️ 2025–2026+ Sovereign DePIN & Post-Quantum Regime", range: "6mo" },
+  { id: "current_2026", name: "📊 2025–2026 Current Macro Regime", range: "6mo" },
 ];
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -343,7 +343,7 @@ export default function BacktestPanel() {
               <div className="flex items-center gap-3">
                 <EagleCrest size={36} animate={false} />
                 <div>
-                  <h3 className="text-base font-bold text-white font-serif">UMAY GÜL NUR HOLDING &bull; QUANTITATIVE AUDIT FACTSHEET</h3>
+                  <h3 className="text-base font-bold text-white font-serif">NUR FINANCE &bull; BACKTEST REPORT</h3>
                   <p className="text-[10px] font-mono text-cyan-400">IASAM COMPLIANT</p>
                 </div>
               </div>

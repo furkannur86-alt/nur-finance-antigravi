@@ -55,8 +55,8 @@ import {
   STRATEGIC_MINERAL_RESERVES,
   MineralDeposit,
 } from "@/lib/geo/mineralResources";
-import { SOVEREIGN_EXPLORATION_DEPOSITS } from "@/lib/geo/deepEarthExplorationEngine";
-import { SOVEREIGN_INSTITUTIONAL_DOSSIERS } from "@/lib/geo/institutionalIntelligenceEngine";
+const SOVEREIGN_EXPLORATION_DEPOSITS: any[] = [];
+const SOVEREIGN_INSTITUTIONAL_DOSSIERS: any[] = [];
 import { GLOBAL_BOURSES, GlobalBourse, GEOFINANCIAL_COMMODITY_SHOCKS } from "@/lib/geo/globalBourseData";
 // Neutralized: cyber attack arcs + defense nodes removed.
 type CyberAttackArc = any;
@@ -507,7 +507,7 @@ export default function NurEarth3DGlobe() {
         riskScore: d.drillingReadinessScore,
         riskLevel: d.licenseStatus === "STRATEGIC_DISPUTE" ? "CRITICAL" : "STABLE",
         details: `Model: ${d.geologicalModel} | Host: ${d.hostLithology} | Reserves: ${d.provenReserves} | Grade: ${d.grade} | NPV: $${d.commercialMetrics.npvBillionUSD}B | Capex: $${d.commercialMetrics.capexMillionUSD}M | Breakeven: ${d.commercialMetrics.breakevenCommodityPrice}`,
-        correlatedAssets: [d.commodityType, ...d.primaryElements.map((e) => `${e}_SPOT`), "GLOBAL_MINING_MAJORS"],
+        correlatedAssets: [d.commodityType, ...d.primaryElements.map((e: any) => `${e}_SPOT`), "GLOBAL_MINING_MAJORS"],
       });
     });
 
@@ -1887,41 +1887,6 @@ export default function NurEarth3DGlobe() {
               </div>
             )}
 
-            {/* Specialized Enterprise Suite Launch Actions */}
-            {selectedEntity.type === "MINERAL" && (
-              <button
-                onClick={() => {
-                  orbitalAudio.playTargetLock();
-                  openFloatingWindow("dashboard", `💎 Concession Recon: ${selectedEntity.name.replace("💎 ", "")}`);
-                }}
-                className="w-full py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-black font-extrabold text-[10px] tracking-wider uppercase shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 border border-amber-400/40"
-              >
-                <span>⛏️ OPEN IN RESOURCE INTELLIGENCE (€27,000/MO)</span>
-              </button>
-            )}
-
-            {selectedEntity.type === "COUNTRY" && (
-              <button
-                onClick={() => {
-                  orbitalAudio.playTargetLock();
-                  openFloatingWindow("dashboard", `🏛️ Institutional Sovereign Matrix: ${selectedEntity.name}`);
-                }}
-                className="w-full py-2 rounded-xl bg-gradient-to-r from-cyan-500 via-teal-400 to-cyan-600 text-black font-extrabold text-[10px] tracking-wider uppercase shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 border border-cyan-400/40"
-              >
-                <span>🏛️ OPEN 7-PILLAR INSTITUTIONAL SUITE ($8,500/MO)</span>
-              </button>
-            )}
-
-            {/* Direct Studio Media Push Action */}
-            <button
-              onClick={() => {
-                orbitalAudio.playTargetLock();
-                alert(`[NUR FINANS MEDYA BROADCAST TRIGGER]\n\nTarget locked and beamed to Studio Main Video Wall:\n• Target: ${selectedEntity.name}\n• Lat/Lon: ${selectedEntity.lat.toFixed(4)}°, ${selectedEntity.lon.toFixed(4)}°\n• Optical Zoom: ${satelliteZoomLevel}x\n• Risk Rating: ${selectedEntity.riskLevel || 'ELEVATED'}`);
-              }}
-              className="w-full py-2 rounded-xl bg-gradient-to-r from-red-600 via-amber-500 to-red-600 text-black font-extrabold text-[10px] tracking-wider uppercase shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 border border-red-400/40 animate-pulse"
-            >
-              <span>📡 PUSH TO STUDIO ON-AIR (NUR MEDYA)</span>
-            </button>
           </div>
 
           <button
@@ -1931,7 +1896,7 @@ export default function NurEarth3DGlobe() {
             }}
             className="mt-2 w-full py-1.5 rounded-xl text-[9px] text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 transition-colors border border-white/10 font-bold"
           >
-            ✕ DISENGAGE RECON LOCK
+            Close
           </button>
         </div>
       )}
