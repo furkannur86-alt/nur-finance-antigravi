@@ -588,6 +588,18 @@ Kod tabanındaki gerçek Solidity kontratı (`contracts/NurCoin.sol`) ile hazine
 
 ---
 
+### 6.4. DePIN Kriptografik PoUW Aktivasyon Doğrulaması (`zkML / Deterministic Activation Hash`) & Termal/Batarya Kalkanı (`src/lib/depin/pouw-verifier.ts`)
+
+1. **Sahte Hesaplama (Spoofing) Önleyici Deterministik Aktivasyon Özeti:**
+   Masaüstü düğümlerin (`Electron 44`) veya tarayıcı WebGPU işçilerinin gerçekten `NUR AI` çıkarımı, `MuseTalk 1.5` video sentezi veya 10.000-yollu Monte Carlo hesaplaması yaptığını kanıtlamak için ara katman aktivasyon vektörlerinin kriptografik özeti doğrulayıcıya sunulur:
+   $$H_{\text{PoUW}} = \text{SHA256}\!\left(\text{TaskID} \parallel \text{NodeAddress} \parallel \text{LayerActivationChecksum} \parallel \text{OutputDigest}\right)$$
+2. **Otonom Donanım, Termal ve Batarya Koruma Valfleri:**
+   - $T_{\text{GPU}} \ge 72^\circ\text{C}$ veya dizüstü bilgisayar pil modunda ($\text{Battery} < 40\%$) ise DePIN işçisi otomatik olarak `PAUSED_THERMAL_OR_BATTERY_GUARD` durumuna geçer; kullanıcı deneyimi ve donanım ömrü %100 korunur.
+3. **Epoch Bazlı `$NUR` Ödül Formülü:**
+   $$\Delta \text{NUR}_{i,e} = R_{\text{epoch}} \cdot \frac{\text{GFLOPS}_{i,e} \cdot \mathbb{I}(\text{PoUW\_Valid}_i) \cdot \omega_{\text{uptime},i}}{\sum_{j=1}^{M} \text{GFLOPS}_{j,e} \cdot \mathbb{I}(\text{PoUW\_Valid}_j) \cdot \omega_{\text{uptime},j}}$$
+
+---
+
 <a id="bölüm-7"></a>
 ## 🤖 BÖLÜM 7 — YAPAY ZEKA AJAN ORDUSU (SWARM), KİŞİSEL KONUŞAN CONCIERGE & GELİŞTİRİCİ CEPHANELİĞİ
 
@@ -1176,6 +1188,21 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 - [x] **15-Channel Global Broadcast Matrix & Quad-View Control Room (`src/app/tv/page.tsx` & `src/lib/data/broadcast.ts`):** Full integration of all 15 global channels (`nur-global`, `nur-usa`, `nur-turkey`, `nur-deutsch`, `nur-france`, `nur-arabic`, `nur-japan`, `nur-china`, `nur-korea`, `nur-india`, `nur-brazil`, `nur-latam`, `nur-africa`, `nur-sea`, `nur-russia`), 30 lead female anchors (including Umay Nur & Umay Gül), 12 academic central-banker guest experts, real MP4 studio streams (`public/videos/broadcasts/*.mp4`), and a 4-Channel Quad-View Mosaic Wall.
 - [x] **"Call-In to Anchor" Interactive Live Q&A & Multi-Voice Debate Show (`src/app/tv/page.tsx` & `/api/ai/tts`):** Viewer live question submission and custom portfolio briefing where the on-air anchor responds in real time via `/api/ai/tts` neural synthesis (`wordBoundaries` karaoke captions + live audio waveform) alongside a multi-voice debate panel (Anchor Moderator + Bull Strategist + Bear Forensic Analyst + Academic Guest).
 - [x] **Click-to-Trade Lower-Third Chyron, Autonomous Breaking Flash & Terminal PiP TV (`NUR-SYNC-BUS`):** Interactive lower-third ticker bar with 1-click `[⚡ Open in Terminal: GP + EMSX]` and `[⚖️ 4-Agent Debate]` buttons broadcasting via `BroadcastChannel('nur_terminal_sync_v5')`, autonomous Cyber (`CYBER`) & Nuclear/Seismic (`NUKE`) breaking-news interrupt mode, On-Demand 16:9 & 9:16 Canvas Video Studio, and 1,125 Local PhD City Host Explorer.
+- [x] **Google Flow ("Ingredients" 3-Reference Lock) + Veo 3.1 + Open-Source MuseTalk 1.5 / Sonic / CosyVoice 2 Pipeline (`src/lib/media/google-flow-veo-pipeline.ts` & `/api/media/pipeline`):** Deterministic character/wardrobe/studio consistency lock + 12-second Instant SEC 10-K / KAP Live Unboxing Broadcast generator.
+
+## Phase 13 — Hawkes Order Flow Microstructure, Almgren-Chriss Optimal Execution & TMS 29 BIST Inflation Alpha Engine
+
+- [x] **Self-Exciting Hawkes Order Flow Toxicity & Flash-Crash Detector (`src/lib/quant/hawkes-almgren-tms29.ts`):** Computes real-time Hawkes intensity $\lambda(t)$ and branching ratio $n = \alpha/\beta$ to detect HFT sweep clustering and toxic flow prior to execution.
+- [x] **Closed-Form Almgren-Chriss Optimal Execution Trajectory (`src/lib/quant/hawkes-almgren-tms29.ts`):** Hyperbolic sine ($\sinh$) optimal inventory slicing minimizing expected Implementation Shortfall plus variance penalty ($\lambda \sigma^2$).
+- [x] **TMS 29 (IAS 29) Borsa İstanbul Inflation-Adjusted Real Cash Alpha Engine (`src/lib/quant/hawkes-almgren-tms29.ts`):** Strips illusionary monetary net position gains from BIST balance sheets to compute real inflation-adjusted P/E, EV/EBITDA, and cash ROIC.
+
+## Phase 14 — DePIN Verifiable Proof-of-Useful-Work (`PoUW`), Thermal/Battery Guard & Epoch Reward Engine
+
+- [x] **Deterministic Activation Checksum PoUW Verifier & Thermal/Battery Governor (`src/lib/depin/pouw-verifier.ts`):** Verifies desktop/WebGPU AI inference & media rendering proofs while enforcing automatic pause at $T_{\text{GPU}} \ge 72^\circ\text{C}$ or battery $<40\%$, and calculates proportional `$NUR` epoch rewards.
+
+## Phase 15 — Autonomous 2026 Multi-Jurisdiction Regulatory & C2PA 2.1 Audit Sentinel
+
+- [x] **Automated BaFin §32 KWG, MiFID II, MiCA, EU AI Act Art. 50 (C2PA 2.1) & SPK 7518 Audit Sentinel (`src/lib/compliance/regulatory-audit-sentinel.ts` & `src/lib/quant/sovereign-v6-engines.test.ts`):** Continuous compliance verification across trading orders, AI outputs, media broadcasts, and Tier B/R asymmetric gatekeeper rules.
 
 ---
 
