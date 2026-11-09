@@ -200,6 +200,7 @@ export default function Home() {
         </div>
       </div>
       <StatusBar />
+      <VoiceQuantConcierge />
     </div>
   );
 }
