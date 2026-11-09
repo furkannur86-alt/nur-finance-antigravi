@@ -1,0 +1,6 @@
+[2026-11-09T20:11:28.878Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-11-09T20:11:29.020Z] [Electron] app.whenReady resolved.
+[2026-11-09T20:11:29.041Z] [Electron] Initializing BrowserWindow...
+[2026-11-09T20:11:29.340Z] [Electron] Loading URL: http://localhost:3000/terminal/pro
+[2026-11-09T20:11:29.475Z] [Electron] BrowserWindow initialized successfully.
+[2026-11-09T20:11:34.269Z] [Electron] did-finish-load successfully
