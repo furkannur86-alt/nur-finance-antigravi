@@ -1,1 +1,6 @@
 
+[Electron] Starting main process...
+[Electron] app.whenReady resolved.
+[Electron] Initializing BrowserWindow...
+[Electron] Loading URL: http://localhost:3000/terminal/pro
+[Electron] BrowserWindow initialized successfully.
