@@ -260,6 +260,98 @@ export const useIDEStore = create<IDEState>((set, get) => ({
     overallStatus: "NOT_STARTED",
   },
   expandedPanel: null,
+  activeSymbol: "THYAO",
+  selectedBrain: "NUR-Flash",
+  secondarySplitView: null,
+  forensicSubTab: "forensic",
+  lastChoreographyPlan: null,
+  savedCustomWidgets: [
+    synthesizeGenerativeWidget(
+      "BIST 30 & Küresel Liderler Dolar Zirvesi Uzaklığı, Yabancı Takas ve RSI 3D Baloncuk Matrisi",
+      "THYAO"
+    ),
+  ],
+
+  setActiveSymbol: (activeSymbol) => {
+    const clean = activeSymbol.toUpperCase().trim() || "THYAO";
+    set({ activeSymbol: clean });
+    if (typeof window !== "undefined" && "BroadcastChannel" in window) {
+      try {
+        const bc = new BroadcastChannel("nur_terminal_sync_v5");
+        bc.postMessage({ type: "SYMBOL_SYNC", symbol: clean });
+        bc.close();
+      } catch {}
+    }
+  },
+  setSelectedBrain: (selectedBrain) => set({ selectedBrain }),
+  setSecondarySplitView: (secondarySplitView) => set({ secondarySplitView }),
+  setForensicSubTab: (forensicSubTab) => set({ forensicSubTab }),
+  saveCustomWidget: (widget) =>
+    set((s) => ({
+      savedCustomWidgets: [
+        widget,
+        ...s.savedCustomWidgets.filter((w) => w.widgetId !== widget.widgetId),
+      ],
+    })),
+  executeOmniCommand: (rawInput) => {
+    const state = get();
+    // Check if user typed a saved custom widget alias
+    const customMatch = state.savedCustomWidgets.find(
+      (w) => w.customCommandAlias.toUpperCase() === rawInput.trim().toUpperCase()
+    );
+    if (customMatch) {
+      const plan: WorkspaceChoreographyPlan = {
+        rawInput,
+        resolvedBrain: "NUR-QuantCoder",
+        executionLatencyMs: 0.6,
+        activeSymbol: state.activeSymbol,
+        primaryView: "gen-ui",
+        secondarySplitView: null,
+        summaryResponse: `Kayıtlı Özel Ekranınız ("${customMatch.title}") [${customMatch.customCommandAlias}] komutuyla açıldı.`,
+        taughtShortcutCode: customMatch.customCommandAlias,
+        proactiveSuggestions: [],
+        generatedWidget: customMatch,
+      };
+      set({
+        activeView: "gen-ui",
+        secondarySplitView: null,
+        lastChoreographyPlan: plan,
+      });
+      return plan;
+    }
+
+    const plan = parseAndChoreograph(
+      rawInput,
+      state.selectedBrain,
+      state.activeSymbol,
+      state.activeView
+    );
+
+    set((s) => ({
+      activeSymbol: plan.activeSymbol,
+      activeView: plan.primaryView,
+      secondarySplitView: plan.secondarySplitView ?? null,
+      forensicSubTab: plan.subTabHint || s.forensicSubTab,
+      lastChoreographyPlan: plan,
+      savedCustomWidgets: plan.generatedWidget
+        ? [plan.generatedWidget, ...s.savedCustomWidgets]
+        : s.savedCustomWidgets,
+    }));
+
+    if (typeof window !== "undefined" && "BroadcastChannel" in window) {
+      try {
+        const bc = new BroadcastChannel("nur_terminal_sync_v5");
+        bc.postMessage({
+          type: "CHOREOGRAPHY_SYNC",
+          symbol: plan.activeSymbol,
+          primaryView: plan.primaryView,
+        });
+        bc.close();
+      } catch {}
+    }
+
+    return plan;
+  },
 
   setExpandedPanel: (expandedPanel) => set({ expandedPanel }),
   setFocusedCoordinates: (focusedCoordinates) => set({ focusedCoordinates }),
