@@ -19,8 +19,13 @@ import {
   runAutonomousRegulatoryAudit,
   CANONICAL_MAX_SUPPLY_NUR,
 } from "../compliance/regulatory-audit-sentinel";
+import {
+  computeCentralBankTaylorPath,
+  evaluateCashAndCarryBasis,
+  getGlobalCentralBankMatrix,
+} from "./central-bank-rate-arb";
 
-describe("Phases 12-15 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, DePIN PoUW & Regulatory Sentinel", () => {
+describe("Phases 12-17 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, DePIN PoUW, Regulatory Sentinel & Taylor/Basis Arb", () => {
   it("Phase 12: enforces Google Flow 3-Ingredient consistency lock (including Umay Nur zero-decollete rule) and generates 12s live SEC/KAP unboxing shows", () => {
     const umayLock = buildGoogleFlowIngredientLock("host-umay-nur");
     expect(umayLock.anchorName).toBe("Umay Nur");
@@ -118,6 +123,36 @@ describe("Phases 12-15 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, DePIN P
     });
     expect(report.allCompliant).toBe(true);
     expect(report.checks).toHaveLength(5);
+  });
+
+  it("Phase 17: computes Fed/TCMB/ECB/BoJ Inertial Taylor Rule policy divergence and VIOP/CME Cash-and-Carry Basis Arbitrage", () => {
+    const matrix = getGlobalCentralBankMatrix();
+    expect(matrix).toHaveLength(4);
+    const tcmb = computeCentralBankTaylorPath({
+      bankCode: "TCMB",
+      currentPolicyRatePct: 42.5,
+      marketImpliedRate12mPct: 33.0,
+      coreInflationYoYPct: 38.2,
+      inflationTargetPct: 21.0,
+      neutralRealRateRStarPct: 4.5,
+      outputGapPct: -0.8,
+      inertiaRho: 0.6,
+    });
+    expect(tcmb.stanceSignal).toBe("HAWKISH_SURPRISE_RISK");
+    expect(tcmb.policyDivergenceBps).toBeGreaterThan(500);
+
+    const arb = evaluateCashAndCarryBasis({
+      instrument: "F_THYAO0426",
+      venue: "BIST_VIOP",
+      spotPrice: 300,
+      futuresPrice: 325,
+      daysToExpiry: 45,
+      fundingCostAnnualPct: 40,
+      dividendOrStakingYieldAnnualPct: 2,
+      roundTripFeeBps: 10,
+    });
+    expect(arb.arbitrageAction).toBe("LONG_SPOT_SHORT_FUTURES_ARB");
+    expect(arb.netArbitrageSpreadAnnualPct).toBeGreaterThan(15);
   });
 });
 
