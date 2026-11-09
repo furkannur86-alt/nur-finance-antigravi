@@ -202,6 +202,7 @@ export default function Home() {
       </div>
       <StatusBar />
       <VoiceQuantConcierge />
+      <KeyboardShortcutsModal />
     </div>
   );
 }
