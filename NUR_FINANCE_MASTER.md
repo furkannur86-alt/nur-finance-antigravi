@@ -643,7 +643,7 @@ NUR Terminal'i dünyadaki diğer tüm terminallerden ayıran en çarpıcı deney
 ### 7.3. 7/24 Sıfır Maliyetli Yerel AI Swarm Altyapısı (`.swarm/`)
 
 Harici API kotaları dolduğunda veya gece boyu otonom geliştirme gerektiğinde devreye giren yerel ajan ordusu:
-- **Orkestratör (`.swarm/orchestrator.mjs`):** `NUR_FINANCE_MASTER.md` içindeki `## Phase X — ...` başlıkları altında yer alan `- [ ]` görevlerini okur, alt görevlere böler, kodlayıcı ajana atar, `npx tsc --noEmit` testinden geçirir ve başarılıysa `swarm:` ön ekiyle otomatik commit atar.
+- **Orkestratör (`.swarm/orchestrator.mjs`):** `NUR_FINANCE_MASTER.md` içindeki `## Phase X — ...` başlıkları altında yer alan açık kontrol listesi görevlerini okur, alt görevlere böler, kodlayıcı ajana atar, `npx tsc --noEmit` testinden geçirir ve başarılıysa `swarm:` ön ekiyle otomatik commit atar.
 - **İletişim Köprüsü (`.swarm/bridge.mjs` — `localhost:7777`):** `/register`, `/message`, `/task`, `/status`, `/artifact` uç noktalarıyla Claude Code, Antigravity, Aider, OpenCode, Kilo Code ve Cline ajanlarını tek mesaj veri yolunda birleştirir.
 - **Yerel LLM Motoru (`Ollama` — `localhost:11434`):**
   - *8GB RAM / CPU Modu (Mevcut Laptop):* `qwen2.5-coder:3b` (kodlama) ve `qwen2.5:3b` (planlama/inceleme) — aynı anda tek model kuralı.
@@ -1076,7 +1076,7 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 <a id="bölüm-11"></a>
 ## 🚀 BÖLÜM 11 — KANONİK FAZLI UYGULAMA YOL HARİTASI (`Phase 1` → `Phase 10`)
 
-> **NOT (`.swarm/orchestrator.mjs` Uyumlu):** Bu bölümdeki `## Phase X — ...` başlıkları ve `- [x]` / `- [ ]` maddeleri hem insan geliştiriciler hem de otonom AI Swarm orkestratörü tarafından doğrudan okunur ve işlenir. **Öncelik 1 daima Web Sitesi ve Terminal deneyiminin kusursuzluğudur.**
+> **NOT (`.swarm/orchestrator.mjs` Uyumlu):** Bu bölümdeki `## Phase X — ...` başlıkları ve tamamlanan/açık kontrol listesi maddeleri hem insan geliştiriciler hem de otonom AI Swarm orkestratörü tarafından doğrudan okunur ve işlenir. **Öncelik 1 daima Web Sitesi ve Terminal deneyiminin kusursuzluğudur.**
 
 ## Phase 1 — Core Platform & Institutional Website (`nurfinans.com`)
 
@@ -1217,6 +1217,11 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 ## Phase 18 — 24/7 Autonomous Overnight Verification & Self-Healing Sentinel Daemon (`scripts/overnight-sovereign-loop.ps1`)
 
 - [x] **Unattended Overnight CI/CD & Health Loop (`scripts/overnight-sovereign-loop.ps1`):** Continuous background verification loop checking `tsc --noEmit`, `vitest run`, `/api/quant/sovereign-v6`, `/api/media/pipeline`, `/api/ai/tts`, and `NUR_FINANCE_MASTER.md` integrity with timestamped audit logs in `logs/overnight-autonomous-loop.log`.
+
+## Phase 19 — VPIN (Volume-Synchronized Probability of Informed Trading) & Institutional Dark Pool Block Reconstruction (`VPIN <GO>`)
+
+- [x] **Easley-López de Prado-O'Hara Bulk Volume Classification (BVC) & VPIN Toxicity Engine (`src/lib/quant/vpin-darkpool-engine.ts`):** Partitions volume bars into equal volume buckets $V$, classifies buy/sell volume via Student-$t$ / Normal CDF of normalized price changes $Z = \Delta P / \sigma_{\Delta P}$, and computes real-time $\text{VPIN} = \frac{\sum_{\tau=1}^{n} |V_\tau^B - V_\tau^S|}{n \cdot V}$ to warn liquidity providers ahead of informed institutional sweeps.
+- [x] **Off-Exchange Dark Pool / FINRA TRF & BIST Kurumsal Özel Emir Block-Print Reconstructor (`src/lib/quant/vpin-darkpool-engine.ts`):** Infers institutional accumulation/distribution direction from sub-penny midpoint execution prints and Lee-Ready tick-test imbalances.
 
 ---
 
