@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useIDEStore } from "@/stores/useIDEStore";
+import { PanelView } from "@/types";
 import TopBar from "@/components/layout/TopBar";
 import Sidebar from "@/components/layout/Sidebar";
 import StatusBar from "@/components/layout/StatusBar";
@@ -37,6 +38,11 @@ import ComplianceBanner from "@/components/compliance/ComplianceBanner";
 import VoiceQuantConcierge from "@/components/ai/VoiceQuantConcierge";
 import KeyboardShortcutsModal from "@/components/layout/KeyboardShortcutsModal";
 import { SwarmTelemetryPanel } from "@/components/swarm/SwarmTelemetryPanel";
+import CyberThreatRadarPanel from "@/components/geopolitics/CyberThreatRadarPanel";
+import NuclearSeismicPanel from "@/components/geopolitics/NuclearSeismicPanel";
+import AIDebateRoomPanel from "@/components/ai/AIDebateRoomPanel";
+import GenerativeUIPanel from "@/components/ai/GenerativeUIPanel";
+import ForensicSupplyReplayPanel from "@/components/fundamentals/ForensicSupplyReplayPanel";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -49,10 +55,20 @@ const FULLSCREEN_VIEWS = [
   "fundamentals", "screener", "news-feed", "pricing",
   "options", "ai-tools", "news", "alerts", "research", "terminal",
   "macro-risk", "oms-ems", "quant-copilot", "swarm",
+  "cyber-radar", "nuclear-radar", "ai-debate", "gen-ui", "forensic-quant",
 ];
 
 export default function Home() {
-  const { activeView, setActiveView, sidebarOpen, addConsoleMessage, consoleMessages } = useIDEStore();
+  const {
+    activeView,
+    setActiveView,
+    secondarySplitView,
+    setSecondarySplitView,
+    setActiveSymbol,
+    sidebarOpen,
+    addConsoleMessage,
+    consoleMessages,
+  } = useIDEStore();
   const didInit = useRef(false);
   const [consoleHeight, setConsoleHeight] = useState(DEFAULT_CONSOLE_HEIGHT);
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
@@ -65,19 +81,36 @@ export default function Home() {
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
       const popout = urlParams.get("popout");
+      const viewParam = urlParams.get("view");
+      const symParam = urlParams.get("symbol");
+      if (symParam) {
+        setActiveSymbol(symParam);
+      }
       if (popout) {
-        setActiveView(popout as any);
+        setActiveView(popout as PanelView);
         setIsPopoutMode(true);
+      } else if (viewParam) {
+        setActiveView(viewParam as PanelView);
+      }
+
+      if ("BroadcastChannel" in window) {
+        const bc = new BroadcastChannel("nur_terminal_sync_v5");
+        bc.onmessage = (ev) => {
+          if (ev.data?.type === "SYMBOL_SYNC" && ev.data?.symbol) {
+            setActiveSymbol(ev.data.symbol);
+          }
+        };
+        return () => bc.close();
       }
     }
-  }, [setActiveView]);
+  }, [setActiveView, setActiveSymbol]);
 
   useEffect(() => {
     if (didInit.current) return;
     didInit.current = true;
     if (consoleMessages.length === 0) {
-      addConsoleMessage({ type: "info", text: "NUR Finance Pro Terminal v3.0" });
-      addConsoleMessage({ type: "success", text: "Markets, AI Copilot, OMS/EMS and Quant Engine ready." });
+      addConsoleMessage({ type: "info", text: "NUR Finance Sovereign Terminal OS v5.0 (Doctoral Edition)" });
+      addConsoleMessage({ type: "success", text: "6-Layer Free NUR AI Mesh, 85+ Bloomberg/Reuters Codes, Cyber/Nuclear GTCRA & 4-Agent Debate Ready." });
     }
   }, [addConsoleMessage, consoleMessages.length]);
 
@@ -106,10 +139,10 @@ export default function Home() {
     document.addEventListener("mouseup", onUp);
   }, [consoleHeight]);
 
-  const showConsole = !FULLSCREEN_VIEWS.includes(activeView);
+  const showConsole = !FULLSCREEN_VIEWS.includes(activeView) && !secondarySplitView;
 
-  const renderMainContent = () => {
-    switch (activeView) {
+  const renderPanelByView = (view: PanelView) => {
+    switch (view) {
       case "dashboard":
         return <DashboardPanel />;
       case "portfolio":
@@ -124,6 +157,16 @@ export default function Home() {
         return <AIQuantCopilot />;
       case "swarm":
         return <SwarmTelemetryPanel />;
+      case "cyber-radar":
+        return <CyberThreatRadarPanel />;
+      case "nuclear-radar":
+        return <NuclearSeismicPanel />;
+      case "ai-debate":
+        return <AIDebateRoomPanel />;
+      case "gen-ui":
+        return <GenerativeUIPanel />;
+      case "forensic-quant":
+        return <ForensicSupplyReplayPanel />;
       case "global-markets":
         return <GlobalMarketsPanel />;
       case "economic-data":
@@ -170,7 +213,7 @@ export default function Home() {
   if (isPopoutMode) {
     return (
       <div className="w-screen h-screen bg-black overflow-auto select-text font-sans">
-        {renderMainContent()}
+        {renderPanelByView(activeView)}
       </div>
     );
   }
@@ -180,13 +223,31 @@ export default function Home() {
       <CommandPalette />
       <HUDNotificationSystem />
       <Quantum2126Ticker />
-      <ComplianceBanner />
+      <ComplianceBanner compact={true} />
       <TopBar />
       <ComputeAndWalletDock />
       <div className="flex flex-1 min-h-0">
         {sidebarOpen && <Sidebar />}
         <div className="flex flex-col flex-1 min-w-0">
-          <div className="flex-1 min-h-0">{renderMainContent()}</div>
+          {secondarySplitView ? (
+            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 divide-x divide-emerald-500/25 overflow-hidden">
+              <div className="h-full min-h-0 overflow-auto relative">
+                {renderPanelByView(activeView)}
+              </div>
+              <div className="h-full min-h-0 overflow-auto relative">
+                <button
+                  onClick={() => setSecondarySplitView(null)}
+                  className="absolute top-2 right-3 z-30 px-2 py-0.5 rounded bg-black/80 hover:bg-red-500/30 text-slate-300 hover:text-white border border-white/15 text-[10px] font-mono"
+                  title="Sağ Ekranı Kapat"
+                >
+                  ✕ Bölünmüş Ekranı Kapat
+                </button>
+                {renderPanelByView(secondarySplitView)}
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1 min-h-0 overflow-auto">{renderPanelByView(activeView)}</div>
+          )}
           {showConsole && (
             <>
               <div
