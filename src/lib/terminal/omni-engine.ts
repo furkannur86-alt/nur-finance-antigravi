@@ -823,8 +823,12 @@ export function parseAndChoreograph(
     }
   }
 
-  if (matchedCommand) {
+  if (matchedCommand && tokens.length <= 3) {
     const elapsed = Math.max(0.5, Number(((typeof performance !== "undefined" ? performance.now() : Date.now()) - startNs).toFixed(2)));
+    const isGlobalMacroCmd =
+      matchedCommand.category === "CYBER_NUCLEAR_GEO" ||
+      matchedCommand.category === "MACRO_CENTRAL_BANK" ||
+      matchedCommand.category === "DEPIN_TV_HOLDING";
     return {
       rawInput: trimmed,
       resolvedBrain: selectedBrain,
@@ -834,7 +838,7 @@ export function parseAndChoreograph(
       secondarySplitView: matchedCommand.secondaryView || null,
       subTabHint: matchedCommand.subTabHint,
       summaryResponse: `[${matchedCommand.classicOrigin} Kodu: ${matchedCommand.code}] → ${detectedSymbol} için "${matchedCommand.title}" ekranı açıldı. ${matchedCommand.description}`,
-      taughtShortcutCode: matchedCommand.requiresSymbol ? `${detectedSymbol} ${matchedCommand.code}` : matchedCommand.code,
+      taughtShortcutCode: isGlobalMacroCmd && tokens.length === 1 ? matchedCommand.code : `${detectedSymbol} ${matchedCommand.code}`,
       proactiveSuggestions: buildProactiveSuggestions(detectedSymbol, matchedCommand.targetView),
     };
   }

@@ -423,10 +423,11 @@ export function runFourAgentDebate(rawSymbol: string): FourAgentDebateResult {
       riskRewardRatio: 4.3,
       shortcutToExecute: `${sym} EMSX`,
       complianceSummary: `${
-        wrapAiOutput(
-          `NUR-Council 4-Ajanlı Münazara hükmü matematiksel Beneish M-Score (${forensic.beneishMScore}), Altman Z-Score (${forensic.altmanZScore}) ve Half-Kelly simülasyonuna dayanır.`
-        ).content
-      } — ${wrapAiOutput("").disclaimer}`,
+        wrapAiOutput({
+          content: `NUR-Council 4-Ajanlı Münazara hükmü matematiksel Beneish M-Score (${forensic.beneishMScore}), Altman Z-Score (${forensic.altmanZScore}) ve Half-Kelly simülasyonuna dayanır.`,
+          locale: "tr",
+        }).content
+      } — ${wrapAiOutput({ content: "", locale: "tr" }).disclaimer}`,
     },
   };
 }
