@@ -369,7 +369,7 @@ export default function VerificationPanel() {
             </div>
             <button
               type="button"
-              onClick={() => setActiveView("wallet-gateway")}
+              onClick={() => setActiveView("pricing")}
               className="px-4 py-2 rounded text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-black shrink-0 transition-colors"
             >
               Open Web3 Wallet Gateway &rarr;

@@ -3,8 +3,6 @@
 import { useState, useCallback } from "react";
 import { usePortfolioData } from "@/hooks/useMarketData";
 import DataSourceBadge from "@/components/ui/DataSourceBadge";
-import MarketMoodScene from "@/components/ui/MarketMoodScene";
-import MoodMusicPlayer from "@/components/ui/MoodMusicPlayer";
 import EagleCrest from "@/components/ui/EagleCrest";
 import { computeMarketMood } from "@/lib/music/mood-engine";
 import PortfolioIntelligenceBar from "./PortfolioIntelligenceBar";
@@ -40,7 +38,6 @@ export default function PortfolioManager() {
           <DataSourceBadge source={source} />
         </div>
         <div className="flex items-center gap-3">
-          <MoodMusicPlayer portfolioChangePercent={avgChange} compact />
           <div className="text-xs font-mono" style={{ color: totalPnL >= 0 ? "var(--ag-success)" : "var(--ag-danger)" }}>
             {totalPnL >= 0 ? "+" : ""}{totalReturn.toFixed(2)}%
           </div>
@@ -53,8 +50,8 @@ export default function PortfolioManager() {
       {/* Top Row: Mood Scene + Stats + Kill Switch */}
       <div className="flex gap-3 mb-3">
         {/* Mood Scene */}
-        <div className="rounded-lg border overflow-hidden shrink-0" style={{ borderColor: "var(--ag-border)" }}>
-          <MarketMoodScene mood={mood} size={140} />
+        <div className="rounded-lg border overflow-hidden shrink-0 flex items-center justify-center" style={{ borderColor: "var(--ag-border)", width: 140, height: 140, background: "var(--ag-surface)" }}>
+          <span className="text-3xl">{mood === "bull" ? "📈" : mood === "bear" ? "📉" : mood === "volatile" ? "⚡" : "😴"}</span>
         </div>
 
         {/* Stats Grid */}

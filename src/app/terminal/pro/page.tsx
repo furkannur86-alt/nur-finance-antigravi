@@ -20,8 +20,6 @@ import FundamentalsPanel from "@/components/fundamentals/FundamentalsPanel";
 import ScreenerPanel from "@/components/screener/ScreenerPanel";
 import NewsFeedPanel from "@/components/news/NewsFeedPanel";
 import PricingPanel from "@/components/pricing/PricingPanel";
-import MediaPanel from "@/components/media/MediaPanel";
-import LiveBroadcast from "@/components/media/LiveBroadcast";
 import OptionsPanel from "@/components/derivatives/OptionsPanel";
 import AIToolsPanel from "@/components/ai/AIToolsPanel";
 import MacroRiskPanel from "@/components/macro/MacroRiskPanel";
@@ -32,35 +30,8 @@ import NURTerminalPanel from "@/components/terminal/NURTerminalPanel";
 import CommandPalette from "@/components/layout/CommandPalette";
 import OMSEMSPanel from "@/components/trading/OMSEMSPanel";
 import AIQuantCopilot from "@/components/ai/AIQuantCopilot";
-import BroadcastStudioPanel from "@/components/media/BroadcastStudioPanel";
-import VerificationPanel from "@/components/pricing/VerificationPanel";
 import HUDNotificationSystem from "@/components/alerts/HUDNotificationSystem";
-import DigitalWalletGateway from "@/components/trading/DigitalWalletGateway";
-import NurCoinEcosystemPanel from "@/components/crypto/NurCoinEcosystemPanel";
-import HoldingEcosystemPanel from "@/components/holding/HoldingEcosystemPanel";
-import UmayBossTerminal from "@/components/umay/UmayBossTerminal";
-import TatarFinansPanel from "@/components/tatar/TatarFinansPanel";
-import NurKidsPanel from "@/components/kids/NurKidsPanel";
-import ComputeForAccessPanel from "@/components/compute/ComputeForAccessPanel";
-import GeophysicsResourcesPanel from "@/components/geophysics/GeophysicsResourcesPanel";
-import InstitutionalSuitePanel from "@/components/institutional/InstitutionalSuitePanel";
-import OrbitalTelemetryPanel from "@/components/orbital/OrbitalTelemetryPanel";
-import ProfessionalAIHubPanel from "@/components/professional/ProfessionalAIHubPanel";
-import FinancialSocialPanel from "@/components/social/FinancialSocialPanel";
-import ResourceIntelligencePanel from "@/components/resources/ResourceIntelligencePanel";
-import ProfessionHubPanel from "@/components/social/ProfessionHubPanel";
-import UserProfilePanel from "@/components/social/UserProfilePanel";
-import SovereignAuthModal from "@/components/auth/SovereignAuthModal";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
-import FinancialMatrixRain from "@/components/ui/FinancialMatrixRain";
-import CockpitFrame from "@/components/cockpit/CockpitFrame";
-import FloatingWindowManager from "@/components/layout/FloatingWindowManager";
-import GalacticFleetPanel from "@/components/orbital/GalacticFleetPanel";
-import OrbitalCommandPanel from "@/components/orbital/OrbitalCommandPanel";
-import CivilizationArbitrageEngine from "@/components/trading/CivilizationArbitrageEngine";
-import MasterFleetMiningAdminPanel from "@/components/orbital/MasterFleetMiningAdminPanel";
-import UmayMasterTerminalPanel from "@/components/umay/UmayMasterTerminalPanel";
-import FleetMinerPanel from "@/components/mining/FleetMinerPanel";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -69,37 +40,14 @@ const MAX_CONSOLE_HEIGHT = 500;
 const DEFAULT_CONSOLE_HEIGHT = 200;
 
 const FULLSCREEN_VIEWS = [
-  "umay-master",
-  "master-admin",
-  "holding-ecosystem",
-  "tatar-finans",
-  "nur-kids",
-  "nur-education",
-  "compute-access",
-  "geophysics-resources",
-  "resource-intelligence",
-  "institutional-suite",
-  "orbital-telemetry",
-  "galactic-fleet",
-  "orbital-command",
-  "civilization-terminals",
-  "civilization-arbitrage",
-  "master-fleet-mining",
-  "fleet-miner",
-  "professional-ai",
-  "professional-social",
-  "user-profile",
-  "profession-hub",
-  "wish-framework",
   "global-markets", "economic-data", "data-ingest", "geopolitics",
-  "fundamentals", "screener", "news-feed", "encyclopedia", "pricing",
-  "media", "options", "ai-tools", "news", "alerts", "research", "terminal", "live-tv",
-  "macro-risk", "oms-ems", "quant-copilot", "broadcast-studio", "verification-portal",
-  "wallet-gateway", "nur-coin",
+  "fundamentals", "screener", "news-feed", "pricing",
+  "options", "ai-tools", "news", "alerts", "research", "terminal",
+  "macro-risk", "oms-ems", "quant-copilot",
 ];
 
 export default function Home() {
-  const { activeView, setActiveView, sidebarOpen, addConsoleMessage, consoleMessages, matrixRainOpacity } = useIDEStore();
+  const { activeView, setActiveView, sidebarOpen, addConsoleMessage, consoleMessages } = useIDEStore();
   const didInit = useRef(false);
   const [consoleHeight, setConsoleHeight] = useState(DEFAULT_CONSOLE_HEIGHT);
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
@@ -119,13 +67,12 @@ export default function Home() {
     }
   }, [setActiveView]);
 
-
   useEffect(() => {
     if (didInit.current) return;
     didInit.current = true;
     if (consoleMessages.length === 0) {
-      addConsoleMessage({ type: "info", text: "AntiGravi IDE v3.0 PRO - Nur Finance Quantitative Engine" });
-      addConsoleMessage({ type: "success", text: "Faz 3 Engine initialized: OMS/EMS, AI Quant Copilot, HUD Alerts & Broadcast Studio active." });
+      addConsoleMessage({ type: "info", text: "NUR Finance Pro Terminal v3.0" });
+      addConsoleMessage({ type: "success", text: "Markets, AI Copilot, OMS/EMS and Quant Engine ready." });
     }
   }, [addConsoleMessage, consoleMessages.length]);
 
@@ -158,44 +105,6 @@ export default function Home() {
 
   const renderMainContent = () => {
     switch (activeView) {
-      case "umay-master":
-        return <UmayMasterTerminalPanel />;
-      case "master-admin":
-        return <UmayBossTerminal />;
-      case "holding-ecosystem":
-        return <HoldingEcosystemPanel />;
-      case "tatar-finans":
-        return <TatarFinansPanel />;
-      case "nur-kids":
-        return <NurKidsPanel />;
-      case "compute-access":
-        return <ComputeForAccessPanel />;
-      case "geophysics-resources":
-        return <GeophysicsResourcesPanel />;
-      case "resource-intelligence":
-        return <ResourceIntelligencePanel />;
-      case "institutional-suite":
-        return <InstitutionalSuitePanel />;
-      case "orbital-telemetry":
-        return <OrbitalTelemetryPanel />;
-      case "galactic-fleet":
-        return <GalacticFleetPanel />;
-      case "orbital-command":
-        return <OrbitalCommandPanel />;
-      case "civilization-arbitrage":
-        return <CivilizationArbitrageEngine onClose={() => setActiveView("dashboard")} />;
-      case "master-fleet-mining":
-        return <MasterFleetMiningAdminPanel />;
-      case "fleet-miner":
-        return <FleetMinerPanel />;
-      case "professional-ai":
-        return <ProfessionalAIHubPanel />;
-      case "professional-social":
-        return <FinancialSocialPanel />;
-      case "user-profile":
-        return <UserProfilePanel />;
-      case "profession-hub":
-        return <ProfessionHubPanel />;
       case "dashboard":
         return <DashboardPanel />;
       case "portfolio":
@@ -208,14 +117,6 @@ export default function Home() {
         return <OMSEMSPanel />;
       case "quant-copilot":
         return <AIQuantCopilot />;
-      case "broadcast-studio":
-        return <BroadcastStudioPanel />;
-      case "verification-portal":
-        return <VerificationPanel />;
-      case "wallet-gateway":
-        return <DigitalWalletGateway />;
-      case "nur-coin":
-        return <NurCoinEcosystemPanel />;
       case "global-markets":
         return <GlobalMarketsPanel />;
       case "economic-data":
@@ -223,11 +124,7 @@ export default function Home() {
       case "data-ingest":
         return <DataIngestPanel />;
       case "geopolitics":
-        return (
-          <CockpitFrame showControls>
-            <GeopoliticsPanel />
-          </CockpitFrame>
-        );
+        return <GeopoliticsPanel />;
       case "fundamentals":
         return <FundamentalsPanel />;
       case "screener":
@@ -236,10 +133,6 @@ export default function Home() {
         return <NewsFeedPanel />;
       case "pricing":
         return <PricingPanel />;
-      case "media":
-        return <MediaPanel />;
-      case "live-tv":
-        return <LiveBroadcast />;
       case "options":
         return <OptionsPanel />;
       case "ai-tools":
@@ -276,14 +169,11 @@ export default function Home() {
   }
 
   return (
-    <div className="flex flex-col h-screen relative overflow-hidden cockpit-app-root" style={{ background: "var(--ag-bg)" }}>
-      {matrixRainOpacity > 0 && <FinancialMatrixRain opacity={matrixRainOpacity} />}
+    <div className="flex flex-col h-screen relative overflow-hidden" style={{ background: "var(--ag-bg)" }}>
       <CommandPalette />
       <HUDNotificationSystem />
-      <SovereignAuthModal />
       <Quantum2126Ticker />
       <TopBar />
-      <FloatingWindowManager />
       <div className="flex flex-1 min-h-0">
         {sidebarOpen && <Sidebar />}
         <div className="flex flex-col flex-1 min-w-0">
@@ -308,4 +198,3 @@ export default function Home() {
     </div>
   );
 }
-

@@ -1,61 +1,35 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useIDEStore } from "@/stores/useIDEStore";
-import EagleCrest from "@/components/ui/EagleCrest";
 import { cyberSound } from "@/lib/audio/sound-synth";
 import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import { getMyProfile } from "@/lib/auth/supabase-auth";
 import AccountAuthModal from "@/components/auth/AccountAuthModal";
 import ModuleLauncher from "@/components/layout/ModuleLauncher";
 
-// Active view label lookup
 const VIEW_LABELS: Record<string, { label: string; icon: string; color: string }> = {
   dashboard:          { label: "Dashboard",        icon: "📊", color: "#00d4aa" },
   portfolio:          { label: "Portfolio",         icon: "💼", color: "#00d4aa" },
   charts:             { label: "Charts",            icon: "📈", color: "#00d4aa" },
   backtest:           { label: "Backtest",          icon: "⏪", color: "#00d4aa" },
   "global-markets":   { label: "Global Markets",   icon: "🌍", color: "#38bdf8" },
-  "economic-data":    { label: "Macro",             icon: "🏦", color: "#38bdf8" },
+  "economic-data":    { label: "Macro Data",        icon: "🏦", color: "#38bdf8" },
   fundamentals:       { label: "Fundamentals",      icon: "📋", color: "#38bdf8" },
   screener:           { label: "Screener",          icon: "🔍", color: "#38bdf8" },
   "news-feed":        { label: "Live News",         icon: "📡", color: "#38bdf8" },
   options:            { label: "Options",           icon: "⚙️", color: "#38bdf8" },
   "oms-ems":          { label: "OMS / EMS",         icon: "⚡", color: "#a78bfa" },
-  "nur-coin":         { label: "$NUR Coin",         icon: "🪙", color: "#a78bfa" },
-  "wallet-gateway":   { label: "Web3 Wallet",       icon: "🔐", color: "#a78bfa" },
-  "quant-copilot":    { label: "Quant Strategist",  icon: "🤖", color: "#f59e0b" },
+  "quant-copilot":    { label: "Quant Copilot",     icon: "🤖", color: "#f59e0b" },
   "macro-risk":       { label: "Macro Risk",        icon: "⚠️", color: "#f59e0b" },
   "ai-tools":         { label: "Quant Models",      icon: "🧮", color: "#f59e0b" },
-  geopolitics:        { label: "NUR Earth 3D",      icon: "🌐", color: "#f59e0b" },
-  "geophysics-resources": { label: "Geophysics & Mining", icon: "⛏️", color: "#f59e0b" },
-  "resource-intelligence": { label: "Resource Intelligence", icon: "💎", color: "#f59e0b" },
-  "institutional-suite": { label: "Institutional ($8.5K)", icon: "🏛️", color: "#06b6d4" },
-  "orbital-telemetry": { label: "Orbital Telemetry", icon: "🛰️", color: "#00f0ff" },
-  "galactic-fleet":   { label: "Galactic Fleet",    icon: "🚀", color: "#2E8B57" },
-  "orbital-command":  { label: "Orbital Command",   icon: "🛸", color: "#eab308" },
-  "civilization-arbitrage": { label: "Filo Arbitraj & OMS",     icon: "⚡", color: "#10b981" },
-  "professional-ai":  { label: "Professional AI",   icon: "🩺", color: "#10b981" },
-  "professional-social": { label: "Sovereign Social", icon: "👥", color: "#a855f7" },
-  "user-profile":     { label: "User Profile",      icon: "👤", color: "#a855f7" },
-  "profession-hub":   { label: "Profession Hub",    icon: "🌐", color: "#38bdf8" },
+  geopolitics:        { label: "Geopolitics",        icon: "🌐", color: "#f59e0b" },
   "data-ingest":      { label: "Data Ingest",       icon: "📥", color: "#f59e0b" },
-  "live-tv":          { label: "NUR TV",            icon: "📺", color: "#e879f9" },
-  "broadcast-studio": { label: "Studio",            icon: "🎬", color: "#e879f9" },
   terminal:           { label: "NUR Terminal",      icon: "💻", color: "#e879f9" },
-  news:               { label: "Briefs",            icon: "📰", color: "#e879f9" },
+  news:               { label: "Market Briefs",     icon: "📰", color: "#e879f9" },
   alerts:             { label: "Alerts",            icon: "🔔", color: "#e879f9" },
   research:           { label: "Research",          icon: "🔬", color: "#e879f9" },
-  pricing:            { label: "Plans",             icon: "💎", color: "#e879f9" },
-  "verification-portal": { label: "VIP Verify",    icon: "✅", color: "#e879f9" },
-  media:              { label: "Media Network",     icon: "📡", color: "#e879f9" },
-  "nur-kids":         { label: "Nur Kids",          icon: "👨‍👩‍👧", color: "#34d399" },
-  "master-fleet-mining": { label: "Filo Mining Admin",  icon: "⛏️", color: "#f59e0b" },
-  "umay-master":      { label: "Umay Master Terminal", icon: "👑", color: "#ffd700" },
-  "fleet-miner":      { label: "Fleet Miner",          icon: "⛏", color: "#00e5ff" },
-  "master-admin":     { label: "Master Admin",      icon: "👑", color: "#fbbf24" },
-  "holding-ecosystem":{ label: "7 Büyüme Kolu",    icon: "🏛️", color: "#fbbf24" },
-  "tatar-finans":     { label: "Tatar Finans",      icon: "🛡️", color: "#fbbf24" },
+  pricing:            { label: "Plans & Pricing",   icon: "💎", color: "#e879f9" },
   editor:             { label: "Code Editor",       icon: "⌨️", color: "#6b7280" },
 };
 
@@ -68,18 +42,9 @@ export default function TopBar() {
     runActiveFile,
     toggleHUDDrawer,
     notifications,
-    matrixRainOpacity,
-    cycleMatrixRainOpacity,
-    isSovereignAdmin,
-    setSovereignAuthModalOpen,
     updateVerification,
-    openFloatingWindow,
-    popoutToNativeWindow,
   } = useIDEStore();
 
-
-  const crestClickCount = useRef(0);
-  const crestClickTimer = useRef<NodeJS.Timeout | null>(null);
   const { user } = useSupabaseAuth();
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [launcherOpen, setLauncherOpen] = useState(false);
@@ -93,14 +58,8 @@ export default function TopBar() {
     });
   }, [user, updateVerification]);
 
-  // Ctrl+Shift+S → Sovereign, Space → Launcher (only when not in an input)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && (e.key === "S" || e.key === "s")) {
-        e.preventDefault();
-        setSovereignAuthModalOpen(true);
-      }
-      // Press backtick ` to open launcher (not in inputs)
       if (e.key === "`" && !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) {
         e.preventDefault();
         setLauncherOpen((v) => !v);
@@ -108,41 +67,17 @@ export default function TopBar() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [setSovereignAuthModalOpen]);
-
-  const handleCrestClick = () => {
-    crestClickCount.current += 1;
-    if (crestClickTimer.current) clearTimeout(crestClickTimer.current);
-    if (crestClickCount.current >= 3) {
-      crestClickCount.current = 0;
-      setSovereignAuthModalOpen(true);
-    } else {
-      crestClickTimer.current = setTimeout(() => {
-        crestClickCount.current = 0;
-      }, 1200);
-    }
-  };
+  }, []);
 
   const unreadAlertsCount = notifications.filter((n) => !n.read).length;
-
-  const matrixStatusLabel =
-    matrixRainOpacity === 0 ? "Off"
-    : matrixRainOpacity <= 0.05 ? "Light"
-    : matrixRainOpacity <= 0.08 ? "Renaissance"
-    : matrixRainOpacity <= 0.15 ? "Deep"
-    : "High";
-
   const currentView = VIEW_LABELS[activeView] ?? { label: "Editor", icon: "⌨️", color: "#6b7280" };
 
-  // Quick-access: 5 recently used or most important modules shown as pills
   const QUICK = [
     { id: "dashboard" as const, icon: "📊" },
     { id: "portfolio" as const, icon: "💼" },
     { id: "global-markets" as const, icon: "🌍" },
     { id: "oms-ems" as const, icon: "⚡" },
-    { id: "live-tv" as const, icon: "📺" },
     { id: "quant-copilot" as const, icon: "🤖" },
-    { id: "nur-coin" as const, icon: "🪙" },
   ];
 
   return (
@@ -152,22 +87,21 @@ export default function TopBar() {
         style={{ background: "var(--ag-surface)", borderColor: "var(--ag-border)" }}
       >
         {/* Logo */}
-        <div
-          onClick={handleCrestClick}
-          className="flex items-center gap-2 shrink-0 cursor-pointer"
-          title="NUR Finance · Click 3 times: Sovereign Login"
-        >
-          <EagleCrest size={26} animate />
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-amber-500 p-0.5">
+            <div className="w-full h-full bg-[#0a0e17] rounded-md flex items-center justify-center font-mono font-black text-emerald-400 text-xs">
+              N
+            </div>
+          </div>
           <div className="flex flex-col">
-            <span className="text-xs font-bold tracking-wider text-amber-300 font-serif leading-none">NUR FINANCE</span>
-            <span className="text-[7px] font-mono text-slate-500 tracking-wide">nurfinans.com</span>
+            <span className="text-xs font-bold tracking-wider text-white font-mono leading-none">NUR FINANCE</span>
+            <span className="text-[7px] font-mono text-slate-500 tracking-wide">Pro Terminal</span>
           </div>
         </div>
 
-        {/* Divider */}
         <div className="w-px h-5 shrink-0" style={{ background: "var(--ag-border)" }} />
 
-        {/* ⊞ Module Launcher Button — BIG, clearly visible */}
+        {/* Module Launcher Button */}
         <button
           onClick={() => setLauncherOpen(true)}
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium text-xs transition-all hover:scale-[1.02] shrink-0"
@@ -175,11 +109,9 @@ export default function TopBar() {
             background: "linear-gradient(135deg, rgba(0,212,170,0.12), rgba(0,212,170,0.06))",
             border: "1px solid rgba(0,212,170,0.3)",
             color: "#00d4aa",
-            boxShadow: "0 0 12px rgba(0,212,170,0.08)",
           }}
           title="Open all modules (Press ` key)"
         >
-          {/* Grid icon */}
           <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
             <rect x="0" y="0" width="5.5" height="5.5" rx="1" />
             <rect x="8.5" y="0" width="5.5" height="5.5" rx="1" />
@@ -195,7 +127,7 @@ export default function TopBar() {
           </span>
         </button>
 
-        {/* Current Active View Breadcrumb with Detach & Popout Controls */}
+        {/* Current Active View Breadcrumb */}
         <div
           className="flex items-center gap-2 px-2.5 py-1 rounded-md shrink-0"
           style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
@@ -204,26 +136,10 @@ export default function TopBar() {
           <span className="text-[11px] font-semibold" style={{ color: currentView.color }}>
             {currentView.label}
           </span>
-          <button
-            onClick={() => openFloatingWindow(activeView, currentView.label)}
-            title="Detach this module into a Draggable Floating Window"
-            className="px-1.5 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 text-[9px] font-mono font-bold border border-cyan-500/40 transition-all flex items-center gap-1"
-          >
-            <span>⤢</span>
-            <span>DETACH</span>
-          </button>
-          <button
-            onClick={() => popoutToNativeWindow(activeView)}
-            title="Pop out to Separate Multi-Monitor Native Window"
-            className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-slate-300 text-[9px] font-mono font-bold border border-white/10 transition-all"
-          >
-            ↗ DUAL-SCREEN
-          </button>
         </div>
 
         {/* Quick-access pills */}
         <div className="flex items-center gap-1 shrink-0">
-
           {QUICK.map((q) => {
             const isActive = activeView === q.id;
             return (
@@ -257,21 +173,11 @@ export default function TopBar() {
           <span className="font-bold">{user ? user.email?.split("@")[0] : "Sign In"}</span>
         </button>
 
-        {/* Matrix */}
-        <button
-          onClick={cycleMatrixRainOpacity}
-          className="px-2 py-1 rounded text-[10px] font-mono flex items-center gap-1 bg-black/40 hover:bg-black/60 border border-white/10 text-slate-300 transition-colors shrink-0"
-          title="Matrix Rain Opacity"
-        >
-          <span className="text-emerald-400">💧</span>
-          <span className="font-bold text-amber-300">{matrixStatusLabel}</span>
-        </button>
-
         {/* Alerts */}
         <button
           onClick={toggleHUDDrawer}
           className="relative p-1.5 rounded hover:bg-white/5 text-[var(--ag-muted)] hover:text-white transition-colors flex items-center gap-1 shrink-0"
-          title="HUD Alert Center"
+          title="Alert Center"
         >
           <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
             <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zM8 1.918l-.797.161A4.002 4.002 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4.002 4.002 0 0 0-3.203-3.92L8 1.917zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5.002 5.002 0 0 1 13 6c0 .88.32 4.2 1.22 6z" />

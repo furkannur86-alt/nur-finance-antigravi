@@ -6,19 +6,13 @@ import { useEffect, useState } from "react";
 
 const viewLabels: Record<string, string> = {
   editor: "EDITOR", dashboard: "DASHBOARD", portfolio: "PORTFOLIO",
-  charts: "CHARTS", backtest: "BACKTEST", terminal: "NFS TERMINAL",
-  news: "NFS BRIEFS", alerts: "NFS ALERTS", research: "NFS RESEARCH",
-  "global-markets": "GLOBAL MARKETS", "economic-data": "ECONOMIC DATA",
-  "data-ingest": "DATA INGEST", geopolitics: "GEO INTEL", fundamentals: "FUNDAMENTALS",
+  charts: "CHARTS", backtest: "BACKTEST", terminal: "TERMINAL",
+  news: "MARKET BRIEFS", alerts: "ALERTS", research: "RESEARCH",
+  "global-markets": "GLOBAL MARKETS", "economic-data": "MACRO DATA",
+  "data-ingest": "DATA INGEST", geopolitics: "GEOPOLITICS", fundamentals: "FUNDAMENTALS",
   screener: "SCREENER", "news-feed": "LIVE NEWS",
-  pricing: "PLANS", media: "NFS MEDIA", "live-tv": "NUR TV LIVE",
-  options: "OPTIONS", "ai-tools": "QUANT MODELS", "macro-risk": "MACRO RISK",
-  "oms-ems": "OMS / EMS", "quant-copilot": "QUANT STRATEGIST",
-  "broadcast-studio": "BROADCAST STUDIO", "verification-portal": "VERIFICATION",
-  "wallet-gateway": "WALLET GATEWAY", "nur-coin": "NUR COIN",
-  "master-admin": "MASTER ADMIN", "holding-ecosystem": "7 GROWTH ARMS",
-  "tatar-finans": "TATAR FINANS", "nur-kids": "NUR KIDS",
-  "compute-access": "COMPUTE ACCESS",
+  pricing: "PLANS", options: "OPTIONS", "ai-tools": "QUANT MODELS",
+  "macro-risk": "MACRO RISK", "oms-ems": "OMS / EMS", "quant-copilot": "QUANT COPILOT",
 };
 
 const legalLinks = [
@@ -67,7 +61,7 @@ export default function StatusBar() {
 
         <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
 
-        <span style={{ color: "rgba(0,212,170,0.4)" }}>ANTIGRAV ENGINE v3.0</span>
+        <span style={{ color: "rgba(0,212,170,0.4)" }}>NUR FINANCE v3.0</span>
 
         <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
 

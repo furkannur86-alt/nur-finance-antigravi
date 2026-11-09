@@ -1892,7 +1892,7 @@ export default function NurEarth3DGlobe() {
               <button
                 onClick={() => {
                   orbitalAudio.playTargetLock();
-                  openFloatingWindow("geophysics-resources", `💎 Concession Recon: ${selectedEntity.name.replace("💎 ", "")}`);
+                  openFloatingWindow("dashboard", `💎 Concession Recon: ${selectedEntity.name.replace("💎 ", "")}`);
                 }}
                 className="w-full py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-black font-extrabold text-[10px] tracking-wider uppercase shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 border border-amber-400/40"
               >
@@ -1904,7 +1904,7 @@ export default function NurEarth3DGlobe() {
               <button
                 onClick={() => {
                   orbitalAudio.playTargetLock();
-                  openFloatingWindow("institutional-suite", `🏛️ Institutional Sovereign Matrix: ${selectedEntity.name}`);
+                  openFloatingWindow("dashboard", `🏛️ Institutional Sovereign Matrix: ${selectedEntity.name}`);
                 }}
                 className="w-full py-2 rounded-xl bg-gradient-to-r from-cyan-500 via-teal-400 to-cyan-600 text-black font-extrabold text-[10px] tracking-wider uppercase shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 border border-cyan-400/40"
               >

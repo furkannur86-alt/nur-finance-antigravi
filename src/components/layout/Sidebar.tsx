@@ -118,7 +118,7 @@ export default function Sidebar() {
           className="text-[8px] font-mono tracking-wider"
           style={{ color: "rgba(78,98,128,0.6)" }}
         >
-          NUR FINANCE © 2024–2126
+          NUR FINANCE © 2026
         </div>
       </div>
     </div>

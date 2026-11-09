@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
 import NurEarth3DGlobe from "./NurEarth3DGlobe";
-import SatelliteCrisisOrbitPanel from "./SatelliteCrisisOrbitPanel";
 import EagleCrest from "@/components/ui/EagleCrest";
 
 interface ConflictEvent {
@@ -388,7 +387,9 @@ export default function GeopoliticsPanel() {
           <NurEarth3DGlobe />
         )}
         {activeTab === "sar-radar" && (
-          <SatelliteCrisisOrbitPanel />
+          <div className="flex items-center justify-center h-full text-xs font-mono" style={{ color: "var(--ag-muted)" }}>
+            Satellite radar data — coming soon
+          </div>
         )}
         {activeTab === "overview" && (
           <div className="p-4 space-y-4">

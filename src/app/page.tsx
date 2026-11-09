@@ -25,7 +25,7 @@ export default function LandingPage() {
                 NUR <span className="text-emerald-400">FINANCE</span>
               </div>
               <div className="text-[9px] font-mono text-slate-400 tracking-widest uppercase">
-                Quantitative Terminal Ecosystem
+                Financial Research Terminal
               </div>
             </div>
           </div>
@@ -35,13 +35,10 @@ export default function LandingPage() {
               Free Terminal
             </Link>
             <Link href="/terminal/pro" className="hover:text-amber-400 transition-colors">
-              Institutional Pro
+              Pro Terminal
             </Link>
-            <Link href="#architecture" className="hover:text-white transition-colors">
-              7-Pillar Architecture
-            </Link>
-            <Link href="#depin" className="hover:text-white transition-colors">
-              DePIN Pools
+            <Link href="#features" className="hover:text-white transition-colors">
+              Features
             </Link>
             <Link href="/status" className="flex items-center gap-1.5 hover:text-emerald-400 transition-colors">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -54,13 +51,13 @@ export default function LandingPage() {
               href="/terminal/free"
               className="px-4 py-2 rounded-lg text-xs font-mono font-bold bg-emerald-500 text-black hover:bg-emerald-400 transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)]"
             >
-              Launch Terminal ➔
+              Launch Terminal
             </Link>
             <Link
               href="/terminal/pro"
               className="hidden sm:inline-flex px-4 py-2 rounded-lg text-xs font-mono font-bold bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"
             >
-              Pro Workspace
+              Pro Terminal
             </Link>
           </div>
         </div>
@@ -68,24 +65,24 @@ export default function LandingPage() {
 
       {/* ── HERO SECTION ── */}
       <section className="relative pt-20 pb-28 px-6 overflow-hidden">
-        {/* Glow ambient background */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-tr from-emerald-600/15 via-amber-500/10 to-transparent blur-3xl pointer-events-none rounded-full" />
 
         <div className="max-w-5xl mx-auto text-center relative z-10 space-y-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            V3.0 QUANT ENGINE • BAFIN & MIFID II COMPLIANT
+            RESEARCH & TOOLS — NOT INVESTMENT ADVICE
           </div>
 
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.1]">
-            Next-Generation <br className="hidden sm:block" />
+            Professional <br className="hidden sm:block" />
             <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-400 bg-clip-text text-transparent">
-              Sovereign Financial Terminal
+              Financial Research Terminal
             </span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-300 leading-relaxed font-sans">
-            Institutional market intelligence, low-latency execution, multi-agent AI research swarms, and 24/7 autonomous broadcast streaming. Built for traders, quantitative funds, and sovereign allocators.
+            Market intelligence, quantitative analysis, AI-powered research tools and real-time global data.
+            Built for analysts, traders and quantitative researchers.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
@@ -93,119 +90,109 @@ export default function LandingPage() {
               href="/terminal/free"
               className="px-8 py-3.5 rounded-xl font-mono text-sm font-bold bg-gradient-to-r from-emerald-400 to-emerald-500 text-black hover:brightness-110 transition-all shadow-[0_0_30px_rgba(52,211,153,0.35)] flex items-center gap-2"
             >
-              <span>Launch Free Web Terminal</span>
-              <span>➔</span>
+              <span>Launch Free Terminal</span>
+              <span>→</span>
             </Link>
             <Link
               href="/terminal/pro"
               className="px-8 py-3.5 rounded-xl font-mono text-sm font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition-all flex items-center gap-2"
             >
-              <span>Institutional Pro Desktop</span>
-              <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">B/R TIER</span>
-            </Link>
-            <Link
-              href="/status"
-              className="px-6 py-3.5 rounded-xl font-mono text-sm font-medium border border-white/10 bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 transition-all"
-            >
-              Live Telemetry & Status
+              <span>Pro Terminal</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* ── THREE-TIER TERMINAL SUITE ── */}
-      <section className="py-20 border-y border-white/10 bg-[#090d16]" id="architecture">
+      {/* ── FEATURES ── */}
+      <section className="py-20 border-y border-white/10 bg-[#090d16]" id="features">
         <div className="max-w-7xl mx-auto px-6 space-y-12">
           <div className="text-center space-y-3">
             <h2 className="text-xs font-mono uppercase tracking-widest text-emerald-400">
-              Complete Trading Infrastructure
+              Terminal Features
             </h2>
             <p className="text-2xl sm:text-4xl font-bold text-white">
-              Three Distinct Terminals. Zero Compromise.
+              Research Tools That Actually Work
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Terminal 1 */}
+            {/* Feature 1 - Free */}
             <div className="p-8 rounded-2xl border border-emerald-500/20 bg-black/40 hover:border-emerald-500/40 transition-all space-y-5">
               <div className="flex justify-between items-start">
                 <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                  TIER 1 • WEB
+                  FREE
                 </span>
-                <span className="text-emerald-400 text-xs font-mono font-bold">FREE ACCESS</span>
               </div>
-              <h3 className="text-xl font-bold text-white">Free Web Terminal</h3>
+              <h3 className="text-xl font-bold text-white">Web Terminal</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Instant browser-based terminal. High-speed candlestick charts, global asset monitors, news feeds, paper trading, and the AI Quant Copilot.
+                Browser-based terminal with interactive charts, global market data, news feeds and AI research copilot.
               </p>
               <ul className="text-xs font-mono text-slate-400 space-y-2">
-                <li className="flex items-center gap-2">✓ No installation or KYC required</li>
-                <li className="flex items-center gap-2">✓ Lightweight Charts v4.2+ engine</li>
-                <li className="flex items-center gap-2">✓ Real-time news & sentiment analysis</li>
-                <li className="flex items-center gap-2">✓ AI Quant Copilot sidebar</li>
+                <li className="flex items-center gap-2">✓ No installation required</li>
+                <li className="flex items-center gap-2">✓ Real-time market data</li>
+                <li className="flex items-center gap-2">✓ AI Quant Copilot</li>
+                <li className="flex items-center gap-2">✓ News & sentiment analysis</li>
               </ul>
               <div className="pt-4">
                 <Link
                   href="/terminal/free"
                   className="block text-center w-full py-2.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500 hover:text-black transition-all"
                 >
-                  Open Free Terminal ➔
+                  Open Free Terminal →
                 </Link>
               </div>
             </div>
 
-            {/* Terminal 2 */}
+            {/* Feature 2 - Pro */}
             <div className="p-8 rounded-2xl border border-amber-500/30 bg-gradient-to-b from-amber-500/10 via-black/40 to-black/40 relative space-y-5 shadow-[0_0_30px_rgba(245,158,11,0.1)]">
               <div className="flex justify-between items-start">
                 <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                  TIER 2 • REUTERS-GRADE
+                  PRO
                 </span>
-                <span className="text-amber-400 text-xs font-mono font-bold">PROFESSIONAL</span>
               </div>
-              <h3 className="text-xl font-bold text-white">Reuters-Tier Pro Web</h3>
+              <h3 className="text-xl font-bold text-white">Pro Terminal</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Engineered for equity research analysts and macro traders. SEC 10-K auto-parsing, central bank rate curves, and deep fundamental screeners.
+                Full-featured research workstation with backtesting, OMS/EMS, macro risk analysis, screeners and quantitative models.
               </p>
               <ul className="text-xs font-mono text-slate-400 space-y-2">
-                <li className="flex items-center gap-2">✓ SEC EDGAR & Fed FRED API bridge</li>
-                <li className="flex items-center gap-2">✓ Macro risk & yield curve telemetry</li>
-                <li className="flex items-center gap-2">✓ BaFin & MiFID II compliant alerts</li>
-                <li className="flex items-center gap-2">✓ High-speed WebSocket order stream</li>
+                <li className="flex items-center gap-2">✓ Strategy backtesting engine</li>
+                <li className="flex items-center gap-2">✓ OMS / EMS order management</li>
+                <li className="flex items-center gap-2">✓ Macro risk & economic data</li>
+                <li className="flex items-center gap-2">✓ Options chain & Greeks</li>
               </ul>
               <div className="pt-4">
                 <Link
                   href="/terminal/pro"
                   className="block text-center w-full py-2.5 rounded-lg text-xs font-mono font-bold bg-amber-500 text-black hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)]"
                 >
-                  Access Pro Suite ➔
+                  Open Pro Terminal →
                 </Link>
               </div>
             </div>
 
-            {/* Terminal 3 */}
+            {/* Feature 3 - Data */}
             <div className="p-8 rounded-2xl border border-white/10 bg-black/40 hover:border-white/20 transition-all space-y-5">
               <div className="flex justify-between items-start">
                 <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-white/10 text-slate-300 border border-white/20">
-                  TIER 3 • BLOOMBERG-GRADE
+                  DATA
                 </span>
-                <span className="text-slate-400 text-xs font-mono font-bold">DESKTOP APP</span>
               </div>
-              <h3 className="text-xl font-bold text-white">Sovereign Institutional</h3>
+              <h3 className="text-xl font-bold text-white">Global Coverage</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Electron desktop workstation. Multi-window floating canvas (FlexLayout), Level-2 book microstructure, and direct broker DMA execution.
+                World indices, commodities, forex, crypto. FRED macro data, company fundamentals, geopolitical risk monitoring.
               </p>
               <ul className="text-xs font-mono text-slate-400 space-y-2">
-                <li className="flex items-center gap-2">✓ Multi-monitor dockable windows</li>
-                <li className="flex items-center gap-2">✓ CCXT + Alpaca + IBKR trade gateway</li>
-                <li className="flex items-center gap-2">✓ VectorBT & NautilusTrader quant core</li>
-                <li className="flex items-center gap-2">✓ Local hardware accelerated render</li>
+                <li className="flex items-center gap-2">✓ 70+ exchanges, 60+ countries</li>
+                <li className="flex items-center gap-2">✓ FRED macroeconomic series</li>
+                <li className="flex items-center gap-2">✓ Company fundamentals & filings</li>
+                <li className="flex items-center gap-2">✓ Geopolitical risk data</li>
               </ul>
               <div className="pt-4">
                 <Link
                   href="/terminal/pro"
                   className="block text-center w-full py-2.5 rounded-lg text-xs font-mono font-bold bg-white/10 text-white border border-white/20 hover:bg-white/20 transition-all"
                 >
-                  Launch Desktop Station ➔
+                  Explore Data →
                 </Link>
               </div>
             </div>
@@ -213,47 +200,13 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── 5 REGIONAL DEPIN MINING POOLS ── */}
-      <section className="py-20 px-6 max-w-7xl mx-auto space-y-12" id="depin">
-        <div className="text-center space-y-3">
-          <h2 className="text-xs font-mono uppercase tracking-widest text-emerald-400">
-            Decentralized Physical Infrastructure (DePIN)
-          </h2>
-          <p className="text-2xl sm:text-4xl font-bold text-white">
-            5 Regional Compute Pools. Global Telemetry.
+      {/* ── DISCLAIMER ── */}
+      <section className="py-8 px-6 bg-[#090d16] border-b border-white/5">
+        <div className="max-w-3xl mx-auto text-center">
+          <p className="text-xs text-slate-500 font-mono leading-relaxed">
+            Nur Finance stellt Research und Werkzeuge bereit — keine Anlageberatung und keine Vermögensverwaltung.
+            All data is provided for informational purposes only and does not constitute financial advice.
           </p>
-          <p className="text-sm text-slate-400 max-w-xl mx-auto">
-            Monetized through Compute-For-Access: contribute telemetry and compute power to offset terminal subscription fees via NUR Coin.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {[
-            { code: "TR-NORTH", city: "Istanbul", latency: "14ms", status: "ONLINE", share: "28%" },
-            { code: "EU-CENTRAL", city: "Frankfurt", latency: "22ms", status: "ONLINE", share: "25%" },
-            { code: "US-EAST", city: "New York", latency: "68ms", status: "ONLINE", share: "22%" },
-            { code: "APAC-SOUTH", city: "Singapore", latency: "110ms", status: "ONLINE", share: "15%" },
-            { code: "GLOBAL-HUB", city: "Distributed", latency: "45ms", status: "ACTIVE", share: "10%" },
-          ].map((region) => (
-            <div
-              key={region.code}
-              className="p-5 rounded-xl border border-white/10 bg-[#090d16] hover:border-emerald-500/40 transition-all space-y-2 font-mono"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white">{region.code}</span>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              </div>
-              <div className="text-xs text-slate-400">{region.city}</div>
-              <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[10px]">
-                <span className="text-slate-500">Latency:</span>
-                <span className="text-emerald-300 font-bold">{region.latency}</span>
-              </div>
-              <div className="flex items-center justify-between text-[10px]">
-                <span className="text-slate-500">Allocation:</span>
-                <span className="text-amber-300 font-bold">{region.share}</span>
-              </div>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -261,7 +214,7 @@ export default function LandingPage() {
       <footer className="border-t border-white/10 bg-black/60 py-12 px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-xs font-mono text-slate-400">
           <div>
-            <span className="text-white font-bold">NUR FINANCE</span> © 2026. All sovereign IP and quantitative frameworks reserved.
+            <span className="text-white font-bold">NUR FINANCE</span> © 2026. All rights reserved.
           </div>
           <div className="flex flex-wrap items-center gap-6">
             <Link href="/agb" className="hover:text-white transition-colors">
@@ -277,7 +230,7 @@ export default function LandingPage() {
               Widerruf
             </Link>
             <Link href="/status" className="hover:text-emerald-400 transition-colors">
-              System Health
+              System Status
             </Link>
           </div>
         </div>
