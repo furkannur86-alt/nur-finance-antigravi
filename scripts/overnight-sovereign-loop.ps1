@@ -58,3 +58,4 @@ while ($true) {
     Write-LoopLog "--- Cycle #$cycle Complete. Sleeping 15 minutes before next cycle ---"
     Start-Sleep -Seconds 900
 }
+

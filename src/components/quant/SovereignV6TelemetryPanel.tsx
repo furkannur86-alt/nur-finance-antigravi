@@ -314,3 +314,4 @@ export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6Telemet
     </div>
   );
 }
+

@@ -38,8 +38,7 @@ export async function GET(request: NextRequest) {
     horizonSteps: 8,
     riskAversionLambda: 1e-6,
     volatilitySigma: 0.022,
-    tempImpactEta: 2.5e-6,
-    permImpactGamma: 1.5e-5,
+    temporaryImpactEta: 2.5e-6,
   });
 
   const tms29 = computeTms29InflationAdjustedValuation({
