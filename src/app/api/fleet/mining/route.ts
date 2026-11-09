@@ -7,8 +7,8 @@ import {
 
 interface MiningNodeReport {
   shipId: string;
-  civilizationKey?: string;
-  workerId: string;
+  stratumWorkerId?: string;
+  workerType?: "ASIC" | "GPU_RIG" | "XMRIG" | "BROWSER_POC";
   hashrateMhs: number;
   blocksMined: number;
   sharesSubmitted?: number;

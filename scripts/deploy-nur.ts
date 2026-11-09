@@ -13,7 +13,8 @@
  *   POLYGONSCAN_API_KEY       — for contract verification
  */
 
-import { ethers, run, network } from "hardhat";
+import hre from "hardhat";
+const { ethers, run, network } = hre;
 
 async function main() {
   const [deployer] = await ethers.getSigners();
