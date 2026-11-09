@@ -786,11 +786,11 @@ export interface GenerativeWidgetDSL {
 ---
 
 <a id="bölüm-8"></a>
-## 📺 BÖLÜM 8 — NUR MEDIA NETWORK, 7/24 NUR TV, 45+1.125 KARAKTER & OTOMATİK VİDEO FABRİKASI
+## 📺 BÖLÜM 8 — NUR MEDIA NETWORK, 7/24 İNTERAKTİF NUR TV, 45+1.125 KARAKTER & OTONOM VİDEO FABRİKASI (v6.0)
 
 ### 8.1. İki Katmanlı Küresel Karakter ve Spiker Mimarisi (Tam Kayıt Defteri)
 
-NUR Media Network, hem kurumsal televizyon yayıncılığını (**Katman 1: 45 Sabit TV Karakteri + Boss Nur**) hem de küresel sosyal medya hakimiyetini (**Katman 2: 75 Şehir × 15 Karakter = 1.125 Yerel Finans Influencer'ı**) aynı anda işletir.
+NUR Media Network, hem kurumsal televizyon yayıncılığını (**Katman 1: 15 Kanal × 30 Ana Spiker + 12 Akademik Konuk Uzman + 3 Başekonomist/Direktör = 45 Kurumsal Yayın Karakteri**) hem de küresel sosyal medya ve yerel finansal eğitim ağını (**Katman 2: 75 Şehir × 15 Karakter = 1.125 Doktoralı Yerel Finans Eğitmeni**) aynı anda işletir. Sistemde kurumsal ciddiyete aykırı hiçbir kurgusal/fantezi kutlama karakterine yer verilmez; tüm yayınlar %100 kantitatif veri, makroekonomik analiz ve akademik finans disipliniyle yürütülür.
 
 #### A. Evrensel Görsel ve Estetik Sabitleme Kuralları (Değiştirilemez)
 1. **Evrensel Göz Rengi Standardı:** İstisnasız tüm karakterlerde göz rengi **Işıltılı Zümrüt Yeşili** (`#00C853` / `#2E8B57`) olarak sabitlenmiştir.
@@ -798,12 +798,10 @@ NUR Media Network, hem kurumsal televizyon yayıncılığını (**Katman 1: 45 S
 3. **👑 Umay Nur Özel Otorite Protokolü (Kesin İstisna):**
    - **Dekolte ve Etek Kuralı:** **SIFIR DEKOLTE, SIFIR MİNİ ETEK**.
    - **Kıyafet ve Duruş:** Yüksek yaka (high-neck) özel dikim krem-beyaz kruvaze takım elbise ve kumaş pantolon; kanalın en ciddi, en vakur ve en yüksek otoriteli başekonomisti (185 cm boy, klasik sarı altın İsviçre Perpetual Calendar saat).
-4. **Uluslararası Kadın Sunucular (Elena Vance ve 28 Küresel Spiker):**
+4. **Uluslararası Kadın Sunucular (Elena Vance, Umay Gül, Elif Nur ve 28 Küresel Spiker):**
    - 185 cm boy, yüksek ekran albenisi, televizyon yayıncılığı zarafet sınırları içinde şık haute couture kruvaze blazer ceketler, Rose Gold Royal Chronograph saat.
 5. **Erkek Direktör ve Sunucular (Marcus Sterling, Alexander Croft, Klaus Weber):**
-   - 190–193 cm boy, atletik ve kaslı yapı, keskin çene hattı, Savile Row özel dikim 3 parça lacivert/füme takım elbise, derin bariton ses, Skeleton Titanyum Tourbillon saat.
-6. **👑 Boss Nur (Kurucu Patriark — 1:1 Dijital İkiz & Kutlama Kuşağı):**
-   - ~60–62 yaş, ~1.63 m boy, babacan, tonton, güler yüzlü, kravatsız lüks İtalyan kaşmir hırka/ipek gömlek ve som altın Patek Philippe Grandmaster Chime. Yalnızca rekor kâr, çeyreklik zafer ve bayram/kutlama yayınlarında ekrana çıkar, stüdyodakilere ziyafet/ikram dağıtır.
+   - 190–193 cm boy, atletik yapı, keskin çene hattı, Savile Row özel dikim 3 parça lacivert/füme takım elbise, derin bariton ses, Skeleton Titanyum Tourbillon saat.
 
 #### B. 15 Küresel TV Kanalı ve 30 Ana Spiker Tablosu (`src/lib/data/broadcast.ts`)
 
