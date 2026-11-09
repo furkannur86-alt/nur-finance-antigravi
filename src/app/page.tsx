@@ -192,20 +192,20 @@ export default function LandingPage() {
       });
       const data = await res.json();
       if (data.valid) {
-        cyberSound.playSuccess();
+        cyberSound.playQuantumUnlock();
         setInviteResult({
           status: "valid",
           message: `ACCESS GRANTED: ${data.tier || "Tier B Sovereign"} entitlement activated under SHA-256 seal.`,
         });
       } else {
-        cyberSound.playError();
+        cyberSound.playAlert();
         setInviteResult({
           status: "invalid",
           message: data.reason || "Verification rejected: Invalid cryptographic invitation token.",
         });
       }
     } catch {
-      cyberSound.playError();
+      cyberSound.playAlert();
       setInviteResult({ status: "invalid", message: "Hub connection failed. Please retry." });
     }
   };
