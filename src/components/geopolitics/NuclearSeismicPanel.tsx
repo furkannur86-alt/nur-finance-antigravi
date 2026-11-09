@@ -111,10 +111,10 @@ export default function NuclearSeismicPanel() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                  <span>📡</span> CTBTO & USGS Sismik Nükleer Patlama Ayrıştırıcısı ($D_{\text{nuke}}$)
+                  <span>📡</span> CTBTO & USGS Sismik Nükleer Patlama Ayrıştırıcısı (D_nuke)
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Sığ odak derinliği ($h &lt; 5\text{ km}$) ve yüksek frekanslı $P/S$ dalga enerjisi oranı ile yer altı nükleer testleri ve çip fabrikası depremlerini anlık denetler.
+                  Sığ odak derinliği (h &lt; 5 km) ve yüksek frekanslı P/S dalga enerjisi oranı ile yer altı nükleer testleri ve çip fabrikası depremlerini anlık denetler.
                 </p>
               </div>
               <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">

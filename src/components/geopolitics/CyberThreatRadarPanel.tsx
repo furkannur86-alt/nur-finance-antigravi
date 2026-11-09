@@ -154,7 +154,7 @@ export default function CyberThreatRadarPanel() {
         {/* Left 2 Columns: Live Cyber Attack & Stock Impact Feed */}
         <div className="lg:col-span-2 space-y-3">
           <div className="text-xs font-mono uppercase tracking-wider text-slate-400 flex items-center justify-between">
-            <span>CANLI SİBER TAARRUZ & HİSSE FİYATLAMA ETKİSİ ($\beta_{\text{cyber}}$)</span>
+            <span>CANLI SİBER TAARRUZ & HİSSE FİYATLAMA ETKİSİ (β_cyber)</span>
             <span>{loading ? "Taranıyor..." : `${filteredEvents.length} Aktif Olay`}</span>
           </div>
 
@@ -266,7 +266,7 @@ export default function CyberThreatRadarPanel() {
               📐 GTCRA SİBER ŞOK FİYATLAMA MODELİ
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Her siber olay; hedef şirketin gelir ağırlığı, aktif CISA 0-day sömürü katsayısı ve BGP otonom sistem (ASN) kesinti süresine göre anlık beklenen fiyat şokuna ($\mathbb{E}[\Delta r_i]$) çevrilir.
+              Her siber olay; hedef şirketin gelir ağırlığı, aktif CISA 0-day sömürü katsayısı ve BGP otonom sistem (ASN) kesinti süresine göre anlık beklenen fiyat şokuna (E[Δr_i]) çevrilir.
             </p>
             <div className="bg-black/50 rounded-lg p-2.5 font-mono text-[11px] text-emerald-300">
               E[Δr_i] = β_cyber · Severity + β_bgp · Latency_ms + γ · ΔVIX

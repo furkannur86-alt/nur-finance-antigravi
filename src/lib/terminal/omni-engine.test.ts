@@ -10,7 +10,7 @@ import {
   ZERO_COST_MESH_LAYERS,
   runFourAgentDebate,
   computeForensicScorecard,
-} from "@/lib/ai/nur-ai-mesh";
+} from "../ai/nur-ai-mesh";
 
 describe("Doctoral v5.0 Omni-Command, Free NUR AI Mesh & Generative UI Engine", () => {
   it("exposes all 5 free NUR AI brains and 6 zero-cost mesh layers at $0.00 cost", () => {

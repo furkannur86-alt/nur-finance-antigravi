@@ -1,5 +1,5 @@
-import { NurAiBrainId, NUR_AI_BRAINS } from "@/lib/terminal/omni-engine";
-import { wrapAiOutput } from "@/lib/compliance/disclaimers";
+import { NurAiBrainId, NUR_AI_BRAINS } from "../terminal/omni-engine";
+import { wrapAiOutput } from "../compliance/disclaimers";
 
 export interface ZeroCostMeshLayerStatus {
   layerNumber: 1 | 2 | 3 | 4 | 5 | 6;
