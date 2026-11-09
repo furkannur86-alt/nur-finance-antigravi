@@ -1009,3 +1009,4 @@ export function parseAndChoreograph(
     proactiveSuggestions: buildProactiveSuggestions(detectedSymbol, nlPrimaryView),
   };
 }
+
