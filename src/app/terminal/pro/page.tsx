@@ -234,6 +234,25 @@ export default function Home() {
       <ComplianceBanner compact={true} />
       <TopBar />
       <ComputeAndWalletDock />
+      <div className="bg-[#070A0F] border-b border-slate-800/80 px-3 py-1 flex items-center justify-between text-[11px] font-mono">
+        <div className="flex items-center gap-2">
+          <span className="text-amber-400 font-bold">⚡ SOVEREIGN v6.5 DOKTORA MOTORLARI:</span>
+          <span className="text-slate-400">
+            Hawkes λ(t) Emir Toksisitesi • Almgren-Chriss sinh İcra • TMS 29 BIST Enflasyon Alfa • DePIN PoUW SHA-256 • Fed/TCMB Taylor Kuralı
+          </span>
+        </div>
+        <button
+          onClick={() => setShowSov6Strip((v) => !v)}
+          className="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold transition"
+        >
+          {showSov6Strip ? "▲ SOV6 Telemetriyi Gizle" : "▼ SOV6 <GO> Telemetriyi Aç"}
+        </button>
+      </div>
+      {showSov6Strip && (
+        <div className="px-2 py-1.5 bg-[#05080D] border-b border-slate-800 max-h-64 overflow-y-auto">
+          <SovereignV6TelemetryPanel symbol={activeSymbol || "THYAO"} />
+        </div>
+      )}
       <div className="flex flex-1 min-h-0">
         {sidebarOpen && <Sidebar />}
         <div className="flex flex-col flex-1 min-w-0">
