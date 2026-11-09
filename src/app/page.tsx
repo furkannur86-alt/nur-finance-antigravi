@@ -236,7 +236,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Brand Identity */}
           <Link href="/" className="flex items-center gap-3 shrink-0 group">
-            <EagleCrest width={34} height={34} />
+            <EagleCrest size={34} />
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
                 <span className="font-extrabold tracking-wider text-base sm:text-lg text-white group-hover:text-[#00d4ff] transition-colors">
@@ -528,7 +528,7 @@ export default function LandingPage() {
                       <span>Risk: $100k Guard</span>
                     </div>
                     <button
-                      onClick={() => { cyberSound.playSuccess(); alert("Simulation: Order transmitted to paper router."); }}
+                      onClick={() => { cyberSound.playQuantumUnlock(); alert("Simulation: Order transmitted to paper router."); }}
                       className="w-full py-2 rounded-lg bg-[#00c896] hover:bg-[#00b084] text-black font-bold text-xs transition-colors"
                     >
                       Transmit Buy 100 NVDA (Paper DMA)
