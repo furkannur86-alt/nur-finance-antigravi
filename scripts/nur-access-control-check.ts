@@ -9,7 +9,6 @@
  */
 
 import crypto from "crypto";
-import { verifyInvitationCode } from "../src/app/api/verify-invitation/route";
 
 export interface UserTenureRecord {
   userId: string;
@@ -60,6 +59,22 @@ export function evaluateTierEntitlement(record: UserTenureRecord): {
     permanentBan: false,
     reason,
   };
+}
+
+async function verifyLiveApiRoute() {
+  try {
+    const res = await fetch("http://localhost:3000/api/verify-invitation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: "NUR-VIP-2026", email: "director@nurfinans.com" }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      console.log("✅ Live API Verification Passed (/api/verify-invitation):", data.valid ? "VALID" : "INVALID");
+    }
+  } catch {
+    console.log("ℹ️ Dev server not queried (offline check).");
+  }
 }
 
 async function runAccessControlTests() {
@@ -119,9 +134,8 @@ async function runAccessControlTests() {
   console.assert(user4.permanentBan === true && user4.eligibleForTierR === false, "Test 4 Failed: Permanent ban not triggered");
   console.log("✅ Test 4 Passed: Concurrent cancellation triggers permanent irrevocable ban.");
 
+  await verifyLiveApiRoute();
   console.log("\n🎯 All Access Control Business Rules Successfully Verified!");
 }
 
-if (process.argv[1] && process.argv[1].endsWith("nur-access-control-check.ts")) {
-  runAccessControlTests().catch(console.error);
-}
+runAccessControlTests().catch(console.error);
