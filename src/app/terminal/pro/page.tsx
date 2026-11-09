@@ -32,6 +32,7 @@ import OMSEMSPanel from "@/components/trading/OMSEMSPanel";
 import AIQuantCopilot from "@/components/ai/AIQuantCopilot";
 import HUDNotificationSystem from "@/components/alerts/HUDNotificationSystem";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
+import ComputeAndWalletDock from "@/components/compute/ComputeAndWalletDock";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -174,6 +175,7 @@ export default function Home() {
       <HUDNotificationSystem />
       <Quantum2126Ticker />
       <TopBar />
+      <ComputeAndWalletDock />
       <div className="flex flex-1 min-h-0">
         {sidebarOpen && <Sidebar />}
         <div className="flex flex-col flex-1 min-w-0">

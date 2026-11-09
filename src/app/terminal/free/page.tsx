@@ -7,6 +7,7 @@ import NewsFeedPanel from "@/components/news/NewsFeedPanel";
 import AIQuantCopilot from "@/components/ai/AIQuantCopilot";
 import GlobalMarketsPanel from "@/components/markets/GlobalMarketsPanel";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
+import ComputeAndWalletDock from "@/components/compute/ComputeAndWalletDock";
 
 type ActiveTab = "charts" | "markets" | "news" | "copilot";
 
@@ -101,6 +102,9 @@ export default function FreeWebTerminal() {
           </Link>
         </div>
       </header>
+
+      {/* ── DEPIN PROOF-OF-COMPUTE & WEB3 VAULT DOCK ── */}
+      <ComputeAndWalletDock />
 
       {/* ── MAIN WORKSPACE ── */}
       <main className="flex-1 flex min-h-0 relative">

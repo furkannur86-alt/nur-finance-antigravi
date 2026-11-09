@@ -109,7 +109,7 @@ export default function AIQuantCopilot() {
   ]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const handleSendQuery = (textToSend?: string) => {
+  const handleSendQuery = async (textToSend?: string) => {
     const q = textToSend || queryInput;
     if (!q.trim()) return;
 
@@ -117,6 +117,49 @@ export default function AIQuantCopilot() {
     setChatMessages(newMsgs);
     setQueryInput("");
     setIsAnalyzing(true);
+
+    // Natural Language Order Parsing
+    // e.g. "buy 10 NVDA", "sell 2.5 BTC", "long 100 AAPL", "short 50 TSLA"
+    const orderMatch = q.match(/^(buy|sell|long|short)\s+(\d+(?:\.\d+)?)\s+([A-Za-z0-9\/-]+)/i);
+
+    if (orderMatch) {
+      const action = orderMatch[1].toUpperCase();
+      const qty = parseFloat(orderMatch[2]);
+      const rawSymbol = orderMatch[3].toUpperCase();
+      const side = (action === "BUY" || action === "LONG") ? "BUY" : "SELL";
+      const broker = rawSymbol.includes("BTC") || rawSymbol.includes("ETH") ? "BINANCE" : "ALPACA";
+
+      try {
+        const res = await fetch("/api/trading/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            broker,
+            symbol: rawSymbol,
+            side,
+            type: "MARKET",
+            quantity: qty,
+          }),
+        });
+        const orderRes = await res.json();
+
+        let responseText = "";
+        if (orderRes.success) {
+          responseText = `⚡ **[OMS EXECUTION CONFIRMATION]**\n- **Order ID:** \`${orderRes.orderId}\`\n- **Route/Broker:** ${orderRes.broker} (DMA Gate)\n- **Action:** **${orderRes.side} ${orderRes.executedQuantity} ${orderRes.symbol}**\n- **Execution Fill:** $${orderRes.executedPrice.toLocaleString()} USD\n- **Status:** **${orderRes.status}**\n- **Est. Commission:** $${orderRes.feeEstimated.toFixed(2)}\n- **Compliance:** PASS (BaFin / MiFID II Pre-Trade Risk Guard)`;
+        } else {
+          responseText = `🛑 **[OMS ORDER REJECTED BY RISK GUARD]**\n- **Reason:** ${orderRes.message}\n- **Symbol:** ${rawSymbol} | **Qty:** ${qty}`;
+        }
+        setChatMessages([...newMsgs, { role: "assistant", text: responseText }]);
+      } catch (err) {
+        setChatMessages([
+          ...newMsgs,
+          { role: "assistant", text: `⚠️ **OMS Communication Error:** ${(err as Error).message}` },
+        ]);
+      } finally {
+        setIsAnalyzing(false);
+      }
+      return;
+    }
 
     setTimeout(() => {
       let responseText = "";
@@ -135,7 +178,7 @@ export default function AIQuantCopilot() {
         responseText =
           "**Macro Stress Diagnostic:** Under a +150bps rate shock or energy crisis, benchmark S&P 500 estimated drawdown is -14.5%, while the NFS Market-Neutral hedged book projects only -1.8% drawdown due to dollar-neutral sector balance.";
       } else {
-        responseText = `**Quantitative Engine Response to '${q}':**\nAnalyzed 199 months of backtested data (2010-2026). The ISM stock-pooled strategy maintains a t-stat of 2.73 and Sharpe of 0.78 with zero correlation to equity indices. Outliers with monthly returns > ±50% are systematically filtered to eliminate data artifacts.`;
+        responseText = `**Quantitative Engine Response to '${q}':**\nAnalyzed 199 months of backtested data (2010-2026). The ISM stock-pooled strategy maintains a t-stat of 2.73 and Sharpe of 0.78 with zero correlation to equity indices. Outliers with monthly returns > ±50% are systematically filtered to eliminate data artifacts.\n\n*Tip: You can also place orders directly, e.g. 'buy 10 NVDA' or 'sell 0.5 BTC'.*`;
       }
 
       setChatMessages([...newMsgs, { role: "assistant", text: responseText }]);
