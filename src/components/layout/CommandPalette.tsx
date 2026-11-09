@@ -83,10 +83,28 @@ export default function CommandPalette() {
       group: "Actions",
       action: clearConsole,
     },
+    // Bloomberg Function Codes
+    { id: "bbg-quote", label: "QUOTE — L2 DOM Order Depth & Transmit", shortcut: "QUOTE", group: "Bloomberg Codes", action: () => setActiveView("oms-ems") },
+    { id: "bbg-gp", label: "GP / GPO — Graph Price & Technical Candlesticks", shortcut: "GP", group: "Bloomberg Codes", action: () => setActiveView("charts") },
+    { id: "bbg-fa", label: "FA — Company Financials & SEC EDGAR XBRL", shortcut: "FA", group: "Bloomberg Codes", action: () => setActiveView("fundamentals") },
+    { id: "bbg-ovme", label: "OVME — Options Volatility Surface & Greeks", shortcut: "OVME", group: "Bloomberg Codes", action: () => setActiveView("options") },
+    { id: "bbg-port", label: "PORT — Portfolio Manager & Kelly Leverage", shortcut: "PORT", group: "Bloomberg Codes", action: () => setActiveView("portfolio") },
+    { id: "bbg-risk", label: "RISK / MARS — 10-Factor Macro Risk & Scenarios", shortcut: "RISK", group: "Bloomberg Codes", action: () => setActiveView("macro-risk") },
+    { id: "bbg-bt", label: "BT — 1990–2026 Strategy Backtesting Engine", shortcut: "BT", group: "Bloomberg Codes", action: () => setActiveView("backtest") },
+    { id: "bbg-weit", label: "WEIT — World Equity Indices & Global Heatmaps", shortcut: "WEIT", group: "Bloomberg Codes", action: () => setActiveView("global-markets") },
+    { id: "bbg-eco", label: "ECO — FRED Macroeconomic Calendar & Rates", shortcut: "ECO", group: "Bloomberg Codes", action: () => setActiveView("economic-data") },
+    { id: "bbg-news", label: "NEWS / TOP — Real-Time Breaking Financial Wire", shortcut: "NEWS", group: "Bloomberg Codes", action: () => setActiveView("news-feed") },
+    { id: "bbg-geo", label: "GEO — 3D Geopolitical Earth & ACLED Chokepoints", shortcut: "GEO", group: "Bloomberg Codes", action: () => setActiveView("geopolitics") },
+    { id: "bbg-copilot", label: "COPILOT — AI Quant Natural Language Assistant", shortcut: "AI", group: "Bloomberg Codes", action: () => setActiveView("quant-copilot") },
   ];
 
   const filtered = query
-    ? commands.filter((c) => c.label.toLowerCase().includes(query.toLowerCase()))
+    ? commands.filter(
+        (c) =>
+          c.label.toLowerCase().includes(query.toLowerCase()) ||
+          (c.shortcut && c.shortcut.toLowerCase().includes(query.toLowerCase())) ||
+          c.group.toLowerCase().includes(query.toLowerCase())
+      )
     : commands;
 
   const close = useCallback(() => {

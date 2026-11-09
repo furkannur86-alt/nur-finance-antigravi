@@ -5,6 +5,7 @@ import Link from "next/link";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
 import ComplianceBanner from "@/components/compliance/ComplianceBanner";
 import VoiceQuantConcierge from "@/components/ai/VoiceQuantConcierge";
+import KeyboardShortcutsModal from "@/components/layout/KeyboardShortcutsModal";
 import EagleCrest from "@/components/ui/EagleCrest";
 import { cyberSound } from "@/lib/audio/sound-synth";
 import { simulateMonteCarlo, MonteCarloResult } from "@/lib/quant/monte-carlo";
@@ -968,8 +969,9 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Floating AI Voice Quant Concierge */}
+      {/* Floating AI Voice Quant Concierge & Keyboard Shortcuts */}
       <VoiceQuantConcierge />
+      <KeyboardShortcutsModal />
     </div>
   );
 }
