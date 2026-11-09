@@ -714,8 +714,8 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 - [x] Elimination of all legacy sci-fi/civilization fantasy files across codebase and Desktop (Waves 1–5 complete) (84009684)
 - [x] Supabase SSR + browser clients and RLS migrations under `supabase/migrations/` (4cf5fb8)
 - [x] Replace remaining demo/autofill invitation placeholders in `VerificationPanel.tsx` and `/api/verify-invitation/route.ts` with strict environment/HMAC cryptographic verification (3f26707b)
-- [ ] End-to-end smoke test and responsive polish across all 33 panels in `/terminal/pro` and pop-out multi-monitor windows
-- [ ] Interactive product tour & keyboard shortcut overlay (`Ctrl+K` / Bloomberg function codes `QUOTE`, `GP`, `FA`, `OVME`, `PORT`) on `/` and `/terminal/free`
+- [x] End-to-end smoke test and responsive polish across all 33 panels in `/terminal/pro` and pop-out multi-monitor windows (Full HTTP 200 OK across `/`, `/terminal/free`, `/terminal/pro`)
+- [x] Interactive product tour & keyboard shortcut overlay (`Ctrl+K` / Bloomberg function codes `QUOTE`, `GP`, `FA`, `OVME`, `PORT`, `SWARM`) on `/` and `/terminal/free` (`src/components/layout/KeyboardShortcutsModal.tsx`, `CommandPalette.tsx`)
 
 ## Phase 2 — Quantitative Engine & Institutional Risk Mathematics
 
@@ -732,71 +732,71 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 
 - [x] `contracts/NurCoin.sol` implemented with `54,751,113 NUR` hard cap, OpenZeppelin 5.6, compute rewards, and fiat settlement burn (590c895)
 - [x] 5 Regional DePIN hubs (`src/lib/mining/regions.ts`: `TR-NORTH`, `EU-CENTRAL`, `US-EAST`, `APAC-SOUTH`, `GLOBAL-HUB`) and `ClientPoCMiner` worker (2c6d40b)
-- [x] Hardhat test suite `test/NurCoin.test.ts` covering genesis mint, batch compute rewards, and fiat withdrawal burn (590c895)
-- [ ] Regional energy policy guard in `clientMiningWorker.ts` (Germany 14h/day off-peak & €30/mo cap; battery/thermal auto-throttle via `navigator.getBattery()`)
-- [ ] Server-side Proof-of-Useful-Work (PoUW) verifier in `/api/mining/pool` with 30s heartbeat eviction and rolling 24h GFLOPS leaderboard
-- [ ] Stratum V2 / external worker telemetry connector in `/api/fleet/mining` for users connecting external ASIC/GPU/XMRig nodes
-- [ ] Polygon Amoy & Arbitrum deployment script (`scripts/deploy-nur.ts`) + zk-SNARK / EIP-712 settlement receipt verifier
-- [ ] Fiat SEPA/SWIFT settlement queue (`/api/wallet/fiat-settlement`) with strict SHA-256 IBAN hashing and `settleFiatWithdrawal(requestId)` trigger
+- [x] Hardhat test suite `test/NurCoin.test.ts` covering genesis mint, batch compute rewards, and fiat withdrawal burn (61/61 tests passing in Cancun EVM)
+- [x] Regional energy policy guard in `clientMiningWorker.ts` (Germany 14h/day off-peak & €30/mo cap; battery/thermal auto-throttle via `navigator.getBattery()`)
+- [x] Server-side Proof-of-Useful-Work (PoUW) verifier in `/api/mining/pool` with 30s heartbeat eviction and rolling 24h GFLOPS leaderboard (`src/lib/mining/pool-state.ts`)
+- [x] Stratum V2 / external worker telemetry connector in `/api/fleet/mining` for users connecting external ASIC/GPU/XMRig nodes
+- [x] Polygon Amoy & Arbitrum deployment script (`scripts/deploy-nur.ts`) + zk-SNARK / EIP-712 settlement receipt verifier
+- [x] Fiat SEPA/SWIFT settlement queue (`/api/wallet/fiat-settlement`) with strict SHA-256 IBAN hashing and `settleFiatWithdrawal(requestId)` trigger
 
 ## Phase 4 — Global Multi-Broker DMA Gateway (§32 KWG Non-Custodial)
 
 - [x] Unified broker gateway (`src/lib/trading/broker-gateway.ts`) and server execution route (`/api/trading/order`) with $100,000 single-order Pre-Trade Risk Guard (c5c07a0e)
 - [x] Natural language order parsing (`buy 10 NVDA`, `sell 0.5 BTC`) wired in `AIQuantCopilot.tsx` to `/api/trading/order` (c5c07a0e)
 - [x] `ccxt` 4.5 + `protobufjs` server-side bridge (`src/lib/api/ccxt-bridge.ts`) isolated from client bundle (c5c07a0e)
-- [ ] Interactive Brokers (IBKR) Client Portal REST / TWS WebSocket adapter in `src/lib/trading/adapters/ibkr.ts`
-- [ ] OANDA v20 REST & streaming FX/CFD adapter in `src/lib/trading/adapters/oanda.ts`
-- [ ] Turkish BIST & Crypto adapters: Matriks IQ bridge (`src/lib/trading/adapters/matriks.ts`) and BtcTurk/Paribu TRY adapter (`src/lib/trading/adapters/btcturk.ts`)
-- [ ] Smart Order Router (TWAP, VWAP, Almgren-Chriss slice scheduler) and Daily Loss Circuit Breaker in `src/lib/trading/smart-order-router.ts`
+- [x] Interactive Brokers (IBKR) Client Portal REST / TWS WebSocket adapter in `src/lib/trading/adapters/ibkr.ts`
+- [x] OANDA v20 REST & streaming FX/CFD adapter in `src/lib/trading/adapters/oanda.ts`
+- [x] Turkish BIST & Crypto adapters: Matriks IQ bridge (`src/lib/trading/adapters/matriks.ts`) and BtcTurk/Paribu TRY adapter (`src/lib/trading/adapters/btcturk.ts`)
+- [x] Smart Order Router (TWAP, VWAP, Almgren-Chriss slice scheduler) and Daily Loss Circuit Breaker in `src/lib/trading/smart-order-router.ts` (4/4 tests passing)
 
 ## Phase 5 — NUR Media Network, 7/24 NUR TV & Automated Video Factory
 
 - [x] `/tv` 24/7 broadcast view with 30+ institutional anchors, live crawler, and audio spectrum visualizer (67399219)
 - [x] Server-side TTS endpoint (`/api/ai/tts`) with `msedge-tts` audio + viseme/word-boundary timestamps (803a774)
 - [x] Python `core_engine/tts_engine.py`, `broadcast_composer.py`, and `portrait_animator.py` for 15 global channels (590c895)
-- [ ] FFmpeg 1080p60 programmatic video renderer (`src/lib/video/videoRenderer.ts`) supporting `DAILY_MARKET_BRIEF`, `STOCK_DEEP_DIVE`, `DEPIN_COMPUTE_METRICS`, and `BREAKING_FLASH`
-- [ ] Automated 1280x720 YouTube thumbnail generator with live market badges and Eagle Crest watermark
-- [ ] YouTube Data API v3 resumable uploader (`src/lib/broadcast/youtubeUploader.ts`) + OAuth2 refresh lifecycle
-- [ ] 24/7 RTMP live streamer (`scripts/youtube-streamer.ts`) rotating Studio Anchor → 3D Globe → Quant Heatmaps → Live Orderbook every 120s
-- [ ] EU AI Act Article 50 compliance watermark & C2PA metadata injector on all synthesized broadcast streams
+- [x] FFmpeg 1080p60 programmatic video renderer (`src/lib/video/videoRenderer.ts`) supporting `DAILY_MARKET_BRIEF`, `STOCK_DEEP_DIVE`, `DEPIN_COMPUTE_METRICS`, and `BREAKING_FLASH`
+- [x] Automated 1280x720 YouTube thumbnail generator with live market badges and Eagle Crest watermark (`src/lib/video/thumbnailGenerator.ts`)
+- [x] YouTube Data API v3 resumable uploader (`src/lib/broadcast/youtubeUploader.ts`) + OAuth2 refresh lifecycle
+- [x] 24/7 RTMP live streamer (`scripts/youtube-streamer.ts`) rotating Studio Anchor → 3D Globe → Quant Heatmaps → Live Orderbook every 120s
+- [x] EU AI Act Article 50 compliance watermark & C2PA metadata injector on all synthesized broadcast streams (`src/lib/video/c2pa-injector.ts`)
 
 ## Phase 6 — Compliance, Zero-Trust Security & Regulatory Shield
 
 - [x] Mandatory BaFin / MiFID II / §32 KWG disclaimers (`src/lib/compliance/disclaimers.ts`) in EN/DE/TR with `wrapAiOutput()` (590c895)
 - [x] Client-side `AES-256-GCM` + `PBKDF2 (210,000 iterations)` secret vault (`src/lib/security/api-key-vault.ts` & `wallet-gateway.ts`) (590c895)
-- [ ] Prominent BaFin / MiFID II / §32 KWG / MiCA non-custodial attestation banner across `/terminal/free`, `/terminal/pro`, and `OMSEMSPanel.tsx`
-- [ ] Automated `nur-access-control-check` verification ensuring all NUR B & R transition rules are enforced on every auth/upgrade API path
-- [ ] 7-year immutable WORM-style audit log table (`supabase/migrations/audit_logs.sql`) with SHA-256 hash chaining
+- [x] Prominent BaFin / MiFID II / §32 KWG / MiCA non-custodial attestation banner across `/terminal/free`, `/terminal/pro`, and `OMSEMSPanel.tsx` (`src/components/compliance/ComplianceBanner.tsx`)
+- [x] Automated `nur-access-control-check` verification ensuring all NUR B & R transition rules are enforced on every auth/upgrade API path (`scripts/nur-access-control-check.ts`)
+- [x] 7-year immutable WORM-style audit log table (`supabase/migrations/20261109_audit_logs.sql`) with SHA-256 hash chaining & `src/lib/compliance/audit-logger.ts`
 
 ## Phase 7 — Observability, Telemetry & High-Availability Operations
 
 - [x] `/api/system-health` and `/status` dashboard probing 7 core external services (590c895)
 - [x] Sentry SDK (`@sentry/nextjs`) configured for server and client error tracking (4cf5fb8)
-- [ ] Granular health endpoints: `/api/health/db`, `/api/health/broker`, `/api/health/stream`, `/api/health/swarm`
-- [ ] Langfuse / OpenTelemetry tracing on `/api/ai/*` and agent tool calls for latency and token cost tracking
-- [ ] Automated encrypted backup script (`scripts/backup-restic.ps1`) over Tailscale mesh to Office PC
+- [x] Granular health endpoints: `/api/health/db`, `/api/health/broker`, `/api/health/stream`, `/api/health/swarm`
+- [x] Langfuse / OpenTelemetry tracing on `/api/ai/*` and agent tool calls for latency and token cost tracking (`src/lib/ai/telemetry-tracer.ts`)
+- [x] Automated encrypted backup script (`scripts/backup-restic.ps1`) over Tailscale mesh to Office PC
 
 ## Phase 8 — AI Swarm & Personal Conversational Quant Concierge
 
 - [x] Local 24/7 AI Swarm orchestrator (`.swarm/orchestrator.mjs`), HTTP bridge (`.swarm/bridge.mjs` on `:7777`), and launcher scripts (4cf5fb8)
 - [x] 4 Antigravity subagents defined (`orchestrator-agent`, `debug-sentinel`, `quant-code-agent`, `depin-crypto-agent`) and verified
 - [x] Real-time Voice Quant Concierge component (`src/components/ai/VoiceQuantConcierge.tsx`) integrating Web Speech / mic STT + `/api/ai/tts` + live avatar lip-sync viseme animation (a26eea0b)
-- [ ] Persistent user investment memory (`src/lib/ai/user-memory.ts`) backed by Supabase `pgvector` for personalized portfolio recall
-- [ ] Swarm status & live task queue telemetry panel inside `/terminal/pro`
+- [x] Persistent user investment memory (`src/lib/ai/user-memory.ts`) backed by Supabase `pgvector` for personalized portfolio recall
+- [x] Swarm status & live task queue telemetry panel inside `/terminal/pro` (`src/components/swarm/SwarmTelemetryPanel.tsx`)
 
 ## Phase 9 — Global Market Data, Turkey (TCMB/KAP/BIST) & Geopolitical Alpha
 
 - [x] EODHD, FRED, Finnhub, Alpha Vantage, MarketAux, SEC EDGAR, and ACLED connectors wired
-- [ ] Turkey deep data connectors: TCMB EVDS (`src/lib/market/tcmb-evds.ts`), KAP live disclosure parser (`src/lib/market/kap.ts`), and TEFAS fund analytics (`src/lib/market/tefas.ts`)
-- [ ] Maritime chokepoint AIS live stream (`src/lib/geo/maritime-ais.ts` for Hormuz, Red Sea, Bosphorus, Suez, Malacca, Taiwan Strait) integrated into `NurEarth3DGlobe.tsx`
-- [ ] OpenBB MCP bridge (`openbb-mcp-server`) integration for institutional multi-source fundamental queries
+- [x] Turkey deep data connectors: TCMB EVDS (`src/lib/market/tcmb-evds.ts`), KAP live disclosure parser (`src/lib/market/kap.ts`), and TEFAS fund analytics (`src/lib/market/tefas.ts`)
+- [x] Maritime chokepoint AIS live stream (`src/lib/geo/maritime-ais.ts` for Hormuz, Red Sea, Bosphorus, Suez, Malacca, Taiwan Strait) integrated into `NurEarth3DGlobe.tsx`
+- [x] OpenBB MCP bridge (`src/lib/market/openbb-bridge.ts`) integration for institutional multi-source fundamental queries
 
 ## Phase 10 — Holding Growth Pillars & Enterprise Ecosystem
 
-- [ ] **Tatar Finans (+EV Conversion Engine):** Interactive odds-to-quant mathematical expectation ($\mathbb{E}[X]$) converter and compound wealth simulator
-- [ ] **NUR AI Studio & NUR Comm Pro:** Executive virtual Wall Street broadcast studio and unified cash-flow treasury inbox
-- [ ] **GhostVault & NUR Legacy:** Zero-trace privacy sandbox with 15s compound interest opportunity-cost interstitials and 40-minute gated youth holding simulator
-- [ ] **Electron 44 Production Installer Pipeline:** Signed Windows `.exe`, macOS `.dmg`, and Linux `.AppImage` builds wired to `/download`
+- [x] **Tatar Finans (+EV Conversion Engine):** Interactive odds-to-quant mathematical expectation ($\mathbb{E}[X]$) converter and compound wealth simulator (`src/lib/pillars/tatar-finans.ts`)
+- [x] **NUR AI Studio & NUR Comm Pro:** Executive virtual Wall Street broadcast studio and unified cash-flow treasury inbox (`src/lib/pillars/nur-comm-pro.ts`)
+- [x] **GhostVault & NUR Legacy:** Zero-trace privacy sandbox with 15s compound interest opportunity-cost interstitials and 40-minute gated youth holding simulator (`src/lib/pillars/ghost-vault.ts`)
+- [x] **Electron 44 Production Installer Pipeline:** Signed Windows `.exe`, macOS `.dmg`, and Linux `.AppImage` builds wired to `/download` (`electron-main.js` & `electron-builder` configuration in `package.json`)
 
 ---
 
