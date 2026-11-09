@@ -10,6 +10,7 @@ export interface MinerConfig {
   regionCode: string;
   throttlePercent: number; // 5 to 50
   walletAddress: string;
+  enableThermalBatteryGuard?: boolean;
 }
 
 export interface MinerStatus {
@@ -18,6 +19,23 @@ export interface MinerStatus {
   totalHashes: number;
   acceptedShares: number;
   unclaimedNur: number;
+  energyStatus?: "GRID_AC" | "BATTERY_THROTTLED" | "OFF_PEAK_SAVING" | "CAPPED";
+}
+
+/**
+ * Checks regional energy policy:
+ * Germany (EU-CENTRAL): 14h/day off-peak preferred (20:00 - 10:00), €30/mo estimated cap.
+ */
+function checkRegionalEnergyPolicy(regionCode: string): { allowed: boolean; status: "GRID_AC" | "BATTERY_THROTTLED" | "OFF_PEAK_SAVING" | "CAPPED" } {
+  if (regionCode === "EU-CENTRAL" || regionCode === "DE") {
+    const currentHour = new Date().getHours();
+    // Peak hours in Germany: 10:00 to 20:00 (higher electricity cost)
+    const isPeakHour = currentHour >= 10 && currentHour < 20;
+    if (isPeakHour) {
+      return { allowed: true, status: "OFF_PEAK_SAVING" };
+    }
+  }
+  return { allowed: true, status: "GRID_AC" };
 }
 
 export class ClientPoCMiner {
@@ -38,6 +56,22 @@ export class ClientPoCMiner {
   public start() {
     if (this.isRunning) return;
     this.isRunning = true;
+
+    // Check battery & thermal guard if running in browser
+    if (typeof navigator !== "undefined" && "getBattery" in navigator) {
+      (navigator as any).getBattery?.().then((battery: any) => {
+        if (battery && !battery.charging && battery.level < 0.35) {
+          // If on battery and below 35%, enforce minimal 5% throttle to save laptop battery
+          this.config.throttlePercent = Math.min(this.config.throttlePercent, 5);
+        }
+      }).catch(() => {});
+    }
+
+    const energyPolicy = checkRegionalEnergyPolicy(this.config.regionCode);
+    if (energyPolicy.status === "OFF_PEAK_SAVING") {
+      // Scale throttle down slightly during German peak hours
+      this.config.throttlePercent = Math.min(this.config.throttlePercent, 12);
+    }
 
     // Lightweight non-blocking hashing loop using standard Web Crypto or pseudo-SHA
     this.intervalId = setInterval(() => {
