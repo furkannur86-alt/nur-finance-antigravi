@@ -853,16 +853,38 @@ NUR Media Network, hem kurumsal televizyon yayıncılığını (**Katman 1: 15 K
 ### 8.2. 1080p60 Otomatik Video Fabrikası & 7/24 YouTube / Çoklu-Platform RTMP Yayını
 
 1. **Çok Katmanlı Ses ve Video Üretim Boru Hattı:**
-   - **TTS & Viseme Motoru (`core_engine/tts_engine.py` & `/api/ai/tts`):** `msedge-tts`, `ElevenLabs`, `Piper` ve `Google TTS` üzerinden ses + kelime/fonem zaman damgaları (viseme/word boundary) üretimi ve otomatik SRT altyazı gömme.
-   - **Portre Mikro-Animasyon (`core_engine/portrait_animator.py` & `broadcast_composer.py`):** Doğal nefes alma, baş hareketi, göz kırpma ve ses frekansına duyarlı dudak senkronizasyonu.
-   - **1080p60 FFmpeg Video Renderer (`src/lib/video/videoRenderer.ts`):** Canlı borsa verilerini (`/api/market-data`), mum grafiklerini, alt bant kayan yazıyı (lower-third chyron) ve çift başlı kartal filigranını 60 FPS MP4 videoya dönüştüren motor.
+   - **TTS & Viseme Motoru (`core_engine/tts_engine.py` & `/api/ai/tts`):** `msedge-tts` (14 dilde 26 stüdyo nöral ses profili: `tr-TR-EmelNeural`, `tr-TR-AhmetNeural`, `en-US-AriaNeural`, `en-GB-SoniaNeural`, `de-DE-KatjaNeural`, `ar-SA-ZariyahNeural`, `zh-CN-XiaoxiaoNeural`, `ja-JP-NanamiNeural` vb.), `ElevenLabs`, `Piper` ve `Google TTS` üzerinden ses + kelime/fonem zaman damgaları (`wordBoundaries` / viseme) üretimi ve otomatik SRT/karaoke canlı altyazı gömme.
+   - **Portre Mikro-Animasyon & Gerçek Stüdyo MP4 Akışı (`public/videos/broadcasts/*.mp4` & `core_engine/broadcast_composer.py`):** 15 kanalın yerel stüdyo MP4 yayın akışları (`nur-turkey.mp4`, `nur-global.mp4`, `nur-usa.mp4`, `nur-deutsch.mp4`, `nur-france.mp4`, `nur-arabic.mp4`, `nur-china.mp4`, `nur-japan.mp4`, `nur-korea.mp4`, `nur-india.mp4`, `nur-brazil.mp4`, `nur-latam.mp4`) ile ses frekansına duyarlı dudak/ses dalgası senkronizasyonu.
+   - **1080p60 FFmpeg & Canvas Video Renderer (`src/lib/video/videoRenderer.ts` & `marketRecapRenderer.ts`):** Canlı borsa verilerini (`/api/market-data`), mum grafiklerini, RSI/MACD indikatörlerini, alt bant kayan yazıyı (lower-third chyron) ve EU AI Act Madde 50 uyumlu C2PA metaverisini (`src/lib/video/c2pa-injector.ts`) hem **16:9 Yatay (TV/YouTube)** hem de **9:16 Dikey (YouTube Shorts / Instagram Reels / TikTok)** formatında 60 FPS videoya dönüştüren motor.
 2. **4 Standart Otomatik Video Şablonu:**
    - `DAILY_MARKET_BRIEF`: Sabah açılış ve akşam kapanış küresel piyasa özeti (S&P 500, Nasdaq, BIST 100, Altın, Brent, BTC, `$NUR`).
-   - `STOCK_DEEP_DIVE`: Tekil hisse teknik, temel (SEC EDGAR) ve opsiyon akışı derin analizi.
+   - `STOCK_DEEP_DIVE`: Tekil hisse teknik, temel (SEC EDGAR / Beneish M-Score) ve opsiyon akışı derin analizi.
    - `DEPIN_COMPUTE_METRICS`: 5 bölgesel DePIN havuzunun günlük GFLOPS, aktif düğüm ve dağıtılan `$NUR` raporu.
-   - `BREAKING_FLASH`: Acil merkez bankası faiz kararı veya jeopolitik kırılma bülteni.
+   - `BREAKING_FLASH`: Acil merkez bankası faiz kararı, CISA 0-Day siber taarruz veya CTBTO nükleer/sismik kırılma bülteni.
 3. **7/24 RTMP Yayını & YouTube Data API v3 (`scripts/youtube-streamer.ts` & `youtubeUploader.ts`):**
    - `rtmp://a.rtmp.youtube.com/live2` ve **Restream.io** üzerinden YouTube, X (Twitter), LinkedIn, Kick ve Twitch'e eşzamanlı 7/24 kesintisiz yayın; 120 saniyede bir *Stüdyo Spikeri → 3D Jeopolitik Küre → Quant Isı Haritası → Canlı Emir Defteri* sahne rotasyonu.
+
+---
+
+### 8.3. Bloomberg TV ve CNBC'yi Çağ Dışı Bırakan 7 İnteraktif Medya & Yayın İnovasyonu (`NUR Media v6.0`)
+
+1. **"Spikere Canlı Bağlan" & Kişiye Özel Portföy/Piyasa Bülteni (`Interactive Anchor Call-In & Custom Brief`):**
+   - Klasik televizyonun tek yönlü yayın yapısını yıkarak; izleyicinin `/tv` veya Terminal içinden yayındaki spikere (**Umay Nur**, **Umay Gül**, **Elena Vance**, **Marcus Sterling** vb.) yazılı veya sesli soru sormasını ya da *"Portföyüm İçin Canlı Bülten Sun"* talebi göndermesini sağlar.
+   - Spiker, `6-Katmanlı Bedava NUR AI` üzerinden sorulan hissenin teknik, temel (Beneish M-Score / Altman Z-Score) ve siber/jeopolitik verilerini çeker, stüdyonun arka plan ekranına o hissenin canlı grafiğini yansıtır ve `/api/ai/tts` nöral sesiyle + kelime-kelime yanan canlı altyazıyla izleyiciye ismen/özel yanıt verir.
+2. **15 Küresel Kanal + 4'lü Çoklu-Ekran Reji Duvarı (`Quad-Channel Multi-View Mosaic`):**
+   - `src/lib/data/broadcast.ts` içindeki 15 kanalın tamamı (`/tv` üzerinde) gerçek MP4 video akışları (`public/videos/broadcasts/*.mp4`), yerel saat dilimleri, saatlik EPG yayın akışı ve 30 ana spikerle canlı çalışır.
+   - Kullanıcı **"🎛️ 4'lü Küresel Reji Duvarı (Quad-View)"** moduna geçtiğinde aynı ekranda 4 farklı ülkenin stüdyosunu (*örn. NUR Türkiye 🇹🇷 + NUR Global Londra 🇬🇧 + NUR USA New York 🇺🇸 + NUR Finanzen Frankfurt 🇩🇪*) eşzamanlı izler ve tek tıkla aktif ses kanalını değiştirir.
+3. **Çok-Sesli Canlı TV Münazara Masası (`Multi-Voice Live Panel: Spiker + Boğa + Ayı + Akademik Konuk`):**
+   - Tekil monolog bültenlerin ötesinde; ana spiker (Moderatör), Boğa Stratejisti, Ayı/Adli Muhasebe Stratejisti ve 12 kişilik Akademik Konuk Uzman havuzundan seçilen profesör (örn. *Dr. Arthur Pendelton* veya *Prof. Heinrich Weber*) farklı nöral ses profilleriyle (`tr-TR-EmelNeural`, `tr-TR-AhmetNeural`, `en-US-AriaNeural`, `en-US-ChristopherNeural`) sırayla söz alarak canlı yayında tartışır. Konuşan kişiye göre stüdyo kamera açısı (`CAM 1: ANCHOR`, `CAM 2: SPLIT DEBATE`, `CAM 3: QUANT WALL`) otomatik değişir.
+4. **"Ekrandan İşleme" (`Click-to-Trade Lower-Third Chyron`) & Terminal İçi Yüzen PiP TV (`NUR-SYNC-BUS`):**
+   - Yayında hangi hisse veya emtia konuşuluyorsa, alt bantta (Lower-Third Chyron) o varlığın anlık fiyatı ve yanında **`[⚡ Terminalde Aç: GP + EMSX]`** ile **`[⚖️ 4-Ajan Münazarası]`** butonları yer alır.
+   - Tıklandığında `BroadcastChannel("nur_terminal_sync_v5")` üzerinden kullanıcının açık olan Web veya Masaüstü Electron Terminali anında o sembole kilitlenir. Ayrıca Pro Terminal içine sürüklenebilir/küçültülebilir **Canlı PiP TV (Picture-in-Picture)** oynatıcısı entegre edilir.
+5. **Otonom "Son Dakika Kesmesi" (`Autonomous Breaking Flash: Cyber, Nuclear & Central Bank Interrupt`):**
+   - `/api/cyber-threats` (CISA 0-day, BGP hijack, Ransomware) ve `/api/nuclear-seismic` (CTBTO sismik nükleer ayrıştırıcı $D_{\text{nuke}}$, güneş fırtınası) uç noktaları canlı TV rejisine bağlıdır. Kritik bir eşik aşıldığında yayın otomatik olarak kırmızı **`🚨 BREAKING FLASH / SON DAKİKA`** moduna geçer ve spiker etkilenen hisseleri ve korunma (hedge) aksiyonlarını canlı sesle duyurur.
+6. **Tek-Tıkla 16:9 TV & 9:16 Shorts/Reels/TikTok Viral Video Üretim Stüdyosu (`On-Demand AI Video Studio`):**
+   - Kullanıcı `/tv` içindeki **Video Üretim Stüdyosu** sekmesinden istediği sembolü, dili ve formatı (`16:9 Yatay YouTube/TV` veya `9:16 Dikey Shorts/Reels/TikTok`) seçip tek tıkla canlı HTML5 Canvas + Ses + C2PA filigranlı yayın videosu sentezler ve `.webm`/`.mp4` olarak indirir.
+7. **75 Küresel Şehir × 15 Doktoralı Karakter = 1.125 Yerel Finans Eğitmeni Gezgini (`1,125 Local PhD Matrix Explorer`):**
+   - Kuzey Amerika, Avrupa, Doğu Asya, Körfez, Güney Asya ve Latin Amerika/Afrika'daki 75 şehrin her birindeki 15 doktoralı yerel finans eğitmenini filtreleyen, yerel dilde şehir/borsa bülteni üreten interaktif matris gezgini.
 
 ---
 
