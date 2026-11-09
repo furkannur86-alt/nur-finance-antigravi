@@ -1,0 +1,316 @@
+"use client";
+
+import React, { useState, useEffect, useCallback } from "react";
+import {
+  Activity,
+  Cpu,
+  ShieldCheck,
+  TrendingUp,
+  Landmark,
+  Radio,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+} from "lucide-react";
+
+interface SovereignV6TelemetryProps {
+  symbol: string;
+}
+
+export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6TelemetryProps) {
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [activeTab, setActiveTab] = useState<
+    "HAWKES_ALMGREN" | "TMS29_BIST" | "DEPIN_POUW" | "CBANK_ARB" | "REG_AUDIT"
+  >("HAWKES_ALMGREN");
+
+  const fetchTelemetry = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/quant/sovereign-v6?symbol=${encodeURIComponent(symbol || "THYAO")}`);
+      if (res.ok) {
+        const json = await res.json();
+        setData(json);
+      }
+    } catch {
+      // ignore transient network errors
+    } finally {
+      setLoading(false);
+    }
+  }, [symbol]);
+
+  useEffect(() => {
+    fetchTelemetry();
+  }, [fetchTelemetry]);
+
+  if (loading && !data) {
+    return (
+      <div className="bg-[#0B0F17] border border-slate-800 rounded p-3 text-xs text-slate-400 flex items-center gap-2">
+        <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-400" />
+        <span>Sovereign v6.5 Kuantum Mikroyapı, TMS 29, DePIN PoUW ve Merkez Bankası Telemetrisi yükleniyor...</span>
+      </div>
+    );
+  }
+
+  if (!data) return null;
+
+  const hawkes = data.phase13_quantMicrostructure?.hawkes;
+  const almgren = data.phase13_quantMicrostructure?.almgrenChriss;
+  const tms29 = data.phase13_quantMicrostructure?.tms29;
+  const depin = data.phase14_depinPoUW;
+  const audit = data.phase15_regulatoryAudit;
+  const macro = data.phase17_macroTaylorAndBasisArb;
+  const unbox = data.phase12_mediaUnboxing;
+
+  return (
+    <div className="bg-[#090D14] border border-slate-800/90 rounded-md p-3 text-slate-200 font-mono text-xs space-y-2.5">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+        <div className="flex items-center gap-2">
+          <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-[11px]">
+            SOV6 &lt;GO&gt;
+          </span>
+          <span className="font-bold text-slate-100">
+            NUR SOVEREIGN v6.5 — MIKROYAPI, TMS 29, DePIN PoUW &amp; TAYLOR ARB MATRİSİ ({data.symbol})
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {[
+            { id: "HAWKES_ALMGREN", label: "Hawkes & Almgren-Chriss", icon: Activity },
+            { id: "TMS29_BIST", label: "TMS 29 Enflasyon Alfa", icon: TrendingUp },
+            { id: "CBANK_ARB", label: "Merkez Bankası & Basis Arb", icon: Landmark },
+            { id: "DEPIN_POUW", label: "DePIN PoUW SHA-256", icon: Cpu },
+            { id: "REG_AUDIT", label: "2026 Regülasyon & C2PA", icon: ShieldCheck },
+          ].map((t) => {
+            const Icon = t.icon;
+            const active = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id as any)}
+                className={`px-2 py-1 rounded flex items-center gap-1 text-[10px] transition ${
+                  active
+                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/50"
+                    : "bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200"
+                }`}
+              >
+                <Icon className="w-3 h-3" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+          <button
+            onClick={fetchTelemetry}
+            className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 hover:text-white"
+            title="Yenile"
+          >
+            <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* Tab 1: Hawkes & Almgren-Chriss */}
+      {activeTab === "HAWKES_ALMGREN" && hawkes && almgren && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-1.5">
+            <div className="text-[11px] font-bold text-amber-400 flex items-center justify-between">
+              <span>HAWKES ÖZ-UYARIMLI EMİR AKIŞ TOKSİSİTESİ λ(t)</span>
+              <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">
+                {hawkes.regime}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-[11px] pt-1">
+              <div className="bg-slate-950 p-1.5 rounded border border-slate-800/80">
+                <div className="text-slate-400 text-[10px]">Yoğunluk λ(t)</div>
+                <div className="text-slate-100 font-bold">{hawkes.intensityLambda}</div>
+              </div>
+              <div className="bg-slate-950 p-1.5 rounded border border-slate-800/80">
+                <div className="text-slate-400 text-[10px]">Dallanma Oranı (α/β)</div>
+                <div className="text-slate-100 font-bold">{hawkes.branchingRatio}</div>
+              </div>
+              <div className="bg-slate-950 p-1.5 rounded border border-slate-800/80">
+                <div className="text-slate-400 text-[10px]">Önerilen İcra Modu</div>
+                <div className="text-cyan-300 font-bold">{hawkes.recommendedExecutionMode}</div>
+              </div>
+            </div>
+            {unbox && (
+              <div className="mt-2 p-2 rounded bg-indigo-950/30 border border-indigo-500/30 text-[10px] text-indigo-200 flex items-start gap-2">
+                <Radio className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-indigo-300">12sn Canlı Bilanço TV Anonsu ({unbox.leadAnchor}): </span>
+                  {unbox.broadcastScriptTr}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-1.5">
+            <div className="text-[11px] font-bold text-cyan-400 flex items-center justify-between">
+              <span>ALMGREN-CHRISS HİPERBOLİK SİNÜS (sinh) İCRA YÖRÜNGESİ</span>
+              <span className="text-slate-400 text-[10px]">κ = {almgren.urgencyKappa}</span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5 pt-1">
+              {almgren.slices?.slice(0, 8).map((s: any) => (
+                <div key={s.step} className="bg-slate-950 p-1.5 rounded border border-slate-800 text-[10px]">
+                  <div className="text-slate-400">Dilim #{s.step}</div>
+                  <div className="text-emerald-300 font-bold">{Math.round(s.tradeSize).toLocaleString()} lot</div>
+                  <div className="text-slate-500">Kalan: {Math.round(s.remainingInventory).toLocaleString()}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 2: TMS 29 BIST Inflation Accounting */}
+      {activeTab === "TMS29_BIST" && tms29 && (
+        <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-emerald-400">
+              TMS 29 (IAS 29) ENFLASYON MUHASEBESİ &amp; NET PARASAL POZİSYON ARINDIRMA MOTORU ({tms29.symbol})
+            </span>
+            <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px]">
+              {tms29.earningsQualityVerdict}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <div className="bg-slate-950 p-2 rounded border border-slate-800">
+              <div className="text-slate-400 text-[10px]">Raporlanan F/K (Nominal)</div>
+              <div className="text-slate-100 font-bold text-sm">{tms29.reportedPe}x</div>
+            </div>
+            <div className="bg-slate-950 p-2 rounded border border-slate-800">
+              <div className="text-slate-400 text-[10px]">TMS 29 Gerçek Nakit F/K</div>
+              <div className="text-amber-300 font-bold text-sm">{tms29.realCashFlowAdjustedPe}x</div>
+            </div>
+            <div className="bg-slate-950 p-2 rounded border border-slate-800">
+              <div className="text-slate-400 text-[10px]">Parasal Kazanç Oranı</div>
+              <div className="text-cyan-300 font-bold text-sm">%{tms29.monetaryGainDistortionPct}</div>
+            </div>
+            <div className="bg-slate-950 p-2 rounded border border-slate-800">
+              <div className="text-slate-400 text-[10px]">Gerçek Faaliyet Kârı (TRY M)</div>
+              <div className="text-emerald-300 font-bold text-sm">
+                {tms29.realOperatingCashProfitTryM?.toLocaleString()} M₺
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 3: Central Bank Taylor Rule & Basis Arb */}
+      {activeTab === "CBANK_ARB" && macro && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-1.5">
+            <div className="text-[11px] font-bold text-amber-400">
+              FED / TCMB / ECB / BOJ ATALETLİ TAYLOR KURALI FAİZ PATİKASI
+            </div>
+            <div className="space-y-1.5">
+              {macro.centralBanks?.map((cb: any) => (
+                <div
+                  key={cb.bankCode}
+                  className="bg-slate-950 p-1.5 rounded border border-slate-800 flex items-center justify-between text-[10px]"
+                >
+                  <div>
+                    <span className="font-bold text-slate-100">{cb.bankCode}</span>{" "}
+                    <span className="text-slate-400">
+                      Politika: %{cb.currentPolicyRatePct} | Taylor: %{cb.inertialSmoothedRatePct} | Piyasa 12A: %
+                      {cb.marketImpliedRate12mPct}
+                    </span>
+                  </div>
+                  <span
+                    className={`px-1.5 py-0.5 rounded font-bold ${
+                      cb.stanceSignal === "HAWKISH_SURPRISE_RISK"
+                        ? "bg-rose-500/20 text-rose-300"
+                        : cb.stanceSignal === "DOVISH_CUT_CYCLE"
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : "bg-slate-800 text-slate-300"
+                    }`}
+                  >
+                    {cb.policyDivergenceBps > 0 ? `+${cb.policyDivergenceBps}` : cb.policyDivergenceBps} bps
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-1.5">
+            <div className="text-[11px] font-bold text-cyan-400">
+              VİOP &amp; CME SPOT-VADELİ CASH-AND-CARRY ARBİTRAJ TARAYICISI
+            </div>
+            <div className="space-y-1.5">
+              {macro.basisScanner?.map((b: any) => (
+                <div key={b.instrument} className="bg-slate-950 p-2 rounded border border-slate-800 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-100">
+                      {b.instrument} ({b.venue})
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">
+                      {b.arbitrageAction}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    Brüt Basis: %{b.rawBasisPct} | Yıllıklandırılmış: %{b.impliedAnnualizedYieldPct} | Net Arbitraj
+                    Marjı: <span className="text-amber-300 font-bold">%{b.netArbitrageSpreadAnnualPct}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 4: DePIN PoUW SHA-256 Verifier */}
+      {activeTab === "DEPIN_POUW" && depin && (
+        <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-purple-400">
+              DePIN PROOF-OF-USEFUL-WORK (PoUW) DETERMİNİSTİK SHA-256 AKTİVASYON DOĞRULAYICI
+            </span>
+            <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">
+              {depin.hardwareSafety?.status} ({depin.verification?.creditedGflops} GFLOPS)
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px]">
+            <div className="bg-slate-950 p-2 rounded border border-slate-800">
+              <div className="text-slate-400">PoUW SHA-256 Kanıt Özeti</div>
+              <div className="text-purple-300 font-mono truncate">{depin.verification?.expectedProofHash}</div>
+            </div>
+            <div className="bg-slate-950 p-2 rounded border border-slate-800">
+              <div className="text-slate-400">Termal &amp; Batarya Koruması (72°C / %40)</div>
+              <div className="text-emerald-300 font-bold">
+                İzin: {depin.hardwareSafety?.allowedToCompute ? "AKTİF (GÜVENLİ)" : "DURAKLATILDI"}
+              </div>
+            </div>
+            <div className="bg-slate-950 p-2 rounded border border-slate-800">
+              <div className="text-slate-400">Epoch Başına Tahmini $NUR Ödülü</div>
+              <div className="text-amber-300 font-bold text-sm">{depin.epochReward} $NUR</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 5: 2026 Multi-Jurisdiction Regulatory Audit */}
+      {activeTab === "REG_AUDIT" && audit && (
+        <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-emerald-400">
+              2026 ÇOKLU-YARGI REGÜLASYON &amp; C2PA 2.1 DENETİM NÖBETÇİSİ
+            </span>
+            <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] flex items-center gap-1">
+              {audit.allCompliant ? <CheckCircle2 className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
+              {audit.allCompliant ? "5/5 TAM UYUMLU" : "İNCELEME GEREKLİ"}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-2 text-[10px]">
+            {audit.checks?.map((c: any) => (
+              <div key={c.framework} className="bg-slate-950 p-2 rounded border border-slate-800 space-y-0.5">
+                <div className="font-bold text-slate-200">{c.framework}</div>
+                <div className="text-emerald-400 font-bold">{c.compliant ? "PASS" : "BLOCKED"}</div>
+                <div className="text-slate-400 text-[9px] leading-tight">{c.detail}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
