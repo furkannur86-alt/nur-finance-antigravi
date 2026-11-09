@@ -313,6 +313,10 @@ export default function OMSEMSPanel() {
             >
               TRANSMIT {side} ORDER
             </button>
+
+            <div className="mt-2 p-2 rounded bg-black/40 border border-white/5 text-[9px] text-[var(--ag-muted)] leading-tight">
+              <span className="text-emerald-400 font-semibold">🛡️ Non-Custodial Gateway:</span> Orders are routed directly to your configured broker credentials (§32 KWG). NUR Finance does not hold customer funds. Pre-trade single order cap enforced ($100k).
+            </div>
           </form>
         </div>
 

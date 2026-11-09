@@ -8,6 +8,7 @@ import AIQuantCopilot from "@/components/ai/AIQuantCopilot";
 import GlobalMarketsPanel from "@/components/markets/GlobalMarketsPanel";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
 import ComputeAndWalletDock from "@/components/compute/ComputeAndWalletDock";
+import ComplianceBanner from "@/components/compliance/ComplianceBanner";
 
 type ActiveTab = "charts" | "markets" | "news" | "copilot";
 
@@ -20,6 +21,7 @@ export default function FreeWebTerminal() {
       {/* ── TOP BANNER TICKER ── */}
       <div className="shrink-0">
         <Quantum2126Ticker />
+        <ComplianceBanner />
       </div>
 
       {/* ── TERMINAL HEADER BAR ── */}

@@ -33,6 +33,7 @@ import AIQuantCopilot from "@/components/ai/AIQuantCopilot";
 import HUDNotificationSystem from "@/components/alerts/HUDNotificationSystem";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
 import ComputeAndWalletDock from "@/components/compute/ComputeAndWalletDock";
+import ComplianceBanner from "@/components/compliance/ComplianceBanner";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -174,6 +175,7 @@ export default function Home() {
       <CommandPalette />
       <HUDNotificationSystem />
       <Quantum2126Ticker />
+      <ComplianceBanner />
       <TopBar />
       <ComputeAndWalletDock />
       <div className="flex flex-1 min-h-0">
