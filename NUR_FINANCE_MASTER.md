@@ -1204,6 +1204,20 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 
 - [x] **Automated BaFin §32 KWG, MiFID II, MiCA, EU AI Act Art. 50 (C2PA 2.1) & SPK 7518 Audit Sentinel (`src/lib/compliance/regulatory-audit-sentinel.ts` & `src/lib/quant/sovereign-v6-engines.test.ts`):** Continuous compliance verification across trading orders, AI outputs, media broadcasts, and Tier B/R asymmetric gatekeeper rules.
 
+## Phase 16 — Sovereign v6.5 Unified Quant, DePIN PoUW & Regulatory Telemetry API & Terminal Panel (`SOV6 <GO>`)
+
+- [x] **Unified Sovereign v6.5 Telemetry Endpoint (`src/app/api/quant/sovereign-v6/route.ts`):** Live REST gateway aggregating Phase 12 Instant SEC 10-K/KAP Live Unboxing (`generateInstantFilingUnboxingShow`), Phase 13 Hawkes Order Flow Toxicity + Almgren-Chriss Optimal Execution Trajectory + TMS 29 BIST Inflation-Adjusted Real Cash Alpha, Phase 14 Deterministic SHA-256 Activation Checksum PoUW Verifier + Thermal/Battery Guard, and Phase 15 2026 Multi-Jurisdiction Regulatory & C2PA 2.1 Audit Sentinel.
+- [x] **Interactive Sovereign v6.5 Institutional Panel (`src/components/quant/SovereignV6TelemetryPanel.tsx` & `src/app/terminal/pro/page.tsx`):** Interactive terminal workstation widget (`SOV6 <GO>` / `TMS29 <GO>` / `POUW <GO>`) displaying live Hawkes $\lambda(t)$ toxicity gauge, Almgren-Chriss $\sinh$ slice schedule, BIST TMS 29 Net Monetary Position Gain stripper, DePIN PoUW SHA-256 hash verifier, and 5-jurisdiction compliance matrix.
+
+## Phase 17 — Central Bank Taylor-Rule Rate-Path Predictor & Cross-Asset Basis Arbitrage Engine (`CBANK <GO>`)
+
+- [x] **Fed / ECB / TCMB / BoJ Modified Forward-Looking Taylor Rule & Implied Policy Rate Trajectory (`src/lib/quant/central-bank-rate-arb.ts`):** Computes rule-implied equilibrium policy rate $i_t^* = r^* + \pi_t + \alpha_\pi (\pi_t - \pi^*) + \alpha_y (y_t - y^*)$ with central bank inertia smoothing $\rho$ and compares against OIS/swap market pricing to extract rate-cut/hike basis alpha.
+- [x] **Cross-Asset Spot-Futures Cash-and-Carry & FX Covered Interest Parity (CIP) Basis Scanner (`src/lib/quant/central-bank-rate-arb.ts`):** Detects institutional risk-free basis dislocations across BIST VIOP, CME Equity/Crypto Futures, and G10/EM FX Forward points net of transaction & funding costs.
+
+## Phase 18 — 24/7 Autonomous Overnight Verification & Self-Healing Sentinel Daemon (`scripts/overnight-sovereign-loop.ps1`)
+
+- [x] **Unattended Overnight CI/CD & Health Loop (`scripts/overnight-sovereign-loop.ps1`):** Continuous background verification loop checking `tsc --noEmit`, `vitest run`, `/api/quant/sovereign-v6`, `/api/media/pipeline`, `/api/ai/tts`, and `NUR_FINANCE_MASTER.md` integrity with timestamped audit logs in `logs/overnight-autonomous-loop.log`.
+
 ---
 
 ## 🔑 Dış Servis Anahtarları Kontrol Listesi (`.env.local` — Asla Git'e Commit Edilmez)
