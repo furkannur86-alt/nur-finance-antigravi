@@ -93,7 +93,12 @@ export type PanelView =
   | "macro-risk"
   | "oms-ems"
   | "quant-copilot"
-  | "swarm";
+  | "swarm"
+  | "cyber-radar"
+  | "nuclear-radar"
+  | "ai-debate"
+  | "gen-ui"
+  | "forensic-quant";
 
 export interface FloatingWindowConfig {
   id: string;
