@@ -12,7 +12,8 @@
  */
 
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import hre from "hardhat";
+const { ethers } = hre;
 import { SignerWithAddress } from "@nomicfoundation/hardhat-ethers/signers";
 import { NurCoin } from "../typechain-types";
 
