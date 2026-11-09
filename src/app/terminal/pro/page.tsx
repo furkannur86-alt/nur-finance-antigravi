@@ -35,6 +35,7 @@ import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
 import ComputeAndWalletDock from "@/components/compute/ComputeAndWalletDock";
 import ComplianceBanner from "@/components/compliance/ComplianceBanner";
 import VoiceQuantConcierge from "@/components/ai/VoiceQuantConcierge";
+import KeyboardShortcutsModal from "@/components/layout/KeyboardShortcutsModal";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
