@@ -326,6 +326,23 @@ Aşağıdaki katalog; daha önce oluşturulmuş tüm listelerin birleştirilmesi
 
 ---
 
+### 3.9. Küresel Siber Savaş, Hacker Saldırıları, Nükleer Caydırıcılık & Kritik Altyapı Kesinti Kaynakları (`NUR-GTCRA`)
+
+Bloomberg ve Reuters'ta bulunmayan; bir borsanın, bankanın, SWIFT hattının veya halka açık dev bir şirketin uğradığı siber saldırıyı, okyanus altı fiber kablo kopmasını veya yer altı nükleer/sismik testi saniyeler içinde varlık fiyatlama ve CDS modellerine bağlayan istihbarat kaynakları:
+
+| Kategori | Kaynak / Sensör Ağı | Erişim / Protokol | Finansal Piyasa Etkisi ve NUR Terminaldeki Rolü |
+| :--- | :--- | :--- | :--- |
+| **Küresel DDoS & İnternet Trafik Kesintisi** | **Cloudflare Radar API & IODA (CAIDA)** | `https://radar.cloudflare.com` / `https://ioda.inetintel.cc.gatech.edu` (Ücretsiz API) | Ülke, banka veya borsa bazında L3/L7 DDoS saldırı yoğunluğu, internet kesintileri ve BGP rota sızıntıları |
+| **BGP Hijacking & Finansal Rota Ele Geçirme** | **RIPE Stat / BGPStream / ThousandEyes** | `https://stat.ripe.net/docs/data_api` (Ücretsiz) | NYSE, NASDAQ, CME, BIST, SWIFT ve büyük kripto borsalarının IP bloklarının şüpheli otonom sistemlere (ASN) yönlendirilmesini anlık yakalar |
+| **Aktif Sömürülen 0-Day & Kritik Zafiyetler** | **CISA KEV (Known Exploited Vulnerabilities) & NVD** | `https://www.cisa.gov/known-exploited-vulnerabilities-catalog` (Ücretsiz JSON) | Halka açık teknoloji ve banka devlerinin kullandığı yazılımlardaki (CrowdStrike, Palo Alto, Microsoft, Cisco, Fortinet) sıfırıncı gün açıklarını hisse ticker'larıyla (`CRWD`, `PANW`, `MSFT`, `FTNT`) eşleştirir |
+| **Kurumsal Fidye Yazılımı (Ransomware) & Sızıntı Radarı** | **Ransomware.live API & HaveIBeenPwned** | `https://api.ransomware.live` (Ücretsiz REST API) | LockBit, BlackCat, Cl0p gibi grupların halka açık bir şirketi hacklediğini SEC 8-K bildiriminden **saatler/günler önce** tespit eder ve otomatik koruma (Put/Short) uyarısı üretir |
+| **Kötü Amaçlı Trafik & Botnet Komuta Merkezleri** | **Abuse.ch (URLhaus / ThreatFox / Feodo) & GreyNoise** | `https://threatfox.abuse.ch/api/` / `https://viz.greynoise.io` | Bankacılık Truva atları (Emotet, QakBot, Pikabot) ve küresel tarama dalgalarının finans sektörüne yönelim endeksi |
+| **Denizaltı Fiber İnternet Kabloları** | **TeleGeography Submarine Cable Map** | `https://www.submarinecablemap.com` (GeoJSON) | Kızıldeniz, Atlantik ve Pasifik altındaki finansal veri kablolarının kopma/sabotaj noktaları ve alternatif gecikme (latency) rotaları |
+| **Nükleer Test & Sismik/Radyasyon İzleme** | **CTBTO IMS, SIPRI, IAEA IRMIS & Safecast** | `https://www.ctbto.org` / `https://api.safecast.org` | Yer altı nükleer patlama sismik imzası (P/S dalga oranı), nükleer santral çevresi radyasyon anomalileri (Zaporijya, Natanz, Fukushima) ve NUKEMAP finans merkezi etki yarıçapı |
+| **Uzay Havası, Güneş Patlaması & GPS Karıştırma** | **NOAA SWPC & GPSJAM** | `https://services.swpc.noaa.gov/json/` / `https://gpsjam.org` | X-sınıfı güneş patlamaları (uydu/elektrik şebekesi riski) ve Baltık/Doğu Akdeniz/Karadeniz/Hürmüz'deki elektronik harp (GPS/GNSS Spoofing & Jamming) yoğunluk haritası |
+
+---
+
 <a id="bölüm-4"></a>
 ## 📐 BÖLÜM 4 — KANTİTATİF FİNANS MOTORU, ALGORİTMİK TİCARET & KURUMSAL RİSK MATEMATİĞİ
 
@@ -515,6 +532,100 @@ Harici API kotaları dolduğunda veya gece boyu otonom geliştirme gerektiğinde
    - `pre-mortem` → Bir plan veya dağıtım öncesi başarısız olabilecek 5 kritik noktayı önceden bulma.
    - `rubric` → Çıktıyı 100 üzerinden kurumsal kriterlerle puanlayıp zayıf yönlerini sertçe eleştirme.
    - `fact-check` → Her iddiayı birincil veri kaynağı ve satır numarasıyla doğrulama.
+
+---
+
+### 7.5. Sıfır Maliyetli Çoklu-Model "Bedava NUR AI" Mesh Mimarisi (6-Layer Zero-Cost AI Provisioning)
+
+NUR Terminal kullanıcılarına dünyanın en güçlü yapay zeka modellerini **"NUR AI"** markası altında **%100 ÜCRETSİZ** ve **çoklu-model seçenekli** olarak sunarken, NUR Finance'e tek kuruşluk sunucu/API iflas riski yüklemeyen **6 Katmanlı Kendi Kendini Finanse Eden AI Şebekesi**:
+
+| Katman | Teknoloji & Çalışma Yeri | Sunulan "NUR AI" Modelleri | NUR Finance Sunucu Maliyeti | Nasıl Çalışır ve Neden Bedavadır? |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Tarayıcı İçi WebGPU AI (`WebLLM`)** | `@mlc-ai/web-llm` & `Transformers.js v3` (İstemci GPU/VRAM) | `NUR-Nano (Qwen2.5-3B)`, `NUR-Local-7B (DeepSeek-R1-Distill-7B)` | **$0.00 / Sonsuz** | Model ağırlıkları bir kez kullanıcının tarayıcı `IndexedDB` önbelleğine iner ve doğrudan kullanıcının kendi ekran kartında (WebGPU) çalışır. 1 milyon kullanıcı aynı anda sorsa bile sunucu maliyeti sıfırdır. |
+| **2. Electron Masaüstü Native AI Sidecar** | Yerel `Ollama` / `llama.cpp` C++ Binary (Masaüstü İstemci) | `NUR-Coder (Qwen2.5-Coder-7B/14B)`, `NUR-Quant (Llama-3.1-8B-Fin)` | **$0.00 / Sonsuz** | Masaüstü terminali indiren kullanıcının donanımını (CUDA, Metal, ROCm, AVX-512) otomatik tanır; %100 çevrimdışı (air-gapped) ve sıfır gecikmeli çalışır. Portföy sırrı bilgisayardan dışarı çıkmaz. |
+| **3. NUR DePIN P2P AI Inference Grid** | Masaüstü Terminallerdeki Atıl GPU Havuzu (Petals / Exo / vLLM P2P) | `NUR-Sovereign-70B (Llama-3.3-70B)`, `NUR-DeepReason (DeepSeek-R1-671B/70B)` | **$0.00 Nakit** *(Ödül `$NUR` arzından ödenir)* | **Dahi Döngü:** Masaüstü terminalini açık bırakan güçlü GPU sahibi kullanıcılar (DePIN düğümleri), klasik kripto madenciliği yerine diğer kullanıcıların "NUR AI" sorularını işler! GPU sahibi `$NUR` kazanır, zayıf bilgisayarlı kullanıcı ise 70B parametreli süper-AI'ı bedava kullanır! |
+| **4. Semantik Önbellek & Ortak Hafıza (`Semantic Cache`)** | Supabase `pgvector` + Upstash Redis Cosine Similarity ($\ge 0.96$) | Tüm Modeller İçin Ortak Hızlandırıcı (`<3ms` yanıt) | **$0.00** *(Soruların %75'ini karşılar)* | Piyasada 10.000 yatırımcı aynı gün *"Fed kararı sonrası Altın ve THYAO ne olur?"* diye sorduğunda, AI bunu **sadece 1 kez** hesaplar; diğer 9.999 kullanıcıya doğrulanmış yanıtı 3 milisaniyede sıfır maliyetle sunar. |
+| **5. OmniRoute Ücretsiz Bulut Şelalesi (`Free-Tier Waterfall`)** | `OmniRoute` (`:20128`) Akıllı Kota & Hız Yönlendiricisi | **Google Gemini Flash Free Tier**, **Groq Cloud** (800 tok/sn), **Cerebras** (2000 tok/sn), **OpenRouter `:free`** (`deepseek-r1:free`, `qwen-2.5-coder-32b:free`, `llama-3.3-70b:free`), **Mistral Free**, **Cloudflare Workers AI** | **$0.00** *(Günlük birleşik 50.000+ ücretsiz istek)* | 12 farklı bulut sağlayıcısının ücretsiz geliştirici/kurumsal kotalarını tek bir havuzda birleştirir. Bir sağlayıcı hız sınırına (429) yaklaştığı anda milisaniyede diğer ücretsiz sağlayıcıya geçer. |
+| **6. BYOK & `$NUR` Stake Kilidi (Ultra Katman)** | `AES-256-GCM` İstemci Kasası | `Claude Opus / Sonnet`, `GPT-4o`, `Gemini Pro`, `Perplexity Sonar Pro` | **$0.00** *(Kullanıcı anahtarı veya Stake geliri)* | İsteyen kurumsal fon kendi API anahtarını (BYOK) yerel kasaya girer veya cüzdanında `$NUR` stake ederek premium bulut kotasını açar. |
+
+#### 🧠 Terminal İçindeki "NUR AI" Model Seçici (Kullanıcıya Sunulan 5 Uzman Beyin)
+Kullanıcı terminalin komut çubuğunda veya sağ panelde tek tıkla hangi AI beynini kullanacağını seçebilir:
+1. ⚡ **`NUR-Flash` (Varsayılan — 0.2sn):** Klasik Bloomberg/Reuters kodlarını anlayan, doğal dili komuta çeviren, anında ekran açan ve kısayol öğreten ultra-hızlı motor.
+2. 🧮 **`NUR-DeepReason` (Derin Matematik & Bilanço Dedektifi):** Adım adım düşünce zinciriyle (Chain-of-Thought) SEC 10-K/KAP dipnotlarını okuyan, DCF değerlemesi yapan ve opsiyon Yunanlılarını ($\Delta, \Gamma, \text{Vanna}, \text{Charm}$) çözen model.
+3. 💻 **`NUR-QuantCoder` (Canlı Algoritma & Ekran Kodlayıcı):** Kullanıcının istediği indikatörü, Python/TypeScript/PineScript stratejisini veya terminalde var olmayan yeni bir grafik ekranını saniyeler içinde kodlayıp çalıştıran mühendis model.
+4. 🌍 **`NUR-MacroGeo` (Küresel Stratejist, Siber & Nükleer Risk Analisti):** Merkez bankası metinlerini, Hürmüz/Kızıldeniz tanker trafiğini, siber saldırıları ve sismik/nükleer uyarıları portföy stres testine bağlayan model.
+5. ⚖️ **`NUR-Council` (4 Modelin Canlı Münazara Konseyi):** Boğa Ajanı, Ayı Ajanı, Adli Muhasebe Dedektifi ve Baş Risk Yargıcının aynı anda tartışıp oylama yaptığı konsey modu.
+
+---
+
+### 7.6. AI-Native Omni-Command & Generative UI Çubuğu (Bloomberg Kas Hafızası + Otonom Ekran Orkestratörü)
+
+Bloomberg ve Reuters'ta komut satırı sadece sabit kodları (`AAPL US Equity GP <GO>`) tanıyan 1980 model kör bir arama kutusudur; kullanıcı yanlış harf yazsa veya doğal dilde bir şey istese `UNKNOWN FUNCTION` hatası verir. **NUR Omni-Command Bar** ise terminalin kalbine yerleştirilmiş **Canlı Bir AI İşletim Sistemidir**:
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ [⚡ NUR-Flash ▼]  🔍 Komut, Sembol veya Doğal Dil Yazın: "THYAO ve LHA çarpanlarını kıyasla, grafik aç" │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 🤖 NUR AI ANLIK EYLEM (3 Panel Otomatik Dizildi — 140ms):                                                │
+│  ├─► 1. Panel [Açıldı]: FundamentalsPanel (THYAO.IS vs LHA.DE — F/K: 3.8x vs 6.4x, FD/FAVÖK: 4.1x)      │
+│  ├─► 2. Panel [Açıldı]: ChartsPanel (THYAO/LHA Normalize Göreli Güç Grafiği + Brent Petrol Korelasyonu) │
+│  └─► 3. Panel [Açıldı]: Options/Risk (Jet Yakıtı +10% Şokunda Marj Etkisi Simülasyonu)                  │
+│ 💡 PROAKTİF AI ÖNERİSİ (Bunu da yapmak ister misin? Tıkla veya Kodu Yaz):                               │
+│  [🔥 Hürmüz Tanker Trafiği & Petrol Hedge'i Aç → Kod: THYAO OILH]                                        │
+│  [📊 Son 10 Yıl Yaz Sezonu Mevsimsellik Backtesti → Kod: THYAO SEAS]                                     │
+│  [🧬 Bu İki Hissenin İstatistiksel Arbitraj (Pairs) Kodunu Yaz → Kod: PAIR THYAO LHA]                    │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+#### Omni-Command Bar'ın 5 Devrimsel Çalışma Prensibi:
+1. **Tam Bloomberg & Reuters Kod Uyumluluğu (Sıfır Geçiş Maliyeti):**
+   - Bloomberg veya Reuters'tan gelen bir profesyonel bildiği tüm klasik kodları (`GP`, `FA`, `DES`, `OVME`, `OMON`, `PORT`, `MARS`, `SPLC`, `WACC`, `ANR`, `EE`, `WEI`, `TOP`, `ECO`, `FWCV`, `GC`, `BTST`, `NI`, `MOST`) aynen yazar ve milisaniyede aynı ekranı (çok daha modern 60 FPS haliyle) karşısında bulur.
+2. **Doğal Dilden Çoklu-Ekran Koreografisi (Workspace Choreography):**
+   - Kullanıcı kod bilmek zorunda değildir. *"Bana yarı iletken sektöründe RSI'ı 35'in altında olan ama içeriden CEO alımı yapılan hisseleri bul ve en iyisinin opsiyon zincirini aç"* yazdığında, AI **Screener + Insider Tracker + Options Chain** panellerini aynı anda açar, filtreleri otomatik doldurur ve sonucu kullanıcının önüne serer.
+3. **"Sana Kod Öğreten ve Öneri Sunan" Proaktif Rehberlik:**
+   - Kullanıcı doğal dille bir şey istediğinde AI hem ekranı açar hem de: *"İstediğin ekranı açtım! Bir dahaki sefere bunu 0.5 saniyede açmak için `NVDA GEX` veya `CHIP INSIDER` kodunu yazabilirsin. Ayrıca şu an bu hissede olağandışı Put opsiyon hacmi var; `NVDA WHALE` yazarak balina akışını da yan ekrana eklememi ister misin?"* diyerek kullanıcıyı eğitir ve bir adım sonrasını önerir.
+4. **Generative UI — Terminalde Var Olmayan Ekranı Anında Kodlayıp Çizme (`GEN <İSTEK>`):**
+   - Kullanıcının istediği analiz 33 standart panelde yoksa, `NUR-QuantCoder` o anda güvenli sandbox içinde özel bir interaktif tablo, ısı haritası, 3D dağılım grafiği veya özel hesaplayıcıyı **canlı olarak kodlar, derler ve terminalde yeni bir pencere olarak açar**. Kullanıcı bu yeni ekranı kendi özel komutu olarak (örn. `MY_RADAR`) kaydedebilir.
+5. **Evrensel Sembol & Zaman İmleci Senkronizasyonu (`Cross-Panel Link Groups`):**
+   - Açılan tüm pencereler renk kodlu gruplarla (`🔴 Grup A`, `🔵 Grup B`) birbirine bağlıdır. Grafikte fareyi 14 Mart 2024 saat 15:30 mumunun üzerine getirdiğinizde; yan taraftaki Haber paneli o dakikadaki haberlere, Emir Defteri o saniyedeki derinliğe, Jeopolitik Küre ise o günkü çatışmalara otomatik odaklanır!
+
+#### ⌨️ Kanonik Bloomberg / Reuters + Yeni Nesil NUR AI Süper-Kodlar Sözlüğü
+
+| Kod | Klasik Karşılığı | NUR Terminaldeki AI-Güçlendirilmiş Süper İşlevi |
+| :--- | :--- | :--- |
+| **`GP` / `G`** | Bloomberg Graph Price | 60 FPS çoklu zaman dilimli mum grafiği + AI otomatik destek/direnç, formasyon ve likidite havuzu çizimi |
+| **`FA` / `DES`** | Financial Analysis / Description | SEC EDGAR 10-K/10-Q & KAP XBRL bilançoları + Beneish M-Score (bilanço hilesi dedektörü) & Altman Z-Score |
+| **`OVME` / `OMON`** | Option Valuation / Monitor | Black-Scholes-Merton Yunanlılar ($\Delta, \Gamma, \Theta, \mathcal{V}, \text{Vanna}, \text{Charm}$), SVI Volatilite Yüzeyi ve Dealer GEX Duvarı |
+| **`SPLC`** | Supply Chain Analysis | **AI 4-Derece Tedarik Zinciri Bulaşıcılık Grafiği:** Tedarikçi/müşteri ağında deprem, savaş veya gümrük vergisi şokunun bilanço etkisini simüle eder |
+| **`PORT` / `MARS`** | Portfolio & Multi-Asset Risk | Kesirli Kelly boyutu, HRP ağırlıklandırma, 10,000-yol Jump-Diffusion Monte Carlo ve %99 CVaR stres testi |
+| **`WACC` / `DCF`** | Weighted Avg Cost of Capital | Canlı Hazine getiri eğrisi ve ERP ile otomatik İndirgenmiş Nakit Akışı (DCF) + duyarlılık (sensitivity) matrisi |
+| **`WEI` / `MRKT`** | World Equity Indices | 70+ küresel borsa endeksi, vadeli işlemler ve döviz bazlı (USD/EUR/TRY/Altın bazlı) gerçek getiri ısı haritası |
+| **`ECO` / `FOMC`** | Economic Calendar & Fed | 840,000+ FRED serisi, TCMB EVDS, макро sürpriz z-skoru ve canlı faiz olasılıkları |
+| **`BTST`** | Backtesting Engine | 1990–2026 tarihsel veride vektörize strateji testi + Deflated Sharpe Ratio (aşırı uyum koruması) |
+| **`CYBER` *(Yeni)* ** | *Bloomberg'de Yok* | **Canlı Siber Savaş & Hacker Radarı:** Borsa/banka DDoS, BGP rota ele geçirme, CISA 0-day ve kurumsal Ransomware sızıntı haritası |
+| **`NUKE` / `DEFCON` *(Yeni)* ** | *Bloomberg'de Yok* | **Nükleer & Sismik Tehdit Radarı:** CTBTO yer altı sismik patlama sensörleri, IAEA radyasyon, NUKEMAP finans merkezi simülatörü |
+| **`CHOKE` / `AIS` *(Yeni)* ** | *Bloomberg'de Yok* | Hürmüz, Kızıldeniz, Süveyş, İstanbul/Çanakkale, Malakka ve Tayvan Boğazı canlı tanker/konteyner trafiği ve navlun etkisi |
+| **`DEBATE <SYM>` *(Yeni)* ** | *Bloomberg'de Yok* | **4-Ajan Münazara Odası:** Boğa, Ayı, Adli Muhasebeci ve Risk Yargıcı AI ajanlarının hisseyi kanıtlarla tartışıp oylaması |
+| **`GEN <İSTEK>` *(Yeni)* ** | *Bloomberg'de Yok* | **Generative UI:** Kullanıcının tarif ettiği özel analiz aracını/ekranını saniyeler içinde sıfırdan kodlayıp terminale ekler |
+| **`REPLAY <KRİZ>` *(Yeni)* ** | *Bloomberg'de Yok* | **Kriz Zaman Makinesi:** Portföyü 1987, 2001 TR, 2008 Lehman, 2020 COVID veya 2022 FTX çöküşünün canlı akışına sokup test eder |
+| **`VOICE <SYM>` *(Yeni)* ** | *Bloomberg'de Yok* | **CEO Ses Stresi & Yalan Analizi:** Bilanço toplantılarındaki ses titremesi, duraksama ve kaçamak dil (hedging) skoru |
+
+---
+
+### 7.7. Bloomberg ve Reuters'ı Tarihe Gömen 12 Otonom Süper-Yetenek (Unprecedented Sovereign Capabilities)
+
+1. **Sıfır Maliyetli Çoklu-Model "NUR AI" Seçicisi:** Kullanıcının tek kuruş API faturası ödemeden `NUR-Flash`, `NUR-DeepReason`, `NUR-QuantCoder`, `NUR-MacroGeo` ve `NUR-Council` modelleri arasında geçiş yapabilmesi.
+2. **DePIN Destekli P2P Süper-Bilgisayar Ağı:** Klasik PoW kripto madenciliğinin antivirüs ve ısınma sorunlarını tamamen ortadan kaldıran; masaüstü kullanıcılarının atıl GPU/CPU kapasitesini dağıtık AI çıkarımı (inference) ve quant simülasyonu için birleştiren ve karşılığında terminali + AI'ı bedava sunan kendi kendine yeten ekonomi.
+3. **Proaktif Ekran Orkestratörü & Kısayol Öğretmeni:** Kullanıcının ne yapmak istediğini anlayıp 3-4 ilgili paneli aynı anda açan, filtreleyen ve *"Bunu bir dahaki sefere `X` koduyla açabilirsin, ayrıca yanına `Y` analizini ekleyeyim mi?"* diye soran yaşayan komut satırı.
+4. **Canlı Ekran Sentezleyici (`Generative UI`):** Dünyada hiçbir terminalde bulunmayan bir analiz istendiğinde, o ekranı anında React/Canvas/Python ile kodlayıp kullanıcıya yeni bir terminal modülü olarak sunan yapı.
+5. **Canlı Siber Savaş, BGP Hijacking & Ransomware Finans Radarı (`CYBER`):** Halka açık şirketlere, bankalara ve borsalara yönelik siber saldırıları ve darknet veri sızıntılarını haber bültenlerinden saatler önce yakalayıp finansal koruma emrine dönüştüren radar.
+6. **Nükleer Caydırıcılık, CTBTO Sismik & Uzay Havası Radarı (`NUKE`):** Yer altı nükleer denemeleri, radyasyon anomalilerini, güneş fırtınalarını (NOAA Kp) ve GPS karıştırma (Electronic Warfare Jamming) bölgelerini 3D küre üzerinde canlı fiyatlamaya bağlayan sistem.
+7. **4-Derece Tedarik Zinciri Bulaşıcılık Simülatörü (`SPLC-AI`):** Dünyanın herhangi bir yerindeki fabrika yangını, boğaz kapanması veya gümrük vergisinin 4 halka ötedeki şirketlerin bilançosuna etkisini grafik ağ (Graph Network) üzerinde hesaplayan motor.
+8. **4-Ajanlı Yatırım Münazara Konseyi (`DEBATE`):** Yatırımcıyı tek taraflı doğrulama yanlılığından (confirmation bias) kurtaran; Boğa, Ayı, Adli Muhasebeci ve Risk Yargıcı ajanların canlı tartışma odası.
+9. **Adli Muhasebe & Bilanço Makyajı Avcısı (`Forensic Quant`):** SEC 10-K ve KAP bilançolarında Beneish M-Score, Altman Z-Score, Piotroski F-Score ve nakit akışı/tahakkuk uyumsuzluklarını tarayarak Enron/Wirecard tipi muhasebe hilelerini önceden yakalayan dedektif.
+10. **Bilanço Çağrısı Ses Stresi & Duygu Analizörü (`VOICE`):** CEO ve Merkez Bankası başkanlarının konuşmalarındaki akustik stresi ve metin içi kaçamak ifadeleri ölçen biyometrik sinyal motoru.
+11. **Tarihsel Kriz Zaman Makinesi (`REPLAY`):** Portföyü geçmişteki büyük piyasa çöküşlerinin gerçek saniye-saniye akışına sokup *"Ya o gün elimde bu portföy olsaydı ne olurdu?"* simülasyonu yapan laboratuvar.
+12. **Otonom Gece Vardiyası (`Overnight Alpha Factory`):** Kullanıcı uyurken sabaha kadar 10.000+ varlığı, yeni bilançoları ve jeopolitik/siber riskleri tarayıp sabah kahvesine hazır **"+EV Sabah Brifingi ve Savunma Planı"** çıkaran gece bekçisi.
 
 ---
 
