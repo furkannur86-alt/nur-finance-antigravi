@@ -87,8 +87,20 @@ function buildSovereignMenu() {
           click: () => spawnSecondaryMonitorWindow("nuclear-radar", "Monitör #2 — CTBTO Nükleer & EMP Radarı"),
         },
         {
-          label: "2. Ekranda 7/24 Canlı AI Finans TV Yayını Aç",
-          click: () => spawnSecondaryMonitorWindow("media", "Monitör #2 — 7/24 NUR Finans TV"),
+          label: "2. Ekranda 7/24 Canlı AI Finans TV Yayını Aç (15 Kanal & Spikere Sor)",
+          accelerator: "CmdOrCtrl+Shift+T",
+          click: () => {
+            const tvWin = new BrowserWindow({
+              width: 1440,
+              height: 900,
+              title: "NUR Media Empire v6.0 — 15 Küresel Kanal, Canlı Spiker Soru-Cevap & Video Fabrikası",
+              icon: path.join(__dirname, "public", "favicon.ico"),
+              backgroundColor: "#05070e",
+              autoHideMenuBar: false,
+            });
+            tvWin.loadURL("http://localhost:3000/tv");
+            tvWin.focus();
+          },
         },
         { type: "separator" },
         {

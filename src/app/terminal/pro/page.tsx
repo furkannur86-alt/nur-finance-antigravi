@@ -43,6 +43,7 @@ import NuclearSeismicPanel from "@/components/geopolitics/NuclearSeismicPanel";
 import AIDebateRoomPanel from "@/components/ai/AIDebateRoomPanel";
 import GenerativeUIPanel from "@/components/ai/GenerativeUIPanel";
 import ForensicSupplyReplayPanel from "@/components/fundamentals/ForensicSupplyReplayPanel";
+import FloatingPiPTV from "@/components/media/FloatingPiPTV";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -269,6 +270,7 @@ export default function Home() {
         </div>
       </div>
       <StatusBar />
+      <FloatingPiPTV />
       <VoiceQuantConcierge />
       <KeyboardShortcutsModal />
     </div>
