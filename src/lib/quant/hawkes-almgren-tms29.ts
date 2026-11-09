@@ -181,3 +181,4 @@ export function computeTms29InflationAdjustedValuation(params: {
       monetaryShare > 0.45 ? "INFLATED_BY_MONETARY_GAINS" : "GENUINE_OPERATING_CASH_ALPHA",
   };
 }
+

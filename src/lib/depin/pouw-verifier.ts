@@ -136,3 +136,4 @@ export function calculateEpochNurReward(params: {
   const share = weightedNode / params.networkTotalWeightedGflops;
   return Number((params.epochPoolNur * share).toFixed(6));
 }
+
