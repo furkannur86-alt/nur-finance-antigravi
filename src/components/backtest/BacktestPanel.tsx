@@ -32,6 +32,19 @@ interface BacktestResponse {
   result: BacktestResult;
   benchmark: { strategy: string; totalReturn: number };
   strategyInfo: { id: string; name: string; category: string; description: string };
+  monteCarlo?: {
+    lastPrice: number;
+    var95: number;
+    var99: number;
+    cvar95: number;
+    cvar99: number;
+    ruinProbability: number;
+    expectedReturnAnnual: number;
+    meanTerminalPrice: number;
+    medianTerminalPrice: number;
+    percentiles: Record<number, number>;
+    samplePaths: { pathIndex: number; points: number[] }[];
+  };
 }
 
 const STRATEGY_LIST: StrategyConfig[] = [
@@ -319,6 +332,72 @@ export default function BacktestPanel() {
                       },
                     }}
                   />
+                </div>
+              </div>
+            )}
+
+            {/* Monte Carlo Stochastic Projection & Tail Risk Section */}
+            {result.monteCarlo && (
+              <div className="p-4 rounded-2xl border border-emerald-500/30 bg-slate-950/80 shadow-xl space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-emerald-400">🎲</span>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 font-mono">
+                      Monte Carlo Forward Projections (GBM + Merton Jump-Diffusion)
+                    </h3>
+                  </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                    252-DAY FORWARD • 2,000 PATHS
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                  <div className="p-2.5 rounded-xl border border-white/10 bg-slate-900/60">
+                    <div className="text-[9px] font-mono uppercase text-slate-400">1Y Expected Return</div>
+                    <div className={`text-sm font-bold font-mono mt-0.5 ${result.monteCarlo.expectedReturnAnnual >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                      {result.monteCarlo.expectedReturnAnnual >= 0 ? "+" : ""}{result.monteCarlo.expectedReturnAnnual}%
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-white/10 bg-slate-900/60">
+                    <div className="text-[9px] font-mono uppercase text-slate-400">95% 1Y VaR (Loss)</div>
+                    <div className="text-sm font-bold font-mono text-amber-400 mt-0.5">
+                      ${result.monteCarlo.var95}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-white/10 bg-slate-900/60">
+                    <div className="text-[9px] font-mono uppercase text-slate-400">95% CVaR (Expected Shortfall)</div>
+                    <div className="text-sm font-bold font-mono text-rose-400 mt-0.5">
+                      ${result.monteCarlo.cvar95}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-white/10 bg-slate-900/60">
+                    <div className="text-[9px] font-mono uppercase text-slate-400">99% CVaR (Tail Shock)</div>
+                    <div className="text-sm font-bold font-mono text-rose-500 mt-0.5">
+                      ${result.monteCarlo.cvar99}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-white/10 bg-slate-900/60">
+                    <div className="text-[9px] font-mono uppercase text-slate-400">Ruin Risk (&gt;30% DD)</div>
+                    <div className={`text-sm font-bold font-mono mt-0.5 ${result.monteCarlo.ruinProbability > 10 ? "text-rose-400" : "text-emerald-400"}`}>
+                      {result.monteCarlo.ruinProbability}%
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-white/10 bg-slate-900/60">
+                    <div className="text-[9px] font-mono uppercase text-slate-400">Median 1Y Target</div>
+                    <div className="text-sm font-bold font-mono text-cyan-400 mt-0.5">
+                      ${result.monteCarlo.medianTerminalPrice}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Percentile Distribution Strip */}
+                <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-300">
+                  <span className="text-slate-400">Percentile Projections:</span>
+                  <span><strong className="text-rose-400">P5 (Bear Tail):</strong> ${result.monteCarlo.percentiles[5]?.toFixed(2)}</span>
+                  <span><strong className="text-slate-400">P25:</strong> ${result.monteCarlo.percentiles[25]?.toFixed(2)}</span>
+                  <span><strong className="text-cyan-400">P50 (Median):</strong> ${result.monteCarlo.percentiles[50]?.toFixed(2)}</span>
+                  <span><strong className="text-slate-400">P75:</strong> ${result.monteCarlo.percentiles[75]?.toFixed(2)}</span>
+                  <span><strong className="text-emerald-400">P95 (Bull Target):</strong> ${result.monteCarlo.percentiles[95]?.toFixed(2)}</span>
                 </div>
               </div>
             )}

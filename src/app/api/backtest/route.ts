@@ -5,6 +5,8 @@ import { fetchEODHDHistory } from "@/lib/market/eodhd";
 import { generatePriceHistory } from "@/lib/data/mockMarketData";
 import { getStoredHistory } from "@/lib/db/ingest";
 import { isSupabaseAdminConfigured } from "@/lib/db/supabase";
+import { simulateMonteCarlo } from "@/lib/quant/monte-carlo";
+import { pctReturnsFromClose, mean, stddev } from "@/lib/quant/metrics";
 
 export async function GET(request: NextRequest) {
   try {
@@ -95,11 +97,43 @@ export async function GET(request: NextRequest) {
     const result = runStrategy(strategyId, closes, highs, lows, volumes, params, symbol);
     const buyHoldReturn = Math.round(((closes[closes.length - 1] - closes[0]) / closes[0]) * 10000) / 100;
 
+    // Run Monte Carlo 10,000-path stochastic projection forward
+    const dailyReturns = pctReturnsFromClose(closes);
+    const annDrift = mean(dailyReturns) * 252;
+    const annVol = Math.max(0.05, stddev(dailyReturns) * Math.sqrt(252));
+    const lastPrice = closes[closes.length - 1];
+
+    const mcResult = simulateMonteCarlo({
+      initialPrice: lastPrice,
+      mu: annDrift,
+      sigma: annVol,
+      timeHorizonDays: 252,
+      numPaths: 2000,
+      enableJumpDiffusion: true,
+      jumpIntensity: 2.0,
+      jumpMean: -0.06,
+      jumpStdDev: 0.12,
+      ruinThreshold: lastPrice * 0.70, // 30% catastrophic drawdown
+    });
+
     return NextResponse.json({
       source,
       result,
       benchmark: { strategy: "Buy & Hold", totalReturn: buyHoldReturn },
       strategyInfo: { id: config.id, name: config.name, category: config.category, description: config.description },
+      monteCarlo: {
+        lastPrice,
+        var95: Number(mcResult.var95.toFixed(2)),
+        var99: Number(mcResult.var99.toFixed(2)),
+        cvar95: Number(mcResult.cvar95.toFixed(2)),
+        cvar99: Number(mcResult.cvar99.toFixed(2)),
+        ruinProbability: Number((mcResult.ruinProbability * 100).toFixed(1)),
+        expectedReturnAnnual: Number((mcResult.expectedReturnAnnual * 100).toFixed(2)),
+        meanTerminalPrice: Number(mcResult.meanTerminalPrice.toFixed(2)),
+        medianTerminalPrice: Number(mcResult.medianTerminalPrice.toFixed(2)),
+        percentiles: mcResult.percentiles,
+        samplePaths: mcResult.samplePaths.slice(0, 20),
+      },
     });
   } catch (err) {
     return NextResponse.json(

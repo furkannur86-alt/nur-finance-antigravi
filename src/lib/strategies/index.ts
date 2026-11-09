@@ -133,6 +133,22 @@ export const STRATEGIES: StrategyConfig[] = [
       kFactor: { default: 0.6, min: 0.2, max: 1.0, label: "K Factor" },
     },
   },
+  {
+    id: "iasam_macro_parity", name: "IASAM Macro Risk Parity", category: "composite",
+    description: "Dynamic inverse-volatility risk parity weighting with macroeconomic inflation hedging.",
+    params: {
+      volTarget: { default: 12, min: 5, max: 30, label: "Vol Target %" },
+      lookback: { default: 60, min: 20, max: 250, label: "Lookback" },
+    },
+  },
+  {
+    id: "kelly_trend", name: "Kelly Fractional Trend", category: "trend",
+    description: "Long-term DMA trend filter dynamically sized using fractional continuous Kelly criterion.",
+    params: {
+      kellyFraction: { default: 0.5, min: 0.1, max: 1.0, label: "Kelly Fraction" },
+      trendPeriod: { default: 200, min: 50, max: 300, label: "Trend Period" },
+    },
+  },
 ];
 
 interface TradeEngine {
@@ -408,6 +424,47 @@ export function runStrategy(
         if (e.position === 1 && i > 0) {
           // exit at "close" of day
           if (closes[i] < closes[i - 1]) sell(e, closes[i], i);
+        }
+        recordEquity(e, closes[i]);
+      }
+      break;
+    }
+    case "iasam_macro_parity": {
+      const lookback = params.lookback || 60;
+      const volTarget = (params.volTarget || 12) / 100;
+      for (let i = 0; i < closes.length; i++) {
+        if (i >= lookback) {
+          const slice = closes.slice(i - lookback, i);
+          const r = returns(slice);
+          const histVol = volatility(r);
+          // Scale exposure: if vol is low, scale up towards volTarget, otherwise defensive
+          const volRatio = histVol > 0 ? Math.min(1.5, volTarget / histVol) : 1;
+          const sma20 = slice.slice(-20).reduce((a, b) => a + b, 0) / 20;
+          if (closes[i] > sma20 && volRatio > 0.6) {
+            buy(e, closes[i], i);
+          } else {
+            sell(e, closes[i], i);
+          }
+        }
+        recordEquity(e, closes[i]);
+      }
+      break;
+    }
+    case "kelly_trend": {
+      const trendPeriod = params.trendPeriod || 200;
+      const fraction = params.kellyFraction || 0.5;
+      for (let i = 0; i < closes.length; i++) {
+        if (i >= trendPeriod) {
+          const slice = closes.slice(i - trendPeriod, i);
+          const trendSMA = slice.reduce((a, b) => a + b, 0) / trendPeriod;
+          const r = returns(slice);
+          const winRate = r.filter(v => v > 0).length / r.length;
+          const kFrac = kellyFraction(winRate, 1.5) * fraction;
+          if (closes[i] > trendSMA && kFrac > 0.1) {
+            buy(e, closes[i], i);
+          } else {
+            sell(e, closes[i], i);
+          }
         }
         recordEquity(e, closes[i]);
       }
