@@ -18,7 +18,7 @@ import {
 import { COMPREHENSIVE_COUNTRY_BORDERS } from "@/lib/geo/countryBorders";
 import { UN_COUNTRY_DOSSIERS, UNCountryDossier } from "@/lib/geo/unCountryData";
 // Neutralized: OSINT / cyber / military-flight feeds removed for finance-first simplification.
-// See CLEAN_ROADMAP.md if you need to rewire them.
+// See NUR_FINANCE_MASTER.md for architectural specifications.
 const LIVE_OSINT_DATABASE: any[] = [];
 const LIVE_MILITARY_FLIGHT_TRACKS: any[] = [];
 const LIVE_CYBER_ATTACK_STREAM: any[] = [];

@@ -9,14 +9,14 @@ export default function VerificationPanel() {
   const { verification, updateVerification, addNotification, setActiveView } = useIDEStore();
 
   const [selectedTier, setSelectedTier] = useState<VerificationProductTier>(verification.tier || "NUR_FINANCE_R");
-  const [reutersMonths, setReutersMonths] = useState(verification.reutersUsageMonths || 14);
-  const [bloombergMonths, setBloombergMonths] = useState(verification.bloombergUsageMonths || 14);
-  const [inviteCode, setInviteCode] = useState(verification.invitationCode || "FURKAN-VIP");
-  const [emailInput, setEmailInput] = useState("furkan@nurfinans.com");
+  const [reutersMonths, setReutersMonths] = useState(verification.reutersUsageMonths || 12);
+  const [bloombergMonths, setBloombergMonths] = useState(verification.bloombergUsageMonths || 12);
+  const [inviteCode, setInviteCode] = useState(verification.invitationCode || "");
+  const [emailInput, setEmailInput] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
-  const [uploadFileName, setUploadFileName] = useState<string | null>("Furkan_Bloomberg_Attestation_2026.pdf");
+  const [uploadFileName, setUploadFileName] = useState<string | null>(null);
 
-  const [fullName, setFullName] = useState("FURKAN");
+  const [fullName, setFullName] = useState("");
 
   const isReutersEligible = reutersMonths >= 12;
   const isBloombergHistoryEligible = bloombergMonths >= 12;
@@ -73,27 +73,6 @@ export default function VerificationPanel() {
             severity: "CRITICAL",
             category: "COMPLIANCE",
           });
-          return;
-        }
-
-        if (inviteCode.toUpperCase().includes("FURKAN")) {
-          updateVerification({
-            tier: "NUR_FINANCE_B",
-            bloombergUsageMonths: Math.max(bloombergMonths, 12),
-            invitationCode: inviteCode,
-            invitationVerified: true,
-            emailConfirmed: true,
-            documentUploaded: true,
-            overallStatus: "VERIFIED",
-          });
-
-          addNotification({
-            title: "👑 VIP ACCESS GRANTED: NUR Finance B",
-            message: "Leadership VIP authority verified. Bloomberg-tier terminal (NUR Finance B) activated with full access.",
-            severity: "SUCCESS",
-            category: "COMPLIANCE",
-          });
-          setActiveView("terminal");
           return;
         }
 
@@ -287,19 +266,15 @@ export default function VerificationPanel() {
                     <label className="text-[11px] font-bold text-indigo-300 uppercase block">
                       VIP Invitation Code (Issued by NFS Leadership)
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => setInviteCode("FURKAN-VIP")}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 border border-indigo-400/30 transition-all"
-                    >
-                      ⚡ Autofill VIP Code (FURKAN-VIP)
-                    </button>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-400/20">
+                      Handpicked Verification Required
+                    </span>
                   </div>
                   <input
                     type="text"
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
-                    placeholder="e.g. FURKAN-VIP or NUR-SOVEREIGN-KEY"
+                    placeholder="e.g. NUR-VIP-2026 or Leadership Token"
                     className="w-full p-2 rounded text-xs bg-black/50 border text-white font-mono focus:outline-none focus:border-indigo-400"
                     style={{ borderColor: "var(--ag-border)" }}
                   />

@@ -35,7 +35,7 @@ export default function RegisterPage() {
       return;
     }
 
-    // Bloomberg & Reuters Access Control Rules from CLAUDE.md
+    // Bloomberg & Reuters Access Control Rules from NUR_FINANCE_MASTER.md
     if (selectedTier === "REUTERS_R") {
       if (parseInt(reutersHistoryYears, 10) < 1) {
         setError("ACCESS DENIED: Minimum 1 year active Reuters usage history is NON-NEGOTIABLE.");
@@ -171,7 +171,7 @@ export default function RegisterPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Furkan Nur"
+                placeholder="e.g. Alexander Croft"
                 className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400"
               />
             </div>
@@ -196,7 +196,7 @@ export default function RegisterPage() {
                   required
                   value={emailPrefix}
                   onChange={(e) => setEmailPrefix(e.target.value)}
-                  placeholder="furkan.nur"
+                  placeholder="a.croft"
                   className="flex-1 bg-black/50 px-3 py-2 text-white placeholder-slate-600 focus:outline-none"
                 />
                 <span className="bg-white/5 px-3 py-2 text-slate-400 border-l border-white/10 flex items-center">

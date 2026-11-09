@@ -329,15 +329,11 @@ class AntiGraviEngine:
     ],
   },
   {
-    name: "README.md",
-    path: "/README.md",
+    name: "NUR_FINANCE_MASTER.md",
+    path: "/NUR_FINANCE_MASTER.md",
     type: "file",
     language: "markdown",
-    content: `# AntiGravi IDE - Nur Finance
-
-> Gravity-defying quantitative finance development environment
-
-## Overview
+    content: `# NUR Finance — Sovereign Quant Terminal & DePIN Ecosystem
 AntiGravi IDE is a web-based development environment designed for
 quantitative finance research, algorithmic trading strategy development,
 and real-time market analysis.

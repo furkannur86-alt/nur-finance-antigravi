@@ -1,5 +1,5 @@
 # NUR Finance - Tool Arsenal Auto-Installer
-# Runs FAZ A of NUR_TOOL_ARSENAL.md: 8 free Claude Code plugins
+# Runs FAZ A of NUR_FINANCE_MASTER.md: 8 free Claude Code plugins
 # Usage: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\install-tool-arsenal.ps1
 
 $ErrorActionPreference = 'Continue'
@@ -57,4 +57,4 @@ Write-Host "NEXT STEPS:"
 Write-Host "  1. Restart Claude Code to pick up new plugins"
 Write-Host "  2. Try: /morning-note AAPL  (from equity-research)"
 Write-Host "  3. Try: /build  (from survival-kit)"
-Write-Host "  4. Read NUR_TOOL_ARSENAL.md for integration ideas"
+Write-Host "  4. Read NUR_FINANCE_MASTER.md for integration ideas"
