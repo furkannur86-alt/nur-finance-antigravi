@@ -96,6 +96,7 @@ export default function CommandPalette() {
     { id: "bbg-news", label: "NEWS / TOP — Real-Time Breaking Financial Wire", shortcut: "NEWS", group: "Bloomberg Codes", action: () => setActiveView("news-feed") },
     { id: "bbg-geo", label: "GEO — 3D Geopolitical Earth & ACLED Chokepoints", shortcut: "GEO", group: "Bloomberg Codes", action: () => setActiveView("geopolitics") },
     { id: "bbg-copilot", label: "COPILOT — AI Quant Natural Language Assistant", shortcut: "AI", group: "Bloomberg Codes", action: () => setActiveView("quant-copilot") },
+    { id: "bbg-swarm", label: "SWARM — Autonomous Multi-Agent Telemetry & Queue", shortcut: "SWARM", group: "Bloomberg Codes", action: () => setActiveView("swarm") },
   ];
 
   const filtered = query
