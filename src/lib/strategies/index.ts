@@ -458,8 +458,12 @@ export function runStrategy(
           const slice = closes.slice(i - trendPeriod, i);
           const trendSMA = slice.reduce((a, b) => a + b, 0) / trendPeriod;
           const r = returns(slice);
-          const winRate = r.filter(v => v > 0).length / r.length;
-          const kFrac = kellyFraction(winRate, 1.5) * fraction;
+          const wins = r.filter(v => v > 0);
+          const losses = r.filter(v => v < 0);
+          const winRate = r.length > 0 ? wins.length / r.length : 0.5;
+          const avgWin = wins.length > 0 ? wins.reduce((a, b) => a + b, 0) / wins.length : 0.01;
+          const avgLoss = losses.length > 0 ? Math.abs(losses.reduce((a, b) => a + b, 0) / losses.length) : 0.01;
+          const kFrac = kellyFraction(winRate, avgWin, avgLoss) * fraction;
           if (closes[i] > trendSMA && kFrac > 0.1) {
             buy(e, closes[i], i);
           } else {
