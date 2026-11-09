@@ -39,10 +39,19 @@ export interface HeartbeatPayload {
 export interface PoolStats {
   activeDevices: number;
   totalHashRateMHs: number;
+  totalGFLOPS: number;
   totalEarningsNUR: number;
   totalDevicesAllTime: number;
   regionBreakdown: Record<string, number>;
   rewardsDistributed24h: number;
+  leaderboard24h: {
+    deviceId: string;
+    region: string;
+    gpuModel: string;
+    hashRateMHs: number;
+    gflops: number;
+    earningsNur: number;
+  }[];
 }
 
 // ─── In-memory store (replace with Redis in production) ──────────────────────
@@ -94,28 +103,51 @@ export const poolState = {
 
   getStats(): PoolStats {
     const now = Date.now();
-    const ONLINE_THRESHOLD = 120_000; // 2 minutes
+    const ONLINE_THRESHOLD = 30_000; // 30-second heartbeat eviction
     let activeDevices = 0;
     let totalHashRateMHs = 0;
     let totalEarningsNUR = 0;
     const regionBreakdown: Record<string, number> = {};
+    const deviceList: RegisteredDevice[] = [];
 
     for (const d of devices.values()) {
       totalEarningsNUR += d.totalEarningsNUR;
       if (now - d.lastHeartbeat < ONLINE_THRESHOLD) {
+        d.status = "active";
         activeDevices++;
         totalHashRateMHs += d.hashRateMHs;
         regionBreakdown[d.region] = (regionBreakdown[d.region] ?? 0) + 1;
+        deviceList.push(d);
+      } else {
+        d.status = "offline";
       }
     }
+
+    // 1 MH/s on Ethash/Keccak approx corresponds to 12.5 GFLOPS compute equivalent
+    const totalGFLOPS = Number((totalHashRateMHs * 12.5).toFixed(1));
+
+    // Sort leaderboard by total earnings
+    const leaderboard24h = deviceList
+      .sort((a, b) => b.totalEarningsNUR - a.totalEarningsNUR)
+      .slice(0, 10)
+      .map((d) => ({
+        deviceId: d.deviceId.slice(0, 10) + "...",
+        region: d.region,
+        gpuModel: d.gpuModel,
+        hashRateMHs: d.hashRateMHs,
+        gflops: Number((d.hashRateMHs * 12.5).toFixed(1)),
+        earningsNur: Number(d.totalEarningsNUR.toFixed(4)),
+      }));
 
     return {
       activeDevices,
       totalHashRateMHs,
-      totalEarningsNUR,
+      totalGFLOPS,
+      totalEarningsNUR: Number(totalEarningsNUR.toFixed(4)),
       totalDevicesAllTime: devices.size,
       regionBreakdown,
-      rewardsDistributed24h: totalEarningsNUR * 0.1, // approximation
+      rewardsDistributed24h: Number((totalEarningsNUR * 0.1).toFixed(4)),
+      leaderboard24h,
     };
   },
 
