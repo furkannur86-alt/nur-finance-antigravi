@@ -826,9 +826,8 @@ export function parseAndChoreograph(
   if (matchedCommand && tokens.length <= 3) {
     const elapsed = Math.max(0.5, Number(((typeof performance !== "undefined" ? performance.now() : Date.now()) - startNs).toFixed(2)));
     const isGlobalMacroCmd =
-      matchedCommand.category === "CYBER_NUCLEAR_GEO" ||
-      matchedCommand.category === "MACRO_CENTRAL_BANK" ||
-      matchedCommand.category === "DEPIN_TV_HOLDING";
+      matchedCommand.category === "GTCRA" ||
+      matchedCommand.category === "MACRO";
     return {
       rawInput: trimmed,
       resolvedBrain: selectedBrain,
