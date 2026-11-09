@@ -105,26 +105,28 @@ export class SmartOrderRouter {
       timeHorizonMinutes,
       numSlices,
       volatility,
-      riskAversionLambda = 1e-5,
+      riskAversionLambda = 1e-4,
       temporaryImpactEta = 2.5e-6,
     } = params;
 
     const n = Math.max(1, numSlices);
-    const T = timeHorizonMinutes * 60; // in seconds
-    const dt = T / n;
+    const intervalSec = (timeHorizonMinutes * 60) / n;
 
-    // Urgency parameter kappa
-    const kappa = Math.sqrt(Math.max(1e-8, (riskAversionLambda * volatility * volatility) / temporaryImpactEta));
-    const sinhKT = Math.sinh(Math.min(20, kappa * T));
+    // Dimensionless parameter kappaT in [0.1, 10]
+    const rawKappa = Math.sqrt(Math.max(1e-8, (riskAversionLambda * volatility * volatility) / temporaryImpactEta));
+    const kappaT = Math.min(10, Math.max(0.1, rawKappa * Math.sqrt(timeHorizonMinutes)));
 
+    // Calculate holdings trajectory x_j = sinh(kappaT * (1 - j/n)) / sinh(kappaT) * X
+    const sinhKT = Math.sinh(kappaT);
     const holdings: number[] = [totalQuantity];
-    for (let i = 1; i <= n; i++) {
-      const t = i * dt;
-      if (sinhKT === 0) {
-        holdings.push(totalQuantity * (1 - t / T));
+
+    for (let j = 1; j <= n; j++) {
+      const tau = j / n;
+      if (j === n) {
+        holdings.push(0);
       } else {
-        const remaining = (Math.sinh(Math.max(0, kappa * (T - t))) / sinhKT) * totalQuantity;
-        holdings.push(Math.max(0, remaining));
+        const remainingFrac = Math.sinh(kappaT * (1 - tau)) / sinhKT;
+        holdings.push(Math.max(0, totalQuantity * remainingFrac));
       }
     }
 
@@ -141,7 +143,7 @@ export class SmartOrderRouter {
       slices.push({
         sliceIndex: i + 1,
         quantity: Math.max(1, sliceQty),
-        scheduledOffsetSeconds: Math.round(i * dt),
+        scheduledOffsetSeconds: Math.round(i * intervalSec),
       });
     }
 
