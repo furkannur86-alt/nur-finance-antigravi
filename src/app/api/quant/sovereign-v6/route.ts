@@ -15,6 +15,10 @@ import {
   CANONICAL_MAX_SUPPLY_NUR,
 } from "@/lib/compliance/regulatory-audit-sentinel";
 import { generateInstantFilingUnboxingShow } from "@/lib/media/google-flow-veo-pipeline";
+import {
+  getGlobalCentralBankMatrix,
+  evaluateCashAndCarryBasis,
+} from "@/lib/quant/central-bank-rate-arb";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -81,6 +85,30 @@ export async function GET(request: NextRequest) {
     aiDisclaimerAttached: true,
   });
 
+  const centralBanks = getGlobalCentralBankMatrix();
+  const basisScanner = [
+    evaluateCashAndCarryBasis({
+      instrument: `F_${symbol}0426`,
+      venue: "BIST_VIOP",
+      spotPrice: 312.5,
+      futuresPrice: 329.8,
+      daysToExpiry: 42,
+      fundingCostAnnualPct: 41.0,
+      dividendOrStakingYieldAnnualPct: 2.5,
+      roundTripFeeBps: 10,
+    }),
+    evaluateCashAndCarryBasis({
+      instrument: "BTC-CME-JUN26",
+      venue: "CME_GLOBEX",
+      spotPrice: 94_200,
+      futuresPrice: 96_850,
+      daysToExpiry: 75,
+      fundingCostAnnualPct: 5.1,
+      dividendOrStakingYieldAnnualPct: 0,
+      roundTripFeeBps: 14,
+    }),
+  ];
+
   return NextResponse.json({
     status: "OK",
     version: "6.5.0-SOVEREIGN-LOOP",
@@ -98,5 +126,9 @@ export async function GET(request: NextRequest) {
       epochReward,
     },
     phase15_regulatoryAudit: regulatoryAudit,
+    phase17_macroTaylorAndBasisArb: {
+      centralBanks,
+      basisScanner,
+    },
   });
 }
