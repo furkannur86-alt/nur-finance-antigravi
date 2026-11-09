@@ -44,6 +44,7 @@ import AIDebateRoomPanel from "@/components/ai/AIDebateRoomPanel";
 import GenerativeUIPanel from "@/components/ai/GenerativeUIPanel";
 import ForensicSupplyReplayPanel from "@/components/fundamentals/ForensicSupplyReplayPanel";
 import FloatingPiPTV from "@/components/media/FloatingPiPTV";
+import SovereignV6TelemetryPanel from "@/components/quant/SovereignV6TelemetryPanel";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
