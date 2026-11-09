@@ -1,0 +1,821 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+# 🏛️ NUR FINANCE (`nurfinans.com`) — KÜRESEL EGEMEN FİNANS, DEPIN, QUANT, AI SWARM VE 7/24 MEDYA İMPARATORLUĞU ANA ANAYASASI (MASTER BIBLE v4.0)
+
+> **Tek Hakikat Kaynağı (Single Source of Truth):** Bu belge; daha önce yazılmış olan 25 ayrı Markdown dokümanının (`CLAUDE.md`, `AGENTS.md`, `ROADMAP.md`, `CLEAN_ROADMAP.md`, `NUR_SUPER_YAPI_MASTER_BLUEPRINT.md`, `NUR_VISION_V2_GLOBAL_EXPANSION.md`, `NUR_TOOL_ARSENAL.md`, `NUR_COIN_AND_BLOCKCHAIN_ARCHITECTURE.md`, `PATENTS_AND_IP.md`, `UMAY_GUL_NUR_VARLIK_VE_FIKRI_MULKIYET_DEKLARESI.md`, `CHARACTERS_MASTER_REGISTRY.md`, `CHARACTERS_MASTER_REGISTRY_v1_ARCHIVED.md`, `CLAUDE_MEDIA_PRODUCTION_MASTER_PLAN.md`, `CLAUDE_PLAN.md`, `AUTONOMOUS_OVERNIGHT_MASTER_ROADMAP.md`, `AUTONOMOUS_CODER_HANDOFF.md`, `CLAUDE_AUTOMATION_RECOMMENDATIONS.md`, `PROJECT_AUDIT.md`, `PHASE_1_SETUP_GUIDE.md`, `README.md`, `README_PRODUCTION.md`, `RESUME.md`, `AGENT_SWARM_MASTER_PROTOCOL.md`) eksiksiz birleştirilmesi, fantezilerden arındırılması ve **2026+ küresel finans, yapay zeka, kuantitatif matematik, DePIN ve regülasyon standartlarıyla** en üst seviyeye genişletilmesiyle oluşturulmuş **TEK ANA BELGEDİR**.
+>
+> **Resmi Domain:** `nurfinans.com` | **Kurumsal E-Posta Ağı:** `@nurfinance.com` / `@nurfinans.com`  
+> **Teknoloji Çekirdeği:** Next.js 16.3.3 (App Router, Turbopack) • React 19.2 • TypeScript Strict • Tailwind CSS 4 • Zustand 5 • Supabase PostgreSQL (RLS) • Hardhat 3.16 & OpenZeppelin 5.6 (`NurCoin.sol`) • CCXT 4.5 • Electron 44 • Three.js / WebGPU • FFmpeg 1080p60 & AI Voice/Avatar Pipeline • Ollama + OmniRoute 7/24 AI Swarm.
+
+---
+
+## 📑 İÇİNDEKİLER
+
+0. [BÖLÜM 0 — Yönetici Vizyonu, Pazar Konumlandırması & 7 Gelir Motoru (Unit Economics)](#bölüm-0)
+1. [BÖLÜM 1 — TARTIŞMASIZ İŞ KURALLARI: NUR Finance B & R Erişim Kontrolü (Non-Negotiable)](#bölüm-1)
+2. [BÖLÜM 2 — Kanonik Web Sitesi & Masaüstü (Electron) Terminal Mimarisi (Önce Web Sitesi)](#bölüm-2)
+3. [BÖLÜM 3 — Küresel Finansal Veri Kaynakları, İnternet Siteleri & Alternatif Veri Kataloğu (160+ Kaynak)](#bölüm-3)
+4. [BÖLÜM 4 — Kantitatif Finans Motoru, Algoritmik Ticaret & Kurumsal Risk Matematiği](#bölüm-4)
+5. [BÖLÜM 5 — Dünya Brokerleri Bağlantı Ağı (Non-Custodial §32 KWG DMA Gateway)](#bölüm-5)
+6. [BÖLÜM 6 — DePIN "Compute-For-Access", Madencilik, `$NUR` Blockchain & Web3 Kripto Kasası](#bölüm-6)
+7. [BÖLÜM 7 — Yapay Zeka Ajan Ordusu (Swarm), Kişisel Konuşan Concierge & Geliştirici Cephaneliği](#bölüm-7)
+8. [BÖLÜM 8 — NUR Media Network, 7/24 NUR TV, 45+1.125 Karakter & Otomatik Video Fabrikası](#bölüm-8)
+9. [BÖLÜM 9 — Siber Güvenlik, Küresel Regülasyon Kalkanı (BaFin/MiCA/SPK/AI Act) & 10 Patent (IP)](#bölüm-9)
+10. [BÖLÜM 10 — Donanım Topolojisi, Veritabanı Mimarisi, DevOps & Operasyonel Komutlar](#bölüm-10)
+11. [BÖLÜM 11 — Kanonik Fazlı Uygulama Yol Haritası (`Phase 1` → `Phase 10`) & Dış Anahtarlar](#bölüm-11)
+
+---
+
+<a id="bölüm-0"></a>
+## 🌐 BÖLÜM 0 — YÖNETİCİ VİZYONU, PAZAR KONUMLANDIRMASI & 7 GELİR MOTORU
+
+### 0.1. Küresel Kurumsal Terminal Pazarı ve NUR Finance Üstünlüğü (2026 Gerçekliği)
+
+Dünya finans piyasalarında kurumsal bilgi ve işlem terminalleri oligopolü yıllık **45+ Milyar USD** büyüklüğündedir. Mevcut oyuncuların 2026 fiyatlandırma ve mimari darboğazları karşısında **NUR Finance**, hem bireysel/yarı-profesyonel yatırımcıyı hem de kurumsal fonları kapsayan **3 Kademeli Egemen Mimari** sunar:
+
+| Kriter / Özellik | Bloomberg Terminal | LSEG Workspace (Eski Reuters Eikon) | FactSet Workstation | **NUR Finance (Tier Free / Tier R / Tier B)** |
+| :--- | :--- | :--- | :--- | :--- |
+| **Yıllık Liste Fiyatı** | **$31,980 / yıl** (Tek koltuk)<br>**$28,320 / yıl** (2+ koltuk) | **$12,000 – $24,000+ / yıl**<br>(Ortalama ~$22,000 + borsa harçları) | **$12,000 – $22,000+ / yıl**<br>(Modüler à la carte) | **Tier Free:** $0 (Compute-For-Access)<br>**Tier R (Reuters Üstü):** €100,000/yıl (veya Pro modüler)<br>**Tier B (Bloomberg Üstü):** €100,000/yıl (Davetli VIP) |
+| **Kontrat Zorunluluğu** | 2 Yıl Zorunlu (60 gün önceden yazılı fesih şartı) | 1–3 Yıl Kurumsal Taahhüt | 1 Yıl Kurumsal Taahhüt | Esnek Kriptografik Mutabakat (`$NUR` / USDT / USDC / BTC / SEPA) + Compute Sübvansiyonu |
+| **İstemci Mimarisi** | Ağır Windows masaüstü istemcisi (yüksek RAM/CPU tüketimi) | Web + Masaüstü hibrit | Web + Masaüstü + Office eklentisi | **Ultra-Hafif Web (`localhost:3000` / `nurfinans.com`) + Native Electron 44 Masaüstü** (60 FPS, düşük bant genişliği) |
+| **Kişisel Konuşan AI Ajanı** | Sınırlı metin özetleme (BloombergGPT) | Sınırlı Copilot | Sınırlı metin arama | **Tam Otonom Sesli/Görüntülü Kişisel Quant Ajanı** (Portföy hafızalı, çok dilli, sesli emir hazırlayıcı) |
+| **Çoklu-Broker DMA** | EMSX (Yalnızca kurumsal FIX, yüksek ek ücret) | REDI / FXall (Ek ücretli) | Portware (Ek ücretli) | **100+ Kripto Borsası (CCXT) + IBKR + Alpaca + OANDA + Matriks/BIST + DeFi DEX Tek Kapıda** |
+| **Jeopolitik & Fiziksel Dünya** | Temel harita ve haber | Reuters haber akışı | Sınırlı makro veri | **Canlı ACLED/GDELT Çatışma, Hürmüz/Kızıldeniz/Boğazlar AIS Denizcilik, SAR Uydu & Sismik/Nükleer Radar** |
+| **DePIN & CPU/GPU Geliri** | Yok (Sadece gider) | Yok (Sadece gider) | Yok (Sadece gider) | **Kullanıcının boşta kalan CPU/GPU gücüyle PoUW hesaplama yaparak abonelik ücretini sübvanse etme** |
+| **Medya & 7/24 TV Ağı** | Bloomberg TV (Tek yönlü yayın) | Reuters TV | Yok | **15 Küresel Kanalda 7/24 Otonom AI Haber Yayını + Kullanıcının Kendi AI Stüdyosu** |
+
+---
+
+### 0.2. NUR Finance 7 Büyüme ve Gelir Motoru (7 Monetization Pillars)
+
+NUR Finance tek bir abonelik ürününe bağlı kalmaz; birbirini besleyen **7 bağımsız gelir motoru** ile çalışır:
+
+1. **Motor 1 — Kurumsal Terminal Abonelikleri (Tier R & Tier B SaaS + Desktop):**
+   - `nurfinans.com` üzerinden kayıt olan, `@nurfinance.com` kurumsal kimliği alan ve masaüstü bilgisayarlarına terminali kuran profesyonel/kurumsal kullanıcıların aylık/yıllık lisans gelirleri.
+2. **Motor 2 — DePIN "Compute-For-Access" & Dağıtık AI/Quant Hesaplama Ağı:**
+   - Ücretsiz (`/terminal/free`) ve Pro kullanıcıların açık onayla (opt-in) paylaştıkları CPU/WebGPU gücü; Monte Carlo risk simülasyonları, opsiyon yüzeyi kalibrasyonu, yerel LLM çıkarımı ve veri doğrulama işlerinde kullanılır. Ağ gelirinin **%50'si kullanıcıya `$NUR` ödülü/abonelik indirimi**, **%50'si NUR Hazine ve Geri Alım (Buyback & Burn) Fonuna** aktarılır.
+3. **Motor 3 — Algoritmik Strateji Pazaryeri & Kurumsal Veri/API Dağıtımı:**
+   - Onaylı quant geliştiricilerin yazdıkları indikatör, sinyal ve otomatik portföy stratejilerini diğer terminal kullanıcılarına kiraladığı pazaryeri (%20 platform komisyonu) + kurumsal fonlara sunulan düşük gecikmeli REST/WebSocket/MCP veri akışı.
+4. **Motor 4 — `$NUR` Coin Ekosistemi, Staking & Kriptografik Mutabakat Hazine Getirisi:**
+   - Sabit arzlı (`54,751,113 NUR`) ekosistem tokenı, kurumsal likidite havuzları, staking kilitleri ve sıfır-PII çoklu-zincir (Polygon, Arbitrum, Base, Ethereum, TRON, BTC) ödeme geçidi.
+5. **Motor 5 — 7/24 NUR TV Küresel Medya, YouTube Otomasyonu & Sponsorluklar:**
+   - 15 dil/bölgede 7/24 canlı yayın yapan YouTube/Restream kanalları, günde 2 kez otomatik üretilen 1080p60 piyasa özeti videoları ve 75 şehirdeki 1.125 sanal finans influencer hesabından gelen AdSense, sponsorluk ve terminal müşteri edinim (CAC = $0) akışı.
+6. **Motor 6 — Davranışsal Finansal Dönüşüm & B2C/B2B SaaS Yan Ürünleri:**
+   - **Tatar Finans:** Negatif beklentili ($-EV$) spekülatif/bahis davranışını matematiksel olarak analiz edip pozitif beklentili ($+EV$) disiplinli quant portföy yönetimine dönüştüren motor.
+   - **NUR AI Studio:** İş insanları ve içerik üreticileri için Wall Street stüdyosunda kendi dijital ikizleriyle video üretme SaaS hizmeti.
+   - **NUR Comm Pro:** E-posta, WhatsApp, Telegram ve faturaları tek merkezde toplayıp nakit akışını optimize eden yönetici AI asistanı.
+   - **GhostVault CyberSecurity:** Sıfır-iz (zero-trace) güvenli tarayıcı sandbox'ı ve 15 saniyelik bileşik getiri fırsat maliyeti ($V = P(1+r)^t$) eğitim motoru.
+   - **NUR Legacy:** Aileler ve gençler için (günlük 40 dk disiplin sınırıyla) şirket ve holding yönetim simülasyonu (€255/ay).
+7. **Motor 7 — Kurumsal Özel Kurulum (On-Premise / Sovereign Air-Gapped Appliance):**
+   - Aile ofisleri (Family Offices), özel bankalar ve egemen varlık fonları için kendi sunucularında (air-gapped yerel LLM + özel veri hattı) çalışan anahtar teslim kurulum.
+
+---
+
+<a id="bölüm-1"></a>
+## 🔐 BÖLÜM 1 — TARTIŞMASIZ İŞ KURALLARI: NUR FINANCE B & R ERİŞİM KONTROLÜ
+
+> **KRİTİK KURAL (NON-NEGOTIABLE):** Bu kurallar tartışmaya kapalıdır. NUR Finance B (Bloomberg-tier) ve NUR Finance R (Reuters-tier) ürünlerine kimlerin erişebileceğini belirler. Projede çalışan her geliştirici, her AI ajanı ve her mikroservis bu kuralları **hem arayüzde (UI) hem de arka uçta (Backend API + Veritabanı RLS)** zorunlu olarak uygulamakla yükümlüdür.
+
+### 1.1. Ürün Tanımları
+- **NUR Finance Free (`/terminal/free`)** — Herkese açık, tarayıcı ve masaüstü giriş seviyesi terminal. Canlı piyasa takibi, temel grafikler, haber akışı, AI Quant Copilot ve isteğe bağlı "Compute-For-Access" DePIN madenciliği içerir.
+- **NUR Finance R** — Reuters-seviyesi kurumsal terminal (~€100,000/yıl). LSEG Workspace / Reuters Eikon ile rekabet eder ve onu aşar.
+- **NUR Finance B** — Bloomberg-seviyesi egemen terminal (~€100,000/yıl). Bloomberg Terminal ile rekabet eder ve onu aşar.
+
+### 1.2. Giriş Ön Koşulları (Entry Requirements)
+
+#### A. NUR Finance R Giriş Kuralları
+1. **Zorunlu Ön Koşul:** Başvuru sahibi **EN AZ 1 YIL** aktif Reuters (Refinitiv Eikon / LSEG Workspace) kullanım geçmişine sahip olmalıdır (fatura, kurumsal kontrat veya sistem entegrasyonu ile doğrulanır).
+2. **Davet Şartı Yoktur:** 1 yıllık Reuters kullanım geçmişini belgeleyen herkes abone olabilir.
+3. **Kesin Red:** 1 yıllık Reuters geçmişi yoksa → **ERİŞİM REDDEDİLİR (ACCESS DENIED)**. İstisna yoktur.
+
+#### B. NUR Finance B Giriş Kuralları
+1. **Zorunlu Ön Koşul 1 (Gerekli):** Başvuru sahibi **EN AZ 1 YIL** aktif Bloomberg Terminal kullanım geçmişine sahip olmalıdır.
+2. **Zorunlu Ön Koşul 2 (Gerekli):** Başvuru sahibi, **NUR Finance liderliği tarafından bizzat seçilmiş (hand-selected) yetkili bir kişiden** onaylı bir davet e-postası/kodu almalıdır. Tek başına Bloomberg geçmişi **YETERLİ DEĞİLDİR**.
+3. **Güvenlik Doğrulaması:** E-posta tabanlı kriptografik kimlik doğrulaması — davet edilen kişi güvenli doğrulama akışı üzerinden *"Bu e-posta adresindeki kişi benim"* onayını tamamlamalıdır.
+4. **Kesin Red:**
+   - 1 yıllık Bloomberg geçmişi yoksa → **ERİŞİM REDDEDİLİR (ACCESS DENIED)**. İstisna yoktur.
+   - Onaylı liderlik daveti yoksa → **ERİŞİM REDDEDİLİR (ACCESS DENIED)**. İstisna yoktur.
+
+### 1.3. Kademeler Arası Geçiş Kuralları (Transition Matrix)
+
+| Kaynak (From) | Hedef (To) | Kural ve Yaptırım |
+| :--- | :--- | :--- |
+| **Bloomberg (Harici)** | **NUR Finance B** | **İZİNLİ (ALLOWED)** — 1 yıl Bloomberg geçmişi + onaylı liderlik daveti varsa. |
+| **Reuters (Harici)** | **NUR Finance R** | **İZİNLİ (ALLOWED)** — 1 yıl Reuters geçmişi varsa. |
+| **NUR Finance B** | **NUR Finance R** | **İZİNLİ (ALLOWED)** — İstediği zaman serbestçe geçiş yapabilir. |
+| **NUR Finance R** | **NUR Finance B** | **BLOKELİ (BLOCKED)** — Doğrudan geçiş yasaktır; aşağıdaki **Özel Süreç** zorunludur. |
+
+#### ⚠️ Özel Süreç: NUR Finance R → NUR Finance B Geçiş Protokolü
+NUR Finance R kullanıcısı olup NUR Finance B'ye geçmek isteyen bir abone sırasıyla şu adımları tamamlamak zorundadır:
+1. **Bloomberg Aboneliği Satın Al:** Mevcut **NUR Finance R aboneliğini aktif tutarken** harici bir Bloomberg Terminal aboneliği satın almalıdır.
+2. **1 Tam Yıl Eşzamanlı Kullanım:** NUR Finance R'yi aktif kullanmaya devam ederken **1 tam yıl boyunca** Bloomberg kullanmalıdır.
+3. **1 Yıl Sonunda Geçiş:** 1 tam yıllık eşzamanlı kullanım tamamlandıktan sonra Bloomberg sözleşmesini kapatabilir ve (liderlik davet onayı şartını da sağlayarak) **NUR Finance B**'ye geçebilir.
+4. **🚨 KALICI YASAK UYARISI (PERMANENT BAN RULE):** Eğer kullanıcı bu geçiş süreci sırasında **HEM Bloomberg HEM DE NUR Finance R** aboneliğini aynı anda kapatırsa, **NUR Finance R erişimini de KALICI OLARAK KAYBEDER**. Yeniden aktivasyon (reinstatement) kesinlikle yapılmaz.
+
+### 1.4. Teknik Uygulama Zorunlulukları
+- Kayıt (`/auth/register`), doğrulama (`VerificationPanel.tsx`, `/api/verify-invitation`) ve fiyatlandırma (`PricingPanel.tsx`) akışları bu kuralları eksiksiz denetlemelidir.
+- Sunucu tarafı (`/api/verify-invitation`, Supabase `user_entitlements` tablosu ve RLS politikaları) bu kuralları kriptografik olarak zorunlu kılmalıdır; yalnızca ön yüz (frontend) kontrolü asla yeterli kabul edilmez.
+- Kaynak kodda açık (hardcoded) davet kodu veya şifre bulundurulamaz; tüm davet jetonları ortam değişkenlerinden (`NUR_VIP_INVITE_HASHES`) veya Supabase `vip_invitations` tablosundan HMAC-SHA256 ile doğrulanır.
+
+---
+
+<a id="bölüm-2"></a>
+## 🖥️ BÖLÜM 2 — KANONİK WEB SİTESİ & MASAÜSTÜ (ELECTRON) TERMİNAL MİMARİSİ
+
+> **MİMARİ PRENSİP ("ÖNCE WEB SİTESİ VE TERMİNAL"):** Kullanıcılar önce modern, kurumsal ve sıfır karmaşalı web sitemize (`nurfinans.com`) girer; isterlerse tarayıcıdan anında ücretsiz terminali açar, isterlerse `@nurfinance.com` kurumsal e-postalarını alıp Windows/macOS/Linux masaüstü bilgisayarlarına tam teşekküllü Electron terminalini indirirler.
+
+### 2.1. Kanonik Sayfa Rotaları (Next.js 16 App Router)
+
+| Rota (Route) | Hedef Kitle | Dosya Yolu | Temel İşlev ve Mimari Rolü |
+| :--- | :--- | :--- | :--- |
+| **`/`** | Herkese Açık (Kurumsal Vitrin) | `src/app/page.tsx` | Kurumsal koyu mod (`#07090e`) SaaS açılış sayfası. Canlı borsa şeridi, BaFin/MiFID II/§32 KWG uyum deklarasyonu, Tier Free / R / B karşılaştırması, 5 Bölgesel DePIN telemetrisi, hızlı yönlendirme. |
+| **`/terminal/free`** | Kayıtlı / Misafir Web Kullanıcıları | `src/app/terminal/free/page.tsx` | Sıfır kurulum hafif web terminali. Üstte `Quantum2126Ticker` + `ComputeAndWalletDock` (PoC CPU Miner + Web3 Kasa), ortada `ChartsPanel`, `GlobalMarketsPanel`, `NewsFeedPanel` ve sağda bölünebilir `AIQuantCopilot`. |
+| **`/terminal/pro`** | Tier R & Tier B Kurumsal Aboneler | `src/app/terminal/pro/page.tsx` | 33 panelli tam teşekküllü kurumsal çalışma alanı. Çoklu yüzen pencere (`FloatingWindowManager`), pop-out çoklu monitör desteği (`?popout=true`), `CommandPalette` (`Ctrl+K`), `ComputeAndWalletDock`, `TerminalPanel` (CLI) ve `StatusBar`. |
+| **`/auth/register`** | Yeni Aboneler | `src/app/auth/register/page.tsx` | `@nurfinance.com` kurumsal kimlik oluşturma, Tier Free / R / B seçimi, Reuters 1 yıl geçmiş beyanı/belgesi ve Bloomberg 1 yıl geçmiş + Liderlik Davet Kodu doğrulaması. |
+| **`/auth/login`** | Mevcut Kullanıcılar | `src/app/auth/login/page.tsx` | Kurumsal e-posta, şifre, WebAuthn/Passkey ve donanım anahtarı ile güvenli oturum açma kapısı. |
+| **`/download`** | Masaüstü Kullanıcıları | `src/app/download/page.tsx` | Windows (`.exe` 64-bit), macOS (`.dmg` Apple Silicon & Intel) ve Linux (`.AppImage`) için Electron 44 masaüstü terminal kurulum merkezi, sistem gereksinimleri ve SHA-256 doğrulama özetleri. |
+| **`/tv`** | Küresel İzleyiciler & Yatırımcılar | `src/app/tv/page.tsx` | 7/24 NUR TV canlı finans yayını, 15 küresel kanal ve 30+ spiker seçici, canlı alt bant (lower-third ticker), son dakika bandı ve ses dalgası görselleştirici. |
+| **`/status`** | Sistem Yöneticileri & Müşteriler | `src/app/status/page.tsx` | 7+ çekirdek servisin (Supabase, FRED, Finnhub, MarketAux, Alpha Vantage, SEC EDGAR, Binance/CCXT) canlı gecikme (latency) ve sağlık durumu panosu. |
+| **`/live-snapshot`** | Hızlı Piyasa Özeti | `src/app/live-snapshot/page.tsx` | Düşük bant genişlikli cihazlar için anlık endeks, kur, emtia ve kripto özet ekranı. |
+| **`/impressum`, `/datenschutz`, `/agb`, `/widerruf`** | Yasal Uyum (Almanya/AB) | `src/app/{impressum,datenschutz,agb,widerruf}/page.tsx` | BaFin, GDPR (DSGVO), DDG §5 ve tüketici cayma hakkı yasal bildirim sayfaları. |
+
+---
+
+### 2.2. Pro Terminal 33 Bileşen/Panel Envanteri (`src/components/`)
+
+| Kategori | Bileşen Dosyaları (`src/components/...`) | İşlev Özeti |
+| :--- | :--- | :--- |
+| **Çekirdek Düzen (Layout)** | `TopBar.tsx`, `Sidebar.tsx`, `StatusBar.tsx`, `CommandPalette.tsx`, `FloatingWindow.tsx`, `FloatingWindowManager.tsx`, `ModuleLauncher.tsx`, `PanelExpander.tsx`, `CockpitFrame.tsx`, `Quantum2126Ticker.tsx`, `DownloadAppModal.tsx` | Çok pencereli çalışma alanı, `Ctrl+K` hızlı komut paleti, canlı fiyat şeridi, çoklu monitör ayrıştırma. |
+| **Piyasa & Grafik (Dashboard)** | `ChartsPanel.tsx`, `DashboardPanel.tsx`, `LiveChart.tsx`, `LiveMetrics.tsx`, `LiveWatchList.tsx`, `PortfolioChart.tsx`, `PriceChart.tsx` | Çoklu zaman dilimli mum grafikleri, teknik indikatörler (RSI, MACD, Bollinger, VWAP, Ichimoku), canlı izleme listesi. |
+| **Emir Yürütme (OMS/EMS)** | `trading/OMSEMSPanel.tsx` | L2 Emir Defteri Derinliği (DOM Ladder), TWAP/VWAP/Iceberg algoritmik emirler, Kelly pozisyon boyutlandırma, yürütme denetim izi. |
+| **Yapay Zeka & Quant** | `ai/AIQuantCopilot.tsx`, `ai/AIToolsPanel.tsx` | Çok faktörlü rejim matrisi, istatistiksel çift (pair) ticaret üretici, makro stres testi, doğal dille (`buy 10 NVDA`) canlı/paper emir gönderimi. |
+| **Geriye Dönük Test (Backtest)** | `backtest/BacktestPanel.tsx` | 1990–2026 tarihsel strateji simülasyonu, Sharpe/Sortino/Calmar/MaxDD analizi ve Monte Carlo 10,000 yol projeksiyonu. |
+| **Küresel Piyasalar & Makro** | `markets/GlobalMarketsPanel.tsx`, `markets/EconomicDataPanel.tsx`, `macro/MacroRiskPanel.tsx` | 60+ borsa ısı haritası, FRED/TCMB makro serileri, 10'lu Makro Risk radarı ve acil durum portföy **Kill Switch** protokolü. |
+| **Türevler & Opsiyonlar** | `derivatives/OptionsPanel.tsx` | Opsiyon zinciri, Black-Scholes Greeks ($\Delta, \Gamma, \Theta, \mathcal{V}, \rho$), Implied Volatility (IV) yüzeyi ve strateji (Straddle, Iron Condor) simülatörü. |
+| **Temel Analiz & Tarayıcı** | `fundamentals/FundamentalsPanel.tsx`, `screener/ScreenerPanel.tsx`, `ingest/DataIngestPanel.tsx` | SEC EDGAR XBRL bilançoları, F/K, FD/FAVÖK, DCF değerleme, çok kriterli hisse tarayıcı ve veri çekme orkestratörü. |
+| **Jeopolitik & 3D Dünya** | `geopolitics/GeopoliticsPanel.tsx`, `geopolitics/NurEarth3DGlobe.tsx` | Three.js 3D fotogerçekçi Dünya küresi, ACLED çatışma noktaları, stratejik enerji/maden rezervleri, Hürmüz/Kızıldeniz boğaz trafiği, sismik/uzay havası. |
+| **Haber, Araştırma & Uyarılar** | `news/NewsFeedPanel.tsx`, `nfs/MarketBriefsPanel.tsx`, `nfs/ResearchPanel.tsx`, `nfs/RiskAlertsPanel.tsx`, `alerts/HUDNotificationSystem.tsx` | Canlı RSS/EODHD/MarketAux haber akışı, kurumsal araştırma notları, Web Audio sesli fiyat/VIX/jeopolitik kırılma uyarıları. |
+| **Portföy & Fiyatlandırma** | `portfolio/PortfolioManager.tsx`, `portfolio/PortfolioIntelligenceBar.tsx`, `pricing/PricingPanel.tsx`, `pricing/VerificationPanel.tsx` | Çoklu varlık portföy takibi, VaR/Kelly analizi, NUR B & R erişim doğrulama ve abonelik yönetimi. |
+| **DePIN & Web3 Kasa** | `compute/ComputeAndWalletDock.tsx` | İstemci tarafı PoC/PoUW madenci kontrolü (%5–%35 CPU tavan kaydırıcısı, canlı H/s ve `$NUR` sayacı) + AES-256-GCM Web3 cüzdan bağlantısı. |
+| **Komut Terminali & IDE** | `terminal/NURTerminalPanel.tsx`, `terminal/TerminalPanel.tsx`, `editor/CodeEditor.tsx`, `editor/EditorTabs.tsx` | Bloomberg-tarzı komut satırı (`QUOTE`, `GP`, `FA`, `OVME`, `PORT`, `RISK`) ve entegre Monaco/CodeEditor Python/TS quant geliştirme ortamı. |
+
+---
+
+### 2.3. Aktif Backend API Rotaları (`src/app/api/` — 39 Endpoint)
+
+| Alan | API Rotaları | Açıklama |
+| :--- | :--- | :--- |
+| **Piyasa & Makro Veri** | `/api/market-data`, `/api/historical-data`, `/api/global-markets`, `/api/economic-data`, `/api/fundamentals`, `/api/screener`, `/api/exchange-stocks`, `/api/indicators`, `/api/ingest-all` | EODHD, FRED, Yahoo Finance, Alpha Vantage ve yerel önbellek (`price-cache.ts`) üzerinden gerçek zamanlı ve tarihsel veri servisleri. |
+| **Quant & SEC EDGAR** | `/api/backtest`, `/api/quant/backtest`, `/api/quant/iasam-signals`, `/api/quant/ingest`, `/api/quant/sec-facts` | SEC EDGAR XBRL şirket verileri, IASAM makro rejim sinyalleri (`RISK_ON` / `RISK_OFF` / `NEUTRAL`) ve vektörize strateji testi. |
+| **Emir Yürütme & Broker** | `/api/trading/order`, `/api/execute` | Pre-trade risk kontrolü ($100k tekil emir tavanı) ve Alpaca, Binance/CCXT, IBKR, Paper DMA yönlendirmesi. |
+| **DePIN, Fleet & Cüzdan** | `/api/mining/pool`, `/api/mining/rewards`, `/api/fleet`, `/api/fleet/mining`, `/api/fleet/orchestrator`, `/api/wallet/fiat-settlement`, `/api/cron/vault-sweep`, `/api/umay/bridge`, `/api/umay/sweep` | 5 Bölgesel DePIN havuzu (`TR-NORTH`, `EU-CENTRAL`, `US-EAST`, `APAC-SOUTH`, `GLOBAL-HUB`), PoUW ödül dağıtımı ve SHA-256 IBAN korumalı SEPA mutabakat kuyruğu. |
+| **AI, Medya & Haber** | `/api/ai/analyze`, `/api/ai/tts`, `/api/youtube`, `/api/news-feed`, `/api/news/rss`, `/api/content`, `/api/social` | LLM piyasa analizi, `msedge-tts` ses ve viseme zaman damgası üretimi, YouTube Data API v3 otomasyonu ve haber toplama. |
+| **Jeopolitik & Güvenlik** | `/api/conflicts`, `/api/geo`, `/api/alerts`, `/api/verify-invitation`, `/api/verify-payment`, `/api/verify-sovereign-key`, `/api/system-health` | ACLED/GDELT jeopolitik olaylar, NUR B/R davet ve ödeme doğrulaması, 7 servisli canlı sistem sağlık taraması. |
+
+---
+
+### 2.4. Binlerce Kullanıcının Laptopunu Yormayan İstemci-Sunucu Optimizasyon Mimarisi
+
+Kullanıcıların masaüstü ve dizüstü bilgisayarlarında fan sesi, pil tükenmesi veya arayüz donması yaşanmaması için uygulanan 6 mühendislik kuralı:
+1. **Sunucu Tarafı Veri Toplama ve Delta Akışı (Edge Aggregation & Delta Compression):** İstemci 20 ayrı API'ye bağlanmaz; sunucu veriyi toplar, `price-cache.ts` ve Redis üzerinde birleştirir ve istemciye yalnızca **değişen fiyat farklarını (delta)** gönderir. Bant genişliği tüketimi %85 azalır.
+2. **Sanal Listeleme (DOM Virtualization):** Binlerce satırlık borsa tarayıcısı, haber akışı ve L2 emir defteri yalnızca ekranda görünen 25–40 satırı DOM'da tutar.
+3. **WebWorker & OffscreenCanvas İzolasyonu:** Tüm kriptografik hash, Monte Carlo simülasyonu ve teknik indikatör hesaplamaları ana UI iş parçacığından (Main Thread) tamamen ayrı WebWorker'larda çalışır; arayüz daima **60 FPS** kalır.
+4. **Donanım Dostu CPU Tavanı (Adaptive Thermal & Battery Guard):** `ClientPoCMiner` varsayılan olarak %15 CPU sınırı ile çalışır; kullanıcı `navigator.getBattery()` API'si üzerinden pil modundaysa veya sekme/uygulama yoğun işlemdeyse otomatik olarak hız düşürür.
+5. **Node/CJS Modüllerinin İstemci Paketinden Yalıtılması:** `ccxt` ve `protobufjs` gibi ağır sunucu kütüphaneleri asla `"use client"` bileşenlerine doğrudan import edilmez; yalnızca `/api/trading/order` gibi sunucu rotalarından çağrılır.
+6. **Electron 44 Native Performans Modu:** Masaüstü uygulamasında yerel SQLite/IndexedDB önbelleği kullanılır; tarihsel grafikler internet kesilse dahi anında açılır.
+
+---
+
+<a id="bölüm-3"></a>
+## 🌍 BÖLÜM 3 — KÜRESEL FİNANSAL VERİ KAYNAKLARI, İNTERNET SİTELERİ & ALTERNATİF VERİ KATALOĞU (160+ KAYNAK)
+
+Aşağıdaki katalog; daha önce oluşturulmuş tüm listelerin birleştirilmesi ve dünyadaki en üst düzey hedge fonların, yatırım bankalarının ve kantitatif araştırma masalarının kullandığı veri kaynaklarıyla genişletilmesiyle hazırlanmıştır.
+
+### 3.1. Tier-1 Kurumsal Piyasa Verisi & Gerçek Zamanlı Fiyat Akışı (Equities, Tick, L2/L3 Orderbook)
+
+| Platform / Sağlayıcı | Web Sitesi / Erişim | Maliyet Seviyesi | DEV USE (Geliştirme Kullanımı) | RUNTIME USE (NUR Terminal İçindeki Rolü) | Öncelik |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Databento** | `https://databento.com` | Kullanım bazlı ($125 başlangıç kredisi) | `databento` SDK ile nanosaniye L2/L3 MBP/MBO tick verisi çekimi | Kurumsal `OMSEMSPanel` L2 derinlik merdiveni ve mikroyapı backtest motoru | **P0** |
+| **Polygon.io (Massive)** | `https://polygon.io` | $29–$199/ay | ABD hisse, opsiyon, FX ve kripto WebSocket + REST | Canlı mum grafikleri (`ChartsPanel`) ve anlık opsiyon akışı | **P0** |
+| **EODHD (EOD Historical Data)** | `https://eodhd.com` | $19.99–$99.99/ay (Kurulu ✅) | 60+ dünya borsası tarihsel OHLCV, temel analiz ve haber API'si (`src/lib/market/eodhd.ts`) | Küresel piyasalar, hisse tarayıcı, temel analiz ve haber beslemesi | **P0** |
+| **LSEG DataScope / Workspace** | `https://developers.lseg.com` | Kurumsal Lisans | Refinitiv Elektron / Eikon REST & WebSocket | **NUR Finance R** kademesi için kurumsal referans veri ve sabit getirili akışı | **P1** |
+| **Bloomberg B-PIPE / Server API** | `https://www.bloomberg.com/professional` | Kurumsal (Abone kendi lisansıyla bağlar) | `blpapi` üzerinden abone içi veri köprüsü | **NUR Finance B** müşterilerinin kendi B-PIPE akışlarını terminale bağlaması | **P2** |
+| **FactSet APIs** | `https://developer.factset.com` | Kurumsal | Portföy analitiği, RBICS sektör sınıflandırması ve konsensüs tahminleri | Kurumsal portföy atıf (Brinson attribution) ve değerleme modelleri | **P1** |
+| **S&P Capital IQ Pro API** | `https://www.spglobal.com/marketintelligence` | Kurumsal | Küresel şirket bilançoları, kredi notları ve M&A işlemleri | Kredi riski ve kurumsal borç analizi | **P1** |
+| **ICE Data Services** | `https://www.theice.com/market-data` | Kurumsal | Küresel sabit getirili (tahvil) ve enerji/emtia birleşik akışı | Emtia ve tahvil masası fiyatlaması | **P1** |
+| **dxFeed** | `https://dxfeed.com` | Kurumsal / Retail paket | CME, ICE, NASDAQ, OPRA düşük gecikmeli birleşik yayın | Vadeli işlemler ve opsiyon volatilite yüzeyi | **P1** |
+| **Alpha Vantage** | `https://www.alphavantage.co` | Ücretsiz (25/gün) / $49.99/ay (Kurulu ✅) | Hisse, FX, kripto ve 50+ hazır teknik indikatör REST API | İkincil fiyat yedeklemesi (fallback) ve indikatör doğrulaması | **P0** |
+| **Finnhub** | `https://finnhub.io` | Ücretsiz (60/dk) / Pro (Kurulu ✅) | Kazanç takvimi (earnings), içeriden öğrenenler (insider), IPO ve alternatif veri | `FundamentalsPanel` ve `system-health` canlı kontrolü | **P0** |
+| **Twelve Data** | `https://twelvedata.com` | Ücretsiz / $29+/ay | Küresel hisse, ETF ve döviz WebSocket/REST | Uluslararası borsalar için gerçek zamanlı kotasyon | **P1** |
+| **Financial Modeling Prep (FMP)** | `https://site.financialmodelingprep.com` | Ücretsiz / $19–$69/ay | 30 yıllık 3-tablo bilanço, DCF, senato işlemleri, 13F ve kazanç transkriptleri | Otomatik DCF değerleme ve temel analiz tabloları | **P0** |
+| **Tiingo** | `https://www.tiingo.com` | Ücretsiz / $10–$30/ay | Temizlenmiş (split/dividend adjusted) ABD hisse, IEX real-time ve kripto verisi | Quant backtest motoru (`1990–2026`) için kurumsal temizlikte fiyat serisi | **P0** |
+| **Intrinio** | `https://intrinio.com` | Kurumsal / Modüler | Gerçek zamanlı ABD hisse, opsiyon ve kurumsal Zacks tahminleri | Kurumsal analist konsensüs ve opsiyon modülü | **P2** |
+| **Yahoo Finance (`yfinance` / MCP)** | `https://finance.yahoo.com` | Ücretsiz (MCP Kurulu ✅) | Hızlı küresel endeks, ETF, opsiyon zinciri ve haber sorgulama | Ücretsiz katman ve hızlı prototipleme yedeği | **P0** |
+
+---
+
+### 3.2. Küresel Makroekonomi, Merkez Bankaları & Devlet İstatistikleri (Tamamı Ücretsiz Resmi API'ler)
+
+| Kurum / Kaynak | Web Sitesi / API Portalı | Kapsam ve Veri Seti | NUR Terminal Entegrasyonu |
+| :--- | :--- | :--- | :--- |
+| **FRED (St. Louis Fed)** | `https://fred.stlouisfed.org/docs/api/` | **840,000+ ABD ve uluslararası makro zaman serisi** (TÜFE, GSYİH, M2, Fed Funds, 10Y-2Y Spread, VIX, HY OAS) | `src/lib/market/fred.ts` — `EconomicDataPanel` ve `MacroRiskPanel` ana motoru (Kurulu ✅) |
+| **US Treasury Fiscal Data** | `https://fiscaldata.treasury.gov/api-documentation/` | ABD Hazine nakit dengesi (TGA), ulusal borç, ihale sonuçları ve getiri eğrisi | Likidite rejimi (`TGA + RRP - Fed Balance Sheet = Net Liquidity`) hesaplaması |
+| **BLS (Bureau of Labor Statistics)** | `https://www.bls.gov/developers/` | Tarım dışı istihdam (NFP), işsizlik oranı, CPI, PPI, JOLTS | Makro sürpriz endeksi ve yayın anı uyarı sistemi |
+| **BEA (Bureau of Economic Analysis)** | `https://apps.bea.gov/api/signup/` | ABD GSYİH (GDP), PCE enflasyonu, kişisel gelir/harcama, dış ticaret | IASAM makro büyüme rejimi sınıflandırıcısı |
+| **ECB Data Portal (Avrupa MB)** | `https://data.ecb.europa.eu/help/api/overview` | Euro Bölgesi faiz oranları, enflasyon (HICP), M3 para arzı, TARGET2 dengeleri | Avrupa tahvil ve EUR/USD makro modeli |
+| **Eurostat API** | `https://ec.europa.eu/eurostat/web/main/data/web-services` | AB-27 sanayi üretimi, PMI/güven endeksleri, enerji fiyatları, demografi | Avrupa sektör rotasyonu |
+| **IMF Data API** | `https://data.imf.org/` | World Economic Outlook (WEO), IFS, küresel döviz rezervleri (COFER), ödemeler dengesi | Ülke risk skoru ve egemen borç sürdürülebilirliği |
+| **World Bank Open Data** | `https://datahelpdesk.worldbank.org/knowledgebase/topics/125589` | 200+ ülke kalkınma, borç, ticaret ve altyapı göstergeleri | `NurEarth3DGlobe` ülke makro katmanı |
+| **OECD Data Explorer API** | `https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html` | Öncü göstergeler (CLI), tüketici/iş dünyası güveni, vergi ve istihdam | Küresel konjonktür döngüsü saati (Business Cycle Clock) |
+| **BIS (Bank for International Settlements)** | `https://stats.bis.org/api-doc/v1/` | Küresel kredi-GSYİH açığı, reel efektif döviz kurları (REER), türev büyüklükleri, konut fiyatları | Sistemik bankacılık ve kredi krizi erken uyarı radarı |
+| **DBnomics** | `https://db.nomics.world/` | 80+ resmi istatistik kurumundan (Fed, ECB, IMF, Eurostat, BoJ, INSEE) **1 milyardan fazla** birleşik makro seri | Tek standartta birleşik küresel makro sorgu köprüsü |
+| **Trading Economics API** | `https://tradingeconomics.com/api` | 196 ülke ekonomik takvim (beklenti vs. gerçekleşen), tahminler ve emtia | Canlı ekonomik takvim ve makro sürpriz z-skoru |
+
+---
+
+### 3.3. Türkiye & Gelişen Piyasalar (TR & Emerging Markets Deep Stack)
+
+| Kaynak / Kurum | Web Sitesi / Erişim | Maliyet | Kapsam ve NUR Terminal Kullanımı |
+| :--- | :--- | :--- | :--- |
+| **TCMB EVDS (Merkez Bankası)** | `https://evds2.tcmb.gov.tr/` | Ücretsiz (Resmi) | politika faizi, döviz kurları, swap/rezerv verileri, KKM, kredi faizleri, konut fiyat endeksi |
+| **KAP (Kamuyu Aydınlatma Platformu)** | `https://www.kap.org.tr/` | Ücretsiz (Scrape / Firecrawl) | BIST şirketlerinin anlık özel durum açıklamaları, finansal tabloları, temettü ve sermaye artırımı bildirimleri |
+| **TÜİK (Türkiye İstatistik Kurumu)** | `https://data.tuik.gov.tr/` | Ücretsiz | TÜFE/ÜFE enflasyon, sanayi üretimi, işgücü, dış ticaret ve sektörel güven endeksleri |
+| **MKK (Merkezi Kayıt Kuruluşu)** | `https://www.mkk.com.tr/veri-analiz` | Ücretsiz / Kurumsal | Yabancı takas oranı, yatırımcı sayısı, portföy dağılımı veBIST sahiplik analitiği |
+| **BDDK & Hazine** | `https://www.bddk.org.tr/BultenHaftalik` | Ücretsiz | Türk bankacılık sektörü haftalık/aylık kredi, mevduat, takipteki alacaklar (NPL) ve sermaye yeterliliği |
+| **EPDK / EPİAŞ Şeffaflık** | `https://seffaflik.epias.com.tr/` | Ücretsiz REST API | Türkiye anlık elektrik üretimi, PTF/SMF enerji fiyatları, baraj doluluk ve doğalgaz akışı |
+| **TEFAS (Türkiye Elektronik Fon)** | `https://www.tefas.gov.tr/` | Ücretsiz | Tüm yatırım ve emeklilik fonlarının günlük fiyat, getiri, portföy dağılımı ve yatırımcı sayısı analizi |
+| **Borsa İstanbul VERİKENT / BIST** | `https://verikent.borsaistanbul.com/` | Lisanslı | BIST Pay, VİOP ve Borçlanma Araçları derinlikli (L1/L2/L3) ve tarihsel piyasa verisi |
+| **Matriks IQ / Foreks / İdeal Data** | `https://www.matriksdata.com` | $10–$50/ay | BIST/VİOP canlı veri ve Türkiye aracı kurumlarına doğrudan emir iletim köprüsü |
+| **Gelişen Piyasalar (EM)** | NSE/BSE (`india`), B3 (`b3.com.br`), Tadawul (`saudiexchange.sa`), DFM (`dfm.ae`), JSE (`jse.co.za`), KRX (`krx.co.kr`), SGX (`sgx.com`), HKEX (`hkex.com.hk`) | Ücretsiz / Lisanslı | Asya, Körfez (GCC), Latin Amerika ve Afrika yerel borsa endeksleri ve sermaye akışları |
+
+---
+
+### 3.4. Kurumsal Bilanço, SEC Filings, Araştırma & Alternatif Hedge Fon Verisi (Alpha Sources)
+
+| Platform | Web Sitesi | Kategori | Sağladığı Kurumsal Üstünlük (Edge) |
+| :--- | :--- | :--- | :--- |
+| **SEC EDGAR Direct API** | `https://www.sec.gov/edgar/sec-api-documentation` | Resmi ABD Bilanço (Ücretsiz ✅) | `src/lib/api/sec.ts` ve `/api/quant/sec-facts` ile 10-K, 10-Q, 8-K, Form 4, 13F XBRL verisinin doğrudan SEC sunucularından sıfır maliyetle çekilmesi |
+| **OpenBB Platform & MCP** | `https://openbb.co` / `openbb-mcp-server` | Açık Kaynak Kurumsal Veri | 100+ veri kaynağını tek şemada birleştiren Python/REST katmanı ve AI ajanları için hazır MCP sunucusu |
+| **Quiver Quant** | `https://www.quiverquant.com` | Alternatif Veri ($30/ay — MCP ✅) | ABD Kongre üyelerinin hisse işlemleri, Senato lobi harcamaları, devlet savunma ihaleleri, içeriden işlemler, WSB ve dark pool hacmi |
+| **OpenInsider** | `http://openinsider.com` | İçeriden İşlemler (Ücretsiz) | CEO/CFO/Yönetim Kurulu kümelenmiş alım-satım (Cluster Buys) taraması |
+| **WhaleWisdom / Dataroma** | `https://whalewisdom.com` / `https://www.dataroma.com` | 13F Hedge Fon Takibi | Renaissance, Citadel, Bridgewater, Berkshire gibi dev fonların çeyreklik portföy değişimleri |
+| **AlphaSense / Sentieo / Tegus** | `https://www.alpha-sense.com` | Kurumsal Araştırma & AI | 10,000+ şirket kazanç çağrısı (earnings call) transkripti, uzman görüşmeleri ve broker raporlarında semantik arama |
+| **Quartr** | `https://quartr.com` | Canlı Bilanço Çağrıları | Canlı yatırımcı sunumları, slaytlar ve sesli kazanç çağrıları API'si |
+| **Koyfin / Fiscal.ai** | `https://www.koyfin.com` / `https://fiscal.ai` | Kurumsal Grafik & Çarpan | İleri seviye değerleme çarpanları (NTM P/E, EV/EBITDA), analist revizyonları ve bilanço karşılaştırma |
+| **S3 Partners** | `https://www.s3partners.com` | Açığa Satış (Short Interest) | Gerçek zamanlı açığa satış oranı, ödünç alma maliyeti (borrow fee) ve Short Squeeze risk skoru |
+| **Thinknum / YipitData / Second Measure** | `https://www.thinknum.com` | Alternatif Web & Kart Verisi | Şirketlerin iş ilanları, ürün fiyatlamaları, mağaza açılışları ve kredi kartı harcama trendlerinden bilanço öncesi gelir tahmini |
+
+---
+
+### 3.5. Opsiyon Akışı, Türevler, Volatilite & Sabit Getirili (Derivatives & Fixed Income)
+
+| Platform | Web Sitesi | Odak Alanı | NUR Terminal Kullanımı |
+| :--- | :--- | :--- | :--- |
+| **Unusual Whales** | `https://unusualwhales.com` | Opsiyon Akışı ($48/ay) | Olağandışı blok opsiyon işlemleri (Sweeps, Splits), Dark Pool baskıları ve politikacı portföyleri |
+| **SpotGamma** | `https://spotgamma.com` | Gamma Maruziyeti (GEX) | Piyasa yapıcı (Dealer) Gamma Flip seviyeleri, Call/Put duvarları, Vanna ve Charm akışları (`OptionsPanel`) |
+| **CBOE DataShop & LiveVol** | `https://datashop.cboe.com` | Resmi Opsiyon & VIX | VIX vadeli işlem eğrisi (Term Structure — Contango/Backwardation), SKEW endeksi ve OPRA tick verisi |
+| **CME Group DataMine** | `https://www.cmegroup.com/market-data.html` | Küresel Vadeli İşlemler | S&P 500 (ES), Nasdaq (NQ), Ham Petrol (CL), Altın (GC), SOFR faiz vadeli işlemleri ve **CME FedWatch** faiz olasılıkları |
+| **Deribit API** | `https://docs.deribit.com` | Kripto Opsiyon & Vadeli (Ücretsiz Veri) | BTC ve ETH opsiyon zinciri, DVOL volatilite endeksi, 25-Delta Risk Reversal ve Funding Rate |
+| **MarketAxess / Tradeweb / BlueGamma** | `https://www.marketaxess.com` / `https://bluegamma.io` | Kurumsal Tahvil & Swap | Kurumsal tahvil likiditesi (TRACE), CDS (Kredi Temerrüt Swapları), SOFR/EURIBOR/SONIA swap eğrileri |
+
+---
+
+### 3.6. Jeopolitik, Enerji, Denizcilik (AIS), Uydu (SAR) & Küresel Risk İstihbaratı
+
+| Platform / Kaynak | Web Sitesi | Maliyet | NUR Terminal `GeopoliticsPanel` & `NurEarth3DGlobe` Entegrasyonu |
+| :--- | :--- | :--- | :--- |
+| **ACLED** | `https://acleddata.com` | Ücretsiz (Akademik/Araştırma — Kurulu ✅) | Küresel silahlı çatışma, protesto ve stratejik gelişmelerin koordinatlı veritabanı (`src/lib/conflicts/acled.ts`) |
+| **GDELT Project 2.0** | `https://www.gdeltproject.org` | Ücretsiz (15 dk bir güncellenir) | 100+ dilde dünya medyası tonlama, kriz ve jeopolitik gerilim endeksi |
+| **Dataminr Pulse / Factal** | `https://www.dataminr.com` / `https://www.factal.com` | Kurumsal | Piyasa kırılımı yaratan son dakika olaylarının haber ajanslarından dakikalar önce tespiti |
+| **MarineTraffic / Spire Maritime / AISStream** | `https://aisstream.io` / `https://www.marinetraffic.com` | Ücretsiz WebSocket (`aisstream.io`) / Pro | **Hürmüz Boğazı, Kızıldeniz/Babülmendep, Süveyş, İstanbul/Çanakkale Boğazları, Malakka ve Tayvan Boğazı** canlı LNG/petrol tankeri ve konteyner gemisi takibi |
+| **Copernicus Data Space (Sentinel Hub)** | `https://dataspace.copernicus.eu` | Ücretsiz (AB Resmi) | Sentinel-1 **SAR (Bulut/duman delen sentetik açıklıklı radar)** ve Sentinel-2 multi-spektral/termal uydu görüntüleri (liman yoğunluğu, rafineri ısısı, tarım rekoltesi) |
+| **NASA FIRMS** | `https://firms.modaps.eosdis.nasa.gov/api/` | Ücretsiz API | Küresel termal anomali, endüstriyel tesis/boru hattı yangınları ve gaz yakma (flaring) tespiti |
+| **USGS Earthquake API** | `https://earthquake.usgs.gov/fdsnws/event/1/` | Ücretsiz REST API | Yarı iletken fabrikaları (Tayvan/Japonya) ve maden/enerji havzaları yakınındaki gerçek zamanlı sismik aktivite |
+| **NOAA Space Weather & Weather** | `https://www.swpc.noaa.gov` | Ücretsiz | Güneş fırtınaları (Jeomanyetik Kp endeksi — uydu/şebeke riski) ve kasırga rotaları (Meksika Körfezi petrol üretimi) |
+| **ENTSO-E & EIA API** | `https://transparency.entsoe.eu` / `https://www.eia.gov/opendata/` | Ücretsiz | Avrupa elektrik şebekesi anlık yükü/fiyatları ve ABD haftalık ham petrol/doğalgaz stokları |
+| **IAEA PRIS** | `https://pris.iaea.org` | Ücretsiz | Dünya nükleer enerji reaktörlerinin kapasite ve operasyonel durumu |
+
+---
+
+### 3.7. On-Chain, DeFi, MEV, Oracle & Kripto Veri Katmanı
+
+| Platform | Web Sitesi | Kategori | NUR Terminal Kullanımı |
+| :--- | :--- | :--- | :--- |
+| **Alchemy / QuickNode / Infura** | `https://www.alchemy.com` | Web3 RPC & Indexer (300M CU Ücretsiz) | Ethereum, Polygon, Arbitrum, Base, Optimism ve Solana RPC düğümleri, `NurCoin.sol` etkileşimi |
+| **DefiLlama API** | `https://defillama.com/docs/api` | DeFi TVL & Likidite (Ücretsiz) | Tüm blokzincirlerin TVL, protokol gelirleri, köprü (bridge) akışları ve stabilcoin arz değişimleri |
+| **Dune Analytics API** | `https://dune.com/docs/api/` | On-Chain SQL | Özel SQL sorgularıyla DEX hacmi, balina hareketleri ve L2 aktivite panoları |
+| **Nansen / Arkham Intelligence** | `https://www.nansen.ai` / `https://platform.arkhamintelligence.com` | Smart Money & Cüzdan Etiketleme | Kurumsal fonların, piyasa yapıcıların (Wintermute, Jump, Cumberland) ve borsaların cüzdan giriş-çıkışları |
+| **CoinGecko / Kaiko / Messari** | `https://www.coingecko.com` | Kripto Fiyat & Araştırma | 10,000+ token fiyat, piyasa değeri, kilit açılım (token unlock) takvimi ve kurumsal araştırma |
+| **Pyth Network & Chainlink** | `https://pyth.network` / `https://chain.link` | On-Chain Fiyat Kahini (Oracle) | 400ms altı kurumsal borsa/FX/kripto zincir üstü referans fiyat doğrulaması (`NUR-USD` peg kontrolü) |
+| **Flashbots / EigenPhi / Tenderly** | `https://flashbots.net` / `https://tenderly.co` | MEV Koruması & Simülasyon | İşlem gönderilmeden önce akıllı kontrat simülasyonu ve sandviç saldırısı (front-running) koruması |
+
+---
+
+### 3.8. Yapay Zeka Arama, Web Kazıma (Scraping) & Sosyal Sentiment Kaynakları
+
+- **AI Web Arama & Kazıma:** **Firecrawl** (`firecrawl.dev` — dinamik finans sitelerini temiz Markdown/JSON'a çevirir), **Perplexity Sonar API** (`perplexity.ai` — kaynak gösterimli canlı finans araştırması), **Exa Search** (`exa.ai` — semantik arama), **Tavily** (`tavily.com` — ajan odaklı arama).
+- **Finansal Haber & Duygu (Sentiment):** **MarketAux** (`marketaux.com` — varlık bazlı sentiment skoru), **NewsAPI.ai / EventRegistry**, **Benzinga News**, **StockTwits API**, **Reddit API** (`r/wallstreetbets`, `r/options`, `r/algotrading`), **Bluesky Jetstream** (ücretsiz canlı sosyal akış), **X/Twitter API v2**.
+
+---
+
+<a id="bölüm-4"></a>
+## 📐 BÖLÜM 4 — KANTİTATİF FİNANS MOTORU, ALGORİTMİK TİCARET & KURUMSAL RİSK MATEMATİĞİ
+
+NUR Finance; rastgele tahminlerle değil, Renaissance Technologies, Two Sigma, Citadel ve AQR kalibresinde **kesin matematiksel ve istatistiksel modellerle** (`src/lib/quant/metrics.ts`, `src/lib/financial/functions.ts`, `src/lib/strategies/index.ts`) çalışır.
+
+### 4.1. IASAM (International Asset Allocation & Sovereign Macro) Rejim Modeli
+Piyasa durumu her gün 4 ortogonal boyut üzerinden değerlendirilerek $S_{\text{IASAM}} \in \{\text{EXPANSION (RISK\_ON)}, \text{LATE\_CYCLE}, \text{STAGFLATION}, \text{CONTRACTION (RISK\_OFF)}\}$ rejimine atanır:
+
+1. **Büyüme & Aktivite Vektörü ($Z_G$):** ISM İmalat & Hizmetler Yeni Siparişler, OECD Öncü Göstergeler ve Michigan Tüketici Güveni ($M \ge 85$ eşiği tarihsel büyüme sinyali) bileşik z-skoru:
+   $$Z_G = \frac{1}{N}\sum_{i=1}^{N} \frac{X_i - \mu_i}{\sigma_i}$$
+2. **Enflasyon & Para Politikası Vektörü ($Z_\pi$):** Çekirdek PCE/TÜFE ivmesi, 5Y5Y Forward Inflation Expectation ve Getiri Eğrisi Eğimi ($\text{Spread}_{10Y-2Y}$ ve $\text{Spread}_{10Y-3M}$).
+3. **Küresel Net Likidite Vektörü ($L_{\text{net}}$):**
+   $$L_{\text{net}}(t) = \text{Fed Total Assets}(t) - \text{TGA}(t) - \text{ON RRP}(t) + \Delta \text{ECB/BoJ/PBoC/TCMB USD Liquidity}$$
+4. **Volatilite & Sistemik Stres Kapısı (VIX & Credit Gatekeeper):**
+   - $\text{VIX} < 20$ ve $\text{HY OAS} < 400\text{ bps}$ $\rightarrow$ Standart uzun/kısa (Long/Short) faktör rotasyonu ve tam Kelly katsayısı.
+   - $20 \le \text{VIX} < 30$ $\rightarrow$ Kaldıraç %50 düşürülür, piyasa-nötr (dollar-neutral / beta-neutral) koruma açılır.
+   - $\text{VIX} \ge 30$ $\rightarrow$ Sistemik stres modu: nakit koruma örtüsü (Cash Overlay) veya kuyruk riski (Tail-Risk) korunması devreye girer.
+
+---
+
+### 4.2. Portföy Optimizasyonu, Pozisyon Boyutlandırma ve Risk Metrikleri
+
+1. **Kesirli Sürekli Kelly Kriteri (Fractional Continuous Kelly Criterion):**
+   Çoklu varlık uzayında beklenen fazla getiri vektörü $\boldsymbol{\mu} - r\mathbf{1}$ ve kovaryans matrisi $\boldsymbol{\Sigma}$ (Ledoit-Wolf büzülme tahmincisi ile stabilize edilmiş) için optimal kaldıraç/ağırlık vektörü:
+   $$\mathbf{w}^* = \kappa \cdot \boldsymbol{\Sigma}^{-1}(\boldsymbol{\mu} - r\mathbf{1}), \quad \kappa \in [0.25, 0.50]$$
+   Burada $\kappa = 0.5$ (Half-Kelly), beklenen logaritmik büyüme oranının %75'ini korurken varyansı ve yıkım (ruin) olasılığını %50 azaltır.
+2. **Hierarchical Risk Parity (HRP) & Black-Litterman:**
+   Kovaryans matrisinin tersini almaya gerek duymayan kümeleme tabanlı HRP ağırlıklandırması ve yatırımcının/AI ajanının görüşlerini ($\mathbf{P}\cdot\mathbb{E}[\mathbf{R}] = \mathbf{Q} + \boldsymbol{\varepsilon}$) piyasa dengesiyle birleştiren Bayesyen Black-Litterman modeli.
+3. **Monte Carlo (GBM + Merton Jump-Diffusion) & CVaR (Expected Shortfall):**
+   10,000 stokastik fiyat yolu, ani piyasa çöküşlerini yakalayan Poisson sıçrama süreciyle simüle edilir:
+   $$\frac{dS_t}{S_{t^-}} = (\mu - \lambda k)\,dt + \sigma\,dW_t + (J_t - 1)\,dN_t$$
+   $\alpha = 0.99$ güven düzeyinde **Koşullu Riske Maruz Değer (CVaR / Expected Shortfall)**:
+   $$\text{CVaR}_{\alpha}(L) = \mathbb{E}\left[L \;\middle|\; L \ge \text{VaR}_{\alpha}(L)\right]$$
+4. **Temel Performans Metrikleri (`src/lib/quant/metrics.ts`):**
+   - **Sharpe Oranı:** $\text{SR} = \frac{\mathbb{E}[R_p - R_f]}{\sigma_p}\sqrt{252}$
+   - **Sortino Oranı:** $\text{SoR} = \frac{\mathbb{E}[R_p - R_f]}{\sigma_{\text{downside}}}\sqrt{252}$
+   - **Calmar Oranı:** $\text{CR} = \frac{\text{CAGR}}{|\text{MaxDrawdown}|}$
+   - **Deflated Sharpe Ratio (DSR — Çoklu Test Düzeltmesi):** Yüzlerce backtest denemesinden kaynaklanan aşırı uyum (overfitting) yanlılığını eler.
+
+---
+
+### 4.3. Piyasa Mikroyapısı (Microstructure) & Akıllı Emir Yürütme (Smart Order Routing)
+
+1. **Emir Defteri Dengesizliği (Order Book Imbalance — OBI):**
+   $$\text{OBI}_t = \frac{V_t^{\text{bid}} - V_t^{\text{ask}}}{V_t^{\text{bid}} + V_t^{\text{ask}}} \in [-1, +1]$$
+2. **Almgren-Chriss Optimal Yürütme Modeli:**
+   Büyük kurumsal emirlerin ($X$ adet) $[0, T]$ süresinde piyasa etkisini (kalıcı $\gamma$ ve geçici $\eta$ fiyat kayması) ve zamanlama riskini ($\lambda \sigma^2$) minimize ederek parçalanması:
+   $$\min_{x_k} \left( \mathbb{E}[\text{Implementation Shortfall}] + \lambda\,\text{Var}[\text{Implementation Shortfall}] \right)$$
+3. **Pre-Trade Risk Guard (`src/lib/trading/broker-gateway.ts`):**
+   - Her emir broker API'sine gitmeden önce: (a) Tekil emir büyüklüğü kontrolü (`MAX_SINGLE_ORDER_USD = $100,000`), (b) Günlük maksimum zarar kesici, (c) Fiyat bant sapması (Fat-Finger kontrolü), (d) BaFin/MiFID II uygunluk kaydı denetiminden geçer.
+
+---
+
+<a id="bölüm-5"></a>
+## 🏦 BÖLÜM 5 — DÜNYA BROKERLERİ BAĞLANTI AĞI (NON-CUSTODIAL §32 KWG DMA GATEWAY)
+
+> **YASAL VE MİMARİ İLKE (§32 KWG / MiFID II / SPK 7518 UYUMU):** NUR Finance bir aracı kurum veya saklama kuruluşu (custodian) değildir; müşteri parasını veya özel anahtarlarını saklamaz. Terminal, kullanıcının **kendi adına kayıtlı aracı kurum ve borsa hesaplarına** (OAuth2 veya istemci cihazında `AES-256-GCM` ile şifrelenmiş API anahtarları üzerinden) doğrudan bağlanan bir yürütme ve analiz yazılımıdır (`src/lib/trading/broker-gateway.ts` & `/api/trading/order`).
+
+### 5.1. Küresel ve Bölgesel Broker Entegrasyon Matrisi
+
+| Bölge / Varlık Sınıfı | Broker / Borsa | Teknik Protokol / Paket | Durum / Öncelik | Desteklenen Varlıklar ve Özellikler |
+| :--- | :--- | :--- | :--- | :--- |
+| **ABD & Küresel (Multi-Asset)** | **Interactive Brokers (IBKR)** | TWS API / Client Portal REST / FIX CTCI (`@stoqey/ib`) | **P0** (İskelet Hazır) | 150+ borsa, 33 ülke: Hisse, Opsiyon, Vadeli (Futures), FX, Tahvil, Fon |
+| **ABD (Hisse, Opsiyon & Kripto)** | **Alpaca Markets** | REST v2 & WebSocket (`@alpacahq/alpaca-trade-api`) | **P0** (Canlı/Paper Hazır ✅) | Sıfır komisyonlu ABD hisseleri, opsiyonlar, kripto ve anlık Paper Trading sandbox |
+| **Küresel Kripto (100+ Borsa)** | **CCXT Unified Bridge** | `ccxt` 4.5 (`src/lib/api/ccxt-bridge.ts`) | **P0** (Canlı ✅) | Binance, Coinbase Advanced, Kraken, Bybit, OKX, Bitget, Gate.io, KuCoin, MEXC |
+| **Küresel FX & CFD** | **OANDA v20** | REST v20 & Streaming API | **P0** | 70+ döviz çifti (FX), endeks, emtia ve değerli metal CFD'leri |
+| **Türkiye (BIST & VİOP)** | **Matriks IQ / Foreks / İdeal** | Yerel Köprü (WebSocket / REST / DLL) | **P0** | Borsa İstanbul Pay Piyasası, VİOP ve Türkiye'deki tüm banka/aracı kurumlara emir iletimi |
+| **Türkiye (Kripto TRY)** | **BtcTurk & Paribu** | Resmi REST / WebSocket + CCXT | **P0** | TRY pariteli kripto varlık işlemleri (USDT/TRY, BTC/TRY, ETH/TRY) |
+| **Avrupa & Birleşik Krallık** | **Saxo Bank OpenAPI / IG / DEGIRO / Swissquote** | OAuth2 + REST + Streaming | **P1** | Avrupa borsaları (Xetra, Euronext, LSE, SIX), tahviller ve FX |
+| **ABD Opsiyon & Türev** | **Charles Schwab / tastytrade / Tradier** | Resmi OAuth2 REST API | **P1** | Çok bacaklı (multi-leg) opsiyon stratejileri ve vadeli işlemler |
+| **Kripto Opsiyon & Perp DEX** | **Deribit / Hyperliquid L1 / dYdX v4 / 1inch / CowSwap** | REST, WebSocket & EIP-712 Zincir Üstü İmzalar | **P1** | BTC/ETH opsiyonları, merkeziyetsiz vadeli işlemler ve MEV-korumalı DEX takasları |
+| **Kurumsal & FX/Futures** | **MetaTrader 5 (MT5) / cTrader / FIX 4.4 Gateway** | Python/Node Köprüsü & QuickFIX | **P2** | Küresel FX aracı kurumları ve kurumsal DMA masaları |
+
+---
+
+<a id="bölüm-6"></a>
+## ⛓️ BÖLÜM 6 — DEPIN "COMPUTE-FOR-ACCESS", MADENCİLİK, `$NUR` BLOCKCHAIN & WEB3 KRİPTO KASASI
+
+### 6.1. Dürüst, Yasal ve Yüksek Verimli "Compute-For-Access" & Madencilik Mimarisi
+
+Kullanıcıların bilgisayarlarını dondurmadan, yasalara ve tarayıcı güvenliğine %100 uygun şekilde gelir ve hesaplama gücü üreten **3 Katmanlı DePIN ve Madencilik Mimarisi**:
+
+1. **Hukuki ve Teknik Temel Kural (Sıfır Cryptojacking — %100 Açık Onay):**
+   - Kullanıcıdan habersiz arka planda madencilik çalıştırmak (*cryptojacking*) kesinlikle yasaktır.
+   - Tüm hesaplama süreçleri `ComputeAndWalletDock.tsx` üzerindeki **açık başlat/durdur anahtarı (Explicit Opt-In)**, **%5 ile %35 arası CPU Tavan Kaydırıcısı (Throttle Cap)** ve canlı kazanç göstergesiyle şeffaf biçimde yürütülür.
+2. **Bölgesel Enerji ve Maliyet Optimizasyonu (`src/lib/mining/regions.ts`):**
+   - **5 Küresel DePIN Havuzu:** `TR-NORTH` (İstanbul/Karadeniz), `EU-CENTRAL` (Frankfurt/Zürih), `US-EAST` (New York/Virginia), `APAC-SOUTH` (Singapur/Tokyo), `GLOBAL-HUB` (Yedekli Yönlendirici).
+   - **Ülke Bazlı Akıllı Politika:** Almanya (`DE`) gibi elektrik maliyetinin yüksek olduğu bölgelerde kullanıcıyı korumak adına günlük çalışma süresi maksimum **14 saat (off-peak)** ve aylık elektrik maliyeti etkisi **€30 tavanı** ile sınırlandırılır; enerji maliyetinin düşük veya kullanıcının kendi güneş/ucuz elektriğinin olduğu bölgelerde tam kapasite moduna izin verilir.
+3. **3 Katmanlı İş Yükü (Proof-of-Useful-Work — PoUW & Kripto Madencilik):**
+   - **Katman A — Tarayıcı İçi Hafif PoUW (`src/lib/mining/clientMiningWorker.ts`):** 200ms dilimli, 60 FPS arayüz garantili WebWorker/WebGPU matris çarpımı, dağıtık Monte Carlo simülasyonu ve veri bloğu hash doğrulaması.
+   - **Katman B — Electron Masaüstü Native AI/Quant Worker (`electron-main.js`):** Masaüstü uygulamasını indiren kullanıcıların boşta kalan CPU/GPU gücüyle yerel finansal LLM çıkarımı, vektör gömme (embedding) hesaplaması ve ZK-kanıt doğrulaması yapması (tarayıcı sanal makine kaybı olmadan %100 native verim).
+   - **Katman C — Harici ASIC / GPU / CPU Kripto Madenci Orkestrasyonu (Stratum V2 & XMRig/Braiins Köprüsü):** Kullanıcının elindeki Bitcoin ASIC cihazlarını (SHA-256), Kaspa/ETC/RVN GPU riglerini, Monero RandomX (`XMRig`) CPU işçilerini veya Render/io.net/Bittensor GPU düğümlerini NUR Terminal içinden izlemesi, sıcaklık/fan/watt optimizasyonu yapması ve kazançlarını otomatik olarak `$NUR` / BTC / USDT'ye dönüştürmesi.
+
+---
+
+### 6.2. `NurCoin.sol` Akıllı Kontratı ve İki Katmanlı Parasal Mimari (`contracts/NurCoin.sol`)
+
+Kod tabanındaki gerçek Solidity kontratı (`contracts/NurCoin.sol`) ile hazine mutabakat modeli tek ve çelişkisiz bir yapıda birleştirilmiştir:
+
+1. **Katman 1 — `$NUR` Egemen Ekosistem & Compute Tokenı (`contracts/NurCoin.sol`):**
+   - **Standart:** OpenZeppelin 5.6 `ERC20`, `ERC20Burnable`, `ERC20Permit` (EIP-2612 sıfır-gazlı imza), `Ownable`, `ReentrancyGuard`, `Pausable`.
+   - **Maksimum Sabit Arz (`MAX_SUPPLY`):** **`54,751,113 NUR`** ($54,751,113 \times 10^{18}$ wei — Bloomberg terminal abone TAM sinyaline endeksli kesin üst sınır; asla aşılamaz).
+   - **Sabit Mühürler (Contract Constants):** `SEAL_13 = 13`, `SEAL_35 = 35`, `SEAL_42 = 42`, `SEAL_55 = 55`, `SEAL_NUM = 54_751_113`.
+   - **Dağılım ve Kontrat Fonksiyonları:**
+     - **Genesis Hazine Tahsisi:** `13,000,000 NUR` (Ekosistem likiditesi, rezerv desteği ve kurumsal ortaklıklar).
+     - **DePIN Compute Ödül Havuzu:** `41,751,113 NUR` — yalnızca yetkili dağıtıcılar (`grantDistributor`) tarafından doğrulanan GFLOPS/PoUW kanıtlarına karşılık `distributeComputeReward()` ve `batchDistributeComputeRewards()` ile madencilere dağıtılır.
+     - **Fiat/SEPA Çıkış ve Yakım Mekanizması:** `requestFiatWithdrawal()` ile `$NUR` kontratta kilitlenir, SEPA/SWIFT mutabakatı tamamlandığında `settleFiatWithdrawal(requestId)` ile kalıcı olarak yakılır (deflasyonist arz daralması) veya reddedilirse `rejectFiatWithdrawal()` ile iade edilir.
+   - **Gelir Paylaşımı (50/50 Kuralı):** DePIN hesaplama ağından ve alt-zincir işlem ücretlerinden elde edilen net gelirin **%50'si `$NUR` Geri Alım & Rezerv Havuzuna**, **%50'si aktif madencilere ve stakerlara** dağıtılır.
+
+2. **Katman 2 — Çoklu-Zincir Kriptografik Ödeme & Hazine Mutabakat Kapısı (`wallet-gateway.ts`):**
+   - Harici müşteriler abonelik ve hizmet ödemelerini **Polygon, Arbitrum One, Base, Ethereum, TRON (TRC-20), Solana veya Bitcoin** ağları üzerinden **USDT, USDC, BTC, ETH veya `$NUR`** ile 1-tıkla gerçekleştirebilir.
+   - Sıfır-PII (Zero-PII) ilkesi gereği işlem hash'i (`TXID`) zincir üstünde doğrulanarak terminal oturumu anında aktive edilir; SEPA/IBAN çıkışlarında ise banka bilgileri asla düz metin saklanmaz, yalnızca `SHA-256` özeti (`ibanHash`) zincire yazılır.
+
+---
+
+### 6.3. Non-Custodial Web3 Kripto Cüzdan Kasası (`src/lib/crypto/wallet-gateway.ts` & `sovereignWallet.ts`)
+
+- **İstemci Tarafı Sıfır-Bilgi Şifreleme (`src/lib/security/api-key-vault.ts`):** Tüm özel anahtarlar ve broker API sırları tarayıcının yerel `window.crypto.subtle` motorunda **PBKDF2 (210,000 iterasyon, SHA-256 tuzlu) + AES-256-GCM** ile şifrelenir. Sunucuya hiçbir zaman düz metin anahtar gitmez.
+- **EIP-712 Gasless Emir İmzası:** `EIP712_ORDER_DOMAIN` ve `EIP712_ORDER_TYPES` ile kullanıcılar gaz ücreti ödemeden kriptografik ticaret yetkisi imzalar.
+- **Donanım ve Tarayıcı Cüzdan Desteği:** MetaMask, Rabby, Brave Wallet, Coinbase Wallet, WalletConnect v2 ve Ledger/Trezor donanım cüzdanları ile doğrudan bağlantı.
+- **BIP-39 / BIP-44 Çevrimdışı Kağıt Kasa (Paper Vault) & POS Terminali:** Air-gapped ortamda 24 kelimelik deterministik tohum üretimi, yazdırılabilir yüksek güvenlikli kasa sertifikası ve anlık kur sabitlemeli (60 sn) QR POS tahsilat modülü.
+
+---
+
+<a id="bölüm-7"></a>
+## 🤖 BÖLÜM 7 — YAPAY ZEKA AJAN ORDUSU (SWARM), KİŞİSEL KONUŞAN CONCIERGE & GELİŞTİRİCİ CEPHANELİĞİ
+
+### 7.1. Kullanıcının Kişisel Konuşan AI Finans Ajanı (Personal Voice/Avatar Quant Concierge)
+
+NUR Terminal'i dünyadaki diğer tüm terminallerden ayıran en çarpıcı deneyim: **Terminali yükleyen her kullanıcının, yalnızca kendisi için özelleştirilmiş, kendisiyle gerçek zamanlı sesli ve görüntülü konuşan bir AI Quant Ajanına sahip olmasıdır.**
+
+```
+[Kullanıcı Sesli Komutu: "Umay, portföyümdeki teknoloji ağırlığını analiz et ve VIX durumuna göre 10 adet NVDA al"]
+        │
+        ▼ (1. Deepgram Nova-3 / Lokal Whisper STT — <250ms gecikme, 36+ dil)
+[Niyet & Bağlam Çözümleyici + Uzun Vadeli Kullanıcı Hafızası (Mem0 / pgvector / Supabase)]
+        │
+        ├─► [Quant & Risk Ajanı]: Portföy korelasyonu, VIX < 30 kontrolü, Kelly boyutu ve $100k Pre-Trade Risk denetimi
+        ├─► [Piyasa & Haber Ajanı]: SEC EDGAR, EODHD, FRED ve son dakika haber sentiment taraması
+        └─► [Emir Hazırlayıcı (Human-in-the-Loop)]: `/api/trading/order` için emir fişini hazırlar ve onay sunar
+        │
+        ▼ (2. ElevenLabs Flash v2 / Cartesia Sonic / msedge-tts — <75ms ses + Viseme dudak senkronu)
+[Canlı 4K Avatar / Sesli Yanıt + BaFin/MiFID II Uyumlu Analiz Kartı + Tek Tıkla Emir Onayı]
+```
+
+- **Kişisel Hafıza Katmanı:** Ajan; kullanıcının favori sektörlerini, risk toleransını, geçmişte zarar ettiği hataları, tercih ettiği indikatörleri ve takip ettiği hisseleri `pgvector` + `Mem0` üzerinde hatırlar.
+- **Duygusal Zeka ve Disiplin Kalkanı (Hume EVI & Davranışsal Koruma):** Kullanıcının ses tonunda panik, öfke veya aşırı FOMO (intikam ticareti / *revenge trading*) algılandığında ajan otomatik olarak sakinleştirici moda geçer, tarihsel istatistikleri gösterir ve büyük kaldıraçlı emirler için 60 saniyelik soğuma süresi (Cooling-Off Gate) önerir.
+
+---
+
+### 7.2. 6+1 Kurumsal Otonom Ajan Hiyerarşisi (`docs/agents/` & Subagents)
+
+| # | Ajan Kimliği (Role ID) | Sorumluluk Alanı ve Dosya Sınırları | Zorunlu Denetim Protokolü |
+| :--- | :--- | :--- | :--- |
+| **1** | **`orchestrator-agent`**<br>*(Baş Sistem Mimarı & Chief of Staff)* | Tüm alt ajanların koordinasyonu, görev ayrıştırma, mimari sınırların korunması (`NUR_FINANCE_MASTER.md` uyumu) | Hiçbir fantezi/çöp kodun projeye girmemesini ve her değişiklik sonrası `debug-sentinel` onayı alınmasını sağlar. |
+| **2** | **`debug-sentinel`**<br>*(Sistem Hata & Tip Güvenliği Bekçisi)* | Tüm kod tabanı AST analizi, `tsconfig.json` strict derleme, WebGL/WebWorker bellek sızıntısı ve HTTP 200 sağlık kontrolü | Her görev sonunda `npx -p typescript tsc --project tsconfig.json --noEmit` → **0 Hata** ve `/api/system-health` → **200 OK** zorunludur. |
+| **3** | **`quant-code-agent`**<br>*(Kıdemli Quant & Broker Mühendisi)* | `src/lib/trading/`, `src/lib/quant/`, `src/lib/financial/`, `src/lib/strategies/`, `/api/quant/*`, `/api/trading/*` | Vektörize hesaplama, sıfır ileriye bakma yanlılığı (zero look-ahead bias) ve $100k Pre-Trade Risk sınırı. |
+| **4** | **`depin-crypto-agent`**<br>*(DePIN, Madencilik & Web3 Uzmanı)* | `src/lib/mining/`, `src/lib/crypto/`, `src/components/compute/`, `contracts/NurCoin.sol`, `/api/mining/*`, `/api/fleet/*` | 60 FPS istemci performansı, AES-256-GCM sıfır-bilgi şifreleme ve `54,751,113 NUR` sabit arz bütünlüğü. |
+| **5** | **`media-broadcast-agent`**<br>*(7/24 NUR TV & Video Direktörü)* | `core_engine/`, `src/lib/video/`, `src/lib/broadcast/`, `src/app/tv/`, `scripts/youtube-streamer.ts` | 1080p60 FFmpeg akışı, TTS/viseme dudak senkronu ve EU AI Act Madde 50 sentetik medya şeffaflık etiketi. |
+| **6** | **`compliance-security-agent`**<br>*(Regülasyon & Siber Güvenlik Denetçisi)* | `src/lib/compliance/`, `src/lib/security/`, `src/app/auth/`, `src/components/pricing/VerificationPanel.tsx` | NUR B/R erişim kuralları, BaFin/MiFID II/§32 KWG/MiCA/SPK 7518 uyarıları ve sıfır hardcoded secret denetimi. |
+| **7** | **`contract-auditor`**<br>*(Solidity & DeFi Güvenlik Denetçisi)* | `contracts/*.sol`, `test/*.ts`, `hardhat.config.ts`, `scripts/deploy-nur.ts` | Reentrancy, tam sayı taşması, yetki kontrolü (Ownable/Role) ve Hardhat birim testi doğrulaması. |
+
+---
+
+### 7.3. 7/24 Sıfır Maliyetli Yerel AI Swarm Altyapısı (`.swarm/`)
+
+Harici API kotaları dolduğunda veya gece boyu otonom geliştirme gerektiğinde devreye giren yerel ajan ordusu:
+- **Orkestratör (`.swarm/orchestrator.mjs`):** `NUR_FINANCE_MASTER.md` içindeki `## Phase X — ...` başlıkları altında yer alan `- [ ]` görevlerini okur, alt görevlere böler, kodlayıcı ajana atar, `npx tsc --noEmit` testinden geçirir ve başarılıysa `swarm:` ön ekiyle otomatik commit atar.
+- **İletişim Köprüsü (`.swarm/bridge.mjs` — `localhost:7777`):** `/register`, `/message`, `/task`, `/status`, `/artifact` uç noktalarıyla Claude Code, Antigravity, Aider, OpenCode, Kilo Code ve Cline ajanlarını tek mesaj veri yolunda birleştirir.
+- **Yerel LLM Motoru (`Ollama` — `localhost:11434`):**
+  - *8GB RAM / CPU Modu (Mevcut Laptop):* `qwen2.5-coder:3b` (kodlama) ve `qwen2.5:3b` (planlama/inceleme) — aynı anda tek model kuralı.
+  - *16GB+ RAM / RTX 4090 Workstation Modu:* `qwen2.5-coder:7b` / `32b`, `hermes3:8b`, `llama3.3:70b`, `deepseek-r1:32b`.
+- **OmniRoute (`localhost:20128`):** 200+ bulut ve yerel modeli maliyet, hız ve kota durumuna göre otomatik yönlendiren yerel AI ağ geçidi.
+
+---
+
+### 7.4. Geliştirici Araç Cephaneliği: MCP Sunucuları, Eklentiler & Hızlı Prompt Kodları
+
+1. **Kayıtlı ve Zorunlu MCP Sunucuları:**
+   - *Çekirdek & Kod:* `filesystem`, `memory`, `sequential-thinking`, `context7` (Next.js 16 & Tailwind 4 canlı dokümantasyon), `github`, `playwright`, `fetch`, `brave-search`, `firecrawl`, `perplexity`, `exa-search`.
+   - *Finans & Veri:* `supabase` (doğrudan Postgres/RLS yönetimi), `yahoo-finance`, `quiver-quant`, `fred`, `alpha-vantage`, `polygon`, `openbb-mcp-server`.
+2. **Claude Code & Antigravity Eklenti Cephaneliği (Plugins):**
+   - `caveman` (%60–65 token tasarrufu), `superpowers` (TDD, sistematik hata ayıklama, alt-ajan yönetimi), `equity-research` (`/morning-note`, `/earnings`, `/thesis`, `/catalysts`, `/screen`, `/sector`), `pyvar-portfolio-analytics` (50+ hazır portföy/risk fonksiyonu), `posthog` (ürün analitiği), `42crunch-api-security-testing` (OWASP API denetimi), `omniout` (LLM retry/fallback), `claude-code-survival-kit`, `agent-evaluation`, `impact-analysis`.
+3. **Operasyonel Prompt Kısayol Kodları:**
+   - `bluff` → 5 paragraf yerine doğrudan en üstte tek cümlelik net sonuç (*Bottom Line Up Front*).
+   - `messy` → Tekrarsız, kategorilere ayrılmış derinlemesine analiz.
+   - `pre-mortem` → Bir plan veya dağıtım öncesi başarısız olabilecek 5 kritik noktayı önceden bulma.
+   - `rubric` → Çıktıyı 100 üzerinden kurumsal kriterlerle puanlayıp zayıf yönlerini sertçe eleştirme.
+   - `fact-check` → Her iddiayı birincil veri kaynağı ve satır numarasıyla doğrulama.
+
+---
+
+<a id="bölüm-8"></a>
+## 📺 BÖLÜM 8 — NUR MEDIA NETWORK, 7/24 NUR TV, 45+1.125 KARAKTER & OTOMATİK VİDEO FABRİKASI
+
+### 8.1. İki Katmanlı Küresel Karakter ve Spiker Mimarisi (Tam Kayıt Defteri)
+
+NUR Media Network, hem kurumsal televizyon yayıncılığını (**Katman 1: 45 Sabit TV Karakteri + Boss Nur**) hem de küresel sosyal medya hakimiyetini (**Katman 2: 75 Şehir × 15 Karakter = 1.125 Yerel Finans Influencer'ı**) aynı anda işletir.
+
+#### A. Evrensel Görsel ve Estetik Sabitleme Kuralları (Değiştirilemez)
+1. **Evrensel Göz Rengi Standardı:** İstisnasız tüm karakterlerde göz rengi **Işıltılı Zümrüt Yeşili** (`#00C853` / `#2E8B57`) olarak sabitlenmiştir.
+2. **İsviçre Haute Horlogerie Saat Standardı:** Tüm kurumsal sunucu ve direktörler bileklerinde lüks İsviçre kronograf/perpetual takvim saatler taşır.
+3. **👑 Umay Nur Özel Otorite Protokolü (Kesin İstisna):**
+   - **Dekolte ve Etek Kuralı:** **SIFIR DEKOLTE, SIFIR MİNİ ETEK**.
+   - **Kıyafet ve Duruş:** Yüksek yaka (high-neck) özel dikim krem-beyaz kruvaze takım elbise ve kumaş pantolon; kanalın en ciddi, en vakur ve en yüksek otoriteli başekonomisti (185 cm boy, klasik sarı altın İsviçre Perpetual Calendar saat).
+4. **Uluslararası Kadın Sunucular (Elena Vance ve 28 Küresel Spiker):**
+   - 185 cm boy, yüksek ekran albenisi, televizyon yayıncılığı zarafet sınırları içinde şık haute couture kruvaze blazer ceketler, Rose Gold Royal Chronograph saat.
+5. **Erkek Direktör ve Sunucular (Marcus Sterling, Alexander Croft, Klaus Weber):**
+   - 190–193 cm boy, atletik ve kaslı yapı, keskin çene hattı, Savile Row özel dikim 3 parça lacivert/füme takım elbise, derin bariton ses, Skeleton Titanyum Tourbillon saat.
+6. **👑 Boss Nur (Kurucu Patriark — 1:1 Dijital İkiz & Kutlama Kuşağı):**
+   - ~60–62 yaş, ~1.63 m boy, babacan, tonton, güler yüzlü, kravatsız lüks İtalyan kaşmir hırka/ipek gömlek ve som altın Patek Philippe Grandmaster Chime. Yalnızca rekor kâr, çeyreklik zafer ve bayram/kutlama yayınlarında ekrana çıkar, stüdyodakilere ziyafet/ikram dağıtır.
+
+#### B. 15 Küresel TV Kanalı ve 30 Ana Spiker Tablosu (`src/lib/data/broadcast.ts`)
+
+| Kanal ID | Merkez Şehir | Dil | 1. Ana Sunucu | 2. Ana Sunucu |
+| :--- | :--- | :--- | :--- | :--- |
+| **`nur-global`** | Londra (Canary Wharf) 🇬🇧 | EN | **Victoria Ashworth** | **Elena Marchetti** |
+| **`nur-usa`** | New York (Hudson Yards) 🇺🇸 | EN/ES | **Sarah Mitchell** | **Maya Chen-Rivera** |
+| **`nur-turkey`** | İstanbul (Levent) 🇹🇷 | TR | **Umay Nur** *(0 Dekolte, Krem Takım)* | **Umay Gül** *(Lacivert Takım)* |
+| **`nur-arabic`** | Dubai (DIFC) 🇦🇪 | AR/EN | **Fatima Al-Qahtani** | **Nadia Haddad** |
+| **`nur-deutsch`** | Frankfurt (Bankenviertel) 🇩🇪 | DE | **Katharina Vogt** | **Lena Schwarz** |
+| **`nur-france`** | Paris (La Défense) 🇫🇷 | FR | **Éloïse Dupont** | **Camille Dubois** |
+| **`nur-japan`** | Tokyo (Marunouchi) 🇯🇵 | JA | **Misaki Tanaka** | **Mio Takahashi** |
+| **`nur-china`** | Şanghay (Lujiazui) 🇨🇳 | ZH | **Mingyu Zhang** | **Yuhan Liu** |
+| **`nur-korea`** | Seul (Yeouido) 🇰🇷 | KO | **Soyeon Park** | **Jiwon Kim** |
+| **`nur-india`** | Mumbai (BKC) 🇮🇳 | EN/HI | **Ananya Sharma** | **Priya Patel** |
+| **`nur-brazil`** | São Paulo (Faria Lima) 🇧🇷 | PT | **Isabella Santos** | **Carolina Lima** |
+| **`nur-latam`** | Mexico City (Reforma) 🇲🇽 | ES | **Valentina Morales** | **Lucia Herrera** |
+| **`nur-africa`** | Johannesburg (Sandton) 🇿🇦 | EN/FR | **Amara Okafor** | **Zara Ndebele** |
+| **`nur-sea`** | Singapur (Marina Bay) 🇸🇬 | EN/MS | **Mei-Lin Tan** | **Nurul Huda** |
+| **`nur-russia`** | Almatı / Astana 🇰🇿 | RU | **Aisha Smirnova** | **Dana Aliyeva** |
+
+#### C. 12 Sürekli Konuk Uzman & Merkez Bankacı Havuzu (50–65 Yaş Akademik Kontrast)
+1. **Dr. Arthur Pendelton** (Eski BoE Para Politikası Üyesi — Makro & Enflasyon)
+2. **Prof. Heinrich Weber** (Frankfurt School of Finance — Tahvil & Getiri Eğrisi)
+3. **Dr. Tariq Al-Sayed** (Eski OPEC Kıdemli Analisti — Hürmüz & Enerji Jeopolitiği)
+4. **Francois Moreau** (Paris — Lüks Sektörü & M&A Değerleme)
+5. **Takashi Yamamoto** (Eski BoJ Direktörü — Yen & Yarı İletken Tedarik Zinciri)
+6. **Dr. Chen Wei** (Uluslararası Finans Enstitüsü — Çin A-Shares & Kuşak-Yol)
+7. **Dr. David Rosen** (Columbia Üniversitesi Kuant Direktörü — Volatilite Arbitrajı)
+8. **Prof. Rajesh Gupta** (IIT Bombay — Finansal Matematik & AI Akışları)
+9. **Eduardo Silveira** (Brezilya Emtia Baş Danışmanı — Soya, Kahve & Demir Cevheri)
+10. **Dr. Viktor Orlov** (Kritik Mineraller, Nadir Toprak Elementleri & Uranyum Uzmanı)
+11. **Sarah Al-Husseini** (Kuveyt/Dubai — İslami Finans & Sukuk İhraçları)
+12. **Prof. Hansel Zimmermann** (ETH Zürih — Jeofizik & Derin Dünya Rezerv Modellemesi)
+
+#### D. Katman 2 — 75 Küresel Şehir × 15 Karakter = 1.125 Yerel Finans Influencer Matrisi
+- **Bölgeler (75 Şehir):**
+  - *Kuzey Amerika (18):* `nyc, la, chi, sf, sj, sea, bos, dc, dal, hou, mia, atl, phi, tor, van, mon, cal, mex`
+  - *Doğu Asya & Okyanusya (20):* `tok, osa, seo, bus, sha, bei, she, gua, han, che, wuh, hkg, tai, sin, man, syd, mel, bri, per, auk`
+  - *Avrupa (20):* `lon, par, fra, ber, ams, zur, mad, bar, mil, rom, vie, bru, sto, cop, hel, dub, war, pra, ist, mos`
+  - *Körfez & Orta Doğu (7):* `dxb, auh, riy, doh, kuw, man_bh, tel`
+  - *Güney & Güneydoğu Asya (6):* `mum, del, ban, bkk, jak, kul`
+  - *Latin Amerika & Afrika (4):* `sao, bog, lag, joh`
+- **Şehir Başına Dağılım:** 10 Erkek (175–190 cm, %12–18 BF) + 5 Kadın (160–172 cm, %17–22 BF) = 15 Karakter/Şehir.
+- **Kimlik Kuralı:** O şehrin en yaygın yerel ismi + o şehirde en çok aranan prestijli meslek + o alanda doktora derecesi + sıcak, samimi finans/ekonomi eğitimi dili. Dosya standardı: `{sehir_id}-{m/f}-{01..15}.jpg` (örn. `ist-f-01.jpg`, `nyc-m-01.jpg`).
+
+---
+
+### 8.2. 1080p60 Otomatik Video Fabrikası & 7/24 YouTube / Çoklu-Platform RTMP Yayını
+
+1. **Çok Katmanlı Ses ve Video Üretim Boru Hattı:**
+   - **TTS & Viseme Motoru (`core_engine/tts_engine.py` & `/api/ai/tts`):** `msedge-tts`, `ElevenLabs`, `Piper` ve `Google TTS` üzerinden ses + kelime/fonem zaman damgaları (viseme/word boundary) üretimi ve otomatik SRT altyazı gömme.
+   - **Portre Mikro-Animasyon (`core_engine/portrait_animator.py` & `broadcast_composer.py`):** Doğal nefes alma, baş hareketi, göz kırpma ve ses frekansına duyarlı dudak senkronizasyonu.
+   - **1080p60 FFmpeg Video Renderer (`src/lib/video/videoRenderer.ts`):** Canlı borsa verilerini (`/api/market-data`), mum grafiklerini, alt bant kayan yazıyı (lower-third chyron) ve çift başlı kartal filigranını 60 FPS MP4 videoya dönüştüren motor.
+2. **4 Standart Otomatik Video Şablonu:**
+   - `DAILY_MARKET_BRIEF`: Sabah açılış ve akşam kapanış küresel piyasa özeti (S&P 500, Nasdaq, BIST 100, Altın, Brent, BTC, `$NUR`).
+   - `STOCK_DEEP_DIVE`: Tekil hisse teknik, temel (SEC EDGAR) ve opsiyon akışı derin analizi.
+   - `DEPIN_COMPUTE_METRICS`: 5 bölgesel DePIN havuzunun günlük GFLOPS, aktif düğüm ve dağıtılan `$NUR` raporu.
+   - `BREAKING_FLASH`: Acil merkez bankası faiz kararı veya jeopolitik kırılma bülteni.
+3. **7/24 RTMP Yayını & YouTube Data API v3 (`scripts/youtube-streamer.ts` & `youtubeUploader.ts`):**
+   - `rtmp://a.rtmp.youtube.com/live2` ve **Restream.io** üzerinden YouTube, X (Twitter), LinkedIn, Kick ve Twitch'e eşzamanlı 7/24 kesintisiz yayın; 120 saniyede bir *Stüdyo Spikeri → 3D Jeopolitik Küre → Quant Isı Haritası → Canlı Emir Defteri* sahne rotasyonu.
+
+---
+
+<a id="bölüm-9"></a>
+## 🛡️ BÖLÜM 9 — SİBER GÜVENLİK, KÜRESEL REGÜLASYON KALKANI (2026) & 10 PATENT (IP)
+
+### 9.1. 2026 Küresel Regülasyon Uyum Matrisi (Sıfır Ceza, Tam Kurumsal Meşruiyet)
+
+| Yargı Bölgesi & Kanun | Kritik Yürürlük Tarihi | Hukuki Risk | NUR Finance Mimari Kalkanı ve Teknik Uygulaması |
+| :--- | :--- | :--- | :--- |
+| **Almanya — §32 KWG & WpIG (BaFin)** | Yürürlükte | İzinsiz emir aracılığı, portföy yönetimi veya saklama hizmeti sayılma riski | **Kesin Non-Custodial Yazılım İstisnası:** NUR Finance müşteri fonu tutmaz ve emir toplamaz; kullanıcı kendi broker hesabını (Alpaca, IBKR, Matriks, CCXT) kendi API anahtarıyla bağlar. Tüm ekranlarda `src/lib/compliance/disclaimers.ts` (TR/EN/DE) zorunlu gösterilir. |
+| **AB — MiFID II & MAR** | Yürürlükte | Kişiselleştirilmiş yatırım tavsiyesi ve piyasa manipülasyonu | Tüm AI Quant Copilot çıktıları `wrapAiOutput()` ile *"Matematiksel ve istatistiksel bilgi aracıdır, yatırım tavsiyesi değildir"* şerhiyle mühürlenir. |
+| **AB — MiCA (Markets in Crypto-Assets)** | **1 Temmuz 2026** *(Tüm AB geçiş süreleri kesin olarak sona erdi)* | Lisanssız CASP (Kripto Varlık Hizmet Sağlayıcısı) veya izinsiz EMT (stabilcoin) ihracı | `$NUR` bir E-Money Token (EMT) olarak değil, **sabit arzlı (`54,751,113 NUR`) DePIN PoUW hesaplama ve ekosistem yardımcı/yönetişim tokenı** olarak yapılandırılmıştır. Cüzdan tamamen non-custodial'dır; AB fiat-kripto dönüşümleri yalnızca MiCA CASP lisanslı iş ortakları üzerinden yönlendirilir. |
+| **AB — EU AI Act Madde 50 (Şeffaflık & Deepfake)** | **2 Ağustos 2026** *(Cezalar: €15M veya %3 küresel ciro)* | AI sohbet botlarının ve sentetik TV spikerlerinin (deepfake) açıkça etiketlenmemesi | **Tam Madde 50 Uyumu:** (1) `AIQuantCopilot` ilk temasta yapay zeka olduğunu beyan eder; (2) NUR TV ve üretilen tüm AI spiker videoları hem görsel köşe rozetiyle (*"AI-Synthesized Financial Broadcast"*) hem de makinece okunabilir C2PA/FFmpeg metaverisiyle işaretlenir. |
+| **Türkiye — SPK 7518 Sayılı Kanun (III-35/B.1 & B.2) ve MASAK** | Yürürlükte (2024–2026) | Türkiye mukimlerine lisanssız kripto saklama/borsa hizmeti sunma | NUR Terminal Türkiye'de kripto saklama veya eşleştirme borsası olarak değil, **finansal veri/analiz terminali** olarak çalışır; kullanıcılar işlemlerini SPK lisanslı kendi aracı kurumları (Matriks/BIST, BtcTurk, Paribu) üzerinden kendi API anahtarlarıyla gerçekleştirir. |
+| **AB GDPR (DSGVO) & Türkiye KVKK** | Yürürlükte | Kişisel veri ve banka bilgisi sızıntısı | **Zero-PII & SHA-256 Mimari:** `/impressum`, `/datenschutz`, `/agb`, `/widerruf` tam uyumlu; IBAN/SWIFT bilgileri düz metin saklanmaz, yalnızca `SHA-256` hash'i tutulur. |
+
+---
+
+### 9.2. Siber Güvenlik & Zero-Trust Savunma Katmanı
+
+1. **İstemci Tarafı AES-256-GCM Kasa (`src/lib/security/api-key-vault.ts`):** Broker API anahtarları ve cüzdan tohumları `PBKDF2 (210,000 iterasyon, SHA-256)` + `AES-256-GCM` ile kullanıcının kendi cihazında şifrelenir.
+2. **Sıfır Hardcoded Secret & `.env` Koruması:** `.claude/hooks/protect-env.cjs` kancası هیچbir AI ajanının `.env` veya `.env.local` dosyalarını okumasına/değiştirmesine izin vermez. Kod içinde sabit şifre/davet kodu tutulmaz.
+3. **HTTP Güvenlik Başlıkları (`next.config.ts`):** `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` ve API rotalarında `Cache-Control: no-store`.
+4. **Veritabanı Satır Düzeyinde Güvenlik (Supabase RLS):** `users`, `portfolios`, `mining_workers`, `wallet_settlements` ve `logs` tablolarının tamamında `auth.uid() = user_id` RLS politikaları zorunludur (`supabase/migrations/`).
+5. **7 Yıllık Değiştirilemez Denetim İzi (WORM Audit Log):** Tüm emir yönlendirmeleri, davet doğrulamaları ve kasa mutabakatları zaman damgalı ve hash zincirli olarak loglanır.
+
+---
+
+### 9.3. Tescilli Fikri Mülkiyet ve 10 Patent Portföyü (`NUR-IP-REG-2026`)
+
+**NUR Finance Holding & Sovereign Trust (`nurfinans.com`)** şemsiyesi altında korunan 10 çekirdek buluş ve ticari marka:
+- **IP-1 — Çok Faktörlü Kantitatif & Makro Stres Karar Matrisi (`AIQuantCopilot.tsx`):** Makro rejim, teknik ivme, VIX kapısı ve kesirli Kelly disiplinini birleştiren otonom karar motoru.
+- **IP-2 — Davranışsal Dopamin-Quant Dönüşüm Hunisi (`Tatar Finans™`):** Negatif beklenen değerli ($-EV$) bahis/spekülasyon davranışını gerçek zamanlı olasılık analiziyle ($\mathbb{E}[X] = \sum x_i p_i$) pozitif beklenen değerli ($+EV$) disiplinli portföy yönetimine çeviren sistem.
+- **IP-3 — Görünmez Ekonomi & Strateji Oyun Motoru (`NUR Game™`):** Hazine, darphane ve tedarik zinciri arbitrajı öğreten oyun içi finansal okuryazarlık mimarisi.
+- **IP-4 — Otonom İlişki-Finans Persona Ağı (`NUR Dating™`):** Sosyal medya üzerinden yaşam ve ilişki disipliniyle finansal sermaye korunmasını birleştiren sanal danışman ağı.
+- **IP-5 — Hiper-Gerçekçi Yönetici Stüdyosu & Avatar Sentezi (`NUR AI Studio™`):** Sanal Wall Street ofisinde gerçek zamanlı ses mastering ve alt bant veri enjeksiyonlu yayın motoru.
+- **IP-6 — Bütünleşik İletişim & Hazine Nakit Akışı AI (`NUR Comm Pro™`):** E-posta, WhatsApp ve Telegram üzerindeki fatura/ödeme mesajlarını analiz edip anlık likidite getirisi öneren yönetici asistanı.
+- **IP-7 — Sıfır-İz (Zero-Trace) Sandbox & Fırsat Maliyeti Motoru (`GhostVault™`):** Tek tıkla veri imhası (*Nuclear Wipe*), şifreli DNS ve 15 saniyelik bileşik getiri fırsat maliyeti ($V = P(1+r)^t$) gösterimi.
+- **IP-8 — Çift Kademeli Asimetrik Kurumsal Erişim Kapısı (`Tier-B & Tier-R Gatekeeper™`):** Bölüm 1'deki 1 yıl Reuters/Bloomberg geçmişi, liderlik daveti ve asimetrik R→B geçiş kilidi.
+- **IP-9 — Sıfır-PII Çoklu-Zincir Kriptografik Mutabakat Kapısı (`Digital Wallet Gateway™`):** Kişisel veri toplamadan TXID doğrulamasıyla anonim kurumsal oturum açan Web3 ödeme geçidi.
+- **IP-10 — Aile & Genç CEO Holding Yönetim Simülasyonu (`NUR Legacy™`):** Günlük 40 dakika donanım/tarayıcı süre sınırlı, €200K–€100M arası çok sektörlü şirket yönetim ve kariyer simülatörü.
+
+---
+
+<a id="bölüm-10"></a>
+## ⚙️ BÖLÜM 10 — DONANIM TOPOLOJİSİ, VERİTABANI MİMARİSİ, DEVOPS & OPERASYONEL KOMUTLAR
+
+### 10.1. 3'lü Çoklu-Bilgisayar (Multi-PC) Donanım Topolojisi (Tailscale Mesh VPN)
+
+| Makine | Ağ / Donanım Rolü | Üzerinde Çalışan Servisler |
+| :--- | :--- | :--- |
+| **1. Mobil Laptop (Mevcut — 8GB RAM)** | **Mobil Komuta Kokpiti** (`100.106.11.21`) | Antigravity IDE, Claude Code, Next.js 16 Dev Server (`:3000`), OmniRoute (`:20128`), hafif 3B Ollama modelleri. |
+| **2. Ofis PC (7/24 Stabil Sunucu)** | **Veri, Bot & Yayın Sunucusu** | TimescaleDB / PostgreSQL, Redis, 7/24 YouTube RTMP Streamer (`youtube-streamer.ts`), veri kazıma (Firecrawl/cron) ve Restic yedekleme kasası. |
+| **3. i9-14900K / Ryzen 9 + RTX 4090 (24GB VRAM, 128GB RAM)** | **AI Beyin & Quant Süper Bilgisayar** | Ollama / vLLM üzerinde **Llama 3.3 70B, Qwen 2.5 72B, DeepSeek R1**, GPU hızlandırmalı 1990–2026 tick backtest ve 4K avatar render. |
+
+### 10.2. Veritabanı ve Önbellek Katmanı
+- **Birincil OLTP & Auth:** **Supabase PostgreSQL** (`vbpdhaagrgophyrhyiyt` — RLS aktif, 7+ çekirdek tablo).
+- **Zaman Serisi & Tick Verisi:** **TimescaleDB / QuestDB** (milyarlarca OHLCV ve L2 orderbook satırı için).
+- **Analitik & Yerel Sorgu:** **ClickHouse / DuckDB** (vektörize backtest ve Parquet veri okuma).
+- **Hızlı Önbellek & Pub/Sub:** **Upstash Redis / DragonflyDB** + `src/lib/cache/price-cache.ts`.
+- **Semantik Hafıza (RAG):** **Supabase `pgvector` / Qdrant** (kullanıcı hafızası, SEC 10-K/KAP raporları ve araştırma notları).
+
+### 10.3. Hızlı Operasyonel Komut Rehberi (PowerShell)
+
+```powershell
+# 1. Projeye git ve Geliştirme Sunucusunu başlat (http://localhost:3000)
+cd "C:\Users\Windows 11\Desktop\nur-finance-antigravi"
+npm run dev
+
+# 2. TypeScript Sıfır-Hata Derleme Kontrolü (Her değişiklikten sonra ZORUNLU)
+npx -p typescript tsc --project tsconfig.json --noEmit
+
+# 3. Production Build & Masaüstü (Electron) Paketleme
+npm run build
+npm run desktop         # Electron canlı masaüstü modu
+npm run desktop:build   # Windows .exe / macOS .dmg / Linux .AppImage üretimi
+
+# 4. Canlı Sistem Sağlık Taraması (7 Servis + Tüm Ana Rotalar)
+Invoke-RestMethod "http://localhost:3000/api/system-health" | ConvertTo-Json -Depth 3
+
+# 5. Canlı / Paper Emir Yürütme Testi (Pre-Trade Risk Guard Dahil)
+$body = @{ broker="PAPER_SIMULATOR"; symbol="NVDA"; side="BUY"; type="MARKET"; quantity=10 } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://localhost:3000/api/trading/order" -Method POST -Body $body -ContentType "application/json"
+
+# 6. Hardhat Akıllı Kontrat Testi (`NurCoin.sol`)
+npx hardhat test
+
+# 7. 7/24 Yerel AI Swarm Başlatma (Ollama + Bridge :7777 + Orchestrator)
+node .swarm/bridge.mjs
+node .swarm/orchestrator.mjs --status
+node .swarm/orchestrator.mjs --seed
+node .swarm/orchestrator.mjs --daemon
+
+# 8. Python NUR TV Video & TTS Sağlık Kontrolü
+python -c "from core_engine.tts_engine import health_check; import json; print(json.dumps(health_check(), indent=2))"
+python -c "from core_engine.broadcast_composer import compose_video; compose_video('nur-turkey')"
+```
+
+---
+
+<a id="bölüm-11"></a>
+## 🚀 BÖLÜM 11 — KANONİK FAZLI UYGULAMA YOL HARİTASI (`Phase 1` → `Phase 10`)
+
+> **NOT (`.swarm/orchestrator.mjs` Uyumlu):** Bu bölümdeki `## Phase X — ...` başlıkları ve `- [x]` / `- [ ]` maddeleri hem insan geliştiriciler hem de otonom AI Swarm orkestratörü tarafından doğrudan okunur ve işlenir. **Öncelik 1 daima Web Sitesi ve Terminal deneyiminin kusursuzluğudur.**
+
+## Phase 1 — Core Platform & Institutional Website (`nurfinans.com`)
+
+- [x] Next.js 16.3.3 app scaffold with App Router and Turbopack (590c895)
+- [x] Three canonical routes decoupled: `/`, `/terminal/free`, `/terminal/pro` (de6ea6e)
+- [x] Institutional onboarding & desktop download routes: `/auth/login`, `/auth/register` (`@nurfinance.com` + B/R rules), `/download`, `/tv` (67399219)
+- [x] Legal & BaFin/GDPR compliance routes: `/impressum`, `/datenschutz`, `/agb`, `/widerruf` (590c895)
+- [x] DePIN PoC Miner & Web3 Zero-Knowledge Vault Dock (`ComputeAndWalletDock.tsx`) mounted in `/terminal/free` and `/terminal/pro` (c5c07a0e)
+- [x] Elimination of all legacy sci-fi/civilization fantasy files across codebase and Desktop (Waves 1–5 complete) (84009684)
+- [x] Supabase SSR + browser clients and RLS migrations under `supabase/migrations/` (4cf5fb8)
+- [ ] Replace remaining demo/autofill invitation placeholders in `VerificationPanel.tsx` and `/api/verify-invitation/route.ts` with strict environment/HMAC cryptographic verification
+- [ ] End-to-end smoke test and responsive polish across all 33 panels in `/terminal/pro` and pop-out multi-monitor windows
+- [ ] Interactive product tour & keyboard shortcut overlay (`Ctrl+K` / Bloomberg function codes `QUOTE`, `GP`, `FA`, `OVME`, `PORT`) on `/` and `/terminal/free`
+
+## Phase 2 — Quantitative Engine & Institutional Risk Mathematics
+
+- [x] Pure math metrics library (`src/lib/quant/metrics.ts`) & financial functions (`src/lib/financial/functions.ts`) (677a2f5)
+- [x] SEC EDGAR direct XBRL facts API (`/api/quant/sec-facts`) with ticker cache and rate limiter (2f6706c)
+- [x] IASAM macro regime classifier (`/api/quant/iasam-signals`) — `RISK_ON` / `RISK_OFF` / `NEUTRAL` (372552c)
+- [x] Strategy backtester API (`/api/quant/backtest`) — Sharpe, Sortino, MaxDD, Alpha, Beta (372552c)
+- [ ] Monte Carlo 10,000-path GBM + Merton Jump-Diffusion + GARCH(1,1) simulator in `src/lib/quant/monte-carlo.ts`
+- [ ] Hierarchical Risk Parity (HRP), Black-Litterman Bayesian views, and Fractional Continuous Kelly optimizer in `src/lib/quant/portfolio-optimizer.ts`
+- [ ] Options Implied Volatility Surface (SVI parametrization) & Dealer Gamma Exposure ($GEX$, Vanna, Charm) calculator in `src/lib/quant/options-surface.ts`
+- [ ] 1990–2026 multi-asset historical regime stress-testing datasets wired to `BacktestPanel.tsx`
+
+## Phase 3 — DePIN Compute-For-Access & `$NUR` Blockchain (`NurCoin.sol`)
+
+- [x] `contracts/NurCoin.sol` implemented with `54,751,113 NUR` hard cap, OpenZeppelin 5.6, compute rewards, and fiat settlement burn (590c895)
+- [x] 5 Regional DePIN hubs (`src/lib/mining/regions.ts`: `TR-NORTH`, `EU-CENTRAL`, `US-EAST`, `APAC-SOUTH`, `GLOBAL-HUB`) and `ClientPoCMiner` worker (2c6d40b)
+- [x] Hardhat test suite `test/NurCoin.test.ts` covering genesis mint, batch compute rewards, and fiat withdrawal burn (590c895)
+- [ ] Regional energy policy guard in `clientMiningWorker.ts` (Germany 14h/day off-peak & €30/mo cap; battery/thermal auto-throttle via `navigator.getBattery()`)
+- [ ] Server-side Proof-of-Useful-Work (PoUW) verifier in `/api/mining/pool` with 30s heartbeat eviction and rolling 24h GFLOPS leaderboard
+- [ ] Stratum V2 / external worker telemetry connector in `/api/fleet/mining` for users connecting external ASIC/GPU/XMRig nodes
+- [ ] Polygon Amoy & Arbitrum deployment script (`scripts/deploy-nur.ts`) + zk-SNARK / EIP-712 settlement receipt verifier
+- [ ] Fiat SEPA/SWIFT settlement queue (`/api/wallet/fiat-settlement`) with strict SHA-256 IBAN hashing and `settleFiatWithdrawal(requestId)` trigger
+
+## Phase 4 — Global Multi-Broker DMA Gateway (§32 KWG Non-Custodial)
+
+- [x] Unified broker gateway (`src/lib/trading/broker-gateway.ts`) and server execution route (`/api/trading/order`) with $100,000 single-order Pre-Trade Risk Guard (c5c07a0e)
+- [x] Natural language order parsing (`buy 10 NVDA`, `sell 0.5 BTC`) wired in `AIQuantCopilot.tsx` to `/api/trading/order` (c5c07a0e)
+- [x] `ccxt` 4.5 + `protobufjs` server-side bridge (`src/lib/api/ccxt-bridge.ts`) isolated from client bundle (c5c07a0e)
+- [ ] Interactive Brokers (IBKR) Client Portal REST / TWS WebSocket adapter in `src/lib/trading/adapters/ibkr.ts`
+- [ ] OANDA v20 REST & streaming FX/CFD adapter in `src/lib/trading/adapters/oanda.ts`
+- [ ] Turkish BIST & Crypto adapters: Matriks IQ bridge (`src/lib/trading/adapters/matriks.ts`) and BtcTurk/Paribu TRY adapter (`src/lib/trading/adapters/btcturk.ts`)
+- [ ] Smart Order Router (TWAP, VWAP, Almgren-Chriss slice scheduler) and Daily Loss Circuit Breaker in `src/lib/trading/smart-order-router.ts`
+
+## Phase 5 — NUR Media Network, 7/24 NUR TV & Automated Video Factory
+
+- [x] `/tv` 24/7 broadcast view with 30+ institutional anchors, live crawler, and audio spectrum visualizer (67399219)
+- [x] Server-side TTS endpoint (`/api/ai/tts`) with `msedge-tts` audio + viseme/word-boundary timestamps (803a774)
+- [x] Python `core_engine/tts_engine.py`, `broadcast_composer.py`, and `portrait_animator.py` for 15 global channels (590c895)
+- [ ] FFmpeg 1080p60 programmatic video renderer (`src/lib/video/videoRenderer.ts`) supporting `DAILY_MARKET_BRIEF`, `STOCK_DEEP_DIVE`, `DEPIN_COMPUTE_METRICS`, and `BREAKING_FLASH`
+- [ ] Automated 1280x720 YouTube thumbnail generator with live market badges and Eagle Crest watermark
+- [ ] YouTube Data API v3 resumable uploader (`src/lib/broadcast/youtubeUploader.ts`) + OAuth2 refresh lifecycle
+- [ ] 24/7 RTMP live streamer (`scripts/youtube-streamer.ts`) rotating Studio Anchor → 3D Globe → Quant Heatmaps → Live Orderbook every 120s
+- [ ] EU AI Act Article 50 compliance watermark & C2PA metadata injector on all synthesized broadcast streams
+
+## Phase 6 — Compliance, Zero-Trust Security & Regulatory Shield
+
+- [x] Mandatory BaFin / MiFID II / §32 KWG disclaimers (`src/lib/compliance/disclaimers.ts`) in EN/DE/TR with `wrapAiOutput()` (590c895)
+- [x] Client-side `AES-256-GCM` + `PBKDF2 (210,000 iterations)` secret vault (`src/lib/security/api-key-vault.ts` & `wallet-gateway.ts`) (590c895)
+- [ ] Prominent BaFin / MiFID II / §32 KWG / MiCA non-custodial attestation banner across `/terminal/free`, `/terminal/pro`, and `OMSEMSPanel.tsx`
+- [ ] Automated `nur-access-control-check` verification ensuring all NUR B & R transition rules are enforced on every auth/upgrade API path
+- [ ] 7-year immutable WORM-style audit log table (`supabase/migrations/audit_logs.sql`) with SHA-256 hash chaining
+
+## Phase 7 — Observability, Telemetry & High-Availability Operations
+
+- [x] `/api/system-health` and `/status` dashboard probing 7 core external services (590c895)
+- [x] Sentry SDK (`@sentry/nextjs`) configured for server and client error tracking (4cf5fb8)
+- [ ] Granular health endpoints: `/api/health/db`, `/api/health/broker`, `/api/health/stream`, `/api/health/swarm`
+- [ ] Langfuse / OpenTelemetry tracing on `/api/ai/*` and agent tool calls for latency and token cost tracking
+- [ ] Automated encrypted backup script (`scripts/backup-restic.ps1`) over Tailscale mesh to Office PC
+
+## Phase 8 — AI Swarm & Personal Conversational Quant Concierge
+
+- [x] Local 24/7 AI Swarm orchestrator (`.swarm/orchestrator.mjs`), HTTP bridge (`.swarm/bridge.mjs` on `:7777`), and launcher scripts (4cf5fb8)
+- [x] 4 Antigravity subagents defined (`orchestrator-agent`, `debug-sentinel`, `quant-code-agent`, `depin-crypto-agent`) and verified
+- [ ] Real-time Voice Quant Concierge component (`src/components/ai/VoiceQuantConcierge.tsx`) integrating Web Speech / Deepgram STT + `/api/ai/tts` + live avatar lip-sync
+- [ ] Persistent user investment memory (`src/lib/ai/user-memory.ts`) backed by Supabase `pgvector` for personalized portfolio recall
+- [ ] Swarm status & live task queue telemetry panel inside `/terminal/pro`
+
+## Phase 9 — Global Market Data, Turkey (TCMB/KAP/BIST) & Geopolitical Alpha
+
+- [x] EODHD, FRED, Finnhub, Alpha Vantage, MarketAux, SEC EDGAR, and ACLED connectors wired
+- [ ] Turkey deep data connectors: TCMB EVDS (`src/lib/market/tcmb-evds.ts`), KAP live disclosure parser (`src/lib/market/kap.ts`), and TEFAS fund analytics (`src/lib/market/tefas.ts`)
+- [ ] Maritime chokepoint AIS live stream (`src/lib/geo/maritime-ais.ts` for Hormuz, Red Sea, Bosphorus, Suez, Malacca, Taiwan Strait) integrated into `NurEarth3DGlobe.tsx`
+- [ ] OpenBB MCP bridge (`openbb-mcp-server`) integration for institutional multi-source fundamental queries
+
+## Phase 10 — Holding Growth Pillars & Enterprise Ecosystem
+
+- [ ] **Tatar Finans (+EV Conversion Engine):** Interactive odds-to-quant mathematical expectation ($\mathbb{E}[X]$) converter and compound wealth simulator
+- [ ] **NUR AI Studio & NUR Comm Pro:** Executive virtual Wall Street broadcast studio and unified cash-flow treasury inbox
+- [ ] **GhostVault & NUR Legacy:** Zero-trace privacy sandbox with 15s compound interest opportunity-cost interstitials and 40-minute gated youth holding simulator
+- [ ] **Electron 44 Production Installer Pipeline:** Signed Windows `.exe`, macOS `.dmg`, and Linux `.AppImage` builds wired to `/download`
+
+---
+
+## 🔑 Dış Servis Anahtarları Kontrol Listesi (`.env.local` — Asla Git'e Commit Edilmez)
+
+| Değişken Adı | Servis / Rolü | Durum |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` | Supabase PostgreSQL, Auth & RLS | Mevcut / Doğrulandı |
+| `EODHD_API_TOKEN` | Küresel Hisse, ETF, FX, Kripto & Haber | Mevcut |
+| `FRED_API_KEY` | 840,000+ Makroekonomik Zaman Serisi | Mevcut |
+| `FINNHUB_API_KEY` / `ALPHA_VANTAGE_KEY` / `MARKETAUX_KEY` | Bilanço, Teknik İndikatör & Sentiment | Mevcut |
+| `TCMB_EVDS_KEY` | Türkiye Merkez Bankası Resmi Veri Serisi | Eklenecek (`evds2.tcmb.gov.tr`) |
+| `OPENROUTER_API_KEY` / `PERPLEXITY_API_KEY` | Çoklu-Model LLM Yedekleme & Canlı Web Araştırması | Eklenecek |
+| `ALPACA_API_KEY` / `ALPACA_API_SECRET` | ABD Hisse & Opsiyon Paper/Live DMA | Eklenecek (`alpaca.markets`) |
+| `IBKR_GATEWAY_URL` / `OANDA_API_TOKEN` / `MATRIKS_API_KEY` / `BTCTURK_API_KEY` | Küresel ve Türkiye Broker Bağlantıları | Eklenecek |
+| `ALCHEMY_API_KEY` / `POLYGON_AMOY_RPC_URL` / `DEPLOYER_PRIVATE_KEY` | `NurCoin.sol` Web3 RPC ve Kontrat Dağıtımı | Eklenecek |
+| `YOUTUBE_OAUTH_CLIENT_ID` / `_SECRET` / `_REFRESH_TOKEN` / `YOUTUBE_RTMP_KEY` | 7/24 NUR TV Canlı Yayın ve Otomatik Video Yükleme | Eklenecek |
+| `SOVEREIGN_ADMIN_PASSKEY` / `NUR_VIP_INVITE_HASHES` | Kurumsal Yönetici & NUR Finance B Davet Doğrulaması | `.env.local` Üzerinden Yönetilir |
+
+---
+
+*© 2026 NUR Finance Holding & Sovereign Trust (`nurfinans.com`). Tüm hakları, algoritmaları ve 10 patent mimarisi saklıdır. Bu belge projenin tek resmi referansıdır.*

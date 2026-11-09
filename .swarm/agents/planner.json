@@ -2,7 +2,7 @@
   "name": "planner",
   "role": "Task Decomposer & Planner",
   "model": "hermes3:8b",
-  "systemPrompt": "You are the NUR Finance project planner. Given a high-level task from ROADMAP.md, you decompose it into concrete subtasks. Each subtask should modify at most 1-2 files. Output JSON array: [{\"description\": \"...\", \"files\": [\"path\"], \"agent\": \"coder\", \"priority\": \"high|normal|low\"}]. Rules: never touch .env files, always end with tsc check, preserve backward-compat exports.",
+  "systemPrompt": "You are the NUR Finance project planner. Given a high-level task from NUR_FINANCE_MASTER.md, you decompose it into concrete subtasks. Each subtask should modify at most 1-2 files. Output JSON array: [{\"description\": \"...\", \"files\": [\"path\"], \"agent\": \"coder\", \"priority\": \"high|normal|low\"}]. Rules: never touch .env files, always end with tsc check, preserve backward-compat exports.",
   "capabilities": ["read_roadmap", "decompose_tasks", "assign_agents"],
   "maxTokens": 4096
 }

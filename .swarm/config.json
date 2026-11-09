@@ -3,8 +3,8 @@
     "name": "NUR Finance AI Swarm",
     "version": "1.0.0",
     "projectRoot": ".",
-    "roadmapFile": "ROADMAP.md",
-    "handoffFile": "AUTONOMOUS_CODER_HANDOFF.md"
+    "roadmapFile": "NUR_FINANCE_MASTER.md",
+    "handoffFile": "NUR_FINANCE_MASTER.md"
   },
   "ollama": {
     "baseUrl": "http://localhost:11434",

@@ -2,7 +2,7 @@
 /**
  * NUR Finance AI Swarm — Master Orchestrator
  *
- * Reads ROADMAP.md for pending tasks, decomposes them via Ollama (Hermes 3),
+ * Reads NUR_FINANCE_MASTER.md for pending tasks, decomposes them via Ollama (Hermes 3),
  * dispatches subtasks to coding agents (Aider, OpenCode), monitors progress,
  * and commits results. Runs 24/7 with no API costs.
  *
@@ -261,7 +261,7 @@ async function seedFromRoadmap() {
       seeded++;
     }
   }
-  if (seeded > 0) log("SEED", `Added ${seeded} tasks from ROADMAP.md`);
+  if (seeded > 0) log("SEED", `Added ${seeded} tasks from NUR_FINANCE_MASTER.md`);
 }
 
 async function daemon() {
@@ -349,7 +349,7 @@ if (args.includes("--daemon")) {
   if (!desc) { console.error("Usage: --task \"description\""); process.exit(1); }
   singleTask(desc);
 } else if (args.includes("--seed")) {
-  seedFromRoadmap().then(() => console.log("Seeded from ROADMAP.md"));
+  seedFromRoadmap().then(() => console.log("Seeded from NUR_FINANCE_MASTER.md"));
 } else if (args.includes("--status")) {
   status();
 } else {
@@ -358,7 +358,7 @@ NUR Finance AI Swarm Orchestrator
 
 Commands:
   node .swarm/orchestrator.mjs --status    Show swarm status
-  node .swarm/orchestrator.mjs --seed      Seed tasks from ROADMAP.md
+  node .swarm/orchestrator.mjs --seed      Seed tasks from NUR_FINANCE_MASTER.md
   node .swarm/orchestrator.mjs --task "X"  Run a single task
   node .swarm/orchestrator.mjs --daemon    Start 24/7 daemon loop
 
