@@ -49,10 +49,10 @@ while ($true) {
         }
     }
 
-    # 4. Verify NUR_FINANCE_MASTER.md Checkboxes
+    # 4. Verify NUR_FINANCE_MASTER.md Checkboxes (line-anchored task items)
     $masterContent = Get-Content -Path (Join-Path $projectDir "NUR_FINANCE_MASTER.md") -Raw
-    $checkedCount = ([regex]::Matches($masterContent, "\- \[x\]")).Count
-    $uncheckedCount = ([regex]::Matches($masterContent, "\- \[ \]")).Count
+    $checkedCount = ([regex]::Matches($masterContent, "(?m)^\s*-\s*\[[xX]\]")).Count
+    $uncheckedCount = ([regex]::Matches($masterContent, "(?m)^\s*-\s*\[\s\]")).Count
     Write-LoopLog "NUR_FINANCE_MASTER.md Audit: Checked=$checkedCount, Unchecked=$uncheckedCount"
 
     Write-LoopLog "--- Cycle #$cycle Complete. Sleeping 15 minutes before next cycle ---"
