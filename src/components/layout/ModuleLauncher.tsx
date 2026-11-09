@@ -39,6 +39,14 @@ const MODULES: Module[] = [
   { id: "geopolitics",       label: "Geopolitics",      icon: "🌐", desc: "Geopolitical risk map",       color: "#f59e0b", group: "ANALYSIS" },
   { id: "data-ingest",       label: "Data Ingest",      icon: "📥", desc: "Pipeline & data ingestion",  color: "#f59e0b", group: "ANALYSIS" },
 
+  // DOCTORAL v5.0 (GTCRA & NUR AI)
+  { id: "cyber-radar",       label: "Cyber Radar (CYBER)",   icon: "🛡️", desc: "BGP Hijack, CISA 0-Day & Ransomware", color: "#ef4444", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "nuclear-radar",     label: "Nuclear & DEFCON",      icon: "☢️", desc: "CTBTO Seismic, NUKEMAP & Space Weather", color: "#f59e0b", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "ai-debate",         label: "4-AI Münazara (DEBATE)", icon: "⚖️", desc: "Bull vs Bear vs Forensic vs Judge", color: "#ec4899", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "gen-ui",            label: "Generative UI (GEN)",   icon: "🧬", desc: "Sıfırdan Ekran & Bot Sentezleyici", color: "#a855f7", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "forensic-quant",    label: "Forensic & SPLC",       icon: "🕵️‍♂️", desc: "Beneish M-Score, 4-Halka Tedarik & Replay", color: "#22d3ee", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "swarm",             label: "AI Swarm Telemetry",    icon: "🧠", desc: "Otonom Alt-Ajan Kuyruğu", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+
   // NFS
   { id: "terminal",          label: "NUR Terminal",     icon: "💻", desc: "Command-line interface",      color: "#e879f9", group: "NFS" },
   { id: "news",              label: "Market Briefs",    icon: "📰", desc: "Market intelligence briefs", color: "#e879f9", group: "NFS" },
@@ -47,7 +55,7 @@ const MODULES: Module[] = [
   { id: "pricing",           label: "Plans & Pricing",  icon: "💎", desc: "Subscription tiers",         color: "#e879f9", group: "NFS" },
 ];
 
-const GROUP_ORDER = ["CORE", "MARKETS", "TRADING", "ANALYSIS", "NFS"];
+const GROUP_ORDER = ["DOCTORAL v5.0 (GTCRA & NUR AI)", "CORE", "MARKETS", "TRADING", "ANALYSIS", "NFS"];
 
 interface Props {
   open: boolean;
