@@ -797,7 +797,37 @@ export default function NurTVPage() {
         </div>
 
         {/* Right Controls: Breaking Flash Triggers & Terminal Link */}
-        <div className="flex items-center gap-2 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <button
+            onClick={async () => {
+              setActiveTab("LIVE_STUDIO");
+              setCameraAngle("CAM3_QUANT_WALL");
+              try {
+                const res = await fetch(
+                  `/api/media/pipeline?symbol=${activeSymbol}&anchorId=${selectedHost.id}`
+                );
+                if (res.ok) {
+                  const data = await res.json();
+                  const show = data?.instantFilingUnboxingShow;
+                  if (show) {
+                    const script =
+                      activeChannel.id === "nur-turkey"
+                        ? show.broadcastScriptTr
+                        : show.broadcastScriptEn;
+                    await speakOnAir(
+                      script,
+                      CHANNEL_TTS_LANG[activeChannel.id],
+                      `📊 CANLI BİLANÇO PARÇALAMA (${show.filingSource} • ${show.unboxingLatencySeconds}sn)`
+                    );
+                  }
+                }
+              } catch {}
+            }}
+            className="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-bold"
+            title="SEC 10-K veya KAP Bilançosunu 12 Saniyede Canlı Yayında Parçala"
+          >
+            📊 12sn Bilanço Parçala ({activeSymbol})
+          </button>
           <button
             onClick={() => triggerBreakingInterrupt("CYBER")}
             className="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 font-bold"
