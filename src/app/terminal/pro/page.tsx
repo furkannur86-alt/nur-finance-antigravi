@@ -36,6 +36,7 @@ import ComputeAndWalletDock from "@/components/compute/ComputeAndWalletDock";
 import ComplianceBanner from "@/components/compliance/ComplianceBanner";
 import VoiceQuantConcierge from "@/components/ai/VoiceQuantConcierge";
 import KeyboardShortcutsModal from "@/components/layout/KeyboardShortcutsModal";
+import { SwarmTelemetryPanel } from "@/components/swarm/SwarmTelemetryPanel";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -47,7 +48,7 @@ const FULLSCREEN_VIEWS = [
   "global-markets", "economic-data", "data-ingest", "geopolitics",
   "fundamentals", "screener", "news-feed", "pricing",
   "options", "ai-tools", "news", "alerts", "research", "terminal",
-  "macro-risk", "oms-ems", "quant-copilot",
+  "macro-risk", "oms-ems", "quant-copilot", "swarm",
 ];
 
 export default function Home() {
