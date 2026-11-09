@@ -30,6 +30,7 @@ const VIEW_LABELS: Record<string, { label: string; icon: string; color: string }
   alerts:             { label: "Alerts",            icon: "🔔", color: "#e879f9" },
   research:           { label: "Research",          icon: "🔬", color: "#e879f9" },
   pricing:            { label: "Plans & Pricing",   icon: "💎", color: "#e879f9" },
+  swarm:              { label: "AI Swarm",          icon: "🧠", color: "#00d4ff" },
   editor:             { label: "Code Editor",       icon: "⌨️", color: "#6b7280" },
 };
 
