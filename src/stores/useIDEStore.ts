@@ -157,9 +157,6 @@ interface IDEState {
   notifications: HUDNotification[];
   alertRules: AlertRule[];
   verification: VIPVerificationStatus;
-  matrixRainOpacity: number;
-  isSovereignAdmin: boolean;
-  sovereignAuthModalOpen: boolean;
   soundMuted: boolean;
   focusedCoordinates: [number, number] | null;
   expandedPanel: string | null;
@@ -179,10 +176,6 @@ interface IDEState {
   toggleHUDDrawer: () => void;
   setBreakingNewsTicker: (headline: string) => void;
   runActiveFile: () => void;
-  setMatrixRainOpacity: (opacity: number) => void;
-  cycleMatrixRainOpacity: () => void;
-  setSovereignAdmin: (isAdmin: boolean) => void;
-  setSovereignAuthModalOpen: (open: boolean) => void;
   toggleSoundMuted: () => void;
 
   // OMS / Trading Actions
@@ -220,9 +213,6 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   activeView: "dashboard",
   sidebarOpen: true,
   hudDrawerOpen: false,
-  matrixRainOpacity: 0,
-  isSovereignAdmin: false,
-  sovereignAuthModalOpen: false,
   soundMuted: false,
   focusedCoordinates: null,
   breakingNewsTicker: "NUR TV GLOBAL: U.S. ISM Services PMI reaches 54.8; Quant Rotation active across Tech and Financials.",
@@ -252,18 +242,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
 
   setExpandedPanel: (expandedPanel) => set({ expandedPanel }),
   setFocusedCoordinates: (focusedCoordinates) => set({ focusedCoordinates }),
-  setSovereignAdmin: (isSovereignAdmin) => set({ isSovereignAdmin }),
-  setSovereignAuthModalOpen: (sovereignAuthModalOpen) => set({ sovereignAuthModalOpen }),
   toggleSoundMuted: () => set((s) => ({ soundMuted: !s.soundMuted })),
-
-  setMatrixRainOpacity: (opacity) => set({ matrixRainOpacity: opacity }),
-  cycleMatrixRainOpacity: () => {
-    const levels = [0.075, 0.14, 0.22, 0.0, 0.04];
-    const curr = get().matrixRainOpacity;
-    const idx = levels.indexOf(curr);
-    const next = idx === -1 || idx === levels.length - 1 ? levels[0] : levels[idx + 1];
-    set({ matrixRainOpacity: next });
-  },
 
   openFile: (node) => {
     if (node.type !== "file") return;
@@ -472,20 +451,15 @@ export const useIDEStore = create<IDEState>((set, get) => ({
     }
 
     const defaultTitles: Record<string, string> = {
-      geopolitics: "🌐 Nur Earth 3D & Planetary Recon",
-      "broadcast-studio": "📺 Nur Finans Medya Studio Control",
-      "geophysics-resources": "💎 Geophysics & Strategic Reserves",
-      "institutional-suite": "🏛️ Institutional Sovereign Suite ($8.5K)",
-      "orbital-telemetry": "🛰️ Orbital Telemetry HUD (13·35·42·55·54751113)",
-      "professional-ai": "🩺 Professional AI Hub & DePIN Cluster",
-      "professional-social": "👥 NUR Sovereign Financial Social Network",
-      "master-admin": "👑 Master Admin Terminal",
-      "holding-ecosystem": "🏛️ Holding Ecosystem Command",
-      charts: "📈 High-Resolution Multi-Chart Station",
-      "oms-ems": "⚡ OMS / EMS Sovereign Execution Desk",
-      "quant-copilot": "🤖 AI Quant Copilot & Factor Engine",
-      "nur-coin": "🪙 Nur Coin Sovereign Matrix",
-      terminal: "💻 Sovereign Linux Command Terminal",
+      geopolitics: "Geopolitics & Risk Monitor",
+      charts: "Charts",
+      "oms-ems": "OMS / EMS Trading Desk",
+      "quant-copilot": "AI Quant Copilot",
+      terminal: "Terminal",
+      dashboard: "Dashboard",
+      portfolio: "Portfolio Manager",
+      "global-markets": "Global Markets",
+      screener: "Stock Screener",
     };
 
     const count = get().floatingWindows.length;
@@ -551,7 +525,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
     const url = `/?popout=${view}`;
     const win = window.open(
       url,
-      `NurSovereign_${view}`,
+      `NurFinance_${view}`,
       "width=1280,height=800,menubar=no,toolbar=no,location=no,status=no,resizable=yes"
     );
     if (win) {
