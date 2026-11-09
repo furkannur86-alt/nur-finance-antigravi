@@ -1096,6 +1096,12 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 - [x] **4-Hop Supply Chain Contagion Graph (`SPLC-AI`) & Historical Crisis Time-Machine (`REPLAY` — `src/components/fundamentals/ForensicSupplyReplayPanel.tsx`):** Neumann series shock propagation simulator across Tier-1 to Tier-4 global suppliers + portfolio replay across 1987 Black Monday, 2001 TR Crisis, 2008 Lehman, and 2020 COVID with counterfactual central bank rate slider.
 - [x] **Self-Evolving Behavioral Twin, CEO Voice Stress & Overnight Alpha Factory (`VOICE` / `TWIN` — `src/components/fundamentals/ForensicSupplyReplayPanel.tsx`):** Earnings call pitch-jitter & hedging analyzer + continuous learning engine profiling user win/loss patterns by time-of-day and volatility regime + overnight autonomous scan delivering a morning `+EV Defense & Alpha Briefing`.
 
+## Phase 12 — Interactive 24/7 NUR TV Network, Multi-Voice Live Broadcast Debate & On-Demand Video Factory v6.0
+
+- [x] **15-Channel Global Broadcast Matrix & Quad-View Control Room (`src/app/tv/page.tsx` & `src/lib/data/broadcast.ts`):** Full integration of all 15 global channels (`nur-global`, `nur-usa`, `nur-turkey`, `nur-deutsch`, `nur-france`, `nur-arabic`, `nur-japan`, `nur-china`, `nur-korea`, `nur-india`, `nur-brazil`, `nur-latam`, `nur-africa`, `nur-sea`, `nur-russia`), 30 lead female anchors (including Umay Nur & Umay Gül), 12 academic central-banker guest experts, real MP4 studio streams (`public/videos/broadcasts/*.mp4`), and a 4-Channel Quad-View Mosaic Wall.
+- [x] **"Call-In to Anchor" Interactive Live Q&A & Multi-Voice Debate Show (`src/app/tv/page.tsx` & `/api/ai/tts`):** Viewer live question submission and custom portfolio briefing where the on-air anchor responds in real time via `/api/ai/tts` neural synthesis (`wordBoundaries` karaoke captions + live audio waveform) alongside a multi-voice debate panel (Anchor Moderator + Bull Strategist + Bear Forensic Analyst + Academic Guest).
+- [x] **Click-to-Trade Lower-Third Chyron, Autonomous Breaking Flash & Terminal PiP TV (`NUR-SYNC-BUS`):** Interactive lower-third ticker bar with 1-click `[⚡ Open in Terminal: GP + EMSX]` and `[⚖️ 4-Agent Debate]` buttons broadcasting via `BroadcastChannel('nur_terminal_sync_v5')`, autonomous Cyber (`CYBER`) & Nuclear/Seismic (`NUKE`) breaking-news interrupt mode, On-Demand 16:9 & 9:16 Canvas Video Studio, and 1,125 Local PhD City Host Explorer.
+
 ---
 
 ## 🔑 Dış Servis Anahtarları Kontrol Listesi (`.env.local` — Asla Git'e Commit Edilmez)
