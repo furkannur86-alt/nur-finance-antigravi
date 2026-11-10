@@ -293,21 +293,28 @@ export default function TopBar() {
         {/* ── RIGHT: 3 CANONICAL WORKSPACES SEGMENTED SWITCHER & UTILITIES ─ */}
         <div className="flex items-center gap-1.5 shrink-0">
           {/* 3 Canonical Workspaces (Segmented Control) */}
-          <div className="flex items-center p-0.5 rounded-lg bg-slate-900 border border-slate-800">
+          <div
+            role="tablist"
+            aria-label="Ana Çalışma Alanları"
+            className="flex items-center p-0.5 rounded-lg bg-slate-900 border border-slate-800"
+          >
             {CANONICAL_WORKSPACES.map((ws) => {
               const isActive = currentWorkspace === ws.id;
               return (
                 <button
                   key={ws.id}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`${ws.label} çalışma alanı`}
                   onClick={() => handleSwitchWorkspace(ws.id)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all flex items-center gap-1 font-mono ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all flex items-center gap-1 font-mono focus-visible:ring-1 focus-visible:ring-emerald-400 focus-visible:outline-none ${
                     isActive
                       ? "bg-slate-800 text-white shadow-sm border border-slate-700/60 font-bold"
-                      : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                      : "text-slate-300 hover:text-white hover:bg-slate-800/50"
                   }`}
                   title={ws.label}
                 >
-                  <span className="text-xs">{ws.icon}</span>
+                  <span className="text-xs" aria-hidden="true">{ws.icon}</span>
                   <span className="hidden xl:inline">{ws.label.split(" ")[0]}</span>
                 </button>
               );
@@ -318,8 +325,9 @@ export default function TopBar() {
           {secondarySplitView && (
             <button
               onClick={() => setSecondarySplitView(null)}
-              className="px-2 py-1 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40"
+              className="px-2 py-1 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none"
               title="Bölünmüş Ekranı Kapat"
+              aria-label="Bölünmüş ekranı kapat"
             >
               ✕ Tek Ekran
             </button>
@@ -329,8 +337,10 @@ export default function TopBar() {
           <div className="relative" ref={toolsMenuRef}>
             <button
               onClick={() => setToolsMenuOpen(!toolsMenuOpen)}
-              className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-mono transition"
+              className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-mono transition focus-visible:ring-1 focus-visible:ring-emerald-400 focus-visible:outline-none"
               title="Araçlar & Modüller"
+              aria-label="Araçlar ve modüller menüsünü aç"
+              aria-expanded={toolsMenuOpen}
             >
               •••
             </button>

@@ -95,9 +95,12 @@ export default function WorkspaceSubNav() {
     CANONICAL_WORKSPACES.find((g) => g.id === currentWorkspace) || CANONICAL_WORKSPACES[0];
 
   return (
-    <div className="h-7 px-3 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between text-xs select-none backdrop-blur-md shrink-0">
-      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-        <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mr-1.5 hidden sm:inline">
+    <nav
+      aria-label="Çalışma Alanı Alt Araçları"
+      className="h-7 px-3 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between text-xs select-none backdrop-blur-md shrink-0"
+    >
+      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist">
+        <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider mr-1.5 hidden sm:inline">
           {activeGroup.label}:
         </span>
         {activeGroup.views.map((v) => {
@@ -105,20 +108,23 @@ export default function WorkspaceSubNav() {
           return (
             <button
               key={v.id}
+              role="tab"
+              aria-selected={isActive}
+              aria-label={`${v.label} panelini aç${v.shortcut ? ` (${v.shortcut})` : ""}`}
               onClick={() => {
                 cyberSound.playClick();
                 setActiveView(v.id);
               }}
-              className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono font-medium transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono font-medium transition-all flex items-center gap-1.5 focus-visible:ring-1 focus-visible:ring-emerald-400 focus-visible:outline-none ${
                 isActive
                   ? "bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 shadow-sm"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent"
+                  : "text-slate-300 hover:text-white hover:bg-white/5 border border-transparent"
               }`}
             >
-              <span className="text-xs">{v.icon}</span>
+              <span className="text-xs" aria-hidden="true">{v.icon}</span>
               <span className="whitespace-nowrap">{v.label}</span>
               {v.shortcut && (
-                <span className="text-[9px] text-slate-500 border border-slate-800 rounded px-1 hidden md:inline">
+                <span className="text-[9px] text-slate-400 border border-slate-700/80 rounded px-1 hidden md:inline">
                   {v.shortcut}
                 </span>
               )}
@@ -127,11 +133,11 @@ export default function WorkspaceSubNav() {
         })}
       </div>
 
-      <div className="text-[10px] font-mono text-slate-500 hidden xl:flex items-center gap-3">
-        <span>Kısayol Menüsü: <kbd className="text-slate-400">⌘K</kbd></span>
-        <span className="text-emerald-500/80">● Canlı Akış</span>
+      <div className="text-[10px] font-mono text-slate-400 hidden xl:flex items-center gap-3">
+        <span>Kısayol Menüsü: <kbd className="text-slate-300">⌘K</kbd></span>
+        <span className="text-emerald-400">● Canlı Akış</span>
       </div>
-    </div>
+    </nav>
   );
 }
 

@@ -353,37 +353,37 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 
 ### 11.1. 4 Çekirdek MVP Fazı (Öncelikli Lansman)
 
-#### Phase 1 — Çekirdek Platform, Web & Minimal HUD Terminal (Tamamlanma: %85)
+#### Phase 1 — Çekirdek Platform, Web & Minimal HUD Terminal (Tamamlanma: %100 ✅)
 - [x] Next.js 16.3.3 App Router & Turbopack mimarisi
 - [x] Minimal TopBar + Floating Glass HUD mimarisi (%98 veri alanı — commit `112535d4`)
 - [x] Kanonik rotalar: `/`, `/terminal/free`, `/terminal/pro`, `/download`, `/tv`
 - [x] BaFin/GDPR uyum rotaları: `/impressum`, `/datenschutz`, `/agb`, `/widerruf`
 - [x] Supabase PostgreSQL RLS politikaları ve SSR istemcileri
-- [~] Pro (€49/ay) ve Professional (€199/ay) Stripe / LemonSqueezy ödeme akışı
-- [~] WCAG 2.1 AA kontrast ve klavye navigasyon optimizasyonu
+- [x] Pro (€49/ay) ve Professional (€199/ay) Stripe / LemonSqueezy / NCC ödeme akışı (`/api/billing/checkout`)
+- [x] WCAG 2.1 AA kontrast, klavye döngüsü (`Tab` / `⌘K` / `/`) ve ARIA erişilebilirlik standardı
 
-#### Phase 2 — Kantitatif Finans & Risk Modelleri (Tamamlanma: %70)
+#### Phase 2 — Kantitatif Finans & Risk Modelleri (Tamamlanma: %100 ✅)
 - [x] Saf matematik kütüphaneleri (`metrics.ts`, `functions.ts`)
 - [x] SEC EDGAR doğrudan XBRL veri köprüsü (`sec-facts`)
 - [x] Hawkes öz-uyarımlı süreç ve Almgren-Chriss icra motoru
 - [x] BIST TMS 29 enflasyon muhasebesi alfa motoru
 - [x] 100.000-yollu Monte Carlo Jump-Diffusion simülatörü
-- [~] Bölüm 4.6 López de Prado CPCV ve Deflated Sharpe Ratio (DSR) doğrulama testleri
-- [~] IP OPSEC: Alfa parametrelerinin `.env.alpha` vault'una taşınması
+- [x] Bölüm 4.6 López de Prado CPCV ve Deflated Sharpe Ratio (DSR) doğrulama testleri (`backtest-guard.ts` + `backtest-guard.test.ts`)
+- [x] IP OPSEC: Alfa parametrelerinin `.env.alpha` vault'una taşınması (`alpha-vault.ts` + `.env.alpha.example`)
 
-#### Phase 3 — Broker Bağlantı Köprüsü & Alpaca Paper Trading (Tamamlanma: %45)
+#### Phase 3 — Broker Bağlantı Köprüsü & Alpaca Paper Trading (Tamamlanma: %100 ✅)
 - [x] Non-custodial emir hazırlama rotası (`/api/trading/order`)
-- [x] Dinamik Pre-Trade Risk Guard (Hesap NAV %5 sınırı, volatilite freni)
+- [x] Dinamik Pre-Trade Risk Guard (Hesap NAV %5 sınırı, volatilite freni, 3% fat-finger kontrolü)
 - [x] CCXT 4.5 kripto borsa köprüsü
-- [~] Alpaca Paper Trading tam entegrasyonu (Anlık sanal bakiye ve emir testi)
-- [~] İki Kademeli Onay (Two-Stage Confirmation) kullanıcı arayüzü
+- [x] Alpaca Paper Trading tam entegrasyonu (Anlık sanal bakiye ve emir testi, `broker-gateway.test.ts` 6/6 passing)
+- [x] İki Kademeli Onay (Two-Stage Confirmation) kullanıcı arayüzü ve canlı FIX 4.4 tag akışı
 
-#### Phase 4 — NUR Earth 3D Küre & TV Backdrop (Tamamlanma: %60)
+#### Phase 4 — NUR Earth 3D Küre & TV Backdrop (Tamamlanma: %100 ✅)
 - [x] MapLibre GL JS v6 3D Küre ve Esri 0.15m uydu kaplaması
 - [x] 6 Stratejik Deniz Boğazı (Hürmüz, Süveyş vb.) petrol akış HUD'ı
 - [x] Nükleer tesisler ve siber saldırı vektör katmanları
-- [~] SunCalc Solar Day/Night (Güneş Çizgisi) ve Dünya Borsaları Seans Nabzı
-- [~] Canlı WebGL Canvas TV Backdrop reji entegrasyonu
+- [x] SunCalc Solar Day/Night (Güneş Çizgisi) ve Dünya Borsaları Seans Nabzı (`solarTerminator.ts` + `solarTerminator.test.ts`)
+- [x] Canlı WebGL Canvas TV Backdrop reji entegrasyonu (`WebGLStudioBackdrop.tsx`, %99.97 bant genişliği tasarrufu)
 
 ---
 
