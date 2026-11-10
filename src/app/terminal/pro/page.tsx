@@ -71,6 +71,11 @@ export default function Home() {
     activeSymbol,
     setActiveSymbol,
     sidebarOpen,
+    depinDockOpen,
+    toggleDePINDock,
+    sov6DrawerOpen,
+    toggleSov6Drawer,
+    tickerVisible,
     addConsoleMessage,
     consoleMessages,
   } = useIDEStore();
@@ -239,27 +244,41 @@ export default function Home() {
     <div className="flex flex-col h-screen relative overflow-hidden" style={{ background: "var(--ag-bg)" }}>
       <CommandPalette />
       <HUDNotificationSystem />
-      <Quantum2126Ticker />
+      {tickerVisible && <Quantum2126Ticker />}
       <ComplianceBanner compact={true} />
       <TopBar />
-      <ComputeAndWalletDock />
-      <div className="bg-[#070A0F] border-b border-slate-800/80 px-3 py-1 flex items-center justify-between text-[11px] font-mono">
-        <div className="flex items-center gap-2">
-          <span className="text-amber-400 font-bold">⚡ SOVEREIGN v6.5 DOKTORA MOTORLARI:</span>
-          <span className="text-slate-400">
-            Hawkes λ(t) Emir Toksisitesi • Almgren-Chriss sinh İcra • TMS 29 BIST Enflasyon Alfa • DePIN PoUW SHA-256 • Fed/TCMB Taylor Kuralı
-          </span>
+
+      {/* FLYOUT DRAWER: DePIN Miner & Web3 Vault (Only when toggled) */}
+      {depinDockOpen && (
+        <div className="z-50 relative border-b border-emerald-500/40 shadow-2xl bg-[#080c14]/98 backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between px-3 py-1 bg-emerald-950/40 border-b border-emerald-500/20 text-[10px] font-mono">
+            <span className="text-emerald-400 font-bold">⛏️ DePIN COMPUTE-FOR-ACCESS &amp; WEB3 VAULT</span>
+            <button
+              onClick={toggleDePINDock}
+              className="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold"
+            >
+              ✕ Kapat
+            </button>
+          </div>
+          <ComputeAndWalletDock />
         </div>
-        <button
-          onClick={() => setShowSov6Strip((v) => !v)}
-          className="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold transition"
-        >
-          {showSov6Strip ? "▲ SOV6 Telemetriyi Gizle" : "▼ SOV6 <GO> Telemetriyi Aç"}
-        </button>
-      </div>
-      {showSov6Strip && (
-        <div className="px-2 py-1.5 bg-[#05080D] border-b border-slate-800 max-h-64 overflow-y-auto">
-          <SovereignV6TelemetryPanel symbol={activeSymbol || "THYAO"} />
+      )}
+
+      {/* FLYOUT DRAWER: Sovereign v6 Telemetry Panel (Only when toggled) */}
+      {sov6DrawerOpen && (
+        <div className="z-50 relative border-b border-amber-500/40 shadow-2xl bg-[#05080D]/98 backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between px-3 py-1 bg-amber-950/40 border-b border-amber-500/20 text-[10px] font-mono">
+            <span className="text-amber-400 font-bold">⚡ SOVEREIGN v6.5 DOKTORA TELEMETRİSİ</span>
+            <button
+              onClick={toggleSov6Drawer}
+              className="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold"
+            >
+              ✕ Kapat
+            </button>
+          </div>
+          <div className="max-h-72 overflow-y-auto p-2">
+            <SovereignV6TelemetryPanel symbol={activeSymbol || "THYAO"} />
+          </div>
         </div>
       )}
       <div className="flex flex-1 min-h-0">

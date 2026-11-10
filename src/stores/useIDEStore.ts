@@ -157,6 +157,9 @@ interface IDEState {
   activeView: PanelView;
   sidebarOpen: boolean;
   hudDrawerOpen: boolean;
+  depinDockOpen: boolean;
+  sov6DrawerOpen: boolean;
+  tickerVisible: boolean;
   breakingNewsTicker: string;
   orders: SimulatedOrder[];
   positions: SimulatedPosition[];
@@ -195,6 +198,9 @@ interface IDEState {
   setActiveView: (view: PanelView) => void;
   toggleSidebar: () => void;
   toggleHUDDrawer: () => void;
+  toggleDePINDock: () => void;
+  toggleSov6Drawer: () => void;
+  toggleTickerVisible: () => void;
   setBreakingNewsTicker: (headline: string) => void;
   runActiveFile: () => void;
   toggleSoundMuted: () => void;
@@ -234,6 +240,9 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   activeView: "geopolitics",
   sidebarOpen: true,
   hudDrawerOpen: false,
+  depinDockOpen: false,
+  sov6DrawerOpen: false,
+  tickerVisible: true,
   soundMuted: false,
   focusedCoordinates: null,
   breakingNewsTicker: "NUR TV GLOBAL: U.S. ISM Services PMI reaches 54.8; Quant Rotation active across Tech and Financials.",
@@ -409,6 +418,9 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   setActiveView: (activeView) => set({ activeView }),
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
   toggleHUDDrawer: () => set((s) => ({ hudDrawerOpen: !s.hudDrawerOpen })),
+  toggleDePINDock: () => set((s) => ({ depinDockOpen: !s.depinDockOpen })),
+  toggleSov6Drawer: () => set((s) => ({ sov6DrawerOpen: !s.sov6DrawerOpen })),
+  toggleTickerVisible: () => set((s) => ({ tickerVisible: !s.tickerVisible })),
   setBreakingNewsTicker: (breakingNewsTicker) => set({ breakingNewsTicker }),
 
   placeOrder: (orderData) => {

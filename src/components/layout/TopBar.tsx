@@ -58,6 +58,10 @@ export default function TopBar() {
     toggleHUDDrawer,
     notifications,
     updateVerification,
+    depinDockOpen,
+    toggleDePINDock,
+    sov6DrawerOpen,
+    toggleSov6Drawer,
   } = useIDEStore();
 
   const { user } = useSupabaseAuth();
@@ -65,7 +69,7 @@ export default function TopBar() {
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [omniInput, setOmniInput] = useState("");
   const [brainMenuOpen, setBrainMenuOpen] = useState(false);
-  const [showProactiveStrip, setShowProactiveStrip] = useState(true);
+  const [showProactiveStrip, setShowProactiveStrip] = useState(false);
   const omniRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -359,6 +363,48 @@ export default function TopBar() {
           </button>
         )}
 
+        {/* DePIN Drawer Toggle */}
+        <button
+          onClick={toggleDePINDock}
+          className={`px-2 py-1 rounded text-[10px] font-mono flex items-center gap-1 transition-all border shrink-0 ${
+            depinDockOpen
+              ? "bg-emerald-500/25 border-emerald-400 text-emerald-200"
+              : "hover:bg-white/5 border-white/10 text-slate-300"
+          }`}
+          title="DePIN Compute & Web3 Kasa Çekmecesini Aç/Kapat"
+        >
+          <span>⛏️</span>
+          <span className="hidden xl:inline">DePIN</span>
+        </button>
+
+        {/* Sovereign v6 Drawer Toggle */}
+        <button
+          onClick={toggleSov6Drawer}
+          className={`px-2 py-1 rounded text-[10px] font-mono flex items-center gap-1 transition-all border shrink-0 ${
+            sov6DrawerOpen
+              ? "bg-amber-500/25 border-amber-400 text-amber-200"
+              : "hover:bg-white/5 border-white/10 text-slate-300"
+          }`}
+          title="Sovereign v6 Doktora Telemetrisini Aç/Kapat"
+        >
+          <span>⚡</span>
+          <span className="hidden xl:inline">SOV6</span>
+        </button>
+
+        {/* AI Guide Strip Toggle */}
+        <button
+          onClick={() => setShowProactiveStrip((v) => !v)}
+          className={`px-2 py-1 rounded text-[10px] font-mono flex items-center gap-1 transition-all border shrink-0 ${
+            showProactiveStrip
+              ? "bg-cyan-500/25 border-cyan-400 text-cyan-200"
+              : "hover:bg-white/5 border-white/10 text-slate-300"
+          }`}
+          title="AI Proaktif Rehber Panelini Aç/Kapat"
+        >
+          <span>💡</span>
+          <span className="hidden xl:inline">Rehber</span>
+        </button>
+
         {/* Account */}
         <button
           onClick={() => setAccountModalOpen(true)}
@@ -386,14 +432,14 @@ export default function TopBar() {
         </button>
       </div>
 
-      {/* PROACTIVE AI COACH & SHORTCUT TEACHER STRIP */}
+      {/* PROACTIVE AI COACH & SHORTCUT TEACHER FLOATING CARD (DOES NOT PUSH LAYOUT DOWN) */}
       {showProactiveStrip && (
-        <div className="bg-[#090e1a] border-b border-emerald-500/20 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <div className="absolute top-12 left-4 right-4 z-50 bg-[#090e1a]/95 backdrop-blur-xl border border-emerald-500/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xl animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold shrink-0">
               {currentBrain.icon} {currentBrain.shortLabel} REHBERİ
             </span>
-            <span className="text-slate-300 text-[11px] truncate max-w-xl">
+            <span className="text-slate-200 text-[11px] truncate max-w-xl">
               {lastChoreographyPlan?.summaryResponse ||
                 `Aktif: ${activeSymbol} (${currentView.label}). Yan ekrana başka bir modül eklemek için "+" kullanın (örn: ${activeSymbol} GP + FA).`}
             </span>
@@ -412,7 +458,7 @@ export default function TopBar() {
                   cyberSound.playClick();
                   executeOmniCommand(sug.shortcutCode);
                 }}
-                className="px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-200 border border-white/10 hover:border-emerald-500/40 text-[10px] font-mono transition-all flex items-center gap-1"
+                className="px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-emerald-500/25 text-slate-200 hover:text-emerald-200 border border-white/15 hover:border-emerald-500/50 text-[10px] font-mono transition-all flex items-center gap-1 shadow-sm"
                 title={sug.expectedAlphaNote}
               >
                 <span className="text-emerald-400">💡</span>
@@ -422,10 +468,10 @@ export default function TopBar() {
             ))}
             <button
               onClick={() => setShowProactiveStrip(false)}
-              className="text-slate-500 hover:text-white px-1 text-xs font-mono"
-              title="Öneri Şeridini Gizle"
+              className="text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-xs font-mono ml-1"
+              title="Öneri Şeridini Kapat"
             >
-              ✕
+              ✕ Kapat
             </button>
           </div>
         </div>
