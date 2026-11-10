@@ -40,6 +40,7 @@ export default function TopBar() {
     toggleSov6Drawer,
     tickerVisible,
     toggleTickerVisible,
+    openFloatingWindow,
   } = useIDEStore();
 
   const { user } = useSupabaseAuth();
@@ -333,6 +334,16 @@ export default function TopBar() {
             </button>
           )}
 
+          {/* Audio Briefing Shortcut Button */}
+          <button
+            onClick={() => openFloatingWindow("briefing", "🎙️ NUR Audio Briefing (7 Sovereign Desks)")}
+            className="px-2 py-1 rounded-md bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 hover:text-white text-xs font-mono transition flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
+            title="Günün Sesli Piyasa Brifingi (7 Egemen Dil / Bölge)"
+          >
+            <span>🎙️</span>
+            <span className="hidden xl:inline text-[11px] font-bold">Sesli Brifing</span>
+          </button>
+
           {/* Single Consolidated Utilities Menu ("...") */}
           <div className="relative" ref={toolsMenuRef}>
             <button
@@ -350,6 +361,26 @@ export default function TopBar() {
                 <div className="px-2 py-1 text-[10px] text-slate-500 border-b border-slate-800">
                   TERMINAL ARAÇLARI
                 </div>
+                <button
+                  onClick={() => {
+                    openFloatingWindow("briefing", "🎙️ NUR Audio Briefing (7 Sovereign Desks)");
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
+                >
+                  <span>🎙️ Sesli Piyasa Brifingi</span>
+                  <span className="text-[10px] text-emerald-400 font-mono">CANLI</span>
+                </button>
+                <button
+                  onClick={() => {
+                    openFloatingWindow("sovereign-desk", "🏛️ Sovereign Market Desks");
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
+                >
+                  <span>🏛️ 7 Egemen Piyasa Masası</span>
+                  <span className="text-[10px] text-indigo-400 font-mono">GLOBAL</span>
+                </button>
                 <button
                   onClick={() => {
                     toggleDePINDock();

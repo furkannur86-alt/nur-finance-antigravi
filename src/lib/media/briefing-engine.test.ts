@@ -75,3 +75,4 @@ describe("Phase 7: Lean Audio-First Sovereign Briefing Engine", () => {
     expect(en.transcript).toContain("Treasury yield");
   });
 });
+

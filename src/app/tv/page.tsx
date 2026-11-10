@@ -5,6 +5,7 @@ import Link from "next/link";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
 import AiWatermarkBadge from "@/components/ai/AiWatermarkBadge";
 import WebGLStudioBackdrop from "@/components/tv/WebGLStudioBackdrop";
+import NurAudioBriefing from "@/components/media/NurAudioBriefing";
 import {
   channels,
   hosts,
@@ -15,7 +16,7 @@ import {
   NURGuest,
 } from "@/lib/data/broadcast";
 
-type BroadcastTab = "LIVE_STUDIO" | "QUAD_WALL" | "DEBATE_SHOW" | "VIDEO_FACTORY" | "CITY_1125_MATRIX";
+type BroadcastTab = "LIVE_STUDIO" | "QUAD_WALL" | "DEBATE_SHOW" | "VIDEO_FACTORY" | "AUDIO_BRIEFING";
 type CameraAngle = "CAM1_ANCHOR" | "CAM2_SPLIT_GUEST" | "CAM3_QUANT_WALL" | "CAM4_WIDE_STUDIO";
 
 interface WordBoundary {
@@ -156,52 +157,6 @@ const HOST_PORTRAIT_MAP: Record<string, string> = {
   "host-aisha": "/assets/characters/host-aisha.png",
   "host-dana": "/assets/characters/host-dana.png",
 };
-
-interface CityCluster {
-  region: string;
-  cities: { code: string; name: string; flag: string; exchange: string; sampleDoctor: string; specialty: string }[];
-}
-
-const CITY_75_CLUSTERS: CityCluster[] = [
-  {
-    region: "Avrupa & Türkiye (20 Şehir × 15 Doktoralı Eğitmen = 300 Karakter)",
-    cities: [
-      { code: "ist", name: "İstanbul", flag: "🇹🇷", exchange: "BIST 100 / VİOP", sampleDoctor: "Dr. Kerem Soylu (ist-m-01) & Dr. Selin Kaya (ist-f-01)", specialty: "Enflasyon Muhasebesi, TCMB Likidite & BIST Alfa" },
-      { code: "lon", name: "Londra", flag: "🇬🇧", exchange: "LSE / FTSE 100", sampleDoctor: "Dr. Oliver Sterling (lon-m-01) & Dr. Eleanor Wright (lon-f-01)", specialty: "G10 FX Arbitrajı, Brent & Tahvil Eğrisi" },
-      { code: "fra", name: "Frankfurt", flag: "🇩🇪", exchange: "XETRA / DAX 40", sampleDoctor: "Dr. Lukas Hoffmann (fra-m-01) & Dr. Hannah Richter (fra-f-01)", specialty: "ECB Para Politikası, BaFin §32 KWG & Sanayi" },
-      { code: "zur", name: "Zürih", flag: "🇨🇭", exchange: "SIX Swiss", sampleDoctor: "Dr. Matteo Keller (zur-m-01) & Dr. Sophie Meier (zur-f-01)", specialty: "Özel Bankacılık, Altın Koridoru & İsviçre Frangı" },
-      { code: "par", name: "Paris", flag: "🇫🇷", exchange: "Euronext CAC 40", sampleDoctor: "Dr. Gabriel Laurent (par-m-01) & Dr. Chloé Bernard (par-f-01)", specialty: "Avrupa Lüks Tüketim, Savunma & Türev Modelleme" },
-      { code: "ams", name: "Amsterdam", flag: "🇳🇱", exchange: "Euronext AEX", sampleDoctor: "Dr. Daan de Vries (ams-m-01) & Dr. Emma Bakker (ams-f-01)", specialty: "ASML Yarı İletken Tedarik Zinciri & HFT Likidite" },
-    ],
-  },
-  {
-    region: "Kuzey Amerika (18 Şehir × 15 Doktoralı Eğitmen = 270 Karakter)",
-    cities: [
-      { code: "nyc", name: "New York", flag: "🇺🇸", exchange: "NYSE / NASDAQ", sampleDoctor: "Dr. Ethan Vance (nyc-m-01) & Dr. Madison Brooks (nyc-f-01)", specialty: "Wall Street Kurumsal Emir Akışı, S&P 500 Gamma & Fed" },
-      { code: "chi", name: "Chicago", flag: "🇺🇸", exchange: "CME / CBOE", sampleDoctor: "Dr. Logan Mercer (chi-m-01) & Dr. Claire Sullivan (chi-f-01)", specialty: "VIX Volatilite Yüzeyi, Vadeli Emtia & Opsiyon Yunanlıları" },
-      { code: "sf", name: "San Francisco", flag: "🇺🇸", exchange: "Silicon Valley AI", sampleDoctor: "Dr. Ryan Chen (sf-m-01) & Dr. Maya Lin (sf-f-01)", specialty: "Üretken AI Çip Ekonomisi, DePIN & Girişim Sermayesi" },
-      { code: "tor", name: "Toronto", flag: "🇨🇦", exchange: "TSX", sampleDoctor: "Dr. Liam Campbell (tor-m-01) & Dr. Olivia Roy (tor-f-01)", specialty: "Kritik Mineraller, Uranyum & Kuzey Amerika Enerji" },
-    ],
-  },
-  {
-    region: "Doğu Asya & Pasifik (20 Şehir × 15 Doktoralı Eğitmen = 300 Karakter)",
-    cities: [
-      { code: "tok", name: "Tokyo", flag: "🇯🇵", exchange: "TSE / Nikkei 225", sampleDoctor: "Dr. Haruto Sato (tok-m-01) & Dr. Yui Suzuki (tok-f-01)", specialty: "BoJ Getiri Eğrisi Kontrolü, Yen Carry Trade & Robotik" },
-      { code: "sha", name: "Şanghay", flag: "🇨🇳", exchange: "SSE / CSI 300", sampleDoctor: "Dr. Haoran Wang (sha-m-01) & Dr. Zihan Li (sha-f-01)", specialty: "Nadir Toprak Elementleri, Elektrikli Araç & Kuşak-Yol" },
-      { code: "seo", name: "Seul", flag: "🇰🇷", exchange: "KRX / KOSPI", sampleDoctor: "Dr. Seo-jun Kim (seo-m-01) & Dr. Ha-yoon Park (seo-f-01)", specialty: "HBM3e Bellek Çipleri, Biyoteknoloji & Asya Türevleri" },
-      { code: "sin", name: "Singapur", flag: "🇸🇬", exchange: "SGX", sampleDoctor: "Dr. Wei Jie Lim (sin-m-01) & Dr. Rachel Tan (sin-f-01)", specialty: "Malakka Boğazı Deniz Ticareti, LNG & Asya Aile Ofisleri" },
-    ],
-  },
-  {
-    region: "Körfez, Güney Asya, LatAm & Afrika (17 Şehir × 15 Doktoralı Eğitmen = 255 Karakter)",
-    cities: [
-      { code: "dxb", name: "Dubai", flag: "🇦🇪", exchange: "DFM / ADX", sampleDoctor: "Dr. Rashid Al-Maktoum (dxb-m-01) & Dr. Layla Al-Nuaimi (dxb-f-01)", specialty: "Egemen Varlık Fonları (SWF), Sukuk & Hürmüz Enerji Akışı" },
-      { code: "mum", name: "Mumbai", flag: "🇮🇳", exchange: "NSE / NIFTY 50", sampleDoctor: "Dr. Rohan Deshmukh (mum-m-01) & Dr. Kavya Nair (mum-f-01)", specialty: "Hindistan Dijital Altyapısı, Kantitatif Faktör Yatırımı" },
-      { code: "sao", name: "São Paulo", flag: "🇧🇷", exchange: "B3 / IBOVESPA", sampleDoctor: "Dr. Lucas Ferreira (sao-m-01) & Dr. Beatriz Costa (sao-f-01)", specialty: "Tarımsal Emtia, Demir Cevheri & Gelişen Piyasa Faiz Arbitrajı" },
-      { code: "joh", name: "Johannesburg", flag: "🇿🇦", exchange: "JSE", sampleDoctor: "Dr. Thabo Mokoena (joh-m-01) & Dr. Lerato Dlamini (joh-f-01)", specialty: "Platin Grubu Metaller, Altın Madenciliği & Afrika Koridoru" },
-    ],
-  },
-];
 
 export default function NurTVPage() {
   // Default to NUR Finans Türkiye (with Umay Nur & Umay Gül) so user immediately sees flagship TR + Global experience
@@ -788,14 +743,14 @@ export default function NurTVPage() {
             🎬 1080p60 & Shorts Video Fabrikası
           </button>
           <button
-            onClick={() => setActiveTab("CITY_1125_MATRIX")}
+            onClick={() => setActiveTab("AUDIO_BRIEFING")}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
-              activeTab === "CITY_1125_MATRIX"
+              activeTab === "AUDIO_BRIEFING"
                 ? "bg-purple-400 text-black shadow-[0_0_12px_rgba(192,132,252,0.4)]"
-                : "text-purple-300 hover:bg-purple-500/15"
+                : "text-purple-300 hover:bg-purple-500/15 border border-purple-500/30"
             }`}
           >
-            🌍 75 Şehir / 1.125 PhD Matrisi
+            🎙️ Sesli Piyasa Brifingleri (7 Bölge)
           </button>
         </div>
 
@@ -1458,67 +1413,10 @@ export default function NurTVPage() {
             </div>
           )}
 
-          {/* TAB 5: 75 CITIES × 15 PHD HOSTS = 1,125 LOCAL INFLUENCER MATRIX */}
-          {activeTab === "CITY_1125_MATRIX" && (
-            <div className="bg-[#090d18] border border-white/15 rounded-2xl p-5 space-y-4">
-              <div>
-                <h2 className="text-base font-bold text-white">
-                  🌍 Katman 2: 75 Küresel Şehir × 15 Doktoralı Karakter = 1.125 Yerel Finans Eğitmeni Matrisi
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Her şehirde 10 Erkek + 5 Kadın doktora dereceli yerel finans eğitmeni, o şehrin yerel borsasını ve yatırım fırsatlarını kendi ana dilinde anlatır.
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                {CITY_75_CLUSTERS.map((cluster, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-black/40 border border-white/10 rounded-xl p-4 space-y-3"
-                  >
-                    <div className="text-xs font-mono font-bold text-purple-300 uppercase">
-                      {cluster.region}
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {cluster.cities.map((c) => (
-                        <div
-                          key={c.code}
-                          className="bg-[#0b101d] border border-white/10 rounded-xl p-3 flex flex-col justify-between gap-2"
-                        >
-                          <div>
-                            <div className="flex items-center justify-between">
-                              <span className="text-sm font-bold text-white">
-                                {c.flag} {c.name}{" "}
-                                <span className="text-xs font-mono text-slate-400">
-                                  ({c.code}-m-01..10 / {c.code}-f-01..05)
-                                </span>
-                              </span>
-                              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
-                                {c.exchange}
-                              </span>
-                            </div>
-                            <div className="text-xs text-amber-300 mt-1">{c.sampleDoctor}</div>
-                            <div className="text-[11px] text-slate-400 mt-0.5">{c.specialty}</div>
-                          </div>
-                          <button
-                            onClick={() => {
-                              setActiveTab("LIVE_STUDIO");
-                              speakOnAir(
-                                `${c.name} yerel finans masamızdan merhaba. ${c.exchange} piyasasında ${c.specialty} verilerini inceliyoruz.`,
-                                c.code === "ist" ? "tr" : c.code === "fra" || c.code === "zur" ? "de" : "en",
-                                `${c.sampleDoctor} — ${c.name} Yerel Masası`
-                              );
-                            }}
-                            className="self-start px-3 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 text-[11px] font-mono font-bold"
-                          >
-                            🔊 {c.name} Yerel Bültenini Dinle
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+          {/* TAB 5: AUDIO BRIEFING (PERPLEXITY / NOTEBOOKLM MODEL — 7 SOVEREIGN DESKS) */}
+          {activeTab === "AUDIO_BRIEFING" && (
+            <div className="space-y-4">
+              <NurAudioBriefing />
             </div>
           )}
         </div>

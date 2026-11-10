@@ -27,6 +27,8 @@ const BacktestPanel = dynamic(() => import("@/components/backtest/BacktestPanel"
 const OptionsPanel = dynamic(() => import("@/components/derivatives/OptionsPanel"), { ssr: false });
 const AIToolsPanel = dynamic(() => import("@/components/ai/AIToolsPanel"), { ssr: false });
 const DataIngestPanel = dynamic(() => import("@/components/ingest/DataIngestPanel"), { ssr: false });
+const NurAudioBriefing = dynamic(() => import("@/components/media/NurAudioBriefing"), { ssr: false });
+const RegionalDeskPanel = dynamic(() => import("@/components/markets/RegionalDeskPanel"), { ssr: false });
 
 export default function FloatingWindowManager() {
   const { floatingWindows, closeFloatingWindow, focusFloatingWindow } = useIDEStore();
@@ -75,6 +77,10 @@ export default function FloatingWindowManager() {
         return <AIToolsPanel />;
       case "data-ingest":
         return <DataIngestPanel />;
+      case "briefing":
+        return <NurAudioBriefing />;
+      case "sovereign-desk":
+        return <RegionalDeskPanel />;
       case "dashboard":
       default:
         return <DashboardPanel />;

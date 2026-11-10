@@ -585,6 +585,8 @@ export const useIDEStore = create<IDEState>((set, get) => ({
       portfolio: "Portfolio Manager",
       "global-markets": "Global Markets",
       screener: "Stock Screener",
+      briefing: "🎙️ NUR Audio Briefing (7 Sovereign Desks)",
+      "sovereign-desk": "🏛️ Sovereign Market Desks",
     };
 
     const count = get().floatingWindows.length;

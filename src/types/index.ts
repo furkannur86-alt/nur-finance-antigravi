@@ -100,6 +100,8 @@ export type PanelView =
   | "gen-ui"
   | "forensic-quant"
   | "sovereign-v6"
+  | "briefing"
+  | "sovereign-desk"
   | "graphify";
 
 export interface FloatingWindowConfig {
