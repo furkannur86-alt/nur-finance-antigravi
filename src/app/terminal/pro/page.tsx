@@ -98,6 +98,9 @@ export default function Home() {
         setIsPopoutMode(true);
       } else if (viewParam) {
         setActiveView(viewParam as PanelView);
+      } else {
+        // Kanonik açılış görünümü: NUR Earth 3D Küresel Çatışma & Boğazlar Radarı
+        setActiveView("geopolitics");
       }
       if (splitParam) {
         setSecondarySplitView(splitParam as PanelView);
