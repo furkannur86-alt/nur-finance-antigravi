@@ -104,6 +104,8 @@ export default function GoogleEarth3DMapLibre() {
     pitch: 35,
     bearing: 0,
   });
+  const [hudCollapsed, setHudCollapsed] = useState(false);
+  const [activeFlyPreset, setActiveFlyPreset] = useState<string>("🌍 Uzaydan Tam Küre");
 
   // Build unified interactive targets list from all institutional feeds
   const allTargets = useMemo<SelectedEarthTarget[]>(() => {
@@ -543,141 +545,9 @@ export default function GoogleEarth3DMapLibre() {
   };
 
   return (
-    <div className="relative w-full h-full flex flex-col bg-[#030711] overflow-hidden font-mono select-none">
-      {/* ── Top Level Sovereign Tension & Global Risk Dashboard Bar ──────── */}
-      <div className="z-20 bg-slate-950/95 border-b border-cyan-500/30 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
-            <span className="font-bold text-white text-xs">GLOBAL CONFLICT &amp; GEOFINANCIAL MATRIX</span>
-          </div>
-
-          {/* Risk Badges */}
-          <div className="flex items-center gap-2 text-[10px]">
-            <span className="px-2 py-0.5 rounded bg-red-500/20 border border-red-500/50 text-red-300 font-bold">
-              GERİLİM: {shockMetrics.globalTensionIndex}/100 ({shockMetrics.nuclearThreatLevel})
-            </span>
-            <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold">
-              RİSKTEKİ PETROL: {shockMetrics.crudeAtRiskMbpd} Mbpd
-            </span>
-            <span className="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 font-bold">
-              AKTİF SICAK NOKTA: {shockMetrics.activeHotspotsCount}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowHedgeModal(!showHedgeModal)}
-            className="flex items-center gap-1.5 px-3 py-1 rounded bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-110 text-black font-bold text-[10px] shadow-md transition"
-          >
-            <span>🛡️</span>
-            <span>SİSTEMİK HEDGE PORTFÖYÜ ({shockMetrics.recommendedHedgePortfolio.length} Varlık)</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── Second Row: Multi-Layer Filters (CFR + Liveuamap + Kpler) ───── */}
-      <div className="z-20 bg-[#070e1c] border-b border-slate-800 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px]">
-        {/* Layer Toggles */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-slate-400 font-bold mr-1">KATMANLAR:</span>
-          {[
-            { key: "nuclear" as const, label: "☢️ Nükleer (IAEA)", color: "rose" },
-            { key: "chokepoints" as const, label: "⚓ Boğazlar & Tanker AIS (Kpler)", color: "amber" },
-            { key: "conflicts" as const, label: "⚔️ Çatışmalar (CFR/ACLED)", color: "red" },
-            { key: "minerals" as const, label: "💎 Kritik Madenler (USGS)", color: "emerald" },
-            { key: "jamming" as const, label: "📡 GPS Karıştırma (EW)", color: "purple" },
-            { key: "flights" as const, label: "🛩️ SIGINT Uçuşlar", color: "sky" },
-            { key: "satellites" as const, label: "🛰️ Uydular", color: "blue" },
-          ].map((l) => (
-            <button
-              key={l.key}
-              onClick={() => setActiveLayers((prev) => ({ ...prev, [l.key]: !prev[l.key] }))}
-              className={`px-2 py-0.5 rounded border font-bold transition ${
-                activeLayers[l.key]
-                  ? "bg-cyan-500/20 border-cyan-400 text-cyan-200"
-                  : "bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300"
-              }`}
-            >
-              {l.label}
-            </button>
-          ))}
-        </div>
-
-        {/* 3D Engine & Shader Controls */}
-        <div className="flex items-center gap-1.5">
-          {[
-            { id: "OPTICAL_3D", label: "👁️ Optik 3D" },
-            { id: "SAR_RADAR", label: "📡 SAR Radar" },
-            { id: "THERMAL_IR", label: "🔥 Termal IR" },
-          ].map((mode) => (
-            <button
-              key={mode.id}
-              onClick={() => setSpectralFilter(mode.id as any)}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
-                spectralFilter === mode.id
-                  ? "bg-cyan-500 text-black border-cyan-400"
-                  : "bg-slate-900 text-slate-300 border-slate-700 hover:text-white"
-              }`}
-            >
-              {mode.label}
-            </button>
-          ))}
-
-          <button
-            onClick={toggleTerrain}
-            className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
-              terrain3DEnabled ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-slate-900 border-slate-700 text-slate-400"
-            }`}
-          >
-            ⛰️ 3D Arazi (DEM): {terrain3DEnabled ? "AÇIK" : "KAPALI"}
-          </button>
-
-          <button
-            onClick={toggleLabels}
-            className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
-              showLabels ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-slate-900 border-slate-700 text-slate-400"
-            }`}
-          >
-            🏷️ Etiketler
-          </button>
-        </div>
-      </div>
-
-      {/* ── Third Row: 1-Click 3D Camera Fly-To Presets ───────────────── */}
-      <div className="z-20 bg-black/60 border-b border-slate-800/80 px-3 py-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <span className="text-[10px] text-amber-400 font-bold shrink-0">⚡ 3D HIZLI UÇUŞ:</span>
-        {QUICK_3D_PRESETS.map((preset) => (
-          <button
-            key={preset.label}
-            onClick={() => {
-              mapRef.current?.flyTo({
-                center: [preset.lon, preset.lat],
-                zoom: preset.zoom,
-                pitch: preset.pitch,
-                bearing: preset.bearing,
-                duration: 2500,
-                essential: true,
-              });
-            }}
-            className="px-2.5 py-0.5 rounded bg-slate-900 hover:bg-cyan-500/25 border border-slate-700 hover:border-cyan-400 text-[10px] text-slate-200 shrink-0 transition"
-          >
-            {preset.label}
-          </button>
-        ))}
-      </div>
-
-      {/* ── Order Execution Alert Pill ─────────────────────────────────── */}
-      {orderExecutedAlert && (
-        <div className="absolute top-28 left-1/2 -translate-x-1/2 z-40 bg-emerald-950/95 border border-emerald-400 text-emerald-200 text-xs px-4 py-2 rounded-xl shadow-2xl animate-bounce flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span>{orderExecutedAlert}</span>
-        </div>
-      )}
-
-      {/* ── Main Map Container ────────────────────────────────────────── */}
-      <div className="flex-1 relative overflow-hidden">
+    <div className="relative w-full h-full bg-[#030711] overflow-hidden font-mono select-none">
+      {/* ── Main Map Canvas: 100% Full Width and Height Edge-to-Edge ──── */}
+      <div className="absolute inset-0 w-full h-full">
         <div
           ref={mapContainerRef}
           className="w-full h-full"
@@ -690,23 +560,162 @@ export default function GoogleEarth3DMapLibre() {
                 : "none",
           }}
         />
+      </div>
 
-        {/* Top-Left Live Orbital Telemetry HUD */}
-        <div className="absolute top-3 left-3 z-10 bg-black/85 backdrop-blur-md border border-cyan-500/40 rounded-xl px-3 py-2 text-[10px] text-slate-200 space-y-1 pointer-events-none">
-          <div className="text-cyan-400 font-bold flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span>FOTOGERÇEKÇİ 3D GOOGLE EARTH + DEM ARAZİ MOTORU</span>
+      {/* ── SINGLE UNIFIED FLOATING GLASS TACTICAL HUD (Zero Layout Squashing) ─ */}
+      <div className="absolute top-2.5 left-2.5 right-2.5 z-20 pointer-events-none flex flex-col gap-1.5">
+        <div className="pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-cyan-500/35 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-2xl transition-all">
+          {/* Section 1: Tension, DEFCON & Hedge */}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
+            <span className="font-bold text-white text-[11px] hidden sm:inline tracking-wider">
+              GLOBAL MATRIX
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/50 text-red-300 font-bold text-[10px]">
+              GERİLİM: {shockMetrics.globalTensionIndex}/100 ({shockMetrics.nuclearThreatLevel})
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold text-[10px] hidden md:inline">
+              RİSK PETROL: {shockMetrics.crudeAtRiskMbpd} Mbpd
+            </span>
+            <button
+              onClick={() => setShowHedgeModal(!showHedgeModal)}
+              className="px-2 py-0.5 rounded bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-110 text-black font-bold text-[10px] shadow transition flex items-center gap-1"
+            >
+              <span>🛡️</span>
+              <span className="hidden lg:inline">Hedge</span>
+              <span>({shockMetrics.recommendedHedgePortfolio.length})</span>
+            </button>
           </div>
-          <div className="flex items-center gap-3 text-slate-300">
-            <span>LAT: {cameraTelemetry.lat}°</span>
-            <span>LON: {cameraTelemetry.lon}°</span>
-            <span>ZOOM: {cameraTelemetry.zoom}x</span>
-            <span>EĞİM: {cameraTelemetry.pitch}°</span>
-          </div>
-          <div className="text-[9px] text-amber-300">
-            Sağ tık basılı tutarak 3D açıyı değiştirin • Tekerlek ile 0.15m uydu yakın planına inin
+
+          {/* Section 2: Layer Filter Pills (Compact) */}
+          {!hudCollapsed && (
+            <div className="flex flex-wrap items-center gap-1 text-[10px]">
+              {[
+                { key: "nuclear" as const, label: "☢️ Nükleer" },
+                { key: "chokepoints" as const, label: "⚓ Boğazlar" },
+                { key: "conflicts" as const, label: "⚔️ Çatışmalar" },
+                { key: "minerals" as const, label: "💎 Madenler" },
+                { key: "jamming" as const, label: "📡 GPS/EW" },
+                { key: "flights" as const, label: "🛩️ SIGINT" },
+                { key: "satellites" as const, label: "🛰️ Uydular" },
+              ].map((l) => (
+                <button
+                  key={l.key}
+                  onClick={() => setActiveLayers((prev) => ({ ...prev, [l.key]: !prev[l.key] }))}
+                  className={`px-1.5 py-0.5 rounded border font-bold transition text-[9px] ${
+                    activeLayers[l.key]
+                      ? "bg-cyan-500/25 border-cyan-400 text-cyan-200 shadow-sm shadow-cyan-500/20"
+                      : "bg-slate-900/80 border-slate-700 text-slate-400 hover:text-slate-200"
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Section 3: Shaders, DEM Terrain, Quick Flight & Collapse */}
+          <div className="flex items-center gap-1 text-[10px] shrink-0">
+            {!hudCollapsed && (
+              <>
+                <button
+                  onClick={() =>
+                    setSpectralFilter(
+                      spectralFilter === "OPTICAL_3D"
+                        ? "SAR_RADAR"
+                        : spectralFilter === "SAR_RADAR"
+                        ? "THERMAL_IR"
+                        : "OPTICAL_3D"
+                    )
+                  }
+                  className="px-1.5 py-0.5 rounded border border-cyan-500/40 bg-slate-900/80 text-cyan-300 font-bold text-[9px] hover:bg-cyan-500/20 transition"
+                  title="Optik / SAR Radar / Termal Spektrum Değiştir"
+                >
+                  {spectralFilter === "OPTICAL_3D" ? "👁️ Optik" : spectralFilter === "SAR_RADAR" ? "📡 SAR" : "🔥 Termal"}
+                </button>
+
+                <button
+                  onClick={toggleTerrain}
+                  className={`px-1.5 py-0.5 rounded border font-bold transition text-[9px] ${
+                    terrain3DEnabled ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-slate-900/80 border-slate-700 text-slate-400"
+                  }`}
+                  title="3D Arazi Yükseltisini Aç/Kapat"
+                >
+                  ⛰️ DEM
+                </button>
+
+                <button
+                  onClick={toggleLabels}
+                  className={`px-1.5 py-0.5 rounded border font-bold transition text-[9px] ${
+                    showLabels ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-slate-900/80 border-slate-700 text-slate-400"
+                  }`}
+                  title="Harita Etiketlerini Aç/Kapat"
+                >
+                  🏷️
+                </button>
+
+                {/* Quick 3D Flight Dropdown Select */}
+                <select
+                  aria-label="3D Hızlı Uçuş Kameraları"
+                  value={activeFlyPreset}
+                  onChange={(e) => {
+                    const found = QUICK_3D_PRESETS.find((p) => p.label === e.target.value);
+                    if (found && mapRef.current) {
+                      setActiveFlyPreset(found.label);
+                      mapRef.current.flyTo({
+                        center: [found.lon, found.lat],
+                        zoom: found.zoom,
+                        pitch: found.pitch,
+                        bearing: found.bearing,
+                        duration: 2500,
+                        essential: true,
+                      });
+                    }
+                  }}
+                  className="bg-slate-900/90 border border-slate-700 rounded px-1.5 py-0.5 text-[9px] font-mono text-cyan-200 cursor-pointer focus:outline-none"
+                >
+                  {QUICK_3D_PRESETS.map((p) => (
+                    <option key={p.label} value={p.label} className="bg-slate-950 text-slate-200">
+                      📍 {p.label}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+
+            {/* Collapse HUD Button */}
+            <button
+              onClick={() => setHudCollapsed(!hudCollapsed)}
+              className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/10 text-[9px] transition"
+              title={hudCollapsed ? "HUD Kontrollerini Aç" : "HUD Kontrollerini Gizle"}
+            >
+              {hudCollapsed ? "▼ HUD Aç" : "▲ Gizle"}
+            </button>
           </div>
         </div>
+      </div>
+
+      {/* ── Order Execution Alert Pill ─────────────────────────────────── */}
+      {orderExecutedAlert && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-40 bg-emerald-950/95 border border-emerald-400 text-emerald-200 text-xs px-4 py-2 rounded-xl shadow-2xl animate-bounce flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+          <span>{orderExecutedAlert}</span>
+        </div>
+      )}
+
+      {/* ── Bottom-Left Live Orbital Telemetry HUD ──────────────────────── */}
+      <div className="absolute bottom-3 left-3 z-10 bg-black/85 backdrop-blur-md border border-cyan-500/40 rounded-xl px-3 py-1.5 text-[10px] text-slate-200 space-y-0.5 pointer-events-none">
+        <div className="text-cyan-400 font-bold flex items-center gap-1.5 text-[9px]">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+          <span>3D GOOGLE EARTH + DEM ARAZİ</span>
+        </div>
+        <div className="flex items-center gap-2.5 text-slate-300 text-[9px]">
+          <span>LAT: {cameraTelemetry.lat}°</span>
+          <span>LON: {cameraTelemetry.lon}°</span>
+          <span>ZOOM: {cameraTelemetry.zoom}x</span>
+          <span>EĞİM: {cameraTelemetry.pitch}°</span>
+        </div>
+      </div>
 
         {/* Bottom-Right Selected Target Intelligence & Financial Hedge Card */}
         {selectedTarget && (
@@ -878,7 +887,6 @@ export default function GoogleEarth3DMapLibre() {
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 }

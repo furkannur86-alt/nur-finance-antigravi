@@ -11,17 +11,19 @@ import {
 
 interface ComplianceBannerProps {
   compact?: boolean;
+  defaultDismissed?: boolean;
   className?: string;
 }
 
 const STORAGE_KEY = "nur_compliance_banner_dismissed_v2026";
 
-export default function ComplianceBanner({ compact = false, className = "" }: ComplianceBannerProps) {
+export default function ComplianceBanner({ compact = false, defaultDismissed = false, className = "" }: ComplianceBannerProps) {
   const [dismissed, setDismissed] = useState(true); // default true to avoid hydration flicker
   const [locale, setLocale] = useState<DisclaimerLocale>("en");
   const [expandedDetails, setExpandedDetails] = useState(false);
 
   useEffect(() => {
+    if (defaultDismissed) return;
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (!stored) {
@@ -30,7 +32,7 @@ export default function ComplianceBanner({ compact = false, className = "" }: Co
     } catch {
       setDismissed(false);
     }
-  }, []);
+  }, [defaultDismissed]);
 
   const handleDismiss = () => {
     setDismissed(true);

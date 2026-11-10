@@ -52,7 +52,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#07090e] text-[#e8eaf0] font-sans selection:bg-[#00c896]/30 selection:text-[#00c896] relative overflow-x-hidden">
       {/* 1. Üst Kompakt Yasal Uyum Satırı (Kullanıcıyı boğmayan, profesyonel tek satır) */}
-      <ComplianceBanner compact={true} />
+      <ComplianceBanner compact={true} defaultDismissed={true} />
 
       {/* 2. Gerçek Zamanlı Canlı Piyasa Şeridi (BIST 100, S&P 500, Kripto, Altın) */}
       <Quantum2126Ticker />

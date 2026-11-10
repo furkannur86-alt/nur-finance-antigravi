@@ -15,10 +15,12 @@ import CyberThreatRadarPanel from "@/components/geopolitics/CyberThreatRadarPane
 import NuclearSeismicPanel from "@/components/geopolitics/NuclearSeismicPanel";
 import AIDebateRoomPanel from "@/components/ai/AIDebateRoomPanel";
 import GenerativeUIPanel from "@/components/ai/GenerativeUIPanel";
+import GoogleEarth3DMapLibre from "@/components/geopolitics/GoogleEarth3DMapLibre";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { NUR_AI_BRAINS, NurAiBrainId } from "@/lib/terminal/omni-engine";
 
 type ActiveTab =
+  | "earth3d"
   | "charts"
   | "markets"
   | "news"
@@ -29,8 +31,9 @@ type ActiveTab =
   | "copilot";
 
 export default function FreeWebTerminal() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("charts");
-  const [copilotOpen, setCopilotOpen] = useState(true);
+  const [activeTab, setActiveTab] = useState<ActiveTab>("earth3d");
+  const [copilotOpen, setCopilotOpen] = useState(false);
+  const [depinOpen, setDepinOpen] = useState(false);
   const [omniQuery, setOmniQuery] = useState("");
   const {
     activeSymbol,
@@ -46,7 +49,8 @@ export default function FreeWebTerminal() {
     if (!omniQuery.trim()) return;
     const plan = executeOmniCommand(omniQuery);
     setActiveSymbol(plan.activeSymbol);
-    if (plan.primaryView === "cyber-radar") setActiveTab("cyber");
+    if (plan.primaryView === "geopolitics") setActiveTab("earth3d");
+    else if (plan.primaryView === "cyber-radar") setActiveTab("cyber");
     else if (plan.primaryView === "nuclear-radar") setActiveTab("nuclear");
     else if (plan.primaryView === "ai-debate") setActiveTab("debate");
     else if (plan.primaryView === "gen-ui") setActiveTab("gen-ui");
@@ -61,11 +65,11 @@ export default function FreeWebTerminal() {
       {/* ── TOP BANNER TICKER ── */}
       <div className="shrink-0">
         <Quantum2126Ticker />
-        <ComplianceBanner compact={true} />
+        <ComplianceBanner compact={true} defaultDismissed={true} />
       </div>
 
       {/* ── TERMINAL HEADER BAR ── */}
-      <header className="h-12 border-b border-emerald-500/20 bg-[#0a0e17]/95 backdrop-blur-md px-3 flex items-center justify-between gap-2 shrink-0 z-20">
+      <header className="h-10 border-b border-emerald-500/20 bg-[#0a0e17]/95 backdrop-blur-md px-3 flex items-center justify-between gap-2 shrink-0 z-20">
         <div className="flex items-center gap-2 shrink-0">
           <Link href="/" className="flex items-center gap-2 group">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
@@ -86,7 +90,7 @@ export default function FreeWebTerminal() {
           <select
             value={selectedBrain}
             onChange={(e) => setSelectedBrain(e.target.value as NurAiBrainId)}
-            className="h-8 px-2 rounded-lg bg-black/70 border border-emerald-500/30 text-[11px] font-mono text-emerald-300 focus:outline-none"
+            className="h-7 px-2 rounded-lg bg-black/70 border border-emerald-500/30 text-[10px] font-mono text-emerald-300 focus:outline-none"
             title="Bedava NUR AI Beyni Seçin"
           >
             {NUR_AI_BRAINS.map((b) => (
@@ -100,12 +104,12 @@ export default function FreeWebTerminal() {
               type="text"
               value={omniQuery}
               onChange={(e) => setOmniQuery(e.target.value)}
-              placeholder='Kod veya İstek Yazın: "THYAO GP", "CYBER", "NUKE", "DEBATE ASELS", "GEN 3D Baloncuk"...'
-              className="w-full h-8 pl-3 pr-14 rounded-lg bg-black/60 border border-white/15 focus:border-emerald-400 text-xs font-mono text-white placeholder-slate-500 focus:outline-none"
+              placeholder='Komut: "EARTH", "THYAO GP", "CYBER", "NUKE", "DEBATE ASELS"...'
+              className="w-full h-7 pl-3 pr-12 rounded bg-black/60 border border-white/15 focus:border-emerald-400 text-xs font-mono text-white placeholder-slate-500 focus:outline-none"
             />
             <button
               type="submit"
-              className="absolute right-1 top-1 px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-mono font-black text-[10px]"
+              className="absolute right-1 top-0.5 px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-mono font-black text-[10px]"
             >
               GO ↵
             </button>
@@ -113,21 +117,33 @@ export default function FreeWebTerminal() {
         </form>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            onClick={() => setDepinOpen(!depinOpen)}
+            className={`px-2 py-0.5 rounded text-[11px] font-mono border transition-all ${
+              depinOpen
+                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                : "bg-white/5 text-slate-400 border-white/10 hover:text-white"
+            }`}
+            title="DePIN PoUW GPU Madenci & Cüzdan Paneli"
+          >
+            ⛏️ DePIN
+          </button>
+
           <button
             onClick={() => setCopilotOpen(!copilotOpen)}
-            className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono border transition-all ${
+            className={`hidden xl:flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono border transition-all ${
               copilotOpen
                 ? "bg-amber-500/10 text-amber-300 border-amber-500/30"
                 : "bg-white/5 text-slate-400 border-white/10 hover:text-white"
             }`}
           >
-            <span>⚡ AI Yan Panel</span>
+            <span>⚡ AI Panel</span>
           </button>
 
           <Link
             href="/terminal/pro"
-            className="px-3 py-1 rounded text-xs font-mono font-bold bg-gradient-to-r from-amber-500 to-amber-600 text-black hover:brightness-110 transition-all shadow-[0_0_12px_rgba(245,158,11,0.3)]"
+            className="px-2.5 py-1 rounded text-xs font-mono font-bold bg-gradient-to-r from-amber-500 to-amber-600 text-black hover:brightness-110 transition-all shadow-[0_0_12px_rgba(245,158,11,0.3)]"
           >
             42-Panel PRO ➔
           </Link>
@@ -135,13 +151,14 @@ export default function FreeWebTerminal() {
       </header>
 
       {/* Navigation Tabs Strip */}
-      <div className="bg-[#090d16] border-b border-white/10 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="bg-[#090d16] border-b border-white/10 px-3 py-1 flex flex-wrap items-center justify-between gap-1 shrink-0">
         <div className="flex flex-wrap items-center gap-1">
           {[
+            { id: "earth3d", label: "🌍 NUR EARTH 3D", highlight: true },
             { id: "charts", label: "📊 Canlı Grafik (GP)" },
-            { id: "markets", label: "🌍 Küresel Piyasalar (WEI)" },
+            { id: "markets", label: "🌐 Küresel Piyasalar (WEI)" },
             { id: "debate", label: "⚖️ 4-AI Münazara (DEBATE)" },
-            { id: "cyber", label: "🛡️ Siber Savaş & Hacker (CYBER)" },
+            { id: "cyber", label: "🛡️ Siber Savaş (CYBER)" },
             { id: "nuclear", label: "☢️ Nükleer & Sismik (NUKE)" },
             { id: "gen-ui", label: "🧬 Ekran Kodlayıcı (GEN)" },
             { id: "news", label: "📰 Canlı Haber (TOP)" },
@@ -149,10 +166,14 @@ export default function FreeWebTerminal() {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id as ActiveTab)}
-              className={`px-2.5 py-1 rounded text-xs font-mono font-medium transition-all ${
+              className={`px-2 py-0.5 rounded text-[11px] font-mono transition-all ${
                 activeTab === t.id
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                  : "text-slate-400 hover:text-white"
+                  ? t.highlight
+                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.3)] font-bold"
+                    : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold"
+                  : t.highlight
+                    ? "text-cyan-400/80 hover:text-cyan-300"
+                    : "text-slate-400 hover:text-white"
               }`}
             >
               {t.label}
@@ -161,18 +182,31 @@ export default function FreeWebTerminal() {
         </div>
 
         {lastChoreographyPlan && (
-          <div className="hidden lg:flex items-center gap-2 text-[11px] font-mono text-emerald-300">
-            <span>🎓 Öğrenilen Kısayol: <strong>{lastChoreographyPlan.taughtShortcutCode}</strong></span>
+          <div className="hidden lg:flex items-center gap-2 text-[10px] font-mono text-emerald-300">
+            <span>🎓 Kısayol: <strong>{lastChoreographyPlan.taughtShortcutCode}</strong></span>
           </div>
         )}
       </div>
 
-      {/* ── DEPIN PROOF-OF-COMPUTE & WEB3 VAULT DOCK ── */}
-      <ComputeAndWalletDock />
+      {/* ── ON-DEMAND DEPIN PROOF-OF-COMPUTE & WEB3 VAULT DOCK ── */}
+      {depinOpen && (
+        <div className="border-b border-emerald-500/30 bg-[#080d16] shrink-0 animate-in slide-in-from-top-2 duration-150">
+          <div className="flex justify-end px-3 py-1 bg-black/40 border-b border-white/5">
+            <button
+              onClick={() => setDepinOpen(false)}
+              className="text-[10px] font-mono text-slate-400 hover:text-white"
+            >
+              ▲ Kapat
+            </button>
+          </div>
+          <ComputeAndWalletDock />
+        </div>
+      )}
 
       {/* ── MAIN WORKSPACE ── */}
       <main className="flex-1 flex min-h-0 relative">
-        <div className="flex-1 min-w-0 flex flex-col overflow-auto bg-[#080b12]">
+        <div className="flex-1 min-w-0 flex flex-col overflow-hidden bg-[#080b12]">
+          {activeTab === "earth3d" && <GoogleEarth3DMapLibre />}
           {activeTab === "charts" && <ChartsPanel />}
           {activeTab === "markets" && <GlobalMarketsPanel />}
           {activeTab === "news" && <NewsFeedPanel />}

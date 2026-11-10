@@ -342,36 +342,33 @@ export default function GeopoliticsPanel() {
   return (
     <div className="flex flex-col h-full overflow-hidden" style={{ background: "var(--ag-bg)" }}>
       {/* Top Bar with Sovereign Header */}
-      <div className="flex items-center justify-between px-4 py-2 border-b" style={{ borderColor: "var(--ag-border)" }}>
-        <div className="flex items-center gap-3">
-          <EagleCrest size={22} />
-          <span className="text-sm font-bold font-serif text-cyan-300">NUR Earth & Geopolitical Intelligence Radar</span>
-          <span className="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-red-500/20 text-red-400">
-            LIVE SATELLITE FEED
-          </span>
-          <span className="text-[9px] font-mono text-[var(--ag-muted)]">
-            {data.totalEvents} Active Events
+      <div className="flex items-center justify-between px-3 py-1 border-b shrink-0 h-8" style={{ borderColor: "var(--ag-border)", background: "rgba(0,0,0,0.3)" }}>
+        <div className="flex items-center gap-2">
+          <EagleCrest size={18} />
+          <span className="text-xs font-bold font-serif text-cyan-300 hidden sm:inline">NUR Earth &amp; Geopolitics</span>
+          <span className="text-[8px] px-1.5 py-0.2 rounded font-mono font-bold bg-red-500/20 text-red-400">
+            LIVE FEED
           </span>
         </div>
         <div className="flex items-center gap-1">
           {(
             [
-              { id: "google-earth-3d" as const, label: "🛰️ Google Earth 3D" },
-              { id: "earth-3d" as const, label: "🌐 Orbital Three.js" },
-              { id: "sar-radar" as const, label: "📡 SAR Radar & Chokepoints" },
-              { id: "overview" as const, label: "📊 Risk Overview" },
-              { id: "events" as const, label: "⚔ Event Log" },
-              { id: "assets" as const, label: "📈 Asset Impact" },
+              { id: "google-earth-3d" as const, label: "🛰️ 3D Earth" },
+              { id: "earth-3d" as const, label: "🌐 Three.js" },
+              { id: "sar-radar" as const, label: "📡 SAR Boğazlar" },
+              { id: "overview" as const, label: "📊 Risk" },
+              { id: "events" as const, label: "⚔ Olaylar" },
+              { id: "assets" as const, label: "📈 Varlıklar" },
             ] as const
           ).map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className="px-2.5 py-1 text-[11px] rounded transition-colors font-medium"
+              className="px-2 py-0.5 text-[10px] rounded transition-colors font-mono font-semibold"
               style={{
-                background: activeTab === tab.id ? "rgba(56,189,248,0.2)" : "transparent",
+                background: activeTab === tab.id ? "rgba(56,189,248,0.25)" : "transparent",
                 color: activeTab === tab.id ? "#38bdf8" : "var(--ag-muted)",
-                border: activeTab === tab.id ? "1px solid rgba(56,189,248,0.4)" : "1px solid transparent",
+                border: activeTab === tab.id ? "1px solid rgba(56,189,248,0.5)" : "1px solid transparent",
               }}
             >
               {tab.label}
@@ -379,10 +376,10 @@ export default function GeopoliticsPanel() {
           ))}
           <button
             onClick={fetchData}
-            className="ml-2 p-1 rounded hover:bg-white/5 transition-colors"
-            title="Refresh"
+            className="ml-1 p-1 rounded hover:bg-white/5 transition-colors"
+            title="Yenile"
           >
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="var(--ag-muted)">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="var(--ag-muted)">
               <path d="M13.65 2.35A8 8 0 1 0 16 8h-2a6 6 0 1 1-1.76-4.24L10 6h6V0l-2.35 2.35z" />
             </svg>
           </button>

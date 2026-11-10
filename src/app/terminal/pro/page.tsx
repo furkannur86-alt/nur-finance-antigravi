@@ -245,7 +245,7 @@ export default function Home() {
       <CommandPalette />
       <HUDNotificationSystem />
       {tickerVisible && <Quantum2126Ticker />}
-      <ComplianceBanner compact={true} />
+      <ComplianceBanner compact={true} defaultDismissed={true} />
       <TopBar />
 
       {/* FLYOUT DRAWER: DePIN Miner & Web3 Vault (Only when toggled) */}

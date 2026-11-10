@@ -163,7 +163,6 @@ export default function TopBar() {
   };
 
   const QUICK = [
-    { id: "geopolitics" as const, icon: "🌍", title: "NUR Earth 3D — Küresel Çatışma, Nükleer & Boğazlar Radarı (GEO • F5)" },
     { id: "charts" as const, icon: "📈", title: "Grafik (GP • F8)" },
     { id: "oms-ems" as const, icon: "⚡", title: "L2 Emir Defteri (EMSX)" },
     { id: "cyber-radar" as const, icon: "🛡️", title: "Siber Savaş & Hacker Radarı (CYBER • F7)" },
