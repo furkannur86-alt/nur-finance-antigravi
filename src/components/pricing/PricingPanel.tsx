@@ -137,6 +137,39 @@ export default function PricingPanel() {
   const [tab, setTab] = useState<Tab>("platform");
   const { setActiveView } = useIDEStore();
 
+  const [checkoutTier, setCheckoutTier] = useState<PlatformTier | null>(null);
+  const [selectedProvider, setSelectedProvider] = useState<"stripe" | "lemonsqueezy" | "ncc_credits">("stripe");
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [checkoutResult, setCheckoutResult] = useState<{ success: boolean; message: string; redirectUrl?: string } | null>(null);
+
+  const handleCheckout = async () => {
+    if (!checkoutTier) return;
+    setIsCheckingOut(true);
+    setCheckoutResult(null);
+    try {
+      const res = await fetch("/api/billing/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tierId: checkoutTier.id,
+          provider: selectedProvider,
+        }),
+      });
+      const data = await res.json();
+      setCheckoutResult(data);
+      if (data.success && data.redirectUrl) {
+        setTimeout(() => {
+          setActiveView("dashboard");
+          setCheckoutTier(null);
+        }, 1400);
+      }
+    } catch (e) {
+      setCheckoutResult({ success: false, message: (e as Error).message });
+    } finally {
+      setIsCheckingOut(false);
+    }
+  };
+
   return (
     <div className="h-full overflow-y-auto" style={{ background: "var(--ag-bg)" }}>
       <div className="max-w-6xl mx-auto p-6">
@@ -220,7 +253,14 @@ export default function PricingPanel() {
                 </ul>
 
                 <button
-                  onClick={() => setActiveView("dashboard")}
+                  onClick={() => {
+                    if (tier.id === "free") {
+                      setActiveView("dashboard");
+                    } else {
+                      setCheckoutTier(tier);
+                      setCheckoutResult(null);
+                    }
+                  }}
                   className="w-full py-2 rounded-lg text-xs font-semibold transition-all hover:opacity-90"
                   style={{
                     background: tier.highlight ? tier.color : "transparent",
@@ -228,7 +268,7 @@ export default function PricingPanel() {
                     border: tier.highlight ? "none" : `1px solid ${tier.color}`,
                   }}
                 >
-                  {tier.price === "Free" ? "Get Started" : "Subscribe"}
+                  {tier.id === "free" ? "Get Started" : `Subscribe (${tier.price})`}
                 </button>
               </div>
             ))}
@@ -493,6 +533,109 @@ export default function PricingPanel() {
           </div>
         )}
       </div>
+
+      {/* Checkout Modal */}
+      {checkoutTier && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0a0f1d] p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full" style={{ background: checkoutTier.color }} />
+                <h3 className="text-base font-bold text-slate-100">{checkoutTier.name}</h3>
+              </div>
+              <button
+                onClick={() => setCheckoutTier(null)}
+                className="text-slate-400 hover:text-white text-sm font-mono px-2 py-0.5 rounded"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mb-5">
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold text-white">{checkoutTier.price}</span>
+                <span className="text-xs text-slate-400">{checkoutTier.period}</span>
+              </div>
+              <p className="text-xs text-slate-400 mt-1">{checkoutTier.description}</p>
+            </div>
+
+            {/* Provider Picker */}
+            <div className="space-y-2 mb-5">
+              <label className="text-xs font-semibold text-slate-300">Ödeme Ağını Seçin:</label>
+              {[
+                {
+                  id: "stripe" as const,
+                  label: "Stripe Kredi Kartı / SEPA",
+                  badge: "Anında Onay",
+                  sub: "Visa, Mastercard, American Express, SEPA Direct Debit",
+                },
+                {
+                  id: "lemonsqueezy" as const,
+                  label: "LemonSqueezy Global MoR",
+                  badge: "Uluslararası",
+                  sub: "Küresel fatura, vergi uyumlu merchant-of-record",
+                },
+                {
+                  id: "ncc_credits" as const,
+                  label: "NUR Compute Credits (NCC)",
+                  badge: "DePIN PoUW",
+                  sub: "Katkı sağladığınız GPU/CPU hesaplama puanları ile %100 ücretsiz",
+                },
+              ].map((p) => (
+                <div
+                  key={p.id}
+                  onClick={() => setSelectedProvider(p.id)}
+                  className={`p-3 rounded-xl border cursor-pointer transition-all ${
+                    selectedProvider === p.id
+                      ? "border-emerald-500 bg-emerald-950/20 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+                      : "border-slate-800 bg-slate-900/40 hover:border-slate-700"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-200">{p.label}</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                      {p.badge}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-1">{p.sub}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Status / Result Message */}
+            {checkoutResult && (
+              <div
+                className={`p-3 rounded-xl mb-4 text-xs ${
+                  checkoutResult.success
+                    ? "bg-emerald-950/40 border border-emerald-500/30 text-emerald-300"
+                    : "bg-red-950/40 border border-red-500/30 text-red-300"
+                }`}
+              >
+                {checkoutResult.message}
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setCheckoutTier(null)}
+                className="flex-1 py-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-700/60 text-slate-300 text-xs font-semibold"
+              >
+                İptal
+              </button>
+              <button
+                type="button"
+                disabled={isCheckingOut}
+                onClick={handleCheckout}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] disabled:opacity-50"
+              >
+                {isCheckingOut ? "İşleniyor..." : `Güvenli Ödeme Yap (${checkoutTier.price})`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
