@@ -105,6 +105,10 @@ export default function TopBar() {
             e.preventDefault();
             executeOmniCommand("CREDIT");
             break;
+          case "F5":
+            e.preventDefault();
+            executeOmniCommand("GEO");
+            break;
           case "F6":
             e.preventDefault();
             executeOmniCommand("ECO");
@@ -155,6 +159,7 @@ export default function TopBar() {
   };
 
   const QUICK = [
+    { id: "geopolitics" as const, icon: "🌍", title: "NUR Earth 3D — Küresel Çatışma, Nükleer & Boğazlar Radarı (GEO • F5)" },
     { id: "charts" as const, icon: "📈", title: "Grafik (GP • F8)" },
     { id: "oms-ems" as const, icon: "⚡", title: "L2 Emir Defteri (EMSX)" },
     { id: "cyber-radar" as const, icon: "🛡️", title: "Siber Savaş & Hacker Radarı (CYBER • F7)" },
@@ -201,6 +206,29 @@ export default function TopBar() {
         >
           <span>⊞</span>
           <span className="hidden md:inline">42 Modül</span>
+        </button>
+
+        {/* PERMANENT ALWAYS-ACCESSIBLE NUR EARTH 3D RADAR BUTTON */}
+        <button
+          onClick={() => {
+            cyberSound.playClick();
+            setActiveView("geopolitics");
+          }}
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all shrink-0 cursor-pointer shadow-sm hover:scale-[1.02] ${
+            activeView === "geopolitics"
+              ? "bg-gradient-to-r from-cyan-500/30 to-blue-600/30 border border-cyan-400 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.35)]"
+              : "bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 hover:text-white hover:border-cyan-400"
+          }`}
+          title="NUR Earth 3D — Canlı Küresel Çatışma, Nükleer Tesisler & Boğazlar Petrol Radarı (GEO • F5)"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
+          </span>
+          <span className="tracking-wide">🌍 NUR EARTH 3D</span>
+          <span className="hidden 2xl:inline text-[9px] px-1 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+            F5
+          </span>
         </button>
 
         {/* Active View Badge */}

@@ -10,7 +10,7 @@ import EagleCrest from "@/components/ui/EagleCrest";
 import { cyberSound } from "@/lib/audio/sound-synth";
 
 export default function LandingPage() {
-  const [activeTab, setActiveTab] = useState<"terminal" | "tv" | "ai" | "depin">("terminal");
+  const [activeTab, setActiveTab] = useState<"terminal" | "tv" | "ai" | "depin" | "earth3d">("earth3d");
   const [activeMarketCategory, setActiveMarketCategory] = useState<"turkey" | "us" | "crypto" | "commodities">("turkey");
   const [selectedStock, setSelectedStock] = useState<string>("THYAO");
   const [aiQuery, setAiQuery] = useState<string>("Borsa İstanbul bugün neden yükseliyor?");
@@ -80,6 +80,13 @@ export default function LandingPage() {
 
           {/* Menü Linkleri */}
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#8e97a8]">
+            <Link href="/terminal/pro?view=geopolitics" className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 font-bold transition-colors">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
+              </span>
+              <span>🌍 NUR Earth 3D</span>
+            </Link>
             <a href="#nedir" className="hover:text-white transition-colors">NUR Nedir?</a>
             <a href="#ozellikler" className="hover:text-white transition-colors">Özellikler</a>
             <a href="#piyasalar" className="hover:text-white transition-colors">Canlı Piyasalar</a>

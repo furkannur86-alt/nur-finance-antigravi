@@ -87,6 +87,11 @@ function buildSovereignMenu() {
           click: () => spawnSecondaryMonitorWindow("nuclear-radar", "Monitör #2 — CTBTO Nükleer & EMP Radarı"),
         },
         {
+          label: "2. Ekranda NUR Earth 3D Küresel Çatışma & Boğazlar Radarı Aç (GEO)",
+          accelerator: "CmdOrCtrl+Shift+G",
+          click: () => spawnSecondaryMonitorWindow("geopolitics", "Monitör #2 — NUR Earth 3D & Boğazlar Radarı"),
+        },
+        {
           label: "2. Ekranda 7/24 Canlı AI Finans TV Yayını Aç (15 Kanal & Spikere Sor)",
           accelerator: "CmdOrCtrl+Shift+T",
           click: () => {
@@ -142,6 +147,11 @@ function buildSovereignMenu() {
           label: "F4 — OVME: Opsiyon Zinciri & SVI Volatilite Yüzeyi",
           accelerator: "F4",
           click: () => sendViewCommand(mainWindow, "options"),
+        },
+        {
+          label: "F5 — GEO: NUR Earth 3D (Küresel Çatışma, Nükleer & Boğazlar Radar)",
+          accelerator: "F5",
+          click: () => sendViewCommand(mainWindow, "geopolitics"),
         },
         {
           label: "F6 — EMSX: L2 Emir Defteri (DOM) & Çoklu-Broker DMA",
@@ -240,7 +250,7 @@ function createWindow() {
       show: true,
     });
 
-    const startUrl = process.env.ELECTRON_START_URL || "http://localhost:3000/terminal/pro";
+    const startUrl = process.env.ELECTRON_START_URL || "http://localhost:3000/terminal/pro?view=geopolitics";
     log("[Electron] Loading URL:", startUrl);
 
     mainWindow.webContents.on("did-finish-load", () => {

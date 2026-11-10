@@ -40,6 +40,7 @@ const MODULES: Module[] = [
   { id: "data-ingest",       label: "Data Ingest",      icon: "📥", desc: "Pipeline & data ingestion",  color: "#f59e0b", group: "ANALYSIS" },
 
   // DOCTORAL v5.0 (GTCRA & NUR AI)
+  { id: "geopolitics",       label: "NUR Earth 3D (GEO)",    icon: "🌍", desc: "Küresel Çatışma, Nükleer Tesisler & Boğazlar Petrol Radarı (Açılış)", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "cyber-radar",       label: "Cyber Radar (CYBER)",   icon: "🛡️", desc: "BGP Hijack, CISA 0-Day & Ransomware", color: "#ef4444", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "nuclear-radar",     label: "Nuclear & DEFCON",      icon: "☢️", desc: "CTBTO Seismic, NUKEMAP & Space Weather", color: "#f59e0b", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "ai-debate",         label: "4-AI Münazara (DEBATE)", icon: "⚖️", desc: "Bull vs Bear vs Forensic vs Judge", color: "#ec4899", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
