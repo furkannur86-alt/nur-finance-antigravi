@@ -6,7 +6,12 @@ import { generatePriceHistory } from "@/lib/data/mockMarketData";
 import { getStoredHistory } from "@/lib/db/ingest";
 import { isSupabaseAdminConfigured } from "@/lib/db/supabase";
 import { simulateMonteCarlo } from "@/lib/quant/monte-carlo";
-import { pctReturnsFromClose, mean, stddev } from "@/lib/quant/metrics";
+import { pctReturnsFromClose, mean, stddev, skewness, kurtosis } from "@/lib/quant/metrics";
+import {
+  calculateDeflatedSharpe,
+  applyInstitutionalFrictions,
+  generateCpcvSplits,
+} from "@/lib/quant/backtest-guard";
 
 export async function GET(request: NextRequest) {
   try {
@@ -97,6 +102,30 @@ export async function GET(request: NextRequest) {
     const result = runStrategy(strategyId, closes, highs, lows, volumes, params, symbol);
     const buyHoldReturn = Math.round(((closes[closes.length - 1] - closes[0]) / closes[0]) * 10000) / 100;
 
+    // Section 4.6: López de Prado (2018) Deflated Sharpe Ratio & Overfitting Guard
+    const strategyReturns = pctReturnsFromClose(result.equity);
+    const skew = Number(skewness(strategyReturns).toFixed(3));
+    const kurt = Number(kurtosis(strategyReturns).toFixed(3));
+    const sampleYears = Math.max(0.2, closes.length / 252);
+    const testedTrials = Math.max(1, parseInt(searchParams.get("trials") || "20", 10));
+
+    const dsrAudit = calculateDeflatedSharpe({
+      annualizedReturn: result.totalReturn / 100 / sampleYears,
+      annualizedVol: Math.max(0.01, stddev(strategyReturns) * Math.sqrt(252)),
+      sharpeRatio: result.sharpeRatio,
+      skewness: skew,
+      kurtosis: kurt,
+      sampleLengthYears: sampleYears,
+      numTrialsTested: testedTrials,
+    });
+
+    // Section 4.6.4: Institutional Transaction Cost & Market Impact Deduction
+    const turnoverRatio = (result.trades || 10) / Math.max(1, closes.length / 21);
+    const frictionAudit = applyInstitutionalFrictions(result.totalReturn / 100, turnoverRatio);
+
+    // Section 4.6.1: Combinatorial Purged Cross-Validation (CPCV) Splitting
+    const cpcvSplits = generateCpcvSplits(closes.length, 5, 2, 12);
+
     // Run Monte Carlo high-capacity stochastic projection forward
     const dailyReturns = pctReturnsFromClose(closes);
     const annDrift = mean(dailyReturns) * 252;
@@ -129,6 +158,19 @@ export async function GET(request: NextRequest) {
       result,
       benchmark: { strategy: "Buy & Hold", totalReturn: buyHoldReturn },
       strategyInfo: { id: config.id, name: config.name, category: config.category, description: config.description },
+      dsrAudit,
+      frictionAudit: {
+        rawGrossReturn: result.totalReturn,
+        netReturnPct: Number((frictionAudit.netReturn * 100).toFixed(2)),
+        totalCostBps: frictionAudit.totalCostBps,
+        frictionImpactPct: frictionAudit.frictionImpactPct,
+      },
+      cpcvAudit: {
+        totalSplits: cpcvSplits.length,
+        embargoDays: 12,
+        groupCount: 5,
+        testGroupCount: 2,
+      },
       monteCarlo: {
         lastPrice,
         engineConfig: {

@@ -17,6 +17,8 @@ import {
   beta,
   alpha,
   simpleMovingAverage,
+  skewness,
+  kurtosis,
 } from "./metrics";
 
 describe("pctReturnsFromClose", () => {
@@ -218,5 +220,23 @@ describe("simpleMovingAverage", () => {
 
   it("returns empty for invalid period", () => {
     expect(simpleMovingAverage([1, 2, 3], 0)).toEqual([]);
+  });
+});
+
+describe("skewness & kurtosis", () => {
+  it("calculates symmetric skewness close to 0", () => {
+    const symmetric = [-3, -2, -1, 0, 1, 2, 3];
+    expect(skewness(symmetric)).toBeCloseTo(0, 4);
+  });
+
+  it("detects negative skewness for crash-prone returns", () => {
+    const crashProne = [0.01, 0.02, 0.01, 0.015, -0.15];
+    expect(skewness(crashProne)).toBeLessThan(-1.0);
+  });
+
+  it("calculates kurtosis for standard distribution", () => {
+    const sample = [-2, -1, 0, 1, 2];
+    expect(kurtosis(sample)).toBeGreaterThan(1.0);
+    expect(kurtosis([1, 1])).toBe(3.0); // Fallback for small sample
   });
 });

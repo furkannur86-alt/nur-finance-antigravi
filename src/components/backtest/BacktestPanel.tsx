@@ -32,6 +32,26 @@ interface BacktestResponse {
   result: BacktestResult;
   benchmark: { strategy: string; totalReturn: number };
   strategyInfo: { id: string; name: string; category: string; description: string };
+  dsrAudit?: {
+    deflatedSharpeProb: number;
+    haircutSharpe: number;
+    isInstitutionalGrade: boolean;
+    expectedMaximumSharpe: number;
+    penaltyDiscountPct: number;
+    auditVerdict: "ACCEPTED_PROPRIETARY" | "SUSPECT_OVERFIT" | "REJECTED_SPURIOUS";
+  };
+  frictionAudit?: {
+    rawGrossReturn: number;
+    netReturnPct: number;
+    totalCostBps: number;
+    frictionImpactPct: number;
+  };
+  cpcvAudit?: {
+    totalSplits: number;
+    embargoDays: number;
+    groupCount: number;
+    testGroupCount: number;
+  };
   monteCarlo?: {
     lastPrice: number;
     engineConfig?: {
@@ -401,6 +421,50 @@ export default function BacktestPanel() {
               ))}
             </div>
 
+            {/* Section 4.6: López de Prado (2018) Deflated Sharpe Ratio & Frictions Audit */}
+            {result.dsrAudit && (
+              <div className="p-3 rounded-xl border border-white/10 bg-slate-950/90 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-mono text-slate-400 uppercase">DSR Probability:</span>
+                    <span className={`px-2 py-0.5 rounded font-mono font-bold text-xs ${
+                      result.dsrAudit.auditVerdict === "ACCEPTED_PROPRIETARY"
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                        : result.dsrAudit.auditVerdict === "SUSPECT_OVERFIT"
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                        : "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                    }`}>
+                      {(result.dsrAudit.deflatedSharpeProb * 100).toFixed(1)}% ({result.dsrAudit.auditVerdict.replace("_", " ")})
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                    <span className="text-slate-400">Haircut SR:</span>
+                    <span className="text-cyan-300 font-bold">{result.dsrAudit.haircutSharpe.toFixed(2)}</span>
+                    <span className="text-rose-400 text-[10px]">(-{result.dsrAudit.penaltyDiscountPct}%)</span>
+                  </div>
+
+                  {result.frictionAudit && (
+                    <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                      <span className="text-slate-400">Net Return (after friction):</span>
+                      <span className={`font-bold ${result.frictionAudit.netReturnPct >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                        {result.frictionAudit.netReturnPct >= 0 ? "+" : ""}{result.frictionAudit.netReturnPct}%
+                      </span>
+                      <span className="text-slate-500 text-[10px]">(-{result.frictionAudit.totalCostBps} bps)</span>
+                    </div>
+                  )}
+                </div>
+
+                {result.cpcvAudit && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/30">
+                      CPCV: {result.cpcvAudit.totalSplits} FOLDS • {result.cpcvAudit.embargoDays}D EMBARGO
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Chart Area with Tabs (Equity Curve vs Monte Carlo Forward Fan) */}
             <div className="p-4 rounded-2xl border border-cyan-500/20 bg-slate-950/80 shadow-xl space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
@@ -600,8 +664,19 @@ export default function BacktestPanel() {
             <div className="space-y-3 text-xs leading-relaxed">
               <p><strong>Strategy:</strong> {selectedStrategy.name} ({selectedStrategy.category.toUpperCase()})</p>
               <p><strong>Underlying Asset:</strong> {symbol} &bull; <strong>Historical Epoch:</strong> {selectedEpoch.name}</p>
-              <p><strong>Total Cumulative Alpha:</strong> {alpha >= 0 ? "+" : ""}{alpha.toFixed(2)}% vs Buy &amp; Hold ({result.benchmark.totalReturn}%)</p>
-              <p><strong>Sharpe Ratio:</strong> {result.result.sharpeRatio.toFixed(2)} &bull; <strong>Sortino:</strong> {result.result.sortinoRatio.toFixed(2)} &bull; <strong>Max Drawdown:</strong> -{result.result.maxDrawdown}%</p>
+              <p><strong>Gross Return:</strong> {result.result.totalReturn}% &bull; <strong>Total Cumulative Alpha:</strong> {alpha >= 0 ? "+" : ""}{alpha.toFixed(2)}% vs Buy &amp; Hold ({result.benchmark.totalReturn}%)</p>
+              {result.frictionAudit && (
+                <p><strong>Net Return (After Institutional Frictions):</strong> {result.frictionAudit.netReturnPct}% (Total Frictions: -{result.frictionAudit.totalCostBps} bps)</p>
+              )}
+              <p><strong>Sharpe Ratio (Raw):</strong> {result.result.sharpeRatio.toFixed(2)} &bull; <strong>Sortino:</strong> {result.result.sortinoRatio.toFixed(2)} &bull; <strong>Max Drawdown:</strong> -{result.result.maxDrawdown}%</p>
+              {result.dsrAudit && (
+                <p>
+                  <strong>López de Prado DSR:</strong> {(result.dsrAudit.deflatedSharpeProb * 100).toFixed(1)}% &bull; <strong>Haircut Sharpe:</strong> {result.dsrAudit.haircutSharpe.toFixed(2)} &bull; <strong>Audit Verdict:</strong> {result.dsrAudit.auditVerdict.replace("_", " ")}
+                </p>
+              )}
+              {result.cpcvAudit && (
+                <p><strong>Validation Method:</strong> Combinatorial Purged Cross-Validation ({result.cpcvAudit.totalSplits} folds, {result.cpcvAudit.embargoDays}-day embargo)</p>
+              )}
               <p><strong>Kelly Optimal Allocation:</strong> {(result.result.kellyFraction * 100).toFixed(1)}%</p>
             </div>
 

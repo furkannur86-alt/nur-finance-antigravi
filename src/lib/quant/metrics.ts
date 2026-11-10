@@ -133,3 +133,38 @@ export function simpleMovingAverage(closes: number[], period: number): number[] 
   }
   return result;
 }
+
+/**
+ * Fisher-Pearson sample skewness (3rd standardized moment)
+ * Positive = right-tail skew; Negative = left-tail crash risk
+ */
+export function skewness(xs: number[]): number {
+  const n = xs.length;
+  if (n < 3) return 0;
+  const m = mean(xs);
+  const s = stddev(xs);
+  if (s === 0) return 0;
+  let sumCubed = 0;
+  for (let i = 0; i < n; i++) {
+    sumCubed += ((xs[i] - m) / s) ** 3;
+  }
+  return (n / ((n - 1) * (n - 2))) * sumCubed;
+}
+
+/**
+ * Pearson sample kurtosis (4th standardized moment)
+ * Normal distribution = 3.0; Kurtosis > 3.0 indicates fat tails / leptokurtic shocks
+ */
+export function kurtosis(xs: number[]): number {
+  const n = xs.length;
+  if (n < 4) return 3.0;
+  const m = mean(xs);
+  const s = stddev(xs);
+  if (s === 0) return 3.0;
+  let sumFourth = 0;
+  for (let i = 0; i < n; i++) {
+    sumFourth += ((xs[i] - m) / s) ** 4;
+  }
+  return sumFourth / n;
+}
+
