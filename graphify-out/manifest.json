@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "src/app/api/system-health/route.ts": {
-    "mtime": 1793989176.8664358,
-    "seen": 1794299709.2876487,
-    "ast_hash": "48583a0a31713bd2fe66489f6530a34b",
+    "mtime": 1794319097.5398445,
+    "seen": 1794319370.4785156,
+    "ast_hash": "441910541184bb2454b58a7226131a21",
     "semantic_hash": ""
   },
   "src/app/api/trading/order/route.ts": {
@@ -1122,9 +1122,9 @@
     "semantic_hash": ""
   },
   "src/app/tv/page.tsx": {
-    "mtime": 1794316950.4140246,
-    "seen": 1794317696.9417531,
-    "ast_hash": "06cb0314437de32e731ce94dbffb04cf",
+    "mtime": 1794318960.945366,
+    "seen": 1794319370.492762,
+    "ast_hash": "99e9c4841a3dd832395833a3de496159",
     "semantic_hash": ""
   },
   "src/app/widerruf/layout.tsx": {
@@ -1872,9 +1872,9 @@
     "semantic_hash": ""
   },
   "src/lib/media/google-flow-veo-pipeline.ts": {
-    "mtime": 1794258265.8831697,
-    "seen": 1794299709.2886627,
-    "ast_hash": "cd6c715c660c6bb92da63785983482ab",
+    "mtime": 1794318950.8125134,
+    "seen": 1794319370.56181,
+    "ast_hash": "499ba96888daa6c2ca1e405705ec8ae4",
     "semantic_hash": ""
   },
   "src/lib/media/marketRecapRenderer.test.ts": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "NUR_FINANCE_MASTER.md": {
-    "mtime": 1794318438.3613284,
-    "seen": 1794318504.7322264,
-    "ast_hash": "c83ef2e676b40a7b9ebf7d84514fd11b",
+    "mtime": 1794319348.0617187,
+    "seen": 1794319370.6115026,
+    "ast_hash": "69ed5629d625daf3397f48fa68eecb72",
     "semantic_hash": ""
   },
   "public/characters_showcase.html": {
@@ -2805,6 +2805,30 @@
     "mtime": 1794317951.3797715,
     "seen": 1794318504.7272255,
     "ast_hash": "321b57966a95fab6784cf4c1aa6373f2",
+    "semantic_hash": ""
+  },
+  "src/app/api/depin/ncc/route.ts": {
+    "mtime": 1794318720.1980996,
+    "seen": 1794319370.4613526,
+    "ast_hash": "d17eaa38c8a106b7dfc0d63031a0dac8",
+    "semantic_hash": ""
+  },
+  "src/lib/depin/ncc-engine.test.ts": {
+    "mtime": 1794318720.3491836,
+    "seen": 1794319370.545868,
+    "ast_hash": "409a5b69f43c46dabfa452ae07f6012d",
+    "semantic_hash": ""
+  },
+  "src/lib/depin/ncc-engine.ts": {
+    "mtime": 1794318720.7767076,
+    "seen": 1794319370.545868,
+    "ast_hash": "69d8dfe94c757b14cc3c7f91edecda9f",
+    "semantic_hash": ""
+  },
+  "src/lib/pillars/tatar-finans.test.ts": {
+    "mtime": 1794319252.591698,
+    "seen": 1794319370.56181,
+    "ast_hash": "11f061dca2ec3f96e85975cf4ae6ecc6",
     "semantic_hash": ""
   },
   "package-lock.json": {
