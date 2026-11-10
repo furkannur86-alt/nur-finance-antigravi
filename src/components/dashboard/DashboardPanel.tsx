@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePortfolioData } from "@/hooks/useMarketData";
+import { useIDEStore } from "@/stores/useIDEStore";
+import { cyberSound } from "@/lib/audio/sound-synth";
 import PortfolioChart from "./PortfolioChart";
 import LiveWatchList from "./LiveWatchList";
 import LiveChart from "./LiveChart";
@@ -96,6 +98,7 @@ function RiskGauge({ value, label }: { value: number; label: string }) {
 /* ── Main ───────────────────────────────────────────────── */
 export default function DashboardPanel() {
   const { portfolio, source } = usePortfolioData();
+  const { setActiveView } = useIDEStore();
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -138,6 +141,36 @@ export default function DashboardPanel() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
+
+        {/* NUR Earth 3D Sovereign Alert Banner */}
+        <div className="p-3.5 rounded-xl bg-gradient-to-r from-cyan-950/70 via-blue-950/50 to-slate-900 border border-cyan-500/40 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-3xl animate-pulse">🌍</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-cyan-200 font-mono tracking-wide">
+                  NUR EARTH 3D KÜRESEL ÇATIŞMA & BOĞAZLAR RADARI
+                </span>
+                <span className="px-1.5 py-0.5 rounded text-[8px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                  CANLI AIS & IAEA
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Hürmüz (20.5 Mbpd), Babülmendep, Natanz & Zaporijya Nükleer Tesisleri ve Anlık Portföy Hedge Motoru
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              cyberSound.playClick();
+              setActiveView("geopolitics");
+            }}
+            className="px-4 py-2 rounded-lg text-xs font-mono font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black transition-all shadow-md shadow-cyan-500/25 hover:scale-105 shrink-0 flex items-center gap-2"
+          >
+            <span>3D DÜNYAYI AÇ (F5)</span>
+            <span>→</span>
+          </button>
+        </div>
 
         {/* Row 1 — Portfolio KPIs */}
         <div>
