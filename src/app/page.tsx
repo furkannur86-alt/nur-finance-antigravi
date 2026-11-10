@@ -310,7 +310,6 @@ export default function LandingPage() {
               </div>
             </div>
           )}
-          </div>
 
           {/* Sekme 1: Canlı Borsa Terminali Vitrini */}
           {activeTab === "terminal" && (
