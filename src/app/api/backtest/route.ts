@@ -97,22 +97,30 @@ export async function GET(request: NextRequest) {
     const result = runStrategy(strategyId, closes, highs, lows, volumes, params, symbol);
     const buyHoldReturn = Math.round(((closes[closes.length - 1] - closes[0]) / closes[0]) * 10000) / 100;
 
-    // Run Monte Carlo 10,000-path stochastic projection forward
+    // Run Monte Carlo high-capacity stochastic projection forward
     const dailyReturns = pctReturnsFromClose(closes);
     const annDrift = mean(dailyReturns) * 252;
     const annVol = Math.max(0.05, stddev(dailyReturns) * Math.sqrt(252));
     const lastPrice = closes[closes.length - 1];
+
+    const useAntithetic = searchParams.get("antithetic") !== "false"; // Default to true for institutional variance reduction
+    const useSobol = searchParams.get("sobol") === "true";
+    const enableGARCH = searchParams.get("garch") === "true";
+    const mcPaths = Math.min(50000, Math.max(500, parseInt(searchParams.get("paths") || "5000", 10)));
 
     const mcResult = simulateMonteCarlo({
       initialPrice: lastPrice,
       mu: annDrift,
       sigma: annVol,
       timeHorizonDays: 252,
-      numPaths: 2000,
+      numPaths: mcPaths,
       enableJumpDiffusion: true,
       jumpIntensity: 2.0,
       jumpMean: -0.06,
       jumpStdDev: 0.12,
+      enableGARCH,
+      useAntitheticVariates: useAntithetic,
+      useQuasiSobol: useSobol,
       ruinThreshold: lastPrice * 0.70, // 30% catastrophic drawdown
     });
 
@@ -123,6 +131,12 @@ export async function GET(request: NextRequest) {
       strategyInfo: { id: config.id, name: config.name, category: config.category, description: config.description },
       monteCarlo: {
         lastPrice,
+        engineConfig: {
+          paths: mcPaths,
+          antithetic: useAntithetic,
+          sobol: useSobol,
+          garch: enableGARCH,
+        },
         var95: Number(mcResult.var95.toFixed(2)),
         var99: Number(mcResult.var99.toFixed(2)),
         cvar95: Number(mcResult.cvar95.toFixed(2)),

@@ -34,6 +34,12 @@ interface BacktestResponse {
   strategyInfo: { id: string; name: string; category: string; description: string };
   monteCarlo?: {
     lastPrice: number;
+    engineConfig?: {
+      paths: number;
+      antithetic: boolean;
+      sobol: boolean;
+      garch: boolean;
+    };
     var95: number;
     var99: number;
     cvar95: number;
@@ -87,6 +93,13 @@ export default function BacktestPanel() {
   const [customParams, setCustomParams] = useState<Record<string, number>>({});
   const [showDossierModal, setShowDossierModal] = useState(false);
 
+  // Monte Carlo & Stochastic Quant Parameters
+  const [useAntithetic, setUseAntithetic] = useState(true);
+  const [useSobol, setUseSobol] = useState(false);
+  const [enableGarch, setEnableGarch] = useState(false);
+  const [mcPaths, setMcPaths] = useState(5000);
+  const [activeChartTab, setActiveChartTab] = useState<"equity" | "monte_carlo">("equity");
+
   const selectedStrategy = STRATEGY_LIST.find((s) => s.id === strategyId) || STRATEGY_LIST[0];
   const selectedEpoch = HISTORICAL_EPOCHS.find((e) => e.id === epochId) || HISTORICAL_EPOCHS[0];
 
@@ -97,7 +110,8 @@ export default function BacktestPanel() {
       const paramStr = Object.entries(customParams)
         .map(([k, v]) => `&${k}=${v}`)
         .join("");
-      const res = await fetch(`/api/backtest?symbol=${symbol}&strategy=${strategyId}&range=${selectedEpoch.range}${paramStr}`);
+      const mcStr = `&antithetic=${useAntithetic}&sobol=${useSobol}&garch=${enableGarch}&paths=${mcPaths}`;
+      const res = await fetch(`/api/backtest?symbol=${symbol}&strategy=${strategyId}&range=${selectedEpoch.range}${paramStr}${mcStr}`);
       const data = await res.json();
       setResult(data);
       cyberSound.playQuantumUnlock();
@@ -105,7 +119,7 @@ export default function BacktestPanel() {
       setResult(null);
     }
     setLoading(false);
-  }, [symbol, strategyId, selectedEpoch.range, customParams]);
+  }, [symbol, strategyId, selectedEpoch.range, customParams, useAntithetic, useSobol, enableGarch, mcPaths]);
 
   const equityChart = useMemo(() => {
     if (!result?.result?.equity) return null;
@@ -136,6 +150,25 @@ export default function BacktestPanel() {
       ],
     };
   }, [result, symbol]);
+
+  const monteCarloChart = useMemo(() => {
+    if (!result?.monteCarlo?.samplePaths || result.monteCarlo.samplePaths.length === 0) return null;
+    const paths = result.monteCarlo.samplePaths;
+    const maxSteps = paths[0].points.length;
+    const labels = Array.from({ length: maxSteps }, (_, i) => (i % 21 === 0 ? `M${Math.floor(i / 21)}` : ""));
+
+    const datasets = paths.slice(0, 15).map((p, idx) => ({
+      label: `Path #${idx + 1}`,
+      data: p.points,
+      borderColor: idx === 0 ? "#00d4aa" : idx === 1 ? "#38bdf8" : "rgba(148, 163, 184, 0.28)",
+      backgroundColor: "transparent",
+      pointRadius: 0,
+      borderWidth: idx < 2 ? 2 : 1,
+      tension: 0.1,
+    }));
+
+    return { labels, datasets };
+  }, [result]);
 
   const alpha = result ? result.result.totalReturn - result.benchmark.totalReturn : 0;
 
@@ -184,39 +217,107 @@ export default function BacktestPanel() {
 
       <div className="p-4 space-y-4">
         {/* Controls Bar */}
-        <div className="p-3.5 rounded-xl border border-white/10 bg-slate-900/60 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          {/* Symbol */}
-          <div>
-            <label className="text-[10px] font-mono text-slate-400 uppercase block mb-1">Target Asset Symbol</label>
-            <select
-              value={symbol}
-              onChange={(e) => {
-                cyberSound.playClick();
-                setSymbol(e.target.value);
-              }}
-              className="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white font-mono text-xs outline-none"
-            >
-              {SYMBOLS.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
+        <div className="p-3.5 rounded-xl border border-white/10 bg-slate-900/60 space-y-3 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* Symbol */}
+            <div>
+              <label className="text-[10px] font-mono text-slate-400 uppercase block mb-1">Target Asset Symbol</label>
+              <select
+                value={symbol}
+                onChange={(e) => {
+                  cyberSound.playClick();
+                  setSymbol(e.target.value);
+                }}
+                className="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white font-mono text-xs outline-none"
+              >
+                {SYMBOLS.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Historical Epoch */}
+            <div className="md:col-span-2">
+              <label className="text-[10px] font-mono text-slate-400 uppercase block mb-1">Macro Regime &amp; Historical Epoch (1990–2026)</label>
+              <select
+                value={epochId}
+                onChange={(e) => {
+                  cyberSound.playClick();
+                  setEpochId(e.target.value);
+                }}
+                className="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-white/10 text-cyan-300 font-mono text-xs outline-none"
+              >
+                {HISTORICAL_EPOCHS.map((ep) => (
+                  <option key={ep.id} value={ep.id}>{ep.name}</option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* Historical Epoch */}
-          <div className="md:col-span-2">
-            <label className="text-[10px] font-mono text-slate-400 uppercase block mb-1">Macro Regime &amp; Historical Epoch (1990–2026)</label>
-            <select
-              value={epochId}
-              onChange={(e) => {
-                cyberSound.playClick();
-                setEpochId(e.target.value);
-              }}
-              className="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-white/10 text-cyan-300 font-mono text-xs outline-none"
-            >
-              {HISTORICAL_EPOCHS.map((ep) => (
-                <option key={ep.id} value={ep.id}>{ep.name}</option>
-              ))}
-            </select>
+          {/* Monte Carlo Engine Settings Strip */}
+          <div className="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase">Monte Carlo Engine:</span>
+              <button
+                type="button"
+                onClick={() => {
+                  cyberSound.playClick();
+                  setUseAntithetic((v) => !v);
+                }}
+                className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold border transition-colors ${
+                  useAntithetic
+                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm"
+                    : "bg-black/40 text-slate-500 border-white/10 hover:text-slate-300"
+                }`}
+              >
+                ±Z Antithetic Variates {useAntithetic ? "✓" : ""}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  cyberSound.playClick();
+                  setUseSobol((v) => !v);
+                }}
+                className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold border transition-colors ${
+                  useSobol
+                    ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-sm"
+                    : "bg-black/40 text-slate-500 border-white/10 hover:text-slate-300"
+                }`}
+              >
+                ⚛️ Sobol QMC {useSobol ? "✓" : ""}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  cyberSound.playClick();
+                  setEnableGarch((v) => !v);
+                }}
+                className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold border transition-colors ${
+                  enableGarch
+                    ? "bg-purple-500/20 text-purple-300 border-purple-500/50 shadow-sm"
+                    : "bg-black/40 text-slate-500 border-white/10 hover:text-slate-300"
+                }`}
+              >
+                📊 GARCH(1,1) {enableGarch ? "✓" : ""}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-mono text-slate-400 uppercase">Paths:</span>
+              <select
+                value={mcPaths}
+                onChange={(e) => {
+                  cyberSound.playClick();
+                  setMcPaths(parseInt(e.target.value, 10));
+                }}
+                className="px-2 py-0.5 rounded bg-black/60 border border-white/10 text-cyan-300 font-mono text-[10px] outline-none"
+              >
+                <option value={1000}>1,000 Paths</option>
+                <option value={5000}>5,000 Paths</option>
+                <option value={10000}>10,000 Paths</option>
+                <option value={50000}>50,000 Paths (Float64)</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -300,15 +401,48 @@ export default function BacktestPanel() {
               ))}
             </div>
 
-            {/* Equity Curve Chart */}
-            {equityChart && (
-              <div className="p-4 rounded-2xl border border-cyan-500/20 bg-slate-950/80 shadow-xl">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-400 font-mono">
-                    📈 Simulated Cumulative Wealth Trajectory ($10,000 Starting Capital)
-                  </h3>
-                  <span className="text-[10px] font-mono text-slate-400">{selectedEpoch.name}</span>
+            {/* Chart Area with Tabs (Equity Curve vs Monte Carlo Forward Fan) */}
+            <div className="p-4 rounded-2xl border border-cyan-500/20 bg-slate-950/80 shadow-xl space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-900/80 border border-white/5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      cyberSound.playClick();
+                      setActiveChartTab("equity");
+                    }}
+                    className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+                      activeChartTab === "equity"
+                        ? "bg-cyan-500 text-black shadow-md"
+                        : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    📈 Strategy Cumulative Equity ($10k)
+                  </button>
+                  {monteCarloChart && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        cyberSound.playClick();
+                        setActiveChartTab("monte_carlo");
+                      }}
+                      className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+                        activeChartTab === "monte_carlo"
+                          ? "bg-emerald-500 text-black shadow-md"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      🎲 Monte Carlo Stochastic Fan (252D)
+                    </button>
+                  )}
                 </div>
+
+                <span className="text-[10px] font-mono text-slate-400">
+                  {activeChartTab === "equity" ? selectedEpoch.name : `${(result.monteCarlo?.engineConfig?.paths || 5000).toLocaleString()} Stochastic Paths Forward`}
+                </span>
+              </div>
+
+              {activeChartTab === "equity" && equityChart && (
                 <div style={{ height: 260 }}>
                   <Line
                     data={equityChart}
@@ -333,8 +467,35 @@ export default function BacktestPanel() {
                     }}
                   />
                 </div>
-              </div>
-            )}
+              )}
+
+              {activeChartTab === "monte_carlo" && monteCarloChart && (
+                <div style={{ height: 260 }}>
+                  <Line
+                    data={monteCarloChart}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                          backgroundColor: "#020713",
+                          borderColor: "#10b981",
+                          borderWidth: 1,
+                          titleColor: "#e2e8f0",
+                          bodyColor: "#34d399",
+                          callbacks: { label: (ctx) => ` $${Number(ctx.raw).toFixed(2)}` },
+                        },
+                      },
+                      scales: {
+                        x: { display: true, ticks: { color: "#64748b", font: { size: 9 }, maxTicksLimit: 12 }, grid: { color: "rgba(255,255,255,0.03)" } },
+                        y: { display: true, ticks: { color: "#64748b", font: { size: 9 }, callback: (v) => `$${v}` }, grid: { color: "rgba(255,255,255,0.05)" } },
+                      },
+                    }}
+                  />
+                </div>
+              )}
+            </div>
 
             {/* Monte Carlo Stochastic Projection & Tail Risk Section */}
             {result.monteCarlo && (
@@ -343,11 +504,13 @@ export default function BacktestPanel() {
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-400">🎲</span>
                     <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 font-mono">
-                      Monte Carlo Forward Projections (GBM + Merton Jump-Diffusion)
+                      Monte Carlo Forward Projections (GBM + Merton Jump-Diffusion + QMC)
                     </h3>
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-                    252-DAY FORWARD • 2,000 PATHS
+                    252-DAY FORWARD • {(result.monteCarlo.engineConfig?.paths || 5000).toLocaleString()} PATHS • {result.monteCarlo.engineConfig?.antithetic ? "±Z ANTITHETIC" : "STANDARD"}
+                    {result.monteCarlo.engineConfig?.sobol ? " • SOBOL QMC" : ""}
+                    {result.monteCarlo.engineConfig?.garch ? " • GARCH" : ""}
                   </span>
                 </div>
 
