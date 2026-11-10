@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "src/app/api/backtest/route.ts": {
-    "mtime": 1794241592.3214397,
-    "seen": 1794299709.2876487,
-    "ast_hash": "f23c53eef1b31abe759d6e5face8d802",
+    "mtime": 1794322539.4561636,
+    "seen": 1794327453.4865935,
+    "ast_hash": "9fb053eeac94dda6fde7703c16c7acfa",
     "semantic_hash": ""
   },
   "src/app/api/conflicts/route.ts": {
@@ -1122,9 +1122,9 @@
     "semantic_hash": ""
   },
   "src/app/tv/page.tsx": {
-    "mtime": 1794318960.945366,
-    "seen": 1794319370.492762,
-    "ast_hash": "99e9c4841a3dd832395833a3de496159",
+    "mtime": 1794326645.5713263,
+    "seen": 1794327453.5042348,
+    "ast_hash": "7f4e453e0ad779da35cf1ea9dccb6c3f",
     "semantic_hash": ""
   },
   "src/app/widerruf/layout.tsx": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "src/components/backtest/BacktestPanel.tsx": {
-    "mtime": 1794241723.6756573,
-    "seen": 1794299709.2886627,
-    "ast_hash": "abe15ca193a0f0fbfbd29d7e857cd217",
+    "mtime": 1794322594.2239678,
+    "seen": 1794327453.5063972,
+    "ast_hash": "3a824be335382e39d8bfb8c698f94125",
     "semantic_hash": ""
   },
   "src/components/compliance/ComplianceBanner.tsx": {
@@ -1332,9 +1332,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/FloatingWindowManager.tsx": {
-    "mtime": 1794171521.9295413,
-    "seen": 1794299709.2886627,
-    "ast_hash": "768323c9d2a4ffeca89239d5407fe397",
+    "mtime": 1794326833.433529,
+    "seen": 1794327453.5260673,
+    "ast_hash": "725f08c140757db48530d191da8fe69e",
     "semantic_hash": ""
   },
   "src/components/layout/KeyboardShortcutsModal.tsx": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/TopBar.tsx": {
-    "mtime": 1794318420.868842,
-    "seen": 1794318504.6434834,
-    "ast_hash": "2c69507526e965d4ac573e1e09ae674b",
+    "mtime": 1794326944.4475193,
+    "seen": 1794327453.5260673,
+    "ast_hash": "654df9a033d80bf7c70e04de98961aae",
     "semantic_hash": ""
   },
   "src/components/macro/MacroRiskPanel.tsx": {
@@ -1392,9 +1392,9 @@
     "semantic_hash": ""
   },
   "src/components/markets/GlobalMarketsPanel.tsx": {
-    "mtime": 1794170224.853651,
-    "seen": 1794299709.2886627,
-    "ast_hash": "eace699fbf982a9f8cc1a1bd806c8037",
+    "mtime": 1794325987.9736004,
+    "seen": 1794327453.5336,
+    "ast_hash": "19d7424514c8c304bad8a72fc810782d",
     "semantic_hash": ""
   },
   "src/components/media/FloatingPiPTV.tsx": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "src/components/trading/OMSEMSPanel.tsx": {
-    "mtime": 1794315574.1135778,
-    "seen": 1794317696.9467552,
-    "ast_hash": "2777fdbb195b7df0e670ea354263edae",
+    "mtime": 1794323102.7637017,
+    "seen": 1794327453.5386026,
+    "ast_hash": "731a7a6eb2f6700b942f9b8e0ae5feec",
     "semantic_hash": ""
   },
   "src/components/ui/DataSourceBadge.tsx": {
@@ -1836,9 +1836,9 @@
     "semantic_hash": ""
   },
   "src/lib/market/kap.ts": {
-    "mtime": 1794245871.8568137,
-    "seen": 1794299709.2886627,
-    "ast_hash": "5ffbd368b7679af6fb23e0a711eb07be",
+    "mtime": 1794324358.0724185,
+    "seen": 1794327453.5764742,
+    "ast_hash": "43640f7613fac0844d97eeab1cd92215",
     "semantic_hash": ""
   },
   "src/lib/market/marketaux.ts": {
@@ -1854,15 +1854,15 @@
     "semantic_hash": ""
   },
   "src/lib/market/tcmb-evds.ts": {
-    "mtime": 1793730659.4396644,
-    "seen": 1794299709.2886627,
-    "ast_hash": "522f1cf64f6ad373a6ea79a576067a8a",
+    "mtime": 1794324213.784276,
+    "seen": 1794327453.5764742,
+    "ast_hash": "4c21bf4223c2afcc9e8e0eb84f3fcd42",
     "semantic_hash": ""
   },
   "src/lib/market/tefas.ts": {
-    "mtime": 1794245872.6786323,
-    "seen": 1794299709.2886627,
-    "ast_hash": "5af110aa531db470734b0bff782de209",
+    "mtime": 1794324365.995232,
+    "seen": 1794327453.5764742,
+    "ast_hash": "eba7dc71701c73a9263a839270bea40a",
     "semantic_hash": ""
   },
   "src/lib/market/yahoo-finance.ts": {
@@ -1950,27 +1950,27 @@
     "semantic_hash": ""
   },
   "src/lib/quant/metrics.test.ts": {
-    "mtime": 1794148546.0913665,
-    "seen": 1794299709.2886627,
-    "ast_hash": "cac1fca77e2672ab45b43602eeb6086d",
+    "mtime": 1794322458.1749167,
+    "seen": 1794327453.5885696,
+    "ast_hash": "48d94bffa83d2014e66f9fd8f24eb440",
     "semantic_hash": ""
   },
   "src/lib/quant/metrics.ts": {
-    "mtime": 1794144892.2650893,
-    "seen": 1794299709.2886627,
-    "ast_hash": "d09b077fc037a998daa0ac13b17a8d3e",
+    "mtime": 1794322444.7395678,
+    "seen": 1794327453.5885696,
+    "ast_hash": "9ba87fb096285a061bb2ff69aeabe8ea",
     "semantic_hash": ""
   },
   "src/lib/quant/monte-carlo.test.ts": {
-    "mtime": 1794242272.6012402,
-    "seen": 1794299709.2886627,
-    "ast_hash": "d33f64b56986a861dc678343b6bd7938",
+    "mtime": 1794320592.0707142,
+    "seen": 1794327453.5885696,
+    "ast_hash": "51faefa2be5872bc97839a930c61b591",
     "semantic_hash": ""
   },
   "src/lib/quant/monte-carlo.ts": {
-    "mtime": 1794242274.8667538,
-    "seen": 1794299709.2886627,
-    "ast_hash": "ee01a27c2ba0ca4f5195d0b1b3adb78d",
+    "mtime": 1794320558.3395677,
+    "seen": 1794327453.5885696,
+    "ast_hash": "7c5736001d5eb03680e66dc2169702e7",
     "semantic_hash": ""
   },
   "src/lib/quant/nelson-siegel-svensson.ts": {
@@ -2112,9 +2112,9 @@
     "semantic_hash": ""
   },
   "src/lib/trading/broker-gateway.ts": {
-    "mtime": 1794318105.1616263,
-    "seen": 1794318504.7272255,
-    "ast_hash": "197d63201d3003d135fe753485df5f9e",
+    "mtime": 1794323043.6255634,
+    "seen": 1794327453.6002395,
+    "ast_hash": "2a6e9c0148a21f5c8ceb2f2935e8b7cb",
     "semantic_hash": ""
   },
   "src/lib/trading/smart-order-router.test.ts": {
@@ -2166,15 +2166,15 @@
     "semantic_hash": ""
   },
   "src/stores/useIDEStore.ts": {
-    "mtime": 1794314968.3533418,
-    "seen": 1794317697.0092776,
-    "ast_hash": "c098881dfcb25e197ad1d4ee1b83b662",
+    "mtime": 1794326892.7941904,
+    "seen": 1794327453.6082401,
+    "ast_hash": "64b3feff4fb48ea14ed2c81adb17028e",
     "semantic_hash": ""
   },
   "src/types/index.ts": {
-    "mtime": 1794300367.6815853,
-    "seen": 1794317697.0092776,
-    "ast_hash": "0d4a0a2589d6d0b1c4f17fc531853cd1",
+    "mtime": 1794326811.7255802,
+    "seen": 1794327453.6082401,
+    "ast_hash": "b4ca0231e90c02cbab4d18f86e1f84c5",
     "semantic_hash": ""
   },
   "test/NurCoin.test.ts": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "NUR_FINANCE_MASTER.md": {
-    "mtime": 1794319348.0617187,
-    "seen": 1794319370.6115026,
-    "ast_hash": "69ed5629d625daf3397f48fa68eecb72",
+    "mtime": 1794326024.5205643,
+    "seen": 1794327453.6092412,
+    "ast_hash": "e7e4a162e4c91291c05ea0a335f61570",
     "semantic_hash": ""
   },
   "public/characters_showcase.html": {
@@ -2841,6 +2841,102 @@
     "mtime": 1794320107.8214774,
     "seen": 1794320159.106969,
     "ast_hash": "1b2d4a276aec7366c94cde532ceafd23",
+    "semantic_hash": ""
+  },
+  "src/app/api/ai/briefing/route.ts": {
+    "mtime": 1794326202.4765913,
+    "seen": 1794327453.4855862,
+    "ast_hash": "9555035cff7ca948cdc1f616c069d4af",
+    "semantic_hash": ""
+  },
+  "src/app/api/billing/checkout/checkout.test.ts": {
+    "mtime": 1794327383.8563628,
+    "seen": 1794327453.4865935,
+    "ast_hash": "e470d5a84046be5094b9e5a2e59fc173",
+    "semantic_hash": ""
+  },
+  "src/app/api/market/regional/route.ts": {
+    "mtime": 1794326199.3804643,
+    "seen": 1794327453.4888659,
+    "ast_hash": "fd37f5a503bfd014fa6472b0aa016217",
+    "semantic_hash": ""
+  },
+  "src/app/api/market/turkey/route.ts": {
+    "mtime": 1794324559.8208604,
+    "seen": 1794327453.4888659,
+    "ast_hash": "c31224438e91ee9f1c7252c8f1856c4f",
+    "semantic_hash": ""
+  },
+  "src/app/api/verify-invitation/verify-invitation.test.ts": {
+    "mtime": 1794327294.845442,
+    "seen": 1794327453.498222,
+    "ast_hash": "d4e40d27fcb856aa311c6694f9bd3812",
+    "semantic_hash": ""
+  },
+  "src/components/markets/RegionalDeskPanel.tsx": {
+    "mtime": 1794326094.673455,
+    "seen": 1794327453.5336,
+    "ast_hash": "30bead3ba04ac089b80879eff6b61916",
+    "semantic_hash": ""
+  },
+  "src/components/media/NurAudioBriefing.tsx": {
+    "mtime": 1794326098.038034,
+    "seen": 1794327453.5336,
+    "ast_hash": "4af7953356cd217b84ad3cb9dabb7761",
+    "semantic_hash": ""
+  },
+  "src/lib/market/regional-desks.test.ts": {
+    "mtime": 1794325583.5437336,
+    "seen": 1794327453.5764742,
+    "ast_hash": "72fb5d9294b9aa7d07b1ad5125499ff7",
+    "semantic_hash": ""
+  },
+  "src/lib/market/regional-desks.ts": {
+    "mtime": 1794326201.7880435,
+    "seen": 1794327453.5764742,
+    "ast_hash": "c426cfaf65f3c7c74a3c662cccb31f6d",
+    "semantic_hash": ""
+  },
+  "src/lib/market/turkey-desk.test.ts": {
+    "mtime": 1794324560.3914907,
+    "seen": 1794327453.5764742,
+    "ast_hash": "b0a671aadc921a3bd480e612bb40d64e",
+    "semantic_hash": ""
+  },
+  "src/lib/media/briefing-engine.test.ts": {
+    "mtime": 1794326203.134935,
+    "seen": 1794327453.5764742,
+    "ast_hash": "cf47e14297a508281004dbaac23a4e01",
+    "semantic_hash": ""
+  },
+  "src/lib/media/briefing-generator.ts": {
+    "mtime": 1794326203.7816052,
+    "seen": 1794327453.5764742,
+    "ast_hash": "2537bc8541a4dadf51e4d54227bb4cf1",
+    "semantic_hash": ""
+  },
+  "src/lib/pillars/pillars.test.ts": {
+    "mtime": 1794327240.872512,
+    "seen": 1794327453.584577,
+    "ast_hash": "8e02ece4480da33ad2843b3827cdab45",
+    "semantic_hash": ""
+  },
+  "src/lib/trading/pre-trade-risk.test.ts": {
+    "mtime": 1794323191.0789652,
+    "seen": 1794327453.6012568,
+    "ast_hash": "925c48199574b98401b40006be36bc29",
+    "semantic_hash": ""
+  },
+  "src/lib/trading/pre-trade-risk.ts": {
+    "mtime": 1794323248.655624,
+    "seen": 1794327453.6012568,
+    "ast_hash": "cc585bfc2e6ef6e82a4cc3febb05a1ca",
+    "semantic_hash": ""
+  },
+  "src/lib/verification/onchain.test.ts": {
+    "mtime": 1794327272.8795118,
+    "seen": 1794327453.6012568,
+    "ast_hash": "184bbec96ffe89b623bd88f3a6bd1bc9",
     "semantic_hash": ""
   },
   "package-lock.json": {
