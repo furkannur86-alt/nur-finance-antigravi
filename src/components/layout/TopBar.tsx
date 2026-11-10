@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { cyberSound } from "@/lib/audio/sound-synth";
 import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
@@ -12,43 +13,18 @@ import {
   NurAiBrainId,
   buildProactiveSuggestions,
 } from "@/lib/terminal/omni-engine";
-
-const VIEW_LABELS: Record<string, { label: string; icon: string; color: string }> = {
-  dashboard:          { label: "Dashboard",        icon: "📊", color: "#00d4aa" },
-  portfolio:          { label: "Portfolio",         icon: "💼", color: "#00d4aa" },
-  charts:             { label: "Charts (GP)",       icon: "📈", color: "#00d4aa" },
-  backtest:           { label: "Backtest (BTST)",   icon: "⏪", color: "#00d4aa" },
-  "global-markets":   { label: "Global (WEI)",     icon: "🌍", color: "#38bdf8" },
-  "economic-data":    { label: "Macro (ECO)",       icon: "🏦", color: "#38bdf8" },
-  fundamentals:       { label: "XBRL (FA)",         icon: "📋", color: "#38bdf8" },
-  screener:           { label: "Screener (EQS)",    icon: "🔍", color: "#38bdf8" },
-  "news-feed":        { label: "Live News",         icon: "📡", color: "#38bdf8" },
-  options:            { label: "Options (OVME)",    icon: "⚙️", color: "#38bdf8" },
-  "oms-ems":          { label: "OMS / EMSX",        icon: "⚡", color: "#a78bfa" },
-  "quant-copilot":    { label: "Quant Copilot",     icon: "🤖", color: "#f59e0b" },
-  "macro-risk":       { label: "Macro Risk",        icon: "⚠️", color: "#f59e0b" },
-  "ai-tools":         { label: "Quant Lab",         icon: "🧮", color: "#f59e0b" },
-  geopolitics:        { label: "3D Earth & AIS",    icon: "🌐", color: "#f59e0b" },
-  "data-ingest":      { label: "Data Ingest",       icon: "📥", color: "#f59e0b" },
-  terminal:           { label: "NUR CLI",           icon: "💻", color: "#e879f9" },
-  news:               { label: "Market Briefs",     icon: "📰", color: "#e879f9" },
-  alerts:             { label: "Alerts",            icon: "🔔", color: "#e879f9" },
-  research:           { label: "Research",          icon: "🔬", color: "#e879f9" },
-  pricing:            { label: "Plans & Pricing",   icon: "💎", color: "#e879f9" },
-  swarm:              { label: "AI Swarm",          icon: "🧠", color: "#00d4ff" },
-  "cyber-radar":      { label: "Cyber Radar",       icon: "🛡️", color: "#ef4444" },
-  "nuclear-radar":    { label: "Nuclear & DEFCON",  icon: "☢️", color: "#f59e0b" },
-  "ai-debate":        { label: "4-AI Münazara",     icon: "⚖️", color: "#ec4899" },
-  "gen-ui":           { label: "Generative UI",     icon: "🧬", color: "#a855f7" },
-  "forensic-quant":   { label: "Forensic & SPLC",   icon: "🕵️‍♂️", color: "#22d3ee" },
-  editor:             { label: "Quant IDE",         icon: "⌨️", color: "#6b7280" },
-};
+import {
+  CANONICAL_WORKSPACES,
+  getWorkspaceForView,
+  CanonicalWorkspace,
+} from "./WorkspaceNavigation";
 
 export default function TopBar() {
   const {
     activeView,
     setActiveView,
     activeSymbol,
+    setActiveSymbol,
     selectedBrain,
     setSelectedBrain,
     secondarySplitView,
@@ -62,15 +38,38 @@ export default function TopBar() {
     toggleDePINDock,
     sov6DrawerOpen,
     toggleSov6Drawer,
+    tickerVisible,
+    toggleTickerVisible,
   } = useIDEStore();
 
   const { user } = useSupabaseAuth();
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [launcherOpen, setLauncherOpen] = useState(false);
-  const [omniInput, setOmniInput] = useState("");
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [brainMenuOpen, setBrainMenuOpen] = useState(false);
+  const [symbolSwitchOpen, setSymbolSwitchOpen] = useState(false);
+  const [symbolInput, setSymbolInput] = useState("");
+  const [omniInput, setOmniInput] = useState("");
   const [showProactiveStrip, setShowProactiveStrip] = useState(false);
   const omniRef = useRef<HTMLInputElement>(null);
+  const toolsMenuRef = useRef<HTMLDivElement>(null);
+
+  const currentWorkspace = getWorkspaceForView(activeView);
+  const currentBrain =
+    NUR_AI_BRAINS.find((b) => b.id === selectedBrain) || NUR_AI_BRAINS[0];
+  const unreadAlertsCount = notifications.filter((n) => !n.read).length;
+  const suggestions = buildProactiveSuggestions(activeSymbol, activeView);
+
+  // Close menus on outside click
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(e.target as Node)) {
+        setToolsMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -109,6 +108,10 @@ export default function TopBar() {
             e.preventDefault();
             executeOmniCommand("CREDIT");
             break;
+          case "F4":
+            e.preventDefault();
+            executeOmniCommand("EMSX");
+            break;
           case "F5":
             e.preventDefault();
             executeOmniCommand("GEO");
@@ -123,7 +126,7 @@ export default function TopBar() {
             break;
           case "F8":
             e.preventDefault();
-            executeOmniCommand(`${activeSymbol} GP + FA`);
+            executeOmniCommand(`${activeSymbol} GP`);
             break;
           case "F9":
             e.preventDefault();
@@ -140,307 +143,299 @@ export default function TopBar() {
         }
       }
     };
+
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeSymbol, executeOmniCommand]);
-
-  const unreadAlertsCount = notifications.filter((n) => !n.read).length;
-  const currentView = VIEW_LABELS[activeView] ?? { label: "Terminal", icon: "📊", color: "#00d4aa" };
-  const currentBrain = NUR_AI_BRAINS.find((b) => b.id === selectedBrain) || NUR_AI_BRAINS[0];
-
-  const suggestions =
-    lastChoreographyPlan?.proactiveSuggestions && lastChoreographyPlan.proactiveSuggestions.length > 0
-      ? lastChoreographyPlan.proactiveSuggestions
-      : buildProactiveSuggestions(activeSymbol, activeView);
 
   const handleOmniSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!omniInput.trim()) return;
     cyberSound.playClick();
-    executeOmniCommand(omniInput);
-    setShowProactiveStrip(true);
+    executeOmniCommand(omniInput.trim());
     setOmniInput("");
+    omniRef.current?.blur();
   };
 
-  const QUICK = [
-    { id: "charts" as const, icon: "📈", title: "Grafik (GP • F8)" },
-    { id: "oms-ems" as const, icon: "⚡", title: "L2 Emir Defteri (EMSX)" },
-    { id: "cyber-radar" as const, icon: "🛡️", title: "Siber Savaş & Hacker Radarı (CYBER • F7)" },
-    { id: "nuclear-radar" as const, icon: "☢️", title: "Nükleer, Sismik & DEFCON Radarı (NUKE)" },
-    { id: "ai-debate" as const, icon: "⚖️", title: "4-Ajanlı Münazara Mahkemesi (DEBATE • F12)" },
-    { id: "gen-ui" as const, icon: "🧬", title: "Sıfırdan Ekran Sentezleyici (GEN)" },
-    { id: "forensic-quant" as const, icon: "🕵️‍♂️", title: "Adli Muhasebe, Tedarik Zinciri & Kriz Makinesi (FORENSIC)" },
-    { id: "swarm" as const, icon: "🧠", title: "Otonom AI Swarm (SWARM)" },
-  ];
+  const handleQuickSymbolSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (symbolInput.trim()) {
+      setActiveSymbol(symbolInput.trim().toUpperCase());
+      setSymbolInput("");
+      setSymbolSwitchOpen(false);
+    }
+  };
+
+  const handleSwitchWorkspace = (ws: CanonicalWorkspace) => {
+    cyberSound.playClick();
+    const group = CANONICAL_WORKSPACES.find((g) => g.id === ws);
+    if (group) {
+      setActiveView(group.primaryView);
+    }
+  };
 
   return (
     <>
-      <div
-        className="flex items-center h-11 px-2.5 gap-2 border-b select-none shrink-0"
-        style={{ background: "var(--ag-surface)", borderColor: "var(--ag-border)" }}
-      >
-        {/* Logo */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-amber-500 p-0.5">
-            <div className="w-full h-full bg-[#0a0e17] rounded-md flex items-center justify-center font-mono font-black text-emerald-400 text-xs">
-              N
+      <header className="h-10 px-3 bg-slate-950/95 border-b border-slate-800/80 flex items-center justify-between gap-3 text-xs select-none backdrop-blur-xl shrink-0 z-30 font-sans">
+        {/* ── LEFT: BRAND LOGO & ACTIVE SYMBOL CHIP ─────────────────────── */}
+        <div className="flex items-center gap-2 shrink-0">
+          <Link href="/" className="flex items-center gap-1.5 group">
+            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-emerald-500 to-cyan-500 p-0.5 shadow-sm group-hover:scale-105 transition-transform">
+              <div className="w-full h-full bg-slate-950 rounded-[4px] flex items-center justify-center font-mono font-black text-emerald-400 text-xs">
+                N
+              </div>
             </div>
-          </div>
-          <div className="hidden sm:flex flex-col">
-            <span className="text-[11px] font-bold tracking-wider text-white font-mono leading-none">
-              NUR SOVEREIGN
+            <span className="font-mono font-bold tracking-wider text-slate-100 text-xs hidden sm:inline group-hover:text-emerald-400 transition-colors">
+              NUR
             </span>
-            <span className="text-[8px] font-mono text-emerald-400 tracking-wide">
-              {activeSymbol} • v5.0
-            </span>
-          </div>
-        </div>
+          </Link>
 
-        {/* Module Launcher Button */}
-        <button
-          onClick={() => setLauncherOpen(true)}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium text-xs transition-all hover:scale-[1.02] shrink-0"
-          style={{
-            background: "linear-gradient(135deg, rgba(0,212,170,0.12), rgba(0,212,170,0.06))",
-            border: "1px solid rgba(0,212,170,0.3)",
-            color: "#00d4aa",
-          }}
-          title="Tüm 42 Modülü Aç (` tuşu)"
-        >
-          <span>⊞</span>
-          <span className="hidden md:inline">42 Modül</span>
-        </button>
-
-        {/* PERMANENT ALWAYS-ACCESSIBLE NUR EARTH 3D RADAR BUTTON */}
-        <button
-          onClick={() => {
-            cyberSound.playClick();
-            setActiveView("geopolitics");
-          }}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all shrink-0 cursor-pointer shadow-sm hover:scale-[1.02] ${
-            activeView === "geopolitics"
-              ? "bg-gradient-to-r from-cyan-500/30 to-blue-600/30 border border-cyan-400 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.35)]"
-              : "bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 hover:text-white hover:border-cyan-400"
-          }`}
-          title="NUR Earth 3D — Canlı Küresel Çatışma, Nükleer Tesisler & Boğazlar Petrol Radarı (GEO • F5)"
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
-          </span>
-          <span className="tracking-wide">🌍 NUR EARTH 3D</span>
-          <span className="hidden 2xl:inline text-[9px] px-1 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-            F5
-          </span>
-        </button>
-
-        {/* Active View Badge */}
-        <div
-          className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-md shrink-0"
-          style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
-        >
-          <span className="text-xs leading-none">{currentView.icon}</span>
-          <span className="text-[11px] font-semibold" style={{ color: currentView.color }}>
-            {currentView.label}
-          </span>
-        </div>
-
-        {/* Quick-access pills */}
-        <div className="hidden xl:flex items-center gap-0.5 shrink-0">
-          {QUICK.map((q) => {
-            const isActive = activeView === q.id;
-            return (
-              <button
-                key={q.id}
-                onClick={() => {
-                  cyberSound.playClick();
-                  setActiveView(q.id);
-                }}
-                className="w-7 h-7 rounded-md flex items-center justify-center text-sm transition-all hover:scale-110"
-                title={q.title}
-                style={{
-                  background: isActive
-                    ? (VIEW_LABELS[q.id]?.color ?? "#00d4aa") + "25"
-                    : "transparent",
-                  border: `1px solid ${
-                    isActive ? (VIEW_LABELS[q.id]?.color ?? "#00d4aa") + "60" : "transparent"
-                  }`,
-                }}
-              >
-                {q.icon}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* CENTER: AI-NATIVE OMNI-COMMAND BAR + 5-BRAIN FREE NUR AI SELECTOR */}
-        <div className="flex-1 flex items-center gap-1.5 min-w-[220px] max-w-3xl mx-auto relative">
-          {/* 5-Brain Selector Dropdown Button */}
-          <div className="relative shrink-0">
+          {/* Quick Active Ticker Pill */}
+          <div className="relative">
             <button
-              type="button"
-              onClick={() => setBrainMenuOpen((v) => !v)}
-              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-mono font-bold border transition-all"
-              style={{
-                backgroundColor: `${currentBrain.color}18`,
-                borderColor: `${currentBrain.color}55`,
-                color: currentBrain.color,
-              }}
-              title="Bedava Çoklu-Model NUR AI Beyni Seçin ($0.00 Maliyet)"
+              onClick={() => setSymbolSwitchOpen(!symbolSwitchOpen)}
+              className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/90 border border-slate-700/80 hover:border-emerald-500/50 text-[11px] font-mono transition-all text-slate-200"
+              title="Aktif Sembolü Değiştir"
             >
-              <span>{currentBrain.icon}</span>
-              <span className="hidden sm:inline">{currentBrain.shortLabel}</span>
-              <span className="text-[9px] opacity-75">▼</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="font-bold text-white">{activeSymbol}</span>
+              <span className="text-slate-400 text-[10px]">▼</span>
             </button>
 
-            {brainMenuOpen && (
-              <div className="absolute left-0 top-9 w-80 bg-[#0b101d] border border-emerald-500/40 rounded-xl shadow-2xl p-2 z-50 space-y-1">
-                <div className="px-2 py-1 text-[10px] font-mono text-emerald-400 border-b border-white/10 flex justify-between">
-                  <span>BEDAVA NUR AI BEYİN SEÇİCİ</span>
-                  <span>$0.00 / SINIRSIZ</span>
-                </div>
-                {NUR_AI_BRAINS.map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedBrain(b.id as NurAiBrainId);
-                      setBrainMenuOpen(false);
-                    }}
-                    className={`w-full text-left p-2 rounded-lg transition-all flex items-start gap-2 ${
-                      selectedBrain === b.id
-                        ? "bg-white/10 border border-white/25"
-                        : "hover:bg-white/5"
-                    }`}
-                  >
-                    <span className="text-base mt-0.5">{b.icon}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-white">{b.name}</span>
-                        <span className="text-[9px] font-mono text-emerald-400">{b.latencyLabel}</span>
-                      </div>
-                      <div className="text-[10px] font-mono text-slate-400 truncate">
-                        {b.underlyingEngine}
-                      </div>
-                      <div className="text-[10px] text-slate-300 mt-0.5 leading-snug">
-                        {b.specialty}
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
+            {symbolSwitchOpen && (
+              <form
+                onSubmit={handleQuickSymbolSubmit}
+                className="absolute top-8 left-0 z-50 bg-slate-950 border border-slate-700 rounded-lg p-2 shadow-2xl flex items-center gap-1.5 w-44"
+              >
+                <input
+                  type="text"
+                  autoFocus
+                  value={symbolInput}
+                  onChange={(e) => setSymbolInput(e.target.value.toUpperCase())}
+                  placeholder="NVDA, THYAO..."
+                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-white outline-none focus:border-emerald-400"
+                />
+                <button
+                  type="submit"
+                  className="px-2 py-1 rounded bg-emerald-500 text-black font-bold text-xs font-mono"
+                >
+                  OK
+                </button>
+              </form>
             )}
           </div>
+        </div>
 
-          {/* Omni-Command Input Form */}
-          <form onSubmit={handleOmniSubmit} className="flex-1 flex items-center relative">
+        {/* ── CENTER: STREAMLINED COMMAND PALETTE PILL ───────────────────── */}
+        <div className="flex-1 max-w-xl mx-auto relative flex items-center">
+          <form onSubmit={handleOmniSubmit} className="w-full flex items-center relative">
+            <span className="absolute left-2.5 text-slate-400 text-xs pointer-events-none">🔍</span>
             <input
               ref={omniRef}
               type="text"
               value={omniInput}
               onChange={(e) => setOmniInput(e.target.value)}
-              placeholder='Kod veya Doğal Dil Yazın: "THYAO GP + FA", "CYBER", "NUKE", "DEBATE ASELS", "GEN 3D Baloncuk"... (F1 / Ctrl+K)'
-              className="w-full h-8 pl-3 pr-16 rounded-lg bg-black/60 border border-emerald-500/35 focus:border-emerald-400 text-xs font-mono text-white placeholder-slate-400 focus:outline-none transition-all"
+              placeholder='Komut veya analiz yazın ("THYAO GP", "CYBER", "DEBATE", "VIX")... (⌘K veya /)'
+              className="w-full h-7 pl-7 pr-28 rounded-md bg-slate-900/80 border border-slate-800 focus:border-emerald-500/60 focus:bg-slate-900 text-xs font-mono text-slate-100 placeholder-slate-500 focus:outline-none transition-all shadow-inner"
             />
-            <button
-              type="submit"
-              className="absolute right-1 px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-black text-[10px] transition-all"
-            >
-              GO ↵
-            </button>
+
+            {/* Model Badge Selector inside right edge of input */}
+            <div className="absolute right-1 flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setBrainMenuOpen(!brainMenuOpen)}
+                className="px-1.5 py-0.5 rounded text-[10px] font-mono border border-slate-700 bg-slate-950 text-slate-300 hover:text-emerald-300 flex items-center gap-1 transition"
+                title="Yapay Zekâ Modelini Değiştir"
+              >
+                <span>{currentBrain.icon}</span>
+                <span className="hidden md:inline">{currentBrain.shortLabel}</span>
+              </button>
+
+              <kbd className="hidden lg:inline text-[9px] px-1 py-0.5 rounded border border-slate-800 text-slate-500 font-mono">
+                /
+              </kbd>
+            </div>
           </form>
+
+          {/* Brain Selector Popover */}
+          {brainMenuOpen && (
+            <div className="absolute top-9 right-0 w-72 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl p-2 z-50 space-y-1 font-mono">
+              <div className="px-2 py-1 text-[10px] text-slate-400 border-b border-slate-800 flex justify-between">
+                <span>NUR AI BEYİN MOTORU</span>
+                <span className="text-emerald-400">Ücretsiz ($0.00)</span>
+              </div>
+              {NUR_AI_BRAINS.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedBrain(b.id as NurAiBrainId);
+                    setBrainMenuOpen(false);
+                  }}
+                  className={`w-full text-left p-1.5 rounded-lg transition-all flex items-start gap-2 ${
+                    selectedBrain === b.id ? "bg-emerald-500/15 border border-emerald-500/40 text-emerald-200" : "hover:bg-slate-900 text-slate-300"
+                  }`}
+                >
+                  <span className="text-sm mt-0.5">{b.icon}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs font-bold text-white">{b.shortLabel}</span>
+                      <span className="text-[9px] text-slate-400">{b.latencyLabel}</span>
+                    </div>
+                    <div className="text-[10px] text-slate-400 truncate">{b.specialty}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Close Split View Button (if active) */}
-        {secondarySplitView && (
-          <button
-            onClick={() => setSecondarySplitView(null)}
-            className="px-2 py-1 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0"
-            title="İkili Bölünmüş Ekranı Kapat"
-          >
-            ✂️ Tek Ekran
-          </button>
-        )}
+        {/* ── RIGHT: 3 CANONICAL WORKSPACES SEGMENTED SWITCHER & UTILITIES ─ */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {/* 3 Canonical Workspaces (Segmented Control) */}
+          <div className="flex items-center p-0.5 rounded-lg bg-slate-900 border border-slate-800">
+            {CANONICAL_WORKSPACES.map((ws) => {
+              const isActive = currentWorkspace === ws.id;
+              return (
+                <button
+                  key={ws.id}
+                  onClick={() => handleSwitchWorkspace(ws.id)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all flex items-center gap-1 font-mono ${
+                    isActive
+                      ? "bg-slate-800 text-white shadow-sm border border-slate-700/60 font-bold"
+                      : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                  }`}
+                  title={ws.label}
+                >
+                  <span className="text-xs">{ws.icon}</span>
+                  <span className="hidden xl:inline">{ws.label.split(" ")[0]}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* DePIN Drawer Toggle */}
-        <button
-          onClick={toggleDePINDock}
-          className={`px-2 py-1 rounded text-[10px] font-mono flex items-center gap-1 transition-all border shrink-0 ${
-            depinDockOpen
-              ? "bg-emerald-500/25 border-emerald-400 text-emerald-200"
-              : "hover:bg-white/5 border-white/10 text-slate-300"
-          }`}
-          title="DePIN Compute & Web3 Kasa Çekmecesini Aç/Kapat"
-        >
-          <span>⛏️</span>
-          <span className="hidden xl:inline">DePIN</span>
-        </button>
-
-        {/* Sovereign v6 Drawer Toggle */}
-        <button
-          onClick={toggleSov6Drawer}
-          className={`px-2 py-1 rounded text-[10px] font-mono flex items-center gap-1 transition-all border shrink-0 ${
-            sov6DrawerOpen
-              ? "bg-amber-500/25 border-amber-400 text-amber-200"
-              : "hover:bg-white/5 border-white/10 text-slate-300"
-          }`}
-          title="Sovereign v6 Doktora Telemetrisini Aç/Kapat"
-        >
-          <span>⚡</span>
-          <span className="hidden xl:inline">SOV6</span>
-        </button>
-
-        {/* AI Guide Strip Toggle */}
-        <button
-          onClick={() => setShowProactiveStrip((v) => !v)}
-          className={`px-2 py-1 rounded text-[10px] font-mono flex items-center gap-1 transition-all border shrink-0 ${
-            showProactiveStrip
-              ? "bg-cyan-500/25 border-cyan-400 text-cyan-200"
-              : "hover:bg-white/5 border-white/10 text-slate-300"
-          }`}
-          title="AI Proaktif Rehber Panelini Aç/Kapat"
-        >
-          <span>💡</span>
-          <span className="hidden xl:inline">Rehber</span>
-        </button>
-
-        {/* Account */}
-        <button
-          onClick={() => setAccountModalOpen(true)}
-          className="px-2 py-1 rounded text-[10px] font-mono flex items-center gap-1 hover:bg-white/5 border border-white/10 text-slate-300 transition-colors shrink-0"
-          title="Hesap"
-        >
-          <span className={user ? "text-emerald-400" : "text-slate-400"}>👤</span>
-          <span className="hidden md:inline font-bold">
-            {user ? user.email?.split("@")[0] : "Giriş"}
-          </span>
-        </button>
-
-        {/* Alerts */}
-        <button
-          onClick={toggleHUDDrawer}
-          className="relative p-1.5 rounded hover:bg-white/5 text-[var(--ag-muted)] hover:text-white transition-colors flex items-center gap-1 shrink-0"
-          title="Uyarı Merkezi"
-        >
-          <span>🔔</span>
-          {unreadAlertsCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-500 text-white animate-pulse">
-              {unreadAlertsCount}
-            </span>
+          {/* Close Split View Button (if split is active) */}
+          {secondarySplitView && (
+            <button
+              onClick={() => setSecondarySplitView(null)}
+              className="px-2 py-1 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40"
+              title="Bölünmüş Ekranı Kapat"
+            >
+              ✕ Tek Ekran
+            </button>
           )}
-        </button>
-      </div>
 
-      {/* PROACTIVE AI COACH & SHORTCUT TEACHER FLOATING CARD (DOES NOT PUSH LAYOUT DOWN) */}
+          {/* Single Consolidated Utilities Menu ("...") */}
+          <div className="relative" ref={toolsMenuRef}>
+            <button
+              onClick={() => setToolsMenuOpen(!toolsMenuOpen)}
+              className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-mono transition"
+              title="Araçlar & Modüller"
+            >
+              •••
+            </button>
+
+            {toolsMenuOpen && (
+              <div className="absolute right-0 top-8 w-56 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl p-1.5 z-50 text-xs font-mono space-y-0.5">
+                <div className="px-2 py-1 text-[10px] text-slate-500 border-b border-slate-800">
+                  TERMINAL ARAÇLARI
+                </div>
+                <button
+                  onClick={() => {
+                    toggleDePINDock();
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
+                >
+                  <span>⛏️ DePIN Kredisi (NCC)</span>
+                  <span className="text-[10px] text-slate-500">{depinDockOpen ? "Açık" : ""}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    toggleSov6Drawer();
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
+                >
+                  <span>⚡ Sovereign v6 Telemetri</span>
+                  <span className="text-[10px] text-slate-500">{sov6DrawerOpen ? "Açık" : ""}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setShowProactiveStrip(!showProactiveStrip);
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
+                >
+                  <span>💡 AI Proaktif Rehber</span>
+                  <span className="text-[10px] text-slate-500">{showProactiveStrip ? "Açık" : ""}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    toggleTickerVisible();
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
+                >
+                  <span>📊 Piyasa Ticker Şeridi</span>
+                  <span className="text-[10px] text-slate-500">{tickerVisible ? "Açık" : "Kapalı"}</span>
+                </button>
+                <Link
+                  href="/tv"
+                  target="_blank"
+                  className="block px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white"
+                >
+                  📺 Canlı TV Stüdyosu ↗
+                </Link>
+                <button
+                  onClick={() => {
+                    setLauncherOpen(true);
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white"
+                >
+                  ⊞ Tüm 42 Modül Kataloğu (` tuşu)
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Alerts Bell */}
+          <button
+            onClick={toggleHUDDrawer}
+            className="relative p-1.5 rounded-md hover:bg-slate-900 text-slate-400 hover:text-white transition"
+            title="Uyarı Merkezi"
+          >
+            <span>🔔</span>
+            {unreadAlertsCount > 0 && (
+              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-slate-950" />
+            )}
+          </button>
+
+          {/* User Account */}
+          <button
+            onClick={() => setAccountModalOpen(true)}
+            className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-mono text-slate-300 hover:text-white transition flex items-center gap-1"
+            title="Hesap"
+          >
+            <span className={user ? "text-emerald-400" : "text-slate-400"}>👤</span>
+            <span className="hidden md:inline font-bold">
+              {user ? user.email?.split("@")[0] : "Giriş"}
+            </span>
+          </button>
+        </div>
+      </header>
+
+      {/* Floating Proactive AI Suggestion Card */}
       {showProactiveStrip && (
-        <div className="absolute top-12 left-4 right-4 z-50 bg-[#090e1a]/95 backdrop-blur-xl border border-emerald-500/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xl animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute top-11 left-4 right-4 z-50 bg-slate-950/95 backdrop-blur-xl border border-emerald-500/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xl animate-in fade-in slide-in-from-top-1 duration-150">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold shrink-0">
               {currentBrain.icon} {currentBrain.shortLabel} REHBERİ
             </span>
             <span className="text-slate-200 text-[11px] truncate max-w-xl">
               {lastChoreographyPlan?.summaryResponse ||
-                `Aktif: ${activeSymbol} (${currentView.label}). Yan ekrana başka bir modül eklemek için "+" kullanın (örn: ${activeSymbol} GP + FA).`}
+                `Aktif: ${activeSymbol}. Yan ekrana başka bir modül eklemek için "+" kullanın (örn: ${activeSymbol} GP + FA).`}
             </span>
             {lastChoreographyPlan?.taughtShortcutCode && (
               <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold shrink-0">
@@ -468,9 +463,8 @@ export default function TopBar() {
             <button
               onClick={() => setShowProactiveStrip(false)}
               className="text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-xs font-mono ml-1"
-              title="Öneri Şeridini Kapat"
             >
-              ✕ Kapat
+              ✕
             </button>
           </div>
         </div>

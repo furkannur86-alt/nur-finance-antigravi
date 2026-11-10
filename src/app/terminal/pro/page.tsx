@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { PanelView } from "@/types";
 import TopBar from "@/components/layout/TopBar";
+import WorkspaceSubNav from "@/components/layout/WorkspaceNavigation";
 import Sidebar from "@/components/layout/Sidebar";
 import StatusBar from "@/components/layout/StatusBar";
 import EditorTabs from "@/components/editor/EditorTabs";
@@ -247,6 +248,7 @@ export default function Home() {
       {tickerVisible && <Quantum2126Ticker />}
       <ComplianceBanner compact={true} defaultDismissed={true} />
       <TopBar />
+      <WorkspaceSubNav />
 
       {/* FLYOUT DRAWER: DePIN Miner & Web3 Vault (Only when toggled) */}
       {depinDockOpen && (

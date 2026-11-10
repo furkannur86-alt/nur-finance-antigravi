@@ -4,23 +4,23 @@
    DESIGN TOKENS
 ═══════════════════════════════════════════════════════════ */
 :root {
-  --ag-bg: #010812;
-  --ag-surface: #070f20;
-  --ag-surface2: #0b1628;
-  --ag-border: #0d1e3a;
-  --ag-accent: #00e5c3;
-  --ag-accent2: #7c3aed;
-  --ag-text: #b8d0ee;
-  --ag-muted: #3a5570;
-  --ag-danger: #ff3d5a;
-  --ag-success: #00ff88;
-  --ag-warning: #ffaa00;
+  --ag-bg: #030712;
+  --ag-surface: #090d16;
+  --ag-surface2: #0f172a;
+  --ag-border: #1e293b;
+  --ag-accent: #10b981;
+  --ag-accent2: #6366f1;
+  --ag-text: #f1f5f9;
+  --ag-muted: #64748b;
+  --ag-danger: #f43f5e;
+  --ag-success: #10b981;
+  --ag-warning: #f59e0b;
 
-  --cockpit-accent: rgba(0,229,195,0.7);
-  --cockpit-gold: #f0c840;
-  --cockpit-glow: rgba(0,229,195,0.3);
-  --cockpit-frame: rgba(0,229,195,0.15);
-  --cockpit-glass: rgba(6,20,50,0.45);
+  --cockpit-accent: rgba(16,185,129,0.7);
+  --cockpit-gold: #f59e0b;
+  --cockpit-glow: rgba(16,185,129,0.25);
+  --cockpit-frame: rgba(255,255,255,0.08);
+  --cockpit-glass: rgba(3,7,18,0.75);
 }
 
 @theme inline {

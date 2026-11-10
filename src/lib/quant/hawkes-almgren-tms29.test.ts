@@ -45,3 +45,4 @@ describe("Hawkes Self-Exciting Process & Almgren-Chriss Optimal Execution", () =
     expect(Math.abs(sumExecuted - 50000)).toBeLessThan(5);
   });
 });
+
