@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "desktop": "concurrently \"next dev\" \"wait-on http://localhost:3000 && electron .\"",
-    "desktop:build": "next build && electron-builder"
+    "desktop:build": "next build && electron-builder",
+    "graphify": "python -m graphify update .",
+    "graphify:query": "python -m graphify query",
+    "graphify:html": "python -m graphify export html"
   },
   "build": {
     "appId": "com.nurfinance.terminal",
