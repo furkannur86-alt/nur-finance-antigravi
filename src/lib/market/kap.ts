@@ -68,6 +68,7 @@ export async function fetchKAPDisclosures(companyCode?: string): Promise<KAPDisc
     const res = await fetch("https://www.kap.org.tr/tr/api/disclosures", {
       next: { revalidate: 60 },
       headers: { "User-Agent": "NUR-Finance-Terminal/2026" },
+      signal: AbortSignal.timeout(800),
     }).catch(() => null);
 
     if (res && res.ok) {

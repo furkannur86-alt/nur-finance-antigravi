@@ -66,6 +66,7 @@ export async function fetchTEFASFunds(fundType?: string): Promise<TEFASFundInfo[
   try {
     const res = await fetch("https://fonturkey.com.tr/api/tefas/summary", {
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(800),
     }).catch(() => null);
 
     if (res && res.ok) {
