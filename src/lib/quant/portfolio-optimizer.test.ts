@@ -3,6 +3,8 @@ import {
   optimizeKelly,
   optimizeHRP,
   computeBlackLittermanReturns,
+  computeLedoitWolfCovariance,
+  computeJamesSteinExpectedReturns,
   invertMatrix,
   AssetData,
 } from "./portfolio-optimizer";
@@ -73,6 +75,25 @@ describe("Portfolio Optimizer & Institutional Risk Engine", () => {
     expect(blReturns.length).toBe(3);
     // Posterior return of NVDA should exceed SPY
     expect(blReturns[0]).toBeGreaterThan(blReturns[2]);
+  });
+
+  it("applies Ledoit-Wolf covariance shrinkage and James-Stein return shrinkage", () => {
+    const returnsMatrix = assets.map((a) => a.returns);
+    const lwCov = computeLedoitWolfCovariance(returnsMatrix);
+    expect(lwCov.length).toBe(3);
+    expect(lwCov[0][0]).toBeGreaterThan(0);
+
+    // Diagonal variances should be positive and well-conditioned
+    expect(lwCov[0][0]).toBeGreaterThan(lwCov[0][1]);
+
+    const sampleMu = [0.35, 0.12, 0.05];
+    const jsMu = computeJamesSteinExpectedReturns(sampleMu, 0.15);
+    // Outlier 0.35 should be shrunk towards benchmark 0.15
+    expect(jsMu[0]).toBeLessThan(0.35);
+    expect(jsMu[0]).toBeGreaterThan(0.15);
+
+    // Low return 0.05 should be pulled upward towards benchmark
+    expect(jsMu[2]).toBeGreaterThan(0.05);
   });
 });
 

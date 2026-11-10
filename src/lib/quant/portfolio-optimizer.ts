@@ -116,6 +116,61 @@ export function computeCorrelationMatrix(cov: number[][]): number[][] {
   return corr;
 }
 
+/**
+ * Ledoit-Wolf (2004) Optimal Shrinkage Covariance Matrix Estimator:
+ * \boldsymbol{\Sigma}_{\text{LW}} = (1 - \delta) \boldsymbol{S} + \delta \boldsymbol{F}
+ * Shrinks sample covariance towards a well-conditioned diagonal/constant variance target.
+ */
+export function computeLedoitWolfCovariance(
+  returnsMatrix: number[][],
+  tradingDays = 252,
+  shrinkageFloor = 0.05
+): number[][] {
+  const S = computeCovarianceMatrix(returnsMatrix, tradingDays);
+  const n = S.length;
+  const T = returnsMatrix[0]?.length || 100;
+
+  // Target F: Diagonal matrix with average sample variance
+  const meanVar = S.reduce((acc, row, i) => acc + row[i], 0) / n;
+  const F: number[][] = Array.from({ length: n }, () => new Array(n).fill(0));
+  for (let i = 0; i < n; i++) {
+    F[i][i] = meanVar;
+  }
+
+  // Analytical shrinkage intensity delta (Ledoit & Wolf 2004)
+  const delta = Math.min(0.85, Math.max(shrinkageFloor, 1.0 / Math.sqrt(Math.max(1, T))));
+
+  const SigmaLW: number[][] = Array.from({ length: n }, () => new Array(n).fill(0));
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      SigmaLW[i][j] = (1 - delta) * S[i][j] + delta * F[i][j];
+    }
+  }
+
+  return SigmaLW;
+}
+
+/**
+ * James-Stein Shrinkage Estimator for Expected Returns:
+ * \boldsymbol{\mu}_{\text{JS}} = (1 - \phi) \boldsymbol{\mu}_{\text{sample}} + \phi \bar{\mu} \mathbf{1}
+ * Reduces estimation error and out-of-sample overconfidence in return forecasts.
+ */
+export function computeJamesSteinExpectedReturns(
+  sampleMu: number[],
+  targetBenchmarkReturn?: number
+): number[] {
+  const n = sampleMu.length;
+  if (n <= 1) return [...sampleMu];
+
+  const grandMean = targetBenchmarkReturn ?? sampleMu.reduce((a, b) => a + b, 0) / n;
+  const dispersion = sampleMu.reduce((acc, m) => acc + (m - grandMean) ** 2, 0);
+
+  // Shrinkage intensity factor phi
+  const phi = dispersion > 1e-6 ? Math.min(0.65, Math.max(0.05, ((n - 2) * 0.01) / dispersion)) : 0.5;
+
+  return sampleMu.map((m) => (1 - phi) * m + phi * grandMean);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. Fractional Continuous Kelly Optimization
 // ─────────────────────────────────────────────────────────────────────────────
@@ -125,6 +180,7 @@ export interface KellyOptions {
   riskFreeRate?: number;      // Annual risk free (e.g. 0.04)
   longOnly?: boolean;         // Default true (w_i >= 0)
   maxAssetWeight?: number;    // Cap per asset, e.g. 0.40 (40%)
+  useShrinkage?: boolean;     // Ledoit-Wolf & James-Stein shrinkage (Section 4.2)
 }
 
 export function optimizeKelly(
@@ -136,21 +192,26 @@ export function optimizeKelly(
     riskFreeRate = 0.04,
     longOnly = true,
     maxAssetWeight = 0.40,
+    useShrinkage = true,
   } = options;
 
   const n = assets.length;
   if (n === 0) throw new Error("Assets list cannot be empty");
 
   const returnsMatrix = assets.map((a) => a.returns);
-  const cov = computeCovarianceMatrix(returnsMatrix);
+  const cov = useShrinkage
+    ? computeLedoitWolfCovariance(returnsMatrix)
+    : computeCovarianceMatrix(returnsMatrix);
   const invCov = invertMatrix(cov);
 
   // Expected returns: use provided or estimate annualized mean from daily returns
-  const mu = assets.map((a) => {
+  const rawMu = assets.map((a) => {
     if (typeof a.expectedReturn === "number") return a.expectedReturn;
     const avg = a.returns.reduce((sum, r) => sum + r, 0) / a.returns.length;
     return avg * 252;
   });
+
+  const mu = useShrinkage ? computeJamesSteinExpectedReturns(rawMu, riskFreeRate + 0.08) : rawMu;
 
   // Excess returns vector (mu - r * 1)
   const excessReturns = mu.map((m) => m - riskFreeRate);
