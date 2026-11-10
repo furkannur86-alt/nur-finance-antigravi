@@ -427,6 +427,34 @@ Bloomberg ve Reuters'ta bulunmayan; bir borsanın, bankanın, SWIFT hattının v
 
 ---
 
+### 3.10. Küresel Çatışma Haritası, Nükleer Tesisler (IAEA/NTI), Boğazlar Petrol Akışı (Kpler) & Jeofinansal Portföy Hedge Motoru (`src/lib/geo/globalConflictIntelligence.ts`)
+
+NUR Terminal'in 3D Dünya haritası (`GoogleEarth3DMapLibre.tsx`) ve Jeopolitik Masası (`GeopoliticsPanel.tsx`), dünyanın önde gelen askeri/jeopolitik ve denizcilik istihbarat kurumlarının verilerini doğrudan kantitatif finans ve portföy risk modellerine bağlar:
+
+1. **CFR Global Conflict Tracker & ACLED Entegrasyonu (`GLOBAL_CONFLICT_THEATERS`):**
+   - **6 Kritik Muharebe Sahası:** Rusya-Ukrayna Savaşı (Donbas/Kırım), İsrail-Gazze/Lübnan ve İran Vekalet Ağı, Tayvan Boğazı & Güney Çin Denizi, Sudan İç Savaşı (Hartum/Port Sudan), Kızıldeniz & Yemen Husiler, Suriye & Doğu Akdeniz.
+   - **Metrikler:** CFR Eğilimi (`Worsening`, `Unchanging`, `Improving`), DEFCON Tehdit Seviyesi (1-5), Askeri Taraf Güçleri, Can Kaybı/Tahribat İndeksi ve **Doğrudan Finansal Korunma Araçları** (Brent Petrol `BZ=F`, TTF Doğalgaz `TTF_GAS`, Buğday `ZW=F`, Rheinmetall `RHM.DE`, Lockheed `LMT`, TSMC `TSM`, Altın `GC=F`, `USD/TWD`).
+
+2. **NTI & IAEA Küresel Nükleer Tesisler & Uranyum Zenginleştirme İzleme (`GLOBAL_NUCLEAR_FACILITIES`):**
+   - **8 Stratejik Nükleer Merkez:** Zaporijya NGS (Ukrayna), Natanz & Fordow Uranyum Zenginleştirme Tesisleri (İran — %60+ HEU Zenginleştirme / IAEA Güvence Denetimi), Dimona (İsrail), Akkuyu NGS (Türkiye), İncirlik Nükleer Mühimmat Deposu (B61 Taktik Nükleer Bombalar), Severomorsk SSBN Denizaltı Üssü (Kuzey Filosu), Malmstrom Hava Üssü (Minuteman III ICBM Silo Sahası).
+   - **Analitik Skorlama:** Rejime bağlı Proliferasyon Riski (0-100), IAEA Denetim Uyumluluğu ve nükleer tırmanışta altın/uranyum hisseleri (`CCJ`, `URA`, `GC=F`, `VIX`) tetikleyici algoritmaları.
+
+3. **Stratejik Deniz Boğazları, Kpler Petrol Trafiği & Sigorta Primleri (`COMPREHENSIVE_MARITIME_CHOKEPOINTS`):**
+   - **6 Hayati Deniz Boğazı:** Hürmüz Boğazı (20.5 Mbpd — Dünya deniz ham petrolünün %21'i), Babülmendep / Kızıldeniz (8.8 Mbpd), Türk Boğazları (İstanbul & Çanakkale — 3.1 Mbpd), Malakka Boğazı (16.0 Mbpd), Süveyş Kanalı (5.5 Mbpd), Tayvan Boğazı (Küresel konteyner trafiğinin %48'i).
+   - **Canlı Denizcilik Metrikleri:** Günlük Ham Petrol Akışı ($Mbpd$), AIS Aktif Tanker Sayısı, **Sentinel-1 SAR ile Tespit Edilen AIS-Dark ("Karanlık") Hayalet Filo Tankerleri**, Ümit Burnu'na Sapma Oranı (% Sapma) ve **Harp Riski Sigorta Prim Artışı (War Risk Surcharge, bps)**.
+   - **Hedge Aksiyonları:** Ham Petrol Uzun Pozisyon (`BZ=F`, `CL=F`), Tanker Taşıma Hisseleri (`FRO`, `STNG`), Denizyolu Konteyner Hisseleri (`MAERSK-B.CO`, `ZIM`).
+
+4. **USGS Kritik Maden Havzaları (`STRATEGIC_MINERAL_CONCESSIONS`):**
+   - Atacama Lityum Üçgeni (Şili — Küresel rezerv %36, `ALB`), Katanga Kobalt Kemeri (KDC — Küresel üretim %70, `GLEN.L`), Bayan Obo Nadir Toprak Elementleri (Çin — Küresel Neodimyum/Disprozyum %45, `MP`), Kırka Bor Yatakları (Eti Maden / Türkiye — Küresel bor rezervi %73), Inkai Uranyum Sahası (Kazakistan — Kazatomprom, `CCJ`).
+
+5. **Elektronik Harp & GNSS Karıştırma Alanları (`GLOBAL_EW_JAMMING_ZONES`):**
+   - Doğu Akdeniz / Kıbrıs, Kırım & Karadeniz, Baltık / Kaliningrad EW Koridoru üzerinde GPS Spoofing / Jamming etki yarıçapı ve sivil havacılık/denizcilik navigasyon körleşme endeksi.
+
+6. **Küresel Jeopolitik Şok & Black-Litterman Sistemik Portföy Motoru (`calculateGlobalGeopoliticalShock`):**
+   - Küresel Gerilim Endeksi ($0-100$) ve Risk Altındaki Günlük Ham Petrol ($Mbpd$) girdilerine göre 5-bacaklı kurumsal korunma portföyü (Brent Petrol, Altın, Frontline Tankerleri, TSMC Put/Koruma, EUR/USD Kur Kıskacı) üretir ve DMA simülatörü üzerinden tek tıkla kurumsal emir borsalara iletilir.
+
+---
+
 <a id="bölüm-4"></a>
 ## 📐 BÖLÜM 4 — KANTİTATİF FİNANS MOTORU, ALGORİTMİK TİCARET & KURUMSAL RİSK MATEMATİĞİ
 
