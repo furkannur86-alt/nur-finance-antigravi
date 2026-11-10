@@ -1244,6 +1244,12 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 - [x] **8 One-Click 3D Camera Flight Presets & Target Financial Hedge HUD (`src/components/geopolitics/GoogleEarth3DMapLibre.tsx`):** Cinematic 3D fly-to camera controls for orbital full earth, Bosphorus, Hormuz, Zaporizhzhia NPP, Natanz enrichment complex, Bab el-Mandeb, Suez Canal, and TSMC Hsinchu Fab Campus with financial correlation hedging badges and 16x zoom inspection.
 - [x] **Seamless Terminal & Cross-Store IDE Integration (`src/components/geopolitics/GeopoliticsPanel.tsx` & `NurEarth3DGlobe.tsx`):** Set as flagship primary tab in `GeopoliticsPanel.tsx` (`GEO <GO>`) and accessible as a dedicated viewport toggle in `NurEarth3DGlobe.tsx`, fully synchronized with `useIDEStore.focusedCoordinates`.
 
+## Phase 24 — Graphify AST Knowledge Graph & Architecture Intelligence Engine (`GRAPH <GO>`)
+
+- [x] **Local Tree-Sitter AST Codebase Knowledge Graph (`graphifyy` / `graphify-out/`):** Parsed 385 files into 2,328 nodes, 4,281 relationships, and 177 Louvain communities with 0 token LLM cost via deterministic Tree-Sitter AST parsers for TypeScript, Python, Go, and Shell.
+- [x] **Google Antigravity & Multi-Agent Skill Integration (`.agents/rules/graphify.md` & `mcp_config.json`):** Registered Antigravity skill, `/graphify` workflow, always-on reasoning rules, and native stdio/HTTP Model Context Protocol (`MCP`) server (`python -m graphify.serve`).
+- [x] **Interactive Workstation Terminal Panel & REST API (`GraphifyKnowledgePanel.tsx` & `/api/graphify/*`):** Created `GRAPH <GO>` / `GRAPHIFY <GO>` institutional panel featuring interactive force-directed graph (`graph.html`), Dijkstra shortest-path dependency tracker (`path`), natural language architecture querying (`query`), and live AST re-extraction.
+
 ---
 
 ## 🔑 Dış Servis Anahtarları Kontrol Listesi (`.env.local` — Asla Git'e Commit Edilmez)
