@@ -45,6 +45,7 @@ import GenerativeUIPanel from "@/components/ai/GenerativeUIPanel";
 import ForensicSupplyReplayPanel from "@/components/fundamentals/ForensicSupplyReplayPanel";
 import FloatingPiPTV from "@/components/media/FloatingPiPTV";
 import SovereignV6TelemetryPanel from "@/components/quant/SovereignV6TelemetryPanel";
+import GraphifyKnowledgePanel from "@/components/graphify/GraphifyKnowledgePanel";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -58,6 +59,7 @@ const FULLSCREEN_VIEWS = [
   "options", "ai-tools", "news", "alerts", "research", "terminal",
   "macro-risk", "oms-ems", "quant-copilot", "swarm",
   "cyber-radar", "nuclear-radar", "ai-debate", "gen-ui", "forensic-quant",
+  "sovereign-v6", "graphify",
 ];
 
 export default function Home() {
@@ -175,6 +177,10 @@ export default function Home() {
         return <GenerativeUIPanel />;
       case "forensic-quant":
         return <ForensicSupplyReplayPanel />;
+      case "graphify":
+        return <GraphifyKnowledgePanel />;
+      case "sovereign-v6":
+        return <SovereignV6TelemetryPanel />;
       case "global-markets":
         return <GlobalMarketsPanel />;
       case "economic-data":
