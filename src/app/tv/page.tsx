@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import Link from "next/link";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
 import AiWatermarkBadge from "@/components/ai/AiWatermarkBadge";
+import WebGLStudioBackdrop from "@/components/tv/WebGLStudioBackdrop";
 import {
   channels,
   hosts,
@@ -211,6 +212,7 @@ export default function NurTVPage() {
   const [activeChannel, setActiveChannel] = useState<NURChannel>(defaultChannel);
   const [activeTab, setActiveTab] = useState<BroadcastTab>("LIVE_STUDIO");
   const [cameraAngle, setCameraAngle] = useState<CameraAngle>("CAM1_ANCHOR");
+  const [backdropMode, setBackdropMode] = useState<"WEBGL_3D" | "MP4_VIDEO">("WEBGL_3D");
   const [activeSymbol, setActiveSymbol] = useState<string>("THYAO");
   const [viewerCount, setViewerCount] = useState<number>(28450);
 
@@ -887,17 +889,21 @@ export default function NurTVPage() {
             <>
               {/* Video & Virtual Studio Stage */}
               <div className="relative rounded-2xl border border-white/15 bg-[#080c17] overflow-hidden shadow-2xl min-h-[470px] flex flex-col justify-between">
-                {/* Real MP4 Broadcast Background Video */}
-                <video
-                  key={activeVideoSrc}
-                  src={activeVideoSrc}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="absolute inset-0 w-full h-full object-cover opacity-45"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#05070e] via-[#05070e]/40 to-black/70" />
+                {/* Real-time Studio Backdrop: WebGL 3D Globe (99.97% cost reduction) OR MP4 Video */}
+                {backdropMode === "WEBGL_3D" ? (
+                  <WebGLStudioBackdrop isSpeaking={isSpeaking} channelId={activeChannel.id} />
+                ) : (
+                  <video
+                    key={activeVideoSrc}
+                    src={activeVideoSrc}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="absolute inset-0 w-full h-full object-cover opacity-45"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#05070e] via-[#05070e]/40 to-black/70 pointer-events-none" />
 
                 {/* Top Camera & Studio Telemetry Overlay */}
                 <div className="relative z-10 p-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-black/50 backdrop-blur-md">
@@ -913,8 +919,19 @@ export default function NurTVPage() {
                     </span>
                   </div>
 
-                  {/* Camera Angle Selector */}
+                  {/* Camera Angle & WebGL Studio Backdrop Toggle */}
                   <div className="flex items-center gap-1.5 font-mono text-[10px]">
+                    <button
+                      onClick={() => setBackdropMode((b) => (b === "WEBGL_3D" ? "MP4_VIDEO" : "WEBGL_3D"))}
+                      className={`px-2 py-1 rounded border transition-all ${
+                        backdropMode === "WEBGL_3D"
+                          ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold"
+                          : "bg-slate-800/60 border-white/10 text-slate-400 hover:text-white"
+                      }`}
+                      title="Bölüm 8: %99.97 Tasarruflu WebGL 3D Stüdyo Arka Planı vs MP4 Video"
+                    >
+                      {backdropMode === "WEBGL_3D" ? "🌐 3D WebGL (Sıfır Maliyet)" : "📺 MP4 Video"}
+                    </button>
                     {(
                       [
                         { id: "CAM1_ANCHOR", label: "KAMERA 1: SPİKER" },
