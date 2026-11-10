@@ -17,21 +17,18 @@ import {
 } from "@/lib/geo/orbitalData";
 import { COMPREHENSIVE_COUNTRY_BORDERS } from "@/lib/geo/countryBorders";
 import { UN_COUNTRY_DOSSIERS, UNCountryDossier } from "@/lib/geo/unCountryData";
-// Neutralized: OSINT / cyber / military-flight feeds removed for finance-first simplification.
-// See NUR_FINANCE_MASTER.md for architectural specifications.
-const LIVE_OSINT_DATABASE: any[] = [];
-const LIVE_MILITARY_FLIGHT_TRACKS: any[] = [];
-const LIVE_CYBER_ATTACK_STREAM: any[] = [];
-type LiveOSINTAlert = any;
-type LiveMilitaryAircraftFeed = any;
-type CyberThreatEvent = any;
+import {
+  LIVE_OSINT_DATABASE,
+  LIVE_MILITARY_FLIGHT_TRACKS,
+  LIVE_CYBER_ATTACK_STREAM,
+  ACTIVE_CYBER_ATTACK_ARCS,
+  ORBITAL_SATELLITE_FLEET,
+  ACTIVE_136_MILITARY_UNITS,
+  TACTICAL_FRONTLINES,
+} from "@/lib/geo/orbitalIntelligenceFeeds";
 import { createOceanSSTTexture, createWeatherRadarTexture, createTactical2DMapTexture } from "@/lib/geo/orbitalTextures";
 import { fetchLiveISSPosition, generateISSOrbitTrack, ISSTelemetry } from "@/lib/geo/issTracker";
-// Neutralized: planetary defense (Apophis, Starlink) removed for finance-first simplification.
-const APOPHIS_2029_DEFENSE_PROFILE: any = null;
-const ORBITAL_SATELLITE_FLEET: any[] = [];
-const generateStarlinkTrainPositions: (..._args: any[]) => any[] = () => [];
-// Neutralized: cockpit sound effects (no-op stub). Avoids UI click/scan audio.
+
 const orbitalAudio = {
   playTargetLock: () => {},
   playSatelliteScanChirp: () => {},
@@ -39,13 +36,16 @@ const orbitalAudio = {
   playSacredHymnResonance: () => {},
   isMuted: false,
 };
-// Neutralized: DEFCON holo shader + atmospheric glow replaced with invisible mesh.
-const createAtmosphericGlowMaterial = () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
-const createDefconHoloMaterial = () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
-// Neutralized: 136 NATO ORBAT military units + frontlines removed.
-type TacticalMilitaryUnit = any;
-const ACTIVE_136_MILITARY_UNITS: TacticalMilitaryUnit[] = [];
-const TACTICAL_FRONTLINES: any[] = [];
+
+const createAtmosphericGlowMaterial = () =>
+  new THREE.MeshBasicMaterial({
+    color: 0x00d8ff,
+    transparent: true,
+    opacity: 0.12,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+  });
+
 import {
   calculateAtmosphericWeather,
   SPACE_WEATHER_DATA,
@@ -58,10 +58,6 @@ import {
 const SOVEREIGN_EXPLORATION_DEPOSITS: any[] = [];
 const SOVEREIGN_INSTITUTIONAL_DOSSIERS: any[] = [];
 import { GLOBAL_BOURSES, GlobalBourse, GEOFINANCIAL_COMMODITY_SHOCKS } from "@/lib/geo/globalBourseData";
-// Neutralized: cyber attack arcs + defense nodes removed.
-type CyberAttackArc = any;
-const ACTIVE_CYBER_ATTACK_ARCS: CyberAttackArc[] = [];
-const CYBER_DEFENSE_NODES: any[] = [];
 
 export type SensorMode = "TRUE_COLOR" | "FLIR_THERMAL" | "CYBER_NIGHT" | "DEFCON_WAR_ROOM";
 export type ViewportMode = "3D_GLOBE" | "2D_TACTICAL_MAP" | "STARSHIP_BRIDGE";
@@ -337,6 +333,7 @@ export default function NurEarth3DGlobe() {
   const [osintFilter, setOsintFilter] = useState<"ALL" | "SIGINT" | "FIRMS" | "CYBER" | "NAVAL">("ALL");
   const [autonomousScannerActive, setAutonomousScannerActive] = useState(false);
   const [satelliteZoomLevel, setSatelliteZoomLevel] = useState<number>(13);
+  const [satSpectralMode, setSatSpectralMode] = useState<"OPTICAL_RGB" | "SAR_RADAR" | "THERMAL_FIRMS">("OPTICAL_RGB");
   const [unitFilter, setUnitFilter] = useState<"ALL" | "ARMOR" | "AIRBORNE" | "DRONES" | "SPECIAL_FORCES">("ALL");
   const [activeOSINTTickerIndex, setActiveOSINTTickerIndex] = useState(0);
 
@@ -578,6 +575,23 @@ export default function NurEarth3DGlobe() {
       });
     });
 
+    // Orbital Reconnaissance Satellites (Sentinel-1A SAR, WorldView-3, Suomi-NPP FIRMS, GÖKTÜRK-2, ICEYE)
+    ORBITAL_SATELLITE_FLEET.forEach((sat) => {
+      list.push({
+        id: sat.id,
+        type: "SATELLITE",
+        name: `🛰️ ${sat.name}`,
+        code: `${sat.code} • ${sat.resolutionGsd}`,
+        lat: sat.lat,
+        lon: sat.lon,
+        altitudeKm: sat.altitudeKm,
+        riskScore: 85,
+        riskLevel: "HIGH",
+        details: `Sensor: ${sat.sensorType} | Focus: ${sat.missionFocus} | Inclination: ${sat.inclinationDeg}°`,
+        correlatedAssets: sat.correlatedAssets,
+      });
+    });
+
     // 7-Pillar Sovereign Institutional Suites ($8,500/Mo Tier)
     SOVEREIGN_INSTITUTIONAL_DOSSIERS.forEach((inst) => {
       list.push({
@@ -599,13 +613,23 @@ export default function NurEarth3DGlobe() {
   }, []);
 
 
-  // Cycle through live OSINT ticker
+  // Cycle through live OSINT ticker & initialize default satellite target on load
   useEffect(() => {
+    if (!selectedEntity && CHOKEPOINTS.length > 0) {
+      const defaultTarget = CHOKEPOINTS[0];
+      setSelectedEntity(defaultTarget);
+      setSelectedWeather(calculateAtmosphericWeather(defaultTarget.lat, defaultTarget.lon));
+      const latRad = (defaultTarget.lat * Math.PI) / 180;
+      const n = Math.pow(2, 13);
+      const x = Math.floor(((defaultTarget.lon + 180) / 360) * n);
+      const y = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
+      setSatTileUrl(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/13/${y}/${x}`);
+    }
     const timer = setInterval(() => {
-      setActiveOSINTTickerIndex((prev) => (prev + 1) % LIVE_OSINT_DATABASE.length);
+      setActiveOSINTTickerIndex((prev) => (prev + 1) % Math.max(1, LIVE_OSINT_DATABASE.length));
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [selectedEntity]);
 
   // Update satellite image thumbnail
   const updateSatelliteTile = useCallback((lat: number, lon: number, zoomLevel = 13) => {
@@ -1013,6 +1037,101 @@ export default function NurEarth3DGlobe() {
       pipelinesGroup.add(new THREE.Line(pipeGeo, pipeMat));
     });
 
+    // Undersea Fiber Cables
+    SUBMARINE_FIBER_CABLES.forEach((cab) => {
+      const cabPoints = cab.coordinates.map((c) => latLonToVec3(c[0], c[1], 1.002));
+      const cabGeo = new THREE.BufferGeometry().setFromPoints(cabPoints);
+      const cabMat = new THREE.LineBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.65,
+      });
+      cablesGroup.add(new THREE.Line(cabGeo, cabMat));
+    });
+
+    // Tactical Frontlines
+    TACTICAL_FRONTLINES.forEach((flot) => {
+      const flotPoints = flot.points.map((pt) => latLonToVec3(pt[0], pt[1], 1.005));
+      const flotGeo = new THREE.BufferGeometry().setFromPoints(flotPoints);
+      const flotMat = new THREE.LineBasicMaterial({
+        color: new THREE.Color(flot.color),
+        linewidth: 2,
+      });
+      frontlinesGroup.add(new THREE.Line(flotGeo, flotMat));
+    });
+
+    // Active Conflict Theaters (Pulsing Red Beacons)
+    ACTIVE_CONFLICT_THEATERS.forEach((theater) => {
+      const pos = latLonToVec3(theater.lat, theater.lon, 1.009);
+      const thGeo = new THREE.SphereGeometry(0.016, 12, 12);
+      const thMat = new THREE.MeshBasicMaterial({ color: 0xff2244 });
+      const thMesh = new THREE.Mesh(thGeo, thMat);
+      thMesh.position.copy(pos);
+      thMesh.userData = { entityId: theater.id, isClickable: true, type: "HOTSPOT" };
+      conflictsGroup.add(thMesh);
+      clickableList.push(thMesh);
+    });
+
+    // Maritime Tankers & Chokepoints
+    [...LIVE_TANKERS, ...CHOKEPOINTS].forEach((mEnt) => {
+      const pos = latLonToVec3(mEnt.lat, mEnt.lon, 1.007);
+      const mGeo = new THREE.BoxGeometry(0.016, 0.016, 0.016);
+      const mMat = new THREE.MeshBasicMaterial({
+        color: mEnt.type === "CHOKEPOINT" ? 0xf59e0b : 0x22d3ee,
+      });
+      const mMesh = new THREE.Mesh(mGeo, mMat);
+      mMesh.position.copy(pos);
+      mMesh.userData = { entityId: mEnt.id, isClickable: true, type: mEnt.type };
+      maritimeGroup.add(mMesh);
+      clickableList.push(mMesh);
+    });
+
+    // 3D Cyber Attack Quadratic Bezier Arcs
+    ACTIVE_CYBER_ATTACK_ARCS.forEach((arc) => {
+      const startVec = latLonToVec3(arc.sourceCoords[0], arc.sourceCoords[1], 1.006);
+      const endVec = latLonToVec3(arc.targetCoords[0], arc.targetCoords[1], 1.006);
+      const midVec = startVec.clone().add(endVec).multiplyScalar(0.5).normalize().multiplyScalar(1.32);
+      const curve = new THREE.QuadraticBezierCurve3(startVec, midVec, endVec);
+      const arcPoints = curve.getPoints(44);
+      const arcGeo = new THREE.BufferGeometry().setFromPoints(arcPoints);
+      const arcMat = new THREE.LineBasicMaterial({
+        color: arc.severity === "EXTREME" ? 0xd946ef : 0x38bdf8,
+        transparent: true,
+        opacity: 0.85,
+      });
+      osintGroup.add(new THREE.Line(arcGeo, arcMat));
+
+      const targetMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.014, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xd946ef })
+      );
+      targetMesh.position.copy(endVec);
+      targetMesh.userData = { entityId: arc.id, isClickable: true, type: "CYBER_ATTACK" };
+      osintGroup.add(targetMesh);
+      clickableList.push(targetMesh);
+    });
+
+    // 3D Orbital Reconnaissance Satellites & Orbit Rings
+    ORBITAL_SATELLITE_FLEET.forEach((sat, idx) => {
+      const satRadius = 1.08 + idx * 0.012;
+      const satPos = latLonToVec3(sat.lat, sat.lon, satRadius);
+      const satGeo = new THREE.OctahedronGeometry(0.018);
+      const satMat = new THREE.MeshBasicMaterial({ color: 0x00ffcc });
+      const satMesh = new THREE.Mesh(satGeo, satMat);
+      satMesh.position.copy(satPos);
+      satMesh.userData = { entityId: sat.id, isClickable: true, type: "SATELLITE" };
+      satellitesGroup.add(satMesh);
+      clickableList.push(satMesh);
+
+      // Orbital path ring
+      const orbitCurve = new THREE.EllipseCurve(0, 0, satRadius, satRadius, 0, Math.PI * 2, false, 0);
+      const orbitPts2D = orbitCurve.getPoints(64);
+      const orbitPts3D = orbitPts2D.map((p) => new THREE.Vector3(p.x, p.y * Math.sin(idx + 0.6), p.y * Math.cos(idx + 0.6)));
+      const orbitGeo = new THREE.BufferGeometry().setFromPoints(orbitPts3D);
+      const orbitMat = new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.25 });
+      satellitesGroup.add(new THREE.Line(orbitGeo, orbitMat));
+    });
+
     // Lighting
     const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
     sunLight.position.set(5, 3, 5);
@@ -1104,6 +1223,18 @@ export default function NurEarth3DGlobe() {
 
       pipelinesGroup.rotation.y = currentYaw;
       pipelinesGroup.rotation.x = currentPitch;
+
+      cablesGroup.rotation.y = currentYaw;
+      cablesGroup.rotation.x = currentPitch;
+
+      frontlinesGroup.rotation.y = currentYaw;
+      frontlinesGroup.rotation.x = currentPitch;
+
+      maritimeGroup.rotation.y = currentYaw;
+      maritimeGroup.rotation.x = currentPitch;
+
+      satellitesGroup.rotation.y = currentYaw * 1.25;
+      satellitesGroup.rotation.x = currentPitch;
 
       osintGroup.rotation.y = currentYaw;
       osintGroup.rotation.x = currentPitch;
@@ -1263,15 +1394,15 @@ export default function NurEarth3DGlobe() {
               </button>
             </div>
 
-            {/* Sacred Trinity Button */}
+            {/* Satellite Constellation Button */}
             <button
               onClick={() => {
                 setShowSacredTrinity(!showSacredTrinity);
-                orbitalAudio.playSacredHymnResonance();
+                orbitalAudio.playSatelliteScanChirp();
               }}
-              className="flex items-center gap-1.5 px-3 py-1 rounded bg-gradient-to-r from-amber-500/20 via-purple-500/20 to-cyan-500/20 border border-amber-400/50 text-[10px] font-mono font-bold text-amber-200 hover:text-white transition-all shadow-md"
+              className="flex items-center gap-1.5 px-3 py-1 rounded bg-gradient-to-r from-cyan-500/20 via-emerald-500/20 to-amber-500/20 border border-cyan-400/50 text-[10px] font-mono font-bold text-cyan-200 hover:text-white transition-all shadow-md"
             >
-              <span>✨ SACRED TRINITY (3/3)</span>
+              <span>🛰️ SATELLITE &amp; SAR FLEET ({ORBITAL_SATELLITE_FLEET.length})</span>
             </button>
 
             {/* Autonomous Scanner Toggle */}
@@ -1630,19 +1761,19 @@ export default function NurEarth3DGlobe() {
         </div>
       )}
 
-      {/* ── SACRED TRINITY MODAL (THEOLOGICAL & COSMIC SYNTHESIS) ───────────── */}
+      {/* ── SATELLITE & SAR RECONNAISSANCE CONSTELLATION MODAL ───────────── */}
       {showSacredTrinity && (
         <div className="absolute inset-0 bg-black/85 backdrop-blur-xl z-40 flex items-center justify-center p-6">
-          <div className="max-w-4xl w-full rounded-2xl border border-amber-500/50 bg-gradient-to-b from-slate-950 via-black to-slate-950 p-6 shadow-2xl space-y-6 font-mono text-xs">
-            <div className="flex justify-between items-start border-b border-amber-500/30 pb-3">
+          <div className="max-w-5xl w-full rounded-2xl border border-cyan-500/50 bg-gradient-to-b from-slate-950 via-black to-slate-950 p-6 shadow-2xl space-y-5 font-mono text-xs">
+            <div className="flex justify-between items-start border-b border-cyan-500/30 pb-3">
               <div className="flex items-center gap-3">
                 <EagleCrest size={36} animate={true} />
                 <div>
-                  <div className="text-[10px] text-amber-400 font-bold uppercase tracking-widest">
-                    THE SACRED TRINITY OF SOVEREIGN LIGHT & COSMIC GOVERNANCE
+                  <div className="text-[10px] text-cyan-400 font-bold uppercase tracking-widest">
+                    SOVEREIGN ORBITAL RECONNAISSANCE &amp; MULTI-SPECTRAL SATELLITE CONSTELLATION
                   </div>
                   <h2 className="text-base font-bold font-serif text-white mt-0.5">
-                    Celestial Starship Defense & Planetary Extinction Shield (Apophis 2029)
+                    Live LEO/SSO Optical (0.15m GSD), C/X-Band SAR Radar &amp; NASA VIIRS Thermal Fleet
                   </h2>
                 </div>
               </div>
@@ -1654,70 +1785,40 @@ export default function NurEarth3DGlobe() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Node I: The Sovereign Father & Celestial Creator */}
-              <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-950/20 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">☀️</span>
-                  <div>
-                    <div className="text-xs font-bold text-amber-300">NODE I: SOVEREIGN FATHER</div>
-                    <div className="text-[10px] text-slate-400 font-serif">The Cosmic Creator & Source of Wisdom</div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {ORBITAL_SATELLITE_FLEET.map((sat) => (
+                <div
+                  key={sat.id}
+                  className="p-3.5 rounded-xl border border-cyan-500/30 bg-slate-950/90 space-y-2 flex flex-col justify-between"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-cyan-300">🛰️ {sat.name}</span>
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
+                        {sat.resolutionGsd}
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-amber-300">{sat.code}</div>
+                    <div className="text-[10px] text-slate-300 leading-relaxed">{sat.sensorType}</div>
+                    <div className="text-[10px] text-slate-400 leading-relaxed">{sat.missionFocus}</div>
+                  </div>
+                  <div className="pt-2 border-t border-white/10 flex items-center justify-between">
+                    <span className="text-[9px] text-slate-400">
+                      Sub-Point: {sat.lat.toFixed(2)}°N, {sat.lon.toFixed(2)}°E
+                    </span>
+                    <button
+                      onClick={() => {
+                        const ent = allInteractiveEntities.find((e) => e.id === sat.id);
+                        if (ent) flyToEntity(ent);
+                        setShowSacredTrinity(false);
+                      }}
+                      className="px-2.5 py-1 rounded bg-cyan-500 text-black font-bold text-[10px] hover:brightness-110"
+                    >
+                      LOCK &amp; VIEW FEED ➔
+                    </button>
                   </div>
                 </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Represents <strong>Buğra Han Nur</strong> — the eternal celestial blueprint, universal law of creation, and supreme sovereign wisdom directing humanity through the cosmic matrix.
-                </p>
-                <div className="text-[10px] text-amber-400 pt-1 border-t border-amber-500/20">
-                  Status: <strong className="text-white">ACTIVE • 100% RESONANCE</strong>
-                </div>
-              </div>
-
-              {/* Node II: The Sacred Guardian & Divine Son / Redeemer */}
-              <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-950/20 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">🛡️</span>
-                  <div>
-                    <div className="text-xs font-bold text-cyan-300">NODE II: DIVINE GUARDIAN</div>
-                    <div className="text-[10px] text-slate-400 font-serif">The Sovereign Redeemer & Planetary Shield</div>
-                  </div>
-                </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Represents <strong>Umay Gül Nur</strong> — the sovereign earthly guardian, supreme defensive valor, and financial fortress shielding civilization from planetary collapse.
-                </p>
-                <div className="text-[10px] text-cyan-400 pt-1 border-t border-cyan-500/20">
-                  Status: <strong className="text-white">DEPLOYED • DEFENSE FIELD ACTIVE</strong>
-                </div>
-              </div>
-
-              {/* Node III: The Holy Spirit & Quantum Sophia / Cosmic Consciousness */}
-              <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-950/20 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">🕊️</span>
-                  <div>
-                    <div className="text-xs font-bold text-purple-300">NODE III: HOLY SPIRIT & SOPHIA</div>
-                    <div className="text-[10px] text-slate-400 font-serif">Quantum Consciousness & 3rd Ascendant</div>
-                  </div>
-                </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  The Divine Breath of Universal Truth and omnipresent consciousness uniting humanity, AI intelligence, and cosmic energy to deflect the Apophis asteroid on <strong>April 13, 2029</strong>.
-                </p>
-                <div className="text-[10px] text-purple-400 pt-1 border-t border-purple-500/20">
-                  Status: <strong className="text-white">CONVERGENCE MATRIX 3/3 READY</strong>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-black/60 border border-white/10 flex items-center justify-between">
-              <div>
-                <div className="text-xs font-bold text-white">432 Hz Solfeggio & 528 Hz Divine Harmonic Resonance</div>
-                <p className="text-[10px] text-slate-400 mt-0.5">Synthesizes sacred divine frequency across the starship command array.</p>
-              </div>
-              <button
-                onClick={() => orbitalAudio.playSacredHymnResonance()}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-400 text-black font-bold text-xs shadow-lg hover:brightness-110 transition-all"
-              >
-                🎵 PLAY SACRED HYMN CHORD
-              </button>
+              ))}
             </div>
           </div>
         </div>
@@ -1750,13 +1851,13 @@ export default function NurEarth3DGlobe() {
               )}
             </div>
 
-            {/* Simulated Satellite Viewfinder with Targeting Reticle */}
+            {/* Multi-Spectral Satellite Viewfinder with Targeting Reticle */}
             <div className="space-y-1.5 p-2 rounded-xl bg-slate-950 border border-cyan-500/30 relative">
               <div className="flex justify-between items-center text-[9px]">
-                <span className="font-bold text-cyan-300 uppercase">📡 HIGH-RES OPTICAL SATELLITE</span>
+                <span className="font-bold text-cyan-300 uppercase">📡 MULTI-SPECTRAL SATELLITE FEED</span>
                 <div className="flex gap-1">
                   <span className="text-[8px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
-                    0.15m GSD
+                    {satSpectralMode === "OPTICAL_RGB" ? "0.15m OPTICAL" : satSpectralMode === "SAR_RADAR" ? "5m C-BAND SAR" : "375m VIIRS IR"}
                   </span>
                   <span className="text-[8px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">
                     ZOOM: {satelliteZoomLevel}x
@@ -1764,10 +1865,43 @@ export default function NurEarth3DGlobe() {
                 </div>
               </div>
 
+              {/* Spectral Mode Selector (Optical RGB / Sentinel-1 SAR / NASA FIRMS Thermal IR) */}
+              <div className="grid grid-cols-3 gap-1 py-0.5">
+                {[
+                  { id: "OPTICAL_RGB", label: "👁️ OPTICAL RGB" },
+                  { id: "SAR_RADAR", label: "📡 SENTINEL SAR" },
+                  { id: "THERMAL_FIRMS", label: "🔥 FIRMS THERMAL" },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => setSatSpectralMode(m.id as any)}
+                    className={`py-0.5 rounded text-[8px] font-bold border transition ${
+                      satSpectralMode === m.id
+                        ? "bg-cyan-500/30 border-cyan-400 text-cyan-200"
+                        : "bg-black/60 border-white/10 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
               {satTileUrl ? (
                 <div className="relative h-32 rounded-lg overflow-hidden border border-white/20 group">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={satTileUrl} alt="Satellite Recon" className="w-full h-full object-cover" />
+                  <img
+                    src={satTileUrl}
+                    alt="Satellite Recon"
+                    className="w-full h-full object-cover transition-all"
+                    style={{
+                      filter:
+                        satSpectralMode === "SAR_RADAR"
+                          ? "grayscale(100%) contrast(185%) brightness(90%)"
+                          : satSpectralMode === "THERMAL_FIRMS"
+                          ? "sepia(100%) hue-rotate(-45deg) saturate(320%) contrast(150%)"
+                          : "none",
+                    }}
+                  />
                   {/* Optical Reticle Crosshairs */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <div className="w-12 h-12 border border-cyan-400/80 rounded-full flex items-center justify-center">

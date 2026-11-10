@@ -32,6 +32,15 @@ import {
   buildSovereignNssCurve,
   computeBondDurationAndConvexity,
 } from "./nelson-siegel-svensson";
+import {
+  LIVE_OSINT_DATABASE,
+  LIVE_MILITARY_FLIGHT_TRACKS,
+  ACTIVE_CYBER_ATTACK_ARCS,
+  ORBITAL_SATELLITE_FLEET,
+  ACTIVE_136_MILITARY_UNITS,
+  TACTICAL_FRONTLINES,
+} from "../geo/orbitalIntelligenceFeeds";
+import { STRATEGIC_CHOKEPOINTS } from "../geo/maritime-ais";
 
 describe("Phases 12-17 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, DePIN PoUW, Regulatory Sentinel & Taylor/Basis Arb", () => {
   it("Phase 12: enforces Google Flow 3-Ingredient consistency lock (including Umay Nur zero-decollete rule) and generates 12s live SEC/KAP unboxing shows", () => {
@@ -207,6 +216,16 @@ describe("Phases 12-17 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, DePIN P
     });
     expect(bond.modifiedDurationYears).toBeGreaterThan(7);
     expect(bond.estimatedPnLUsd).toBeGreaterThan(70_000);
+  });
+
+  it("Phase 22: restores 3D NUR Earth orbital satellite fleet (Sentinel-1A SAR, WorldView-3, Suomi-NPP FIRMS, GOKTURK-2, ICEYE), cyber arcs, SIGINT flights, and 6 maritime chokepoints", () => {
+    expect(ORBITAL_SATELLITE_FLEET).toHaveLength(5);
+    expect(LIVE_OSINT_DATABASE.length).toBeGreaterThanOrEqual(5);
+    expect(LIVE_MILITARY_FLIGHT_TRACKS.length).toBeGreaterThanOrEqual(4);
+    expect(ACTIVE_CYBER_ATTACK_ARCS.length).toBeGreaterThanOrEqual(4);
+    expect(ACTIVE_136_MILITARY_UNITS.length).toBeGreaterThanOrEqual(4);
+    expect(TACTICAL_FRONTLINES.length).toBeGreaterThanOrEqual(3);
+    expect(STRATEGIC_CHOKEPOINTS).toHaveLength(6);
   });
 });
 

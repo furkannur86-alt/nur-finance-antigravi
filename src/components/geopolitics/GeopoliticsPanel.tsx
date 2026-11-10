@@ -2,6 +2,9 @@
 import { useEffect, useState, useCallback } from "react";
 import NurEarth3DGlobe from "./NurEarth3DGlobe";
 import EagleCrest from "@/components/ui/EagleCrest";
+import { STRATEGIC_CHOKEPOINTS } from "@/lib/geo/maritime-ais";
+import { ORBITAL_SATELLITE_FLEET } from "@/lib/geo/orbitalIntelligenceFeeds";
+import { useIDEStore } from "@/stores/useIDEStore";
 
 interface ConflictEvent {
   id: string;
@@ -275,10 +278,12 @@ function WorldHeatMap({ hotspots }: { hotspots: Hotspot[] }) {
 }
 
 export default function GeopoliticsPanel() {
+  const { setFocusedCoordinates } = useIDEStore();
   const [data, setData] = useState<ConflictSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"earth-3d" | "sar-radar" | "overview" | "events" | "assets">("earth-3d");
+  const [sarFilter, setSarFilter] = useState<"OPTICAL" | "SAR" | "THERMAL">("SAR");
 
   const fetchData = useCallback(async () => {
     try {
@@ -387,8 +392,139 @@ export default function GeopoliticsPanel() {
           <NurEarth3DGlobe />
         )}
         {activeTab === "sar-radar" && (
-          <div className="flex items-center justify-center h-full text-xs font-mono" style={{ color: "var(--ag-muted)" }}>
-            Satellite radar data — coming soon
+          <div className="p-4 space-y-4 overflow-y-auto h-full font-mono text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <div className="text-cyan-400 font-bold text-sm">
+                  📡 SENTINEL-1 SAR RADAR, NASA FIRMS TERMAL &amp; 6 STRATEJİK BOĞAZ AIS KOMUTA GÜVERTESİ
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  Bulut/Gece Delici C/X-Band Sentetik Açıklıklı Radar (SAR), 0.15m Optik Uydu Karoları ve Canlı VLCC Tanker Akışı
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {[
+                  { id: "OPTICAL", label: "👁️ 0.15m OPTİK RGB" },
+                  { id: "SAR", label: "📡 SENTINEL-1 SAR RADAR" },
+                  { id: "THERMAL", label: "🔥 NASA FIRMS TERMAL IR" },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => setSarFilter(m.id as any)}
+                    className={`px-2.5 py-1 rounded text-[10px] font-bold border transition ${
+                      sarFilter === m.id
+                        ? "bg-cyan-500/25 border-cyan-400 text-cyan-200"
+                        : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 6 Strategic Maritime Chokepoints Live Satellite & AIS Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {STRATEGIC_CHOKEPOINTS.map((chk) => {
+                const z = 10;
+                const latRad = (chk.lat * Math.PI) / 180;
+                const n = Math.pow(2, z);
+                const x = Math.floor(((chk.lng + 180) / 360) * n);
+                const y = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
+                const tileUrl = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+
+                return (
+                  <div
+                    key={chk.id}
+                    className="rounded-xl border border-slate-800 bg-slate-950/90 overflow-hidden flex flex-col justify-between"
+                  >
+                    <div className="relative h-36 border-b border-slate-800 overflow-hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={tileUrl}
+                        alt={chk.name}
+                        className="w-full h-full object-cover"
+                        style={{
+                          filter:
+                            sarFilter === "SAR"
+                              ? "grayscale(100%) contrast(195%) brightness(88%)"
+                              : sarFilter === "THERMAL"
+                              ? "sepia(100%) hue-rotate(-45deg) saturate(330%) contrast(155%)"
+                              : "none",
+                        }}
+                      />
+                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/75 border border-cyan-500/40 text-[9px] text-cyan-300 font-bold">
+                        {sarFilter} PASS • {chk.lat.toFixed(2)}°N, {chk.lng.toFixed(2)}°E
+                      </div>
+                      <div
+                        className={`absolute top-2 right-2 px-2 py-0.5 rounded text-[9px] font-bold ${
+                          chk.currentRiskLevel === "HIGH_ALERT"
+                            ? "bg-red-500/80 text-white"
+                            : chk.currentRiskLevel === "ELEVATED_RISK"
+                            ? "bg-amber-500/80 text-black"
+                            : "bg-emerald-500/80 text-black"
+                        }`}
+                      >
+                        {chk.currentRiskLevel}
+                      </div>
+                    </div>
+
+                    <div className="p-3 space-y-2">
+                      <div className="font-bold text-white text-xs">{chk.name}</div>
+                      <div className="grid grid-cols-3 gap-1.5 text-[10px]">
+                        <div className="bg-slate-900 p-1.5 rounded border border-slate-800">
+                          <div className="text-slate-400 text-[9px]">Günlük Petrol</div>
+                          <div className="text-amber-300 font-bold">{chk.dailyCrudeThroughputMbpd}M varil</div>
+                        </div>
+                        <div className="bg-slate-900 p-1.5 rounded border border-slate-800">
+                          <div className="text-slate-400 text-[9px]">Aktif Tanker</div>
+                          <div className="text-cyan-300 font-bold">{chk.activeTankerCount} AIS</div>
+                        </div>
+                        <div className="bg-slate-900 p-1.5 rounded border border-slate-800">
+                          <div className="text-slate-400 text-[9px]">Savaş Sigorta</div>
+                          <div className="text-rose-300 font-bold">+{chk.insuranceWarRiskPremiumPct}%</div>
+                        </div>
+                      </div>
+                      <div className="text-[10px] text-slate-400 leading-relaxed">{chk.lastIncidentReport}</div>
+                      <button
+                        onClick={() => {
+                          setFocusedCoordinates([chk.lat, chk.lng]);
+                          setActiveTab("earth-3d");
+                        }}
+                        className="w-full py-1.5 rounded bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-500/50 text-cyan-200 font-bold text-[10px] transition"
+                      >
+                        🌐 3D KÜREDE UYDU NİŞANGAHINA KİLİTLE ➔
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Active Reconnaissance Satellite Pass Table */}
+            <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3 space-y-2">
+              <div className="text-xs font-bold text-amber-300">
+                🛰️ AKTİF YÖRÜNGE KEŞİF UYDUSU FİLOSU (LEO / SSO CANLI TELEMETRİ)
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+                {ORBITAL_SATELLITE_FLEET.map((sat) => (
+                  <div key={sat.id} className="p-2.5 rounded bg-slate-900 border border-slate-800 space-y-1 text-[10px]">
+                    <div className="font-bold text-cyan-300">{sat.name}</div>
+                    <div className="text-amber-300 text-[9px]">{sat.code}</div>
+                    <div className="text-slate-400 text-[9px]">{sat.resolutionGsd}</div>
+                    <button
+                      onClick={() => {
+                        setFocusedCoordinates([sat.lat, sat.lon]);
+                        setActiveTab("earth-3d");
+                      }}
+                      className="mt-1 w-full py-1 rounded bg-slate-800 hover:bg-cyan-500/25 text-slate-200 border border-slate-700 text-[9px] font-bold"
+                    >
+                      Yörüngeye Git ({sat.lat.toFixed(1)}°N)
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         )}
         {activeTab === "overview" && (

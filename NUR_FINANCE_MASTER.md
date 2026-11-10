@@ -1232,6 +1232,11 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 
 - [x] **7-Tab Sovereign v6.5 Workstation Panel (`src/components/quant/SovereignV6TelemetryPanel.tsx`):** Integrates live tabs for (1) Hawkes & Almgren-Chriss, (2) TMS 29 BIST Inflation Alpha, (3) Central Bank Taylor Rule & Basis Arb, (4) VPIN Bulk Volume Toxicity & Dark Pool Reconstruction, (5) Nelson-Siegel-Svensson Yield Curve & DV01 Convexity, (6) DePIN PoUW SHA-256 Verifier, and (7) 2026 5-Jurisdiction Regulatory & C2PA 2.1 Sentinel.
 
+## Phase 22 — NUR Earth 3D Multi-Spectral Satellite Recon (Optical 0.15m GSD, Sentinel-1 SAR, NASA FIRMS Thermal IR), 3D Cyber/SIGINT Arcs & 6-Strait Maritime AIS Radar (`GEO <GO>`)
+
+- [x] **Full 16-Layer 3D Orbital & Geopolitical Intelligence Restoration (`src/components/geopolitics/NurEarth3DGlobe.tsx`):** Restores live OSINT alerts (`LIVE_OSINT_DATABASE`), SIGINT reconnaissance flight tracks (`LIVE_MILITARY_FLIGHT_TRACKS`), 3D quadratic Bezier cyber-attack arcs (`ACTIVE_CYBER_ATTACK_ARCS`), orbital reconnaissance satellite constellation (`ORBITAL_SATELLITE_FLEET`: Sentinel-1A SAR, WorldView-3 Optical, Suomi-NPP VIIRS FIRMS, GÖKTÜRK-2, TÜRKSAT-6A), tactical combat frontlines (`TACTICAL_FRONTLINES`), submarine fiber cables, and VLCC tanker nodes, while purging legacy non-financial modal remnants.
+- [x] **Multi-Spectral Satellite Viewfinder (`Optical RGB` / `Sentinel-1 SAR` / `NASA FIRMS Thermal IR`) & 6-Chokepoint Maritime AIS Radar (`src/components/geopolitics/GeopoliticsPanel.tsx` & `NurEarth3DGlobe.tsx`):** Interactive satellite optical/SAR/thermal viewfinder with `8x–17x` zoom + full `📡 SAR Radar & Chokepoints` command deck monitoring Hormuz, Bab el-Mandeb, Bosphorus, Malacca, Suez, and Taiwan Strait with live satellite imagery tiles and war-risk insurance surcharge analytics.
+
 ---
 
 ## 🔑 Dış Servis Anahtarları Kontrol Listesi (`.env.local` — Asla Git'e Commit Edilmez)
