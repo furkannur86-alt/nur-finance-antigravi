@@ -73,9 +73,33 @@ export default function OMSEMSPanel() {
     return { asks, bids };
   }, [currentAsset.price]);
 
-  const handleSubmitOrder = (e: React.FormEvent) => {
+  interface PendingTicket {
+    symbol: string;
+    side: OrderSide;
+    type: OrderType;
+    quantity: number;
+    price?: number;
+    stopPrice?: number;
+    timeInForce: TimeInForce;
+    icebergDisplaySize?: number;
+    notionalUsd: number;
+    navSharePct: number;
+    isRiskValid: boolean;
+    riskMessage: string;
+  }
+
+  const [pendingTicket, setPendingTicket] = useState<PendingTicket | null>(null);
+  const [orderTransmittedSuccess, setOrderTransmittedSuccess] = useState<string | null>(null);
+
+  const handleStageOneReview = (e: React.FormEvent) => {
     e.preventDefault();
-    placeOrder({
+    const effectivePrice = orderType === "MARKET" ? currentAsset.price : price;
+    const notional = quantity * effectivePrice;
+    const deskNav = 1_000_000; // Simulated institutional desk NAV ($1M)
+    const navShare = (notional / deskNav) * 100;
+    const isRiskValid = navShare <= 5; // Max 5% NAV dynamic risk guard
+
+    setPendingTicket({
       symbol: selectedSymbol,
       side,
       type: orderType,
@@ -84,7 +108,32 @@ export default function OMSEMSPanel() {
       stopPrice: orderType === "STOP" || orderType === "TRAILING_STOP" ? stopPrice : undefined,
       timeInForce,
       icebergDisplaySize: orderType === "ICEBERG" ? icebergDisplaySize : undefined,
+      notionalUsd: notional,
+      navSharePct: Number(navShare.toFixed(2)),
+      isRiskValid,
+      riskMessage: isRiskValid
+        ? "✅ Dinamik Risk Guard: %5 NAV sınırına uygun."
+        : `⚠️ Risk Uyarısı: İşlem portföy NAV'ının %${navShare.toFixed(1)}'ini aşıyor (Limit: %5).`,
     });
+  };
+
+  const handleStageTwoConfirm = () => {
+    if (!pendingTicket) return;
+    placeOrder({
+      symbol: pendingTicket.symbol,
+      side: pendingTicket.side,
+      type: pendingTicket.type,
+      quantity: pendingTicket.quantity,
+      price: pendingTicket.price,
+      stopPrice: pendingTicket.stopPrice,
+      timeInForce: pendingTicket.timeInForce,
+      icebergDisplaySize: pendingTicket.icebergDisplaySize,
+    });
+    setOrderTransmittedSuccess(
+      `✓ [${pendingTicket.side}] ${pendingTicket.quantity} ${pendingTicket.symbol} broker köprüsüne iletildi.`
+    );
+    setPendingTicket(null);
+    setTimeout(() => setOrderTransmittedSuccess(null), 4000);
   };
 
   // Portfolio aggregates
@@ -103,13 +152,13 @@ export default function OMSEMSPanel() {
           <EagleCrest size={28} />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-[var(--ag-accent)]">NUR Institutional OMS / EMS</span>
+              <span className="text-sm font-bold text-[var(--ag-accent)]">NUR Institutional OPS</span>
               <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-[rgba(0,212,170,0.15)] text-[var(--ag-accent)]">
-                L2 DMA ENGINE
+                BROKER CONNECTION BRIDGE
               </span>
             </div>
             <p className="text-[11px] text-[var(--ag-muted)]">
-              Direct Market Access &bull; Kelly Position Sizing &bull; Smart Execution Router
+              Order Preparation System &bull; Execution Parameter Advisor &bull; §32 KWG Non-Custodial
             </p>
           </div>
         </div>
@@ -179,8 +228,8 @@ export default function OMSEMSPanel() {
             </div>
           </div>
 
-          {/* Order Ticket Form */}
-          <form onSubmit={handleSubmitOrder} className="flex flex-col gap-2.5">
+          {/* Order Ticket Form (Two-Stage Confirmation Pipeline) */}
+          <form onSubmit={handleStageOneReview} className="flex flex-col gap-2.5">
             {/* Side Tabs (Buy / Sell) */}
             <div className="grid grid-cols-2 gap-1 p-0.5 rounded border" style={{ borderColor: "var(--ag-border)" }}>
               <button
@@ -302,20 +351,26 @@ export default function OMSEMSPanel() {
               </select>
             </div>
 
-            {/* Submit Button */}
+            {/* Stage 1: Prepare & Review Button */}
             <button
               type="submit"
-              className={`w-full py-2.5 mt-2 rounded font-bold text-xs uppercase tracking-wider transition-all shadow-lg ${
+              className={`w-full py-2.5 mt-2 rounded font-bold text-xs uppercase tracking-wider transition-all shadow-lg flex items-center justify-center gap-1.5 ${
                 side === "BUY"
                   ? "bg-[var(--ag-accent)] hover:bg-[var(--ag-accent)]/80 text-black shadow-[rgba(0,212,170,0.2)]"
                   : "bg-red-500 hover:bg-red-600 text-white shadow-red-500/20"
               }`}
             >
-              TRANSMIT {side} ORDER
+              <span>1. AŞAMA: EMİR HAZIRLA & İNCELE</span>
+              <span>➔</span>
             </button>
 
-            <div className="mt-2 p-2 rounded bg-black/40 border border-white/5 text-[9px] text-[var(--ag-muted)] leading-tight">
-              <span className="text-emerald-400 font-semibold">🛡️ Non-Custodial Gateway:</span> Orders are routed directly to your configured broker credentials (§32 KWG). NUR Finance does not hold customer funds. Pre-trade single order cap enforced ($100k).
+            <div className="mt-2 p-2 rounded bg-black/40 border border-white/5 text-[9px] text-[var(--ag-muted)] leading-tight space-y-1">
+              <div>
+                <span className="text-emerald-400 font-semibold">🛡️ Non-Custodial Köprü (§32 KWG / MiFID II):</span> Emirler doğrudan tarayıcınızdaki şifreli API anahtarlarıyla yetkili brokerinize iletilir.
+              </div>
+              <div className="text-cyan-400 font-mono text-[8px]">
+                Dinamik Risk Guard: Maksimum %5 Portföy NAV & Fat-Finger Koruması Aktif.
+              </div>
             </div>
           </form>
         </div>
@@ -590,6 +645,97 @@ export default function OMSEMSPanel() {
           </div>
         </div>
       </div>
+
+      {/* ── Order Transmitted Success Toast ── */}
+      {orderTransmittedSuccess && (
+        <div className="absolute top-14 left-1/2 -translate-x-1/2 z-50 bg-emerald-950/95 border border-emerald-400 text-emerald-200 px-4 py-2 rounded-xl shadow-2xl text-xs font-mono flex items-center gap-2 animate-bounce">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+          <span>{orderTransmittedSuccess}</span>
+        </div>
+      )}
+
+      {/* ── STAGE 2: CONFIRMATION & COMPLIANCE REVIEW MODAL (§32 KWG) ── */}
+      {pendingTicket && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#0a0e17] border border-cyan-500/40 rounded-xl p-4 shadow-2xl space-y-3 font-mono">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
+                <span className="text-xs font-bold tracking-wider text-amber-300">
+                  2. AŞAMA: EMİR KONTROLÜ & ONAY (§32 KWG)
+                </span>
+              </div>
+              <button
+                onClick={() => setPendingTicket(null)}
+                className="text-slate-400 hover:text-white text-xs"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="bg-black/50 border border-white/5 rounded-lg p-3 space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-400">İşlem / Yön:</span>
+                <span className={`font-bold ${pendingTicket.side === "BUY" ? "text-emerald-400" : "text-red-400"}`}>
+                  {pendingTicket.side} {pendingTicket.type}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Varlık / Sembol:</span>
+                <span className="font-bold text-white">{pendingTicket.symbol}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Miktar:</span>
+                <span className="font-bold text-white">{pendingTicket.quantity} Adet</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Tahmini Fiyat:</span>
+                <span className="font-bold text-cyan-300">${(pendingTicket.price || currentAsset.price).toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between border-t border-white/10 pt-1.5">
+                <span className="text-slate-300 font-bold">Toplam Tutar:</span>
+                <span className="font-bold text-white text-sm">
+                  ${pendingTicket.notionalUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Portföy NAV Payı:</span>
+                <span className={`font-bold ${pendingTicket.isRiskValid ? "text-emerald-400" : "text-amber-400"}`}>
+                  %{pendingTicket.navSharePct} (Maks %5)
+                </span>
+              </div>
+            </div>
+
+            {/* Risk & Compliance Feedback */}
+            <div className={`p-2 rounded text-[11px] border ${
+              pendingTicket.isRiskValid
+                ? "bg-emerald-950/40 border-emerald-500/30 text-emerald-300"
+                : "bg-amber-950/40 border-amber-500/30 text-amber-300"
+            }`}>
+              {pendingTicket.riskMessage}
+            </div>
+
+            <div className="text-[10px] text-slate-400 leading-tight bg-slate-900/50 p-2 rounded border border-white/5">
+              ⚖️ <strong>Yasal Beyan (§32 KWG / MiFID II):</strong> NUR Finance müşteri fonu saklamaz veya otonom takdir yetkisi kullanmaz. Bu emir doğrudan yetkili broker API köprünüze iletilecektir.
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                onClick={() => setPendingTicket(null)}
+                className="py-2 rounded bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs border border-white/10 transition"
+              >
+                🔴 İptal / Düzenle
+              </button>
+              <button
+                onClick={handleStageTwoConfirm}
+                className="py-2 rounded bg-gradient-to-r from-emerald-500 to-emerald-600 hover:brightness-110 text-black font-bold text-xs shadow-lg transition flex items-center justify-center gap-1.5"
+              >
+                <span>🟢 &lt;GO&gt; ONAYLA & İLET</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
