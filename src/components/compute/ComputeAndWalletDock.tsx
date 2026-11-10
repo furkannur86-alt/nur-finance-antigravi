@@ -118,7 +118,7 @@ export default function ComputeAndWalletDock() {
             />
             {isMining ? "POC MINER: ACTIVE" : "START POC MINER"}
           </button>
-          <span className="text-[10px] text-slate-400">Compute-For-Access</span>
+          <span className="text-[10px] text-slate-400">Compute-For-Access • NCC Kredisi</span>
         </div>
 
         {/* Live Hash Telemetry */}
@@ -136,8 +136,9 @@ export default function ComputeAndWalletDock() {
           </div>
           <div className="text-slate-600">|</div>
           <div>
-            <span className="text-slate-500 mr-1.5">EARNED:</span>
-            <span className="text-amber-400 font-bold">{minerStatus.unclaimedNur} NUR</span>
+            <span className="text-slate-500 mr-1.5">KAZANÇ:</span>
+            <span className="text-amber-400 font-bold">{minerStatus.unclaimedNur} NCC</span>
+            <span className="text-[9px] text-slate-500 ml-1 hidden lg:inline">(Terminal Kredisi)</span>
           </div>
         </div>
 
