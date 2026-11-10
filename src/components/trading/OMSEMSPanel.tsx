@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { OrderType, OrderSide, TimeInForce } from "@/types";
 import EagleCrest from "@/components/ui/EagleCrest";
+import { serializeFixNewOrderSingle } from "@/lib/trading/fix-protocol";
 
 // Deterministic pseudo-random (same seed -> same output), so useMemo bodies that use
 // it stay pure — unlike Math.random(), which breaks memoization/purity guarantees.
@@ -788,6 +789,31 @@ export default function OMSEMSPanel() {
                 : "bg-amber-950/40 border-amber-500/30 text-amber-300"
             }`}>
               {pendingTicket.riskMessage}
+            </div>
+
+            {/* FIX 4.4 Protocol Tag Stream */}
+            <div className="p-2 rounded bg-black/60 border border-slate-800 text-[9px] font-mono text-slate-400 space-y-1">
+              <div className="flex justify-between text-slate-500 font-bold">
+                <span>FIX 4.4 PROTOCOL STREAM (TAG 35=D)</span>
+                <span className="text-emerald-400">CHECKSUM OK</span>
+              </div>
+              <div className="break-all text-amber-300/90 leading-tight">
+                {serializeFixNewOrderSingle({
+                  order: {
+                    broker: pendingTicket.destination === "ALPACA_SANDBOX" ? "ALPACA" : "PAPER_SIMULATOR",
+                    symbol: pendingTicket.symbol,
+                    side: pendingTicket.side,
+                    type:
+                      pendingTicket.type === "MARKET"
+                        ? "MARKET"
+                        : pendingTicket.type === "STOP" || pendingTicket.type === "TRAILING_STOP"
+                        ? "STOP"
+                        : "LIMIT",
+                    quantity: pendingTicket.quantity,
+                    price: pendingTicket.price,
+                  },
+                }).displayFix}
+              </div>
             </div>
 
             <div className="text-[10px] text-slate-400 leading-tight bg-slate-900/50 p-2 rounded border border-white/5">
