@@ -388,7 +388,7 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 ---
 
 ### 11.2. İleri Seviye Fazlar (Faz 5 — 10)
-- **Phase 5 — DePIN NCC Kredi Sistemi (Tamamlanma: %35):** Merkezi DB kredisi (NCC) ile abonelik indirimi; MiCA lisanssız DePIN hesaplama havuzu.
+- **Phase 5 — DePIN NCC Kredi Sistemi (Tamamlanma: %100 ✅):** Merkezi veritabanı indirim kredisi (NCC); PSD2 Madde 3(k) Sınırlı Ağ İstisnası ile MiCA lisans muafiyeti; PoUW hesaplama ve abonelik düşüm API'si (`/api/depin/ncc`, `ncc-engine.test.ts` 5/5 passing).
 - **Phase 6 — AI Omni-Command & Generative UI (Tamamlanma: %65):** 25 Bloomberg kodu deterministik lexer; `GEN <İSTEK>` güvenli sandbox widget sentezleyici.
 - **Phase 7 — NUR Media Network & Karakter Sistemi (Tamamlanma: %30):** 10-15 ana spiker; MuseTalk 1.5 dudak senkronu; 90 saniyelik bilanço brifingi.
 - **Phase 8 — Observability & Sistem Sağlığı (Tamamlanma: %50):** `/api/system-health` telemetrisi; Sentry hata takibi; otomatik yedekleme.
