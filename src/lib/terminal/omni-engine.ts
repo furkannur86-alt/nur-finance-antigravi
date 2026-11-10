@@ -453,6 +453,16 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
     description: "4 otonom alt ajanın canlı görev kuyruğu, token maliyeti ve sağlık telemetrisi.",
   },
   {
+    code: "GRAPHIFY",
+    aliases: ["GRAPH", "KNOWLEDGE", "AST", "ARCHITECTURE", "HARITA", "KODHARITASI"],
+    category: "NUR_AI",
+    fKey: "F11",
+    title: "Graphify AST Codebase Knowledge Graph & Architecture Map",
+    classicOrigin: "NUR Sovereign",
+    targetView: "graphify",
+    description: "385 dosya, 2,328 düğüm ve 4,281 ilişkiden oluşan Tree-Sitter AST kod mimarisi ve interaktif bilgi grafiği.",
+  },
+  {
     code: "CLI",
     aliases: ["TERM", "CONSOLE"],
     category: "NUR_AI",
