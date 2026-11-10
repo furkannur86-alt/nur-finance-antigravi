@@ -820,16 +820,16 @@ export default function NurTVPage() {
                     await speakOnAir(
                       script,
                       CHANNEL_TTS_LANG[activeChannel.id],
-                      `📊 CANLI BİLANÇO PARÇALAMA (${show.filingSource} • ${show.unboxingLatencySeconds}sn)`
+                      `📊 90sn KURUMSAL BİLANÇO PARÇALAMA (${show.filingSource})`
                     );
                   }
                 }
               } catch {}
             }}
             className="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-bold"
-            title="SEC 10-K veya KAP Bilançosunu 12 Saniyede Canlı Yayında Parçala"
+            title="SEC 10-K veya KAP Bilançosunu 90 Saniyelik Adli & TMS-29 Analiziyle Canlı Yayında Parçala"
           >
-            📊 12sn Bilanço Parçala ({activeSymbol})
+            📊 90sn Bilanço Parçala ({activeSymbol})
           </button>
           <button
             onClick={() => triggerBreakingInterrupt("CYBER")}

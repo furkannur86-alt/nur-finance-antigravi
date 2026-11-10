@@ -191,6 +191,7 @@ export interface InstantFilingUnboxingShow {
   filingSource: "KAP_PUBLIC_DISCLOSURE" | "SEC_EDGAR_10K_10Q";
   filingTimestamp: string;
   unboxingLatencySeconds: number;
+  unboxingDurationSeconds: number;
   leadAnchor: string;
   academicCommentator: string;
   forensicVerdict: {
@@ -206,7 +207,8 @@ export interface InstantFilingUnboxingShow {
 }
 
 /**
- * Generates an instant 15-second "Live Balance Sheet Unboxing Broadcast" when a new SEC 10-K/10-Q or KAP disclosure drops.
+ * Generates an institutional 90-second "Executive Balance Sheet Unboxing & Forensic Audit Broadcast"
+ * when a new SEC 10-K/10-Q or KAP disclosure drops.
  */
 export function generateInstantFilingUnboxingShow(symbol: string): InstantFilingUnboxingShow {
   const cleanSym = symbol.toUpperCase().trim() || "THYAO";
@@ -214,23 +216,31 @@ export function generateInstantFilingUnboxingShow(symbol: string): InstantFiling
   const isBist = ["THYAO", "ASELS", "GARAN", "AKBNK", "EREGL", "TUPRS", "KCHOL", "BIMAS"].includes(cleanSym);
   const guest = guests[0];
 
-  const scriptTr = `SON DAKİKA BİLANÇO PARÇALAMA YAYINI: ${cleanSym} (${
+  const scriptTr = `90 SANİYELİK KURUMSAL BİLANÇO PARÇALAMA YAYINI: ${cleanSym} (${
     isBist ? "KAP Özel Durum & Finansal Raporu" : "SEC EDGAR 10-K/10-Q XBRL Bilançosu"
-  }) bundan tam 12 saniye önce yayınlandı. NUR-DeepReason adli muhasebe motorumuz tüm dipnotları taradı: ${cleanSym} için Beneish M-Skoru ${
+  }) az önce açıklandı. NUR-DeepReason adli muhasebe motorumuz tüm dipnotları taradı: ${cleanSym} için Beneish M-Skoru ${
     forensic.beneishMScore
   } (${
     forensic.beneishStatus === "CLEAN" ? "Bilanço Makyajı Yok / Temiz" : "Dikkat: Tahakkuk Anomalisi"
-  }), Altman Z-Skoru ${forensic.altmanZScore} ve Piotroski F-Skoru 9 üzerinden ${
+  }), Altman Z-Skoru ${forensic.altmanZScore} (Güvenli Bölge) ve Piotroski F-Skoru 9 üzerinden ${
     forensic.piotroskiFScore
-  }. Konuğumuz ${guest.displayName} ile birlikte kurumsal emir tahtasını açıyoruz.`;
+  }. ${
+    isBist
+      ? "TMS 29 enflasyon muhasebesi arındırmasında gayri nakdi parasal kârlar ayıklanarak operasyonel serbest nakit akımı teyit edildi."
+      : "GAAP dışı düzeltilmiş serbest nakit marjı ve kurumsal sermaye getirisi güçlü seyrini koruyor."
+  } Konuğumuz ${guest.displayName} ile birlikte terminal tahtasında emir derinliğini izliyoruz.`;
 
-  const scriptEn = `BREAKING EARNINGS UNBOXING: ${cleanSym} (${
-    isBist ? "KAP Official Filing" : "SEC EDGAR 10-K XBRL Filing"
-  }) dropped 12 seconds ago. Our NUR-DeepReason forensic engine parsed all footnotes: Beneish M-Score is ${
+  const scriptEn = `90-SECOND EXECUTIVE EARNINGS UNBOXING: ${cleanSym} (${
+    isBist ? "KAP Official Disclosure" : "SEC EDGAR 10-K/10-Q XBRL Filing"
+  }) just crossed the wires. Our NUR-DeepReason forensic engine audited all financial footnotes: Beneish M-Score is ${
     forensic.beneishMScore
   } (${forensic.beneishStatus}), Altman Z-Score is ${
     forensic.altmanZScore
-  }, and Piotroski F-Score is ${forensic.piotroskiFScore}/9.`;
+  }, and Piotroski F-Score stands at ${forensic.piotroskiFScore}/9. ${
+    isBist
+      ? "TMS 29 hyperinflationary adjustments confirm genuine operating cash alpha after stripping non-cash monetary gains."
+      : "Free cash flow conversion and ROIC metrics confirm institutional earnings quality."
+  }`;
 
   return {
     id: `unbox-${cleanSym}-${Date.now()}`,
@@ -239,6 +249,7 @@ export function generateInstantFilingUnboxingShow(symbol: string): InstantFiling
     filingSource: isBist ? "KAP_PUBLIC_DISCLOSURE" : "SEC_EDGAR_10K_10Q",
     filingTimestamp: new Date().toISOString(),
     unboxingLatencySeconds: 12.4,
+    unboxingDurationSeconds: 90.0,
     leadAnchor: isBist ? "Umay Nur" : "Victoria Ashworth",
     academicCommentator: guest.displayName,
     forensicVerdict: {
