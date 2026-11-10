@@ -98,7 +98,9 @@ export type PanelView =
   | "nuclear-radar"
   | "ai-debate"
   | "gen-ui"
-  | "forensic-quant";
+  | "forensic-quant"
+  | "sovereign-v6"
+  | "graphify";
 
 export interface FloatingWindowConfig {
   id: string;

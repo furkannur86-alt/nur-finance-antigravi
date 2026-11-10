@@ -16,10 +16,10 @@ import {
 } from "lucide-react";
 
 interface SovereignV6TelemetryProps {
-  symbol: string;
+  symbol?: string;
 }
 
-export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6TelemetryProps) {
+export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: SovereignV6TelemetryProps) {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<
