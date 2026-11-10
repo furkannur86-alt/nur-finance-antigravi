@@ -10,7 +10,10 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { RegionId, detectUserRegion } from "@/lib/market/regional-desks";
-import { generateBriefingScript } from "@/lib/media/briefing-generator";
+import {
+  generateBriefingScript,
+  generateBriefingWithAiEnhancement,
+} from "@/lib/media/briefing-generator";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 
 interface BriefingCacheItem {
@@ -127,7 +130,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ ...cached.payload, cached: true });
     }
 
-    const script = generateBriefingScript(region, edition);
+    const script = await generateBriefingWithAiEnhancement(region, edition);
 
     let audioBase64 = "";
     let wordBoundaries: Array<{ offsetMs: number; durationMs: number; text: string }> = [];

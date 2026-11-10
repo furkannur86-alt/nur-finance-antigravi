@@ -145,3 +145,58 @@ export function generateBriefingScript(
   }
 }
 
+/**
+ * Enhanced AI Briefing Generator using OpenRouter LLM gateway when configured.
+ * Safely falls back to deterministic institutional template on timeout or absence.
+ */
+export async function generateBriefingWithAiEnhancement(
+  regionId: RegionId,
+  edition: "MORNING" | "CLOSING" = "MORNING"
+): Promise<BriefingScript> {
+  const baseScript = generateBriefingScript(regionId, edition);
+
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) return baseScript;
+
+  try {
+    const { chat } = await import("@/lib/ai/openrouter");
+    const desk = getRegionalDesk(regionId);
+
+    const prompt = `You are an elite Bloomberg/Reuters broadcast anchor for NUR Finance TV.
+Transform the following raw market data into an elegant, natural-sounding, 40-second oral briefing script in ${desk.language}.
+Do NOT use markdown headers, bullet points, brackets or stage directions. Output ONLY spoken prose.
+Start with a localized greeting and end with positive-expected-value trading advice.
+
+Raw Data:
+- Benchmark: ${desk.benchmarkIndices.map((i) => `${i.name}: ${i.value} (${i.change24hPct >= 0 ? "+" : ""}${i.change24hPct}%)`).join(", ")}
+- Central Bank (${desk.centralBank.acronym}): Policy Rate ${desk.centralBank.policyRatePct}%, CPI Inflation ${desk.centralBank.inflationRatePct}%, Stance: ${desk.centralBank.policyStance}
+- Sovereign 10Y Yield: ${desk.sovereign10YYieldPct}%
+- FX: ${desk.currencyPair.symbol} at ${desk.currencyPair.rateAgainstUsd}
+- Top Movers: ${desk.topSovereignAssets.map((a) => `${a.name}: ${a.price} ${a.currency} (${a.changePct >= 0 ? "+" : ""}${a.changePct}%)`).join(", ")}`;
+
+    const res = await chat(
+      [
+        { role: "system", content: "You write crisp, broadcast-ready institutional financial television scripts." },
+        { role: "user", content: prompt },
+      ],
+      {
+        model: "deepseek/deepseek-chat",
+        temperature: 0.3,
+        maxTokens: 250,
+      }
+    );
+
+    if (res?.content && res.content.trim().length > 60) {
+      return {
+        ...baseScript,
+        transcript: res.content.trim(),
+      };
+    }
+  } catch {
+    // Graceful fallback to baseline
+  }
+
+  return baseScript;
+}
+
+

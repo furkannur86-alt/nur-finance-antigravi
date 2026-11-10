@@ -50,3 +50,4 @@ describe("Gatekeeper: Sovereign VIP Invitation Verification (IP-5)", () => {
     expect(data.detail).toContain("geçersiz");
   });
 });
+
