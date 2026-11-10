@@ -82,3 +82,4 @@ describe("Institutional FIX 4.4 Protocol Bridge", () => {
     expect(parsed[FixTag.Price]).toBe("91500.00");
   });
 });
+

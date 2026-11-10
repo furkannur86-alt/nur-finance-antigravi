@@ -178,3 +178,4 @@ export function parseFixMessage(rawFix: string, delimiter = SOH): Record<number,
   }
   return fields;
 }
+

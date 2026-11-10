@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   computeHawkesOrderFlowToxicity,
   computeAlmgrenChrissTrajectory,
+  computeTms29InflationAdjustedValuation,
 } from "./hawkes-almgren-tms29";
 
 describe("Hawkes Self-Exciting Process & Almgren-Chriss Optimal Execution", () => {
@@ -43,6 +44,20 @@ describe("Hawkes Self-Exciting Process & Almgren-Chriss Optimal Execution", () =
     // Slices should sum to total shares
     const sumExecuted = trajectory.slices.reduce((acc, s) => acc + s.tradeSize, 0);
     expect(Math.abs(sumExecuted - 50000)).toBeLessThan(5);
+  });
+
+  it("adjusts Borsa Istanbul earnings for TMS 29 inflation accounting monetary gains", () => {
+    // THYAO simulation: Reported ₺100B, of which ₺60B is non-cash monetary gain
+    const analysis = computeTms29InflationAdjustedValuation({
+      symbol: "THYAO",
+      marketCapTryM: 400000,
+      reportedNetProfitTryM: 100000,
+      monetaryNetPositionGainTryM: 60000,
+    });
+
+    expect(analysis.reportedPeRatio).toBe(4.0); // 400B / 100B = 4x
+    expect(analysis.realInflationAdjustedPeRatio).toBe(10.0); // 400B / 40B = 10x real cash PE
+    expect(analysis.earningsQualityVerdict).toBe("INFLATED_BY_MONETARY_GAINS");
   });
 });
 
