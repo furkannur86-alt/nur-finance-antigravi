@@ -101,4 +101,23 @@ describe("Doctoral v5.0 Omni-Command, Free NUR AI Mesh & Generative UI Engine", 
     expect(debate.judgeVerdict.halfKellyAllocationPct).toBeGreaterThan(0);
     expect(buildProactiveSuggestions("ASELS", "charts").length).toBe(3);
   });
+
+  it("resolves Tier-1 Bloomberg codes with <GO> terminator syntax", () => {
+    const hpPlan = parseAndChoreograph("NVDA HP <GO>", "NUR-Flash", "AAPL", "dashboard");
+    expect(hpPlan.activeSymbol).toBe("NVDA");
+    expect(hpPlan.primaryView).toBe("charts");
+
+    const dvdPlan = parseAndChoreograph("THYAO DVD <GO>", "NUR-Flash", "AAPL", "dashboard");
+    expect(dvdPlan.activeSymbol).toBe("THYAO");
+    expect(dvdPlan.primaryView).toBe("fundamentals");
+
+    const vixPlan = parseAndChoreograph("VIX <GO>", "NUR-Flash", "AAPL", "dashboard");
+    expect(vixPlan.primaryView).toBe("macro-risk");
+
+    const aisPlan = parseAndChoreograph("AIS <GO>", "NUR-Flash", "AAPL", "dashboard");
+    expect(aisPlan.primaryView).toBe("geopolitics");
+
+    const ctbtoPlan = parseAndChoreograph("CTBTO <GO>", "NUR-Flash", "AAPL", "dashboard");
+    expect(ctbtoPlan.primaryView).toBe("nuclear-radar");
+  });
 });

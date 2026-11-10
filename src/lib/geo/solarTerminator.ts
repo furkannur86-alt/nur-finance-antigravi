@@ -117,3 +117,4 @@ export function getSolarTerminatorGeoJson(date: Date = new Date()): SolarTermina
     subSolarPoint: { lat: sunLat, lon: sunLon },
   };
 }
+

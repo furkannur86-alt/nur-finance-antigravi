@@ -66,18 +66,21 @@ export function calculateDeflatedSharpe(stats: BacktestTrialStats): DeflatedShar
   const stdSr = Math.sqrt(Math.max(0.0001, varSr));
 
   // 2. Expected maximum Sharpe Ratio under multiple trials null hypothesis (Euler-Mascheroni approximation)
-  const gamma = 0.5772156649; // Euler-Mascheroni constant
-  const z1 = Math.sqrt(2 * Math.log(N));
-  const expectedMaxSr = (1 - gamma / z1 + Math.log(2 * Math.PI) / (2 * z1)) / z1;
+  let expectedMaxSr = 0;
+  if (N > 1) {
+    const gamma = 0.5772156649; // Euler-Mascheroni constant
+    const z1 = Math.sqrt(2 * Math.log(N));
+    expectedMaxSr = (1 - gamma / z1 + Math.log(2 * Math.PI) / (2 * z1)) / z1;
+  }
 
   // 3. DSR z-statistic
   const zStat = (sharpeRatio - expectedMaxSr) / stdSr;
   const deflatedSharpeProb = Number(Math.max(0, Math.min(1, standardNormalCdf(zStat))).toFixed(4));
 
   // 4. Harvey & Liu Haircut Sharpe
-  const penalty = Math.min(0.75, Math.log10(N) * 0.15 + (kurtosis > 4 ? 0.1 : 0));
-  const haircutSharpe = Number((sharpeRatio * (1 - penalty)).toFixed(2));
-  const penaltyDiscountPct = Number((penalty * 100).toFixed(1));
+  const haircutRes = calculateHaircutSharpe(sharpeRatio, N, kurtosis);
+  const haircutSharpe = haircutRes.haircutSharpe;
+  const penaltyDiscountPct = haircutRes.haircutPenaltyPct;
 
   // 5. Verdict
   let auditVerdict: "ACCEPTED_PROPRIETARY" | "SUSPECT_OVERFIT" | "REJECTED_SPURIOUS" = "REJECTED_SPURIOUS";
@@ -94,6 +97,23 @@ export function calculateDeflatedSharpe(stats: BacktestTrialStats): DeflatedShar
     expectedMaximumSharpe: Number(expectedMaxSr.toFixed(3)),
     penaltyDiscountPct,
     auditVerdict,
+  };
+}
+
+/**
+ * Harvey & Liu (2015) Multiple Testing Haircut Sharpe Ratio
+ */
+export function calculateHaircutSharpe(
+  sharpeRatio: number,
+  numTrialsTested: number,
+  kurtosis = 3.0
+): { haircutSharpe: number; haircutPenaltyPct: number } {
+  const N = Math.max(1, numTrialsTested);
+  const penalty = Math.min(0.75, Math.log10(N) * 0.15 + (kurtosis > 4 ? 0.1 : 0));
+  const haircutSharpe = Number((sharpeRatio * (1 - penalty)).toFixed(2));
+  return {
+    haircutSharpe,
+    haircutPenaltyPct: Number((penalty * 100).toFixed(1)),
   };
 }
 
@@ -174,3 +194,4 @@ export function applyInstitutionalFrictions(
     frictionImpactPct: Number(frictionImpactPct.toFixed(2)),
   };
 }
+

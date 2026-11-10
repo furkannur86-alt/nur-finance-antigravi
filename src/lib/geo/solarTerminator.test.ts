@@ -38,3 +38,4 @@ describe("Solar Terminator & Day/Night Geometry", () => {
     expect(geo.twilightLine.geometry.coordinates.length).toBeGreaterThan(50);
   });
 });
+

@@ -167,6 +167,56 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
     description: "60 FPS mum grafiği, RSI/MACD/Ichimoku/VWAP ve AI otomatik destek-direnç seviyeleri.",
   },
   {
+    code: "HP",
+    aliases: ["HIST", "HISTORY", "PRICES", "GEÇMİŞ"],
+    category: "EQUITY",
+    fKey: "F8",
+    title: "Historical Price & Volume Table",
+    classicOrigin: "Bloomberg",
+    targetView: "charts",
+    description: "Tarihsel fiyat, hacim, VWAP, günlük getiri ve oynaklık dökümü tablosu.",
+  },
+  {
+    code: "DES",
+    aliases: ["PROFILE", "INFO", "COMPANY", "TANIM"],
+    category: "EQUITY",
+    fKey: "F8",
+    title: "Security Description & Profile",
+    classicOrigin: "Bloomberg",
+    targetView: "fundamentals",
+    description: "Şirket profili, yönetim kurulu, piyasa değeri, hisse sayısı, sektör ve genel bakış.",
+  },
+  {
+    code: "DVD",
+    aliases: ["DIVIDEND", "DIV", "TEMETTU"],
+    category: "EQUITY",
+    fKey: "F8",
+    title: "Dividend History & Yield Analysis",
+    classicOrigin: "Bloomberg",
+    targetView: "fundamentals",
+    description: "Tarihsel temettü ödemeleri, temettü verimi, dağıtma oranı ve hak kullanım tarihleri.",
+  },
+  {
+    code: "BETA",
+    aliases: ["CAPM", "REGRESSION", "COV"],
+    category: "EQUITY",
+    fKey: "F8",
+    title: "CAPM Beta & Benchmark Regression",
+    classicOrigin: "Bloomberg",
+    targetView: "fundamentals",
+    description: "Endekse göre 1y/2y/5y Beta, R-kare, Alpha ve sistematik piyasa riski katsayısı.",
+  },
+  {
+    code: "WACC",
+    aliases: ["DISCOUNT", "COSTOFCAPITAL", "SERMAYE"],
+    category: "EQUITY",
+    fKey: "F8",
+    title: "Weighted Average Cost of Capital",
+    classicOrigin: "Bloomberg",
+    targetView: "fundamentals",
+    description: "Özkaynak maliyeti, borçlanma maliyeti ve ağırlıklı ortalama sermaye maliyeti hesaplayıcı.",
+  },
+  {
     code: "FA",
     aliases: ["DES", "GF", "XBRL", "BILANCO"],
     category: "EQUITY",
@@ -231,17 +281,37 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
     targetView: "options",
     description: "Black-Scholes Yunanlılar (Delta, Gamma, Vega, Theta, Vanna, Charm), 3D IV yüzeyi ve GEX duvarları.",
   },
+  {
+    code: "VIX",
+    aliases: ["VOLATILITY", "FEAR", "KORKU"],
+    category: "DERIV",
+    fKey: "F10",
+    title: "CBOE Volatility Index & Term Structure",
+    classicOrigin: "Bloomberg",
+    targetView: "macro-risk",
+    description: "VIX vadeli eğrisi, contango/backwardation, put/call rasyosu ve piyasa stres barometresi.",
+  },
 
   // 3. MACRO, CENTRAL BANKS & FIXED INCOME (F2, F3, F5, F6)
   {
     code: "ECO",
-    aliases: ["ECAL", "ECST", "FRED", "FED", "FOMC", "ECB", "NFP", "CPI"],
+    aliases: ["ECAL", "ECST", "FRED", "FOMC", "ECB", "NFP", "CPI"],
     category: "MACRO",
     fKey: "F6",
     title: "840,000+ FRED Series & Central Bank Hub",
     classicOrigin: "Bloomberg",
     targetView: "economic-data",
     description: "ABD Fed, ECB ve TCMB faiz, enflasyon, istihdam, M2 para arzı ve makro sürpriz Z-skoru.",
+  },
+  {
+    code: "FED",
+    aliases: ["FOMC", "RATES", "DOTPLOT", "FAIZ"],
+    category: "MACRO",
+    fKey: "F6",
+    title: "Federal Reserve & FOMC Probability Matrix",
+    classicOrigin: "Bloomberg",
+    targetView: "economic-data",
+    description: "Fed bilanço büyüklüğü, Fed Funds vadeli faiz olasılıkları ve nokta grafik projeksiyonları.",
   },
   {
     code: "CURVE",
@@ -257,13 +327,23 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   // 4. FX, COMMODITIES & MARITIME CHOKEPOINTS (F9, F11)
   {
     code: "CHOKE",
-    aliases: ["AIS", "TANKER", "BOGAZ", "HORMUZ", "SUEZ"],
+    aliases: ["TANKER", "BOGAZ", "HORMUZ", "SUEZ"],
     category: "FX_CMDTY",
     fKey: "F9",
     title: "Live Maritime Chokepoint AIS & Tanker Radar",
     classicOrigin: "NUR Sovereign",
     targetView: "geopolitics",
     description: "Hürmüz, Kızıldeniz/Babülmendep, Süveyş, İstanbul/Çanakkale, Malakka ve Tayvan Boğazı canlı gemi akışı.",
+  },
+  {
+    code: "AIS",
+    aliases: ["VESSEL", "VESSELS", "GEMI", "MARITIME"],
+    category: "FX_CMDTY",
+    fKey: "F9",
+    title: "Live Maritime AIS Supertanker Tracker",
+    classicOrigin: "NUR Sovereign",
+    targetView: "geopolitics",
+    description: "Küresel VLCC petrol tankerleri, LNG gemileri ve kritik deniz boğazlarında canlı AIS takibi.",
   },
   {
     code: "FXIP",
@@ -374,13 +454,23 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "NUKE",
-    aliases: ["DEFCON", "CTBTO", "NUKEMAP", "SOLAR", "GPSJAM", "RADIATION", "NUKLEER"],
+    aliases: ["DEFCON", "NUKEMAP", "SOLAR", "GPSJAM", "RADIATION", "NUKLEER"],
     category: "GTCRA",
     fKey: "F7",
-    title: "Nuclear Deterrence, CTBTO Seismic & Space Weather Radar",
+    title: "Nuclear Deterrence, Radiation & Space Weather Radar",
     classicOrigin: "NUR Sovereign",
     targetView: "nuclear-radar",
-    description: "CTBTO yer altı nükleer patlama ayrıştırıcısı (P/S dalgası), IAEA radyasyon, NUKEMAP simülatörü, NOAA Kp güneş fırtınası ve GPSJAM.",
+    description: "IAEA radyasyon sensörleri, NUKEMAP simülatörü, NOAA Kp güneş fırtınası ve GPSJAM.",
+  },
+  {
+    code: "CTBTO",
+    aliases: ["SEISMIC", "SISMIK", "IMS", "DEPREM"],
+    category: "GTCRA",
+    fKey: "F7",
+    title: "CTBTO Global Seismic & Nuclear Verification",
+    classicOrigin: "NUR Sovereign",
+    targetView: "nuclear-radar",
+    description: "Uluslararası İzleme Sistemi sismik sensörleri, yer altı patlama P/S dalgası analizi.",
   },
   {
     code: "GEO",
@@ -813,7 +903,13 @@ export function parseAndChoreograph(
   }
 
   // 3. Tokenize and check deterministic 85+ Bloomberg / Reuters / NUR codes
-  const tokens = trimmed.toUpperCase().replace(/[^A-Z0-9.\-_+/ ]/g, " ").split(/\s+/).filter(Boolean);
+  // Strip Bloomberg <GO> / GO execution terminator
+  const tokens = trimmed
+    .toUpperCase()
+    .replace(/<GO>/gi, "")
+    .replace(/[^A-Z0-9.\-_+/ ]/g, " ")
+    .split(/\s+/)
+    .filter((t) => t && t !== "GO");
 
   let detectedSymbol = currentSymbol;
   let matchedCommand: CanonicalCommandSpec | null = null;
