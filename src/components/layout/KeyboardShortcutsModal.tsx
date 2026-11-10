@@ -24,7 +24,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { code: "WEIT", key: "WEIT", description: "World Equity Indices & 70+ Global Market Heatmaps" },
       { code: "ECO", key: "ECO", description: "FRED Macroeconomic Data Series & Central Bank Rates" },
       { code: "NEWS", key: "TOP / NEWS", description: "Real-time EODHD & MarketAux News Headlines" },
-      { code: "GEO", key: "GEO", description: "3D Photorealistic Geopolitical Earth & ACLED Incidents" },
+      { code: "GEO", key: "F5 / GEO <GO>", description: "NUR Earth 3D — Küresel Çatışma, Nükleer Tesisler (IAEA) & Boğazlar Petrol Radarı (Açılış Ekranı)" },
       { code: "SWARM", key: "SWARM", description: "Autonomous AI Swarm Telemetry, Task Queue & Subagents" },
       { code: "HELP", key: "HELP", description: "Display System Documentation & Regulatory Constitution" },
     ],
