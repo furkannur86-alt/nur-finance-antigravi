@@ -3,6 +3,8 @@
  * & TMS 29 (IAS 29) BORSA İSTANBUL INFLATION-ADJUSTED REAL CASH ALPHA ENGINE
  */
 
+import { getAlphaHyperparameters } from "./alpha-vault";
+
 export interface HawkesOrderFlowResult {
   baselineIntensityMu: number;
   excitationAlpha: number;
@@ -42,10 +44,11 @@ export function computeHawkesOrderFlowToxicity(params: {
   let regime: HawkesOrderFlowResult["regime"] = "NORMAL_LIQUIDITY";
   let recommendedExecutionMode: HawkesOrderFlowResult["recommendedExecutionMode"] = "AGGRESSIVE_TWAP";
 
-  if (branchingRatio >= 0.85 || currentIntensityLambda >= 8.0) {
+  const alphaCfg = getAlphaHyperparameters();
+  if (branchingRatio >= alphaCfg.hawkesCriticalBranchingRatio || currentIntensityLambda >= alphaCfg.hawkesCriticalIntensityLambda) {
     regime = "CRITICAL_TOXIC_FLOW_FLASH_RISK";
     recommendedExecutionMode = "PASSIVE_LIMIT_ONLY";
-  } else if (branchingRatio >= 0.5 || currentIntensityLambda >= 4.0) {
+  } else if (branchingRatio >= alphaCfg.hawkesSweepBranchingRatio || currentIntensityLambda >= 4.0) {
     regime = "INSTITUTIONAL_SWEEP_CLUSTERING";
     recommendedExecutionMode = "ICEBERG_HIDDEN";
   }
@@ -170,6 +173,8 @@ export function computeTms29InflationAdjustedValuation(params: {
       ? params.monetaryNetPositionGainTryM / params.reportedNetProfitTryM
       : 1;
 
+  const alphaCfg = getAlphaHyperparameters();
+
   return {
     symbol: params.symbol.toUpperCase(),
     reportedNetProfitTryM: params.reportedNetProfitTryM,
@@ -178,7 +183,7 @@ export function computeTms29InflationAdjustedValuation(params: {
     reportedPeRatio: reportedPe,
     realInflationAdjustedPeRatio: realPe,
     earningsQualityVerdict:
-      monetaryShare > 0.45 ? "INFLATED_BY_MONETARY_GAINS" : "GENUINE_OPERATING_CASH_ALPHA",
+      monetaryShare > alphaCfg.tms29MonetaryGainQualityThreshold ? "INFLATED_BY_MONETARY_GAINS" : "GENUINE_OPERATING_CASH_ALPHA",
   };
 }
 

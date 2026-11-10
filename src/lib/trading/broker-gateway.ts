@@ -11,6 +11,7 @@
  */
 
 import { placeOrder as executeCcxtOrder, fetchBalance as fetchCcxtBalance } from "@/lib/api/ccxt-bridge";
+import { getAlphaHyperparameters } from "@/lib/quant/alpha-vault";
 
 export type SupportedBroker = "ALPACA" | "BINANCE" | "IBKR" | "PAPER_SIMULATOR";
 
@@ -61,23 +62,24 @@ export function validatePreTradeRisk(
   estimatedPrice: number,
   ctx?: PreTradeRiskContext
 ): { allowed: boolean; reason?: string; dynamicMaxUsd: number } {
+  const alphaCfg = getAlphaHyperparameters();
   const notional = req.quantity * estimatedPrice;
   const accountNav = ctx?.accountNavUsd ?? 2_000_000; // Default institutional desk NAV if unprovided
   const currentVix = ctx?.currentVix ?? 18;
 
-  // 1. Dynamic %5 NAV calculation (or absolute max $500k)
-  let dynamicMaxUsd = Math.max(10_000, accountNav * 0.05);
+  // 1. Dynamic NAV calculation (e.g. 5% NAV)
+  let dynamicMaxUsd = Math.max(10_000, accountNav * alphaCfg.maxNavOrderRiskPct);
 
-  // 2. Volatility Circuit Breaker: If VIX > 30, reduce order threshold by 50%
-  if (currentVix > 30) {
-    dynamicMaxUsd = dynamicMaxUsd * 0.5;
+  // 2. Volatility Circuit Breaker: If VIX > threshold, reduce order limit by factor
+  if (currentVix > alphaCfg.vixCircuitBreakerThreshold) {
+    dynamicMaxUsd = dynamicMaxUsd * alphaCfg.vixOrderSizeReductionFactor;
   }
 
-  // 3. Liquidity ADV Check (Max 2% of 20-day Average Daily Volume if provided)
-  if (ctx?.adv20Usd && notional > ctx.adv20Usd * 0.02) {
+  // 3. Liquidity ADV Check (e.g. Max 2% ADV)
+  if (ctx?.adv20Usd && notional > ctx.adv20Usd * alphaCfg.maxAdvLiquidityPct) {
     return {
       allowed: false,
-      reason: `Order notional ($${notional.toLocaleString()}) exceeds 2% ADV liquidity threshold ($${(ctx.adv20Usd * 0.02).toLocaleString()}).`,
+      reason: `Order notional ($${notional.toLocaleString()}) exceeds ${(alphaCfg.maxAdvLiquidityPct * 100).toFixed(0)}% ADV liquidity threshold ($${(ctx.adv20Usd * alphaCfg.maxAdvLiquidityPct).toLocaleString()}).`,
       dynamicMaxUsd,
     };
   }
@@ -95,13 +97,13 @@ export function validatePreTradeRisk(
     };
   }
 
-  // 5. Fat-Finger Limit Price Deviation Check (>3% from market)
+  // 5. Fat-Finger Limit Price Deviation Check (> threshold from market reference)
   if (req.type === "LIMIT" && req.price && estimatedPrice > 0) {
     const deviationPct = Math.abs(req.price - estimatedPrice) / estimatedPrice;
-    if (deviationPct > 0.03) {
+    if (deviationPct > alphaCfg.fatFingerPriceDeviationPct) {
       return {
         allowed: false,
-        reason: `Fat-finger guard: Limit price ($${req.price}) deviates ${(deviationPct * 100).toFixed(1)}% (>3%) from estimated market reference ($${estimatedPrice}).`,
+        reason: `Fat-finger guard: Limit price ($${req.price}) deviates ${(deviationPct * 100).toFixed(1)}% (>${(alphaCfg.fatFingerPriceDeviationPct * 100).toFixed(0)}%) from estimated market reference ($${estimatedPrice}).`,
         dynamicMaxUsd,
       };
     }
