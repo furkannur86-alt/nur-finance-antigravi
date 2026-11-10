@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/TopBar.tsx": {
-    "mtime": 1794314946.579108,
-    "seen": 1794317696.9467552,
-    "ast_hash": "fd2d12df519a401df5c310d4e0a331e6",
+    "mtime": 1794318420.868842,
+    "seen": 1794318504.6434834,
+    "ast_hash": "2c69507526e965d4ac573e1e09ae674b",
     "semantic_hash": ""
   },
   "src/components/macro/MacroRiskPanel.tsx": {
@@ -1440,9 +1440,9 @@
     "semantic_hash": ""
   },
   "src/components/pricing/PricingPanel.tsx": {
-    "mtime": 1794312941.950405,
-    "seen": 1794317696.9467552,
-    "ast_hash": "e44f2b8fff30025b28d425c80e48dbb7",
+    "mtime": 1794318285.516947,
+    "seen": 1794318504.659475,
+    "ast_hash": "29cc4078c06e203ac8f363d3d856aaeb",
     "semantic_hash": ""
   },
   "src/components/pricing/VerificationPanel.tsx": {
@@ -1944,9 +1944,9 @@
     "semantic_hash": ""
   },
   "src/lib/quant/hawkes-almgren-tms29.ts": {
-    "mtime": 1794258150.9203558,
-    "seen": 1794299709.2886627,
-    "ast_hash": "8ec661c552554096a3170bbab53e459c",
+    "mtime": 1794318084.981307,
+    "seen": 1794318504.717229,
+    "ast_hash": "bc8f6f6659fd5a99aac70d8f83feba96",
     "semantic_hash": ""
   },
   "src/lib/quant/metrics.test.ts": {
@@ -2112,9 +2112,9 @@
     "semantic_hash": ""
   },
   "src/lib/trading/broker-gateway.ts": {
-    "mtime": 1794311052.3675246,
-    "seen": 1794317697.0092776,
-    "ast_hash": "97e741aae4991d454f5017b624c3138d",
+    "mtime": 1794318105.1616263,
+    "seen": 1794318504.7272255,
+    "ast_hash": "197d63201d3003d135fe753485df5f9e",
     "semantic_hash": ""
   },
   "src/lib/trading/smart-order-router.test.ts": {
@@ -2196,15 +2196,15 @@
     "semantic_hash": ""
   },
   "vitest.config.ts": {
-    "mtime": 1794158530.2017734,
-    "seen": 1794299709.2896628,
-    "ast_hash": "3d4722b38b1b81fe9e6146dd01f91582",
+    "mtime": 1794317980.5364666,
+    "seen": 1794318504.7322264,
+    "ast_hash": "4c41c945df282a285025a1925def781e",
     "semantic_hash": ""
   },
   "NUR_FINANCE_MASTER.md": {
-    "mtime": 1794310970.284799,
-    "seen": 1794317697.0092776,
-    "ast_hash": "832fe3e64c1f5f182bc2f904b6538b57",
+    "mtime": 1794318438.3613284,
+    "seen": 1794318504.7322264,
+    "ast_hash": "c83ef2e676b40a7b9ebf7d84514fd11b",
     "semantic_hash": ""
   },
   "public/characters_showcase.html": {
@@ -2724,9 +2724,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/WorkspaceNavigation.tsx": {
-    "mtime": 1794315301.3798635,
-    "seen": 1794317696.9467552,
-    "ast_hash": "b5695faa8b2e45a12dd0737730b7e269",
+    "mtime": 1794318405.7262578,
+    "seen": 1794318504.6434834,
+    "ast_hash": "c76b590954d716b9513aa9cecf8bb1d1",
     "semantic_hash": ""
   },
   "src/components/tv/WebGLStudioBackdrop.tsx": {
@@ -2787,6 +2787,24 @@
     "mtime": 1794316280.6611595,
     "seen": 1794317697.0092776,
     "ast_hash": "762eed1c7bae8a8495b6f6469b1ca913",
+    "semantic_hash": ""
+  },
+  "src/app/api/billing/checkout/route.ts": {
+    "mtime": 1794318315.9814231,
+    "seen": 1794318504.5117786,
+    "ast_hash": "c8159d8bee83c20309d6728034c14008",
+    "semantic_hash": ""
+  },
+  "src/lib/quant/alpha-vault.ts": {
+    "mtime": 1794318170.07583,
+    "seen": 1794318504.7152245,
+    "ast_hash": "5705a1680bb07d64750bdcfcc72cc1c3",
+    "semantic_hash": ""
+  },
+  "src/lib/trading/broker-gateway.test.ts": {
+    "mtime": 1794317951.3797715,
+    "seen": 1794318504.7272255,
+    "ast_hash": "321b57966a95fab6784cf4c1aa6373f2",
     "semantic_hash": ""
   },
   "package-lock.json": {
