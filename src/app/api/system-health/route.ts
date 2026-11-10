@@ -86,6 +86,21 @@ async function probeBinance(signal: AbortSignal): Promise<string | null> {
   return `BTC=$${Number(j.price).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 }
 
+async function probeAlpaca(signal: AbortSignal): Promise<string | null> {
+  const key = process.env.ALPACA_API_KEY;
+  if (!key) return "Alpaca Paper Sandbox Mode (Simulated DMA)";
+  const r = await fetch("https://paper-api.alpaca.markets/v2/clock", {
+    headers: {
+      "APCA-API-KEY-ID": key,
+      "APCA-API-SECRET-KEY": process.env.ALPACA_API_SECRET || "",
+    },
+    signal,
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const j = (await r.json()) as { is_open: boolean };
+  return `Market ${j.is_open ? "OPEN" : "CLOSED"}`;
+}
+
 async function probeSupabase(_signal: AbortSignal): Promise<string | null> {
   if (!isSupabaseAdminConfigured()) throw new Error("SERVICE_ROLE not set");
   const { error, count } = await getSupabaseAdmin()
@@ -97,7 +112,7 @@ async function probeSupabase(_signal: AbortSignal): Promise<string | null> {
 
 export async function GET() {
   const t0 = Date.now();
-  const [fred, finnhub, marketaux, alpha, sec, binance, supabase] = await Promise.all([
+  const [fred, finnhub, marketaux, alpha, sec, binance, supabase, alpaca] = await Promise.all([
     probe(probeFred),
     probe(probeFinnhub),
     probe(probeMarketaux),
@@ -105,10 +120,12 @@ export async function GET() {
     probe(probeSec),
     probe(probeBinance),
     probe(probeSupabase),
+    probe(probeAlpaca),
   ]);
 
   const services = {
     supabase,
+    alpaca,
     fred,
     finnhub,
     marketaux,
