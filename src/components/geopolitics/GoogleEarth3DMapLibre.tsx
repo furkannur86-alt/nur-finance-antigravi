@@ -35,7 +35,8 @@ export interface SelectedEarthTarget {
     | "SIGINT_AIR"
     | "SATELLITE"
     | "CYBER"
-    | "PIPELINE";
+    | "PIPELINE"
+    | "EXCHANGE";
   name: string;
   subtitle: string;
   lat: number;
@@ -47,6 +48,36 @@ export interface SelectedEarthTarget {
   correlatedAssets: string[];
   financialHedges?: AssetHedgeRecommendation[];
   statsBadge?: string;
+}
+
+export interface WorldExchangeDef {
+  id: string;
+  name: string;
+  code: string;
+  city: string;
+  lat: number;
+  lon: number;
+  indexName: string;
+  indexChange: string;
+  utcOpenHour: number;
+  utcCloseHour: number;
+  currency: string;
+}
+
+export const MAJOR_WORLD_EXCHANGES: WorldExchangeDef[] = [
+  { id: "ex-tse", name: "Tokyo Stock Exchange (TSE)", code: "TYO", city: "Tokyo 🇯🇵", lat: 35.6828, lon: 139.7731, indexName: "NIKKEI 225", indexChange: "+1.2%", utcOpenHour: 0, utcCloseHour: 6, currency: "JPY" },
+  { id: "ex-hkex", name: "Hong Kong Exchanges (HKEX)", code: "HKG", city: "Hong Kong 🇭🇰", lat: 22.2849, lon: 114.1582, indexName: "HANG SENG", indexChange: "+0.8%", utcOpenHour: 1.5, utcCloseHour: 8, currency: "HKD" },
+  { id: "ex-bist", name: "Borsa İstanbul (BIST)", code: "IST", city: "İstanbul 🇹🇷", lat: 41.1092, lon: 29.0233, indexName: "BIST 100", indexChange: "+1.4%", utcOpenHour: 7, utcCloseHour: 15, currency: "TRY" },
+  { id: "ex-fra", name: "Deutsche Börse Xetra (FWB)", code: "FRA", city: "Frankfurt 🇩🇪", lat: 50.1154, lon: 8.6787, indexName: "DAX 40", indexChange: "+0.4%", utcOpenHour: 7, utcCloseHour: 15.5, currency: "EUR" },
+  { id: "ex-lse", name: "London Stock Exchange (LSE)", code: "LON", city: "Londra 🇬🇧", lat: 51.5151, lon: -0.0988, indexName: "FTSE 100", indexChange: "+0.3%", utcOpenHour: 8, utcCloseHour: 16.5, currency: "GBP" },
+  { id: "ex-nyse", name: "New York Stock Exchange (NYSE/NASDAQ)", code: "NYC", city: "New York 🇺🇸", lat: 40.7069, lon: -74.0089, indexName: "S&P 500", indexChange: "+0.7%", utcOpenHour: 14.5, utcCloseHour: 21, currency: "USD" },
+  { id: "ex-asx", name: "Australian Securities Exchange (ASX)", code: "SYD", city: "Sidney 🇦🇺", lat: -33.8675, lon: 151.2070, indexName: "ASX 200", indexChange: "+0.5%", utcOpenHour: 23, utcCloseHour: 5, currency: "AUD" },
+];
+
+function isExchangeOpenUtc(ex: WorldExchangeDef, currentUtcHour: number): boolean {
+  return ex.utcOpenHour <= ex.utcCloseHour
+    ? currentUtcHour >= ex.utcOpenHour && currentUtcHour < ex.utcCloseHour
+    : currentUtcHour >= ex.utcOpenHour || currentUtcHour < ex.utcCloseHour;
 }
 
 const QUICK_3D_PRESETS: Array<{
@@ -92,7 +123,10 @@ export default function GoogleEarth3DMapLibre() {
     flights: true,
     satellites: true,
     cyber: true,
+    exchanges: true,
   });
+
+  const [tvMode, setTvMode] = useState(false);
 
   const [spectralFilter, setSpectralFilter] = useState<"OPTICAL_3D" | "SAR_RADAR" | "THERMAL_IR">("OPTICAL_3D");
   const [terrain3DEnabled, setTerrain3DEnabled] = useState(true);
@@ -250,6 +284,29 @@ export default function GoogleEarth3DMapLibre() {
           riskLevel: "HIGH",
           details: `Sensör: ${sat.sensorType} | Görev: ${sat.missionFocus}`,
           correlatedAssets: sat.correlatedAssets,
+        });
+      });
+    }
+
+    // 8. Major World Stock Exchanges (TSE, HKEX, BIST, Xetra, LSE, NYSE, ASX)
+    if (activeLayers.exchanges) {
+      const nowUtc = new Date();
+      const currentUtcHour = nowUtc.getUTCHours() + nowUtc.getUTCMinutes() / 60;
+      MAJOR_WORLD_EXCHANGES.forEach((ex) => {
+        const isOpen = isExchangeOpenUtc(ex, currentUtcHour);
+        list.push({
+          id: ex.id,
+          category: "EXCHANGE",
+          name: `🏛️ ${ex.name}`,
+          subtitle: `${ex.city} • SEANS: ${isOpen ? "🟢 AÇIK (Canlı İşlem)" : "🔴 KAPALI"}`,
+          lat: ex.lat,
+          lon: ex.lon,
+          zoom: 13.5,
+          pitch: 62,
+          riskLevel: isOpen ? "STABLE" : "ELEVATED",
+          details: `Ana Endeks: ${ex.indexName} (${ex.indexChange}) | Para Birimi: ${ex.currency} | UTC Çalışma: ${ex.utcOpenHour}:00 - ${ex.utcCloseHour}:00`,
+          correlatedAssets: [`${ex.code} Index (${ex.indexChange})`, `${ex.currency}/USD`],
+          statsBadge: `${ex.indexName} ${ex.indexChange}`,
         });
       });
     }
@@ -495,6 +552,9 @@ export default function GoogleEarth3DMapLibre() {
       } else if (target.category === "SIGINT_AIR") {
         badgeColor = "border-sky-400 bg-sky-950/90 text-sky-200";
         shortTag = "🛩️ SIGINT";
+      } else if (target.category === "EXCHANGE") {
+        badgeColor = "border-emerald-400 bg-emerald-950/90 text-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.5)]";
+        shortTag = "🏛️ BORSA";
       }
 
       el.innerHTML = `
@@ -516,6 +576,42 @@ export default function GoogleEarth3DMapLibre() {
       markersRef.current.push(marker);
     });
   }, [allTargets, flyToTarget]);
+
+  // TV Mode Auto-Orbit and Preset Cycling
+  useEffect(() => {
+    if (!tvMode || !mapRef.current) return;
+    let animId: number;
+    const rotateStep = () => {
+      if (mapRef.current && tvMode) {
+        const b = mapRef.current.getBearing();
+        mapRef.current.setBearing((b + 0.035) % 360);
+        animId = requestAnimationFrame(rotateStep);
+      }
+    };
+    animId = requestAnimationFrame(rotateStep);
+    return () => cancelAnimationFrame(animId);
+  }, [tvMode]);
+
+  useEffect(() => {
+    if (!tvMode || !mapRef.current) return;
+    let idx = 0;
+    const interval = setInterval(() => {
+      idx = (idx + 1) % QUICK_3D_PRESETS.length;
+      const p = QUICK_3D_PRESETS[idx];
+      if (mapRef.current && p) {
+        mapRef.current.flyTo({
+          center: [p.lon, p.lat],
+          zoom: p.zoom,
+          pitch: p.pitch,
+          bearing: p.bearing,
+          duration: 3500,
+          essential: true,
+        });
+        setActiveFlyPreset(p.label);
+      }
+    }, 40000);
+    return () => clearInterval(interval);
+  }, [tvMode]);
 
   // Toggle 3D Terrain DEM
   const toggleTerrain = () => {
@@ -591,6 +687,7 @@ export default function GoogleEarth3DMapLibre() {
           {!hudCollapsed && (
             <div className="flex flex-wrap items-center gap-1 text-[10px]">
               {[
+                { key: "exchanges" as const, label: "🏛️ Borsalar" },
                 { key: "nuclear" as const, label: "☢️ Nükleer" },
                 { key: "chokepoints" as const, label: "⚓ Boğazlar" },
                 { key: "conflicts" as const, label: "⚔️ Çatışmalar" },
@@ -654,6 +751,18 @@ export default function GoogleEarth3DMapLibre() {
                   🏷️
                 </button>
 
+                <button
+                  onClick={() => setTvMode(!tvMode)}
+                  className={`px-1.5 py-0.5 rounded border font-bold transition text-[9px] ${
+                    tvMode
+                      ? "bg-red-500/30 border-red-400 text-red-200 shadow-[0_0_10px_rgba(239,68,68,0.5)] animate-pulse"
+                      : "bg-slate-900/80 border-slate-700 text-slate-400 hover:text-white"
+                  }`}
+                  title="Sinematik TV Stüdyo Arka Plan Modu (Yavaş Orbit & Otomatik Tur)"
+                >
+                  {tvMode ? "📺 TV: CANLI" : "📺 TV Modu"}
+                </button>
+
                 {/* Quick 3D Flight Dropdown Select */}
                 <select
                   aria-label="3D Hızlı Uçuş Kameraları"
@@ -694,6 +803,16 @@ export default function GoogleEarth3DMapLibre() {
           </div>
         </div>
       </div>
+
+      {/* ── TV Mode Broadcast Overlay Watermark ───────────────────────── */}
+      {tvMode && (
+        <div className="absolute top-16 left-3 z-30 pointer-events-none flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/80 backdrop-blur-md border border-red-500/40 text-[10px] font-mono text-white shadow-2xl animate-in fade-in duration-200">
+          <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+          <span className="text-red-400 font-bold tracking-widest">NUR NEWS 24/7</span>
+          <span className="text-slate-400">|</span>
+          <span className="text-cyan-300">ORBITAL RECON & GEOPOLITICAL RADAR</span>
+        </div>
+      )}
 
       {/* ── Order Execution Alert Pill ─────────────────────────────────── */}
       {orderExecutedAlert && (

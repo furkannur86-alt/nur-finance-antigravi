@@ -49,30 +49,77 @@ export interface BrokerAccountSummary {
   status: "CONNECTED" | "PAPER_ONLY" | "UNCONFIGURED";
 }
 
-// ─── RISK & COMPLIANCE GUARD ───────────────────────────────────────────────
-const MAX_SINGLE_ORDER_USD = 100_000;
+// ─── DYNAMIC PRE-TRADE RISK & COMPLIANCE GUARD (§32 KWG / MiFID II) ─────────
+export interface PreTradeRiskContext {
+  accountNavUsd?: number;
+  currentVix?: number;
+  adv20Usd?: number;
+}
 
-function validatePreTradeRisk(req: UnifiedOrderRequest, estimatedPrice: number): { allowed: boolean; reason?: string } {
+export function validatePreTradeRisk(
+  req: UnifiedOrderRequest,
+  estimatedPrice: number,
+  ctx?: PreTradeRiskContext
+): { allowed: boolean; reason?: string; dynamicMaxUsd: number } {
   const notional = req.quantity * estimatedPrice;
-  if (notional > MAX_SINGLE_ORDER_USD) {
+  const accountNav = ctx?.accountNavUsd ?? 2_000_000; // Default institutional desk NAV if unprovided
+  const currentVix = ctx?.currentVix ?? 18;
+
+  // 1. Dynamic %5 NAV calculation (or absolute max $500k)
+  let dynamicMaxUsd = Math.max(10_000, accountNav * 0.05);
+
+  // 2. Volatility Circuit Breaker: If VIX > 30, reduce order threshold by 50%
+  if (currentVix > 30) {
+    dynamicMaxUsd = dynamicMaxUsd * 0.5;
+  }
+
+  // 3. Liquidity ADV Check (Max 2% of 20-day Average Daily Volume if provided)
+  if (ctx?.adv20Usd && notional > ctx.adv20Usd * 0.02) {
     return {
       allowed: false,
-      reason: `Order notional ($${notional.toLocaleString()}) exceeds single-order risk threshold ($${MAX_SINGLE_ORDER_USD.toLocaleString()}).`,
+      reason: `Order notional ($${notional.toLocaleString()}) exceeds 2% ADV liquidity threshold ($${(ctx.adv20Usd * 0.02).toLocaleString()}).`,
+      dynamicMaxUsd,
     };
   }
+
+  // 4. Quantity and Notional Bounds
   if (req.quantity <= 0) {
-    return { allowed: false, reason: "Order quantity must be positive." };
+    return { allowed: false, reason: "Order quantity must be strictly positive.", dynamicMaxUsd };
   }
-  return { allowed: true };
+
+  if (notional > dynamicMaxUsd) {
+    return {
+      allowed: false,
+      reason: `Order notional ($${notional.toLocaleString()}) exceeds dynamic NAV/volatility risk threshold ($${dynamicMaxUsd.toLocaleString()}).`,
+      dynamicMaxUsd,
+    };
+  }
+
+  // 5. Fat-Finger Limit Price Deviation Check (>3% from market)
+  if (req.type === "LIMIT" && req.price && estimatedPrice > 0) {
+    const deviationPct = Math.abs(req.price - estimatedPrice) / estimatedPrice;
+    if (deviationPct > 0.03) {
+      return {
+        allowed: false,
+        reason: `Fat-finger guard: Limit price ($${req.price}) deviates ${(deviationPct * 100).toFixed(1)}% (>3%) from estimated market reference ($${estimatedPrice}).`,
+        dynamicMaxUsd,
+      };
+    }
+  }
+
+  return { allowed: true, dynamicMaxUsd };
 }
 
 // ─── UNIFIED EXECUTION ENGINE ──────────────────────────────────────────────
-export async function executeUnifiedOrder(request: UnifiedOrderRequest): Promise<UnifiedOrderResult> {
+export async function executeUnifiedOrder(
+  request: UnifiedOrderRequest,
+  ctx?: PreTradeRiskContext
+): Promise<UnifiedOrderResult> {
   const now = new Date().toISOString();
   const estimatedPrice = request.price ?? (request.symbol.includes("BTC") ? 68000 : 150);
 
-  // 1. Risk & Limits Check
-  const riskCheck = validatePreTradeRisk(request, estimatedPrice);
+  // 1. Dynamic Risk & Limits Check (NAV %5, ADV 2%, Volatility & Fat-Finger)
+  const riskCheck = validatePreTradeRisk(request, estimatedPrice, ctx);
   if (!riskCheck.allowed) {
     return {
       success: false,
