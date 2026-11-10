@@ -12,7 +12,7 @@ const viewLabels: Record<string, string> = {
   "data-ingest": "DATA INGEST", geopolitics: "GEOPOLITICS", fundamentals: "FUNDAMENTALS",
   screener: "SCREENER", "news-feed": "LIVE NEWS",
   pricing: "PLANS", options: "OPTIONS", "ai-tools": "QUANT MODELS",
-  "macro-risk": "MACRO RISK", "oms-ems": "OMS / EMS", "quant-copilot": "QUANT COPILOT",
+  "macro-risk": "MACRO RISK", "oms-ems": "ORDER PREPARATION (OPS)", "quant-copilot": "QUANT COPILOT",
 };
 
 const legalLinks = [
@@ -61,9 +61,23 @@ export default function StatusBar() {
 
         <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
 
-        <span style={{ color: "rgba(0,212,170,0.4)" }}>NUR FINANCE v3.0</span>
+        <span style={{ color: "rgba(0,212,170,0.6)" }}>NUR FINANCE v5.0 (FIT)</span>
 
         <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
+
+        <span
+          className="hidden md:inline px-1.5 py-0.5 rounded-sm"
+          style={{
+            background: "rgba(56,189,248,0.08)",
+            border: "1px solid rgba(56,189,248,0.2)",
+            color: "#38bdf8",
+          }}
+          title="Alman Bankacılık Kanunu §32 KWG / MiFID II: Non-Custodial Lisans Muaf Yazılım Aracı (Hilfsmittel)"
+        >
+          §32 KWG HILFSMITTEL
+        </span>
+
+        <span className="hidden md:inline" style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
 
         {/* Active view */}
         <span

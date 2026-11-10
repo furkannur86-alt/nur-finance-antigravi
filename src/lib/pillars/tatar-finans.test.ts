@@ -36,3 +36,4 @@ describe("Tatar Finans™ (+EV Conversion Engine & IP-2)", () => {
     expect(result.dopamineQuantMessage).toContain("+EV");
   });
 });
+
