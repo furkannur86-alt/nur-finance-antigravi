@@ -5,6 +5,7 @@ import { useIDEStore } from "@/stores/useIDEStore";
 import { OrderType, OrderSide, TimeInForce } from "@/types";
 import EagleCrest from "@/components/ui/EagleCrest";
 import { serializeFixNewOrderSingle } from "@/lib/trading/fix-protocol";
+import { validatePreTradeRisk } from "@/lib/trading/pre-trade-risk";
 
 // Deterministic pseudo-random (same seed -> same output), so useMemo bodies that use
 // it stay pure — unlike Math.random(), which breaks memoization/purity guarantees.
@@ -112,7 +113,10 @@ export default function OMSEMSPanel() {
     icebergDisplaySize?: number;
     notionalUsd: number;
     navSharePct: number;
+    advSharePct: number;
     isRiskValid: boolean;
+    isVixBrakeActive: boolean;
+    fatFingerDeviationPct?: number;
     riskMessage: string;
     destination: "ALPACA_SANDBOX" | "PAPER_SIMULATOR";
   }
@@ -125,8 +129,22 @@ export default function OMSEMSPanel() {
     const effectivePrice = orderType === "MARKET" ? currentAsset.price : price;
     const notional = quantity * effectivePrice;
     const deskNav = accountTelemetry.buyingPowerUsd > 0 ? accountTelemetry.buyingPowerUsd : 1_000_000;
-    const navShare = (notional / deskNav) * 100;
-    const isRiskValid = navShare <= 5; // Max 5% NAV dynamic risk guard
+
+    const riskValidation = validatePreTradeRisk(
+      {
+        symbol: selectedSymbol,
+        side,
+        type: orderType,
+        quantity,
+        price: orderType === "MARKET" ? undefined : price,
+      },
+      currentAsset.price,
+      {
+        accountNavUsd: deskNav,
+        currentVix: 19.5,
+        adv20Usd: currentAsset.price * 10_000_000,
+      }
+    );
 
     setPendingTicket({
       symbol: selectedSymbol,
@@ -138,11 +156,14 @@ export default function OMSEMSPanel() {
       timeInForce,
       icebergDisplaySize: orderType === "ICEBERG" ? icebergDisplaySize : undefined,
       notionalUsd: notional,
-      navSharePct: Number(navShare.toFixed(2)),
-      isRiskValid,
-      riskMessage: isRiskValid
-        ? "✅ Dinamik Risk Guard: %5 NAV sınırına uygun."
-        : `⚠️ Risk Uyarısı: İşlem portföy NAV'ının %${navShare.toFixed(1)}'ini aşıyor (Limit: %5).`,
+      navSharePct: riskValidation.navSharePct,
+      advSharePct: riskValidation.advSharePct,
+      isRiskValid: riskValidation.allowed,
+      isVixBrakeActive: riskValidation.isVixBrakeActive,
+      fatFingerDeviationPct: riskValidation.fatFingerDeviationPct,
+      riskMessage: riskValidation.allowed
+        ? "✅ Dinamik Risk Guard: %5 NAV ve %2 ADV sınırlarına uygun, Fat-Finger koruması onaylandı."
+        : (riskValidation.reason || "⚠️ Risk Uyarısı: Ön işlem risk parametreleri aşıldı."),
       destination: brokerDestination,
     });
   };
@@ -776,10 +797,30 @@ export default function OMSEMSPanel() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Portföy NAV Payı:</span>
-                <span className={`font-bold ${pendingTicket.isRiskValid ? "text-emerald-400" : "text-amber-400"}`}>
-                  %{pendingTicket.navSharePct} (Maks %5)
+                <span className={`font-bold ${pendingTicket.navSharePct <= 5 ? "text-emerald-400" : "text-amber-400"}`}>
+                  %{pendingTicket.navSharePct} (Azami %5)
                 </span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Likidite ADV Payı:</span>
+                <span className={`font-bold ${pendingTicket.advSharePct <= 2 ? "text-emerald-400" : "text-amber-400"}`}>
+                  %{pendingTicket.advSharePct} (Azami %2 ADV)
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Volatilite Devresi:</span>
+                <span className={`font-bold ${pendingTicket.isVixBrakeActive ? "text-amber-300" : "text-emerald-400"}`}>
+                  {pendingTicket.isVixBrakeActive ? "⚠️ VIX > 30 (Limit %50 Daraltıldı)" : "✓ VIX Normal (<30)"}
+                </span>
+              </div>
+              {pendingTicket.fatFingerDeviationPct !== undefined && (
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Fat-Finger Sapması:</span>
+                  <span className={`font-bold ${pendingTicket.fatFingerDeviationPct <= 3 ? "text-emerald-400" : "text-rose-400"}`}>
+                    %{pendingTicket.fatFingerDeviationPct} (Azami %3)
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Risk & Compliance Feedback */}
