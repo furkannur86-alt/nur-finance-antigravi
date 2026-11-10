@@ -1,23 +1,28 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useIDEStore } from "@/stores/useIDEStore";
 import {
-  ACTIVE_CONFLICT_THEATERS,
-  GLOBAL_MILITARY_BASES,
   SUBMARINE_FIBER_CABLES,
   STRATEGIC_PIPELINES,
 } from "@/lib/geo/orbitalData";
 import {
-  LIVE_OSINT_DATABASE,
   LIVE_MILITARY_FLIGHT_TRACKS,
   ACTIVE_CYBER_ATTACK_ARCS,
   ORBITAL_SATELLITE_FLEET,
   TACTICAL_FRONTLINES,
 } from "@/lib/geo/orbitalIntelligenceFeeds";
-import { STRATEGIC_CHOKEPOINTS } from "@/lib/geo/maritime-ais";
+import {
+  GLOBAL_CONFLICT_THEATERS,
+  GLOBAL_NUCLEAR_FACILITIES,
+  COMPREHENSIVE_MARITIME_CHOKEPOINTS,
+  STRATEGIC_MINERAL_CONCESSIONS,
+  GLOBAL_EW_JAMMING_ZONES,
+  calculateGlobalGeopoliticalShock,
+  AssetHedgeRecommendation,
+} from "@/lib/geo/globalConflictIntelligence";
 
 export interface SelectedEarthTarget {
   id: string;
@@ -25,11 +30,12 @@ export interface SelectedEarthTarget {
     | "CONFLICT"
     | "NUCLEAR"
     | "CHOKEPOINT"
-    | "TANKER"
+    | "MINERAL"
+    | "JAMMING"
     | "SIGINT_AIR"
     | "SATELLITE"
     | "CYBER"
-    | "MILITARY_BASE";
+    | "PIPELINE";
   name: string;
   subtitle: string;
   lat: number;
@@ -39,52 +45,9 @@ export interface SelectedEarthTarget {
   riskLevel: "CRITICAL" | "HIGH" | "ELEVATED" | "STABLE";
   details: string;
   correlatedAssets: string[];
+  financialHedges?: AssetHedgeRecommendation[];
+  statsBadge?: string;
 }
-
-const NUCLEAR_TARGETS: SelectedEarthTarget[] = [
-  {
-    id: "nuc-zaporizhzhia",
-    category: "NUCLEAR",
-    name: "Zaporizhzhia Nuclear Power Plant (6x VVER-1000)",
-    subtitle: "IAEA: ZNPP-01 • ENERHODAR, UKRAINE",
-    lat: 47.5086,
-    lon: 34.5844,
-    zoom: 14.8,
-    pitch: 65,
-    riskLevel: "CRITICAL",
-    details:
-      "Avrupa'nın en büyük nükleer santrali (6 reaktör kubbesi ve soğutma havuzu). 330kV Ferosplavna harici enerji hattı ve Dnieper kıyısı 3D uydu görünümü.",
-    correlatedAssets: ["TTF_GAS (+4.8%)", "ZW=F Wheat (+2.9%)", "EUR/USD (-0.7%)"],
-  },
-  {
-    id: "nuc-natanz",
-    category: "NUCLEAR",
-    name: "Natanz Uranium Enrichment Complex",
-    subtitle: "IAEA: FEP-NATANZ • ISFAHAN, IRAN",
-    lat: 33.7244,
-    lon: 51.7275,
-    zoom: 14.5,
-    pitch: 65,
-    riskLevel: "CRITICAL",
-    details:
-      "Yeraltı santrifüj salonları, hava savunma batarya mevzileri ve Kuh-e Kolang Gaz La dağı tünel kompleksleri 3D arazi görünümü.",
-    correlatedAssets: ["BZ=F Brent (+4.2%)", "GC=F Gold (+2.1%)", "USO"],
-  },
-  {
-    id: "nuc-akkuyu",
-    category: "NUCLEAR",
-    name: "Akkuyu Nükleer Güç Santrali (4,800 MW)",
-    subtitle: "AKKUYU-NPP • GÜLNAR, MERSİN (TÜRKİYE)",
-    lat: 36.1436,
-    lon: 33.5386,
-    zoom: 15.0,
-    pitch: 65,
-    riskLevel: "STABLE",
-    details:
-      "4x VVER-1200 reaktör sahası, deniz suyu pompalama istasyonları ve Doğu Akdeniz kıyı limanı yüksek çözünürlüklü 3D uydu görünümü.",
-    correlatedAssets: ["XU100", "AKSEN.IS", "ENJSA.IS"],
-  },
-];
 
 const QUICK_3D_PRESETS: Array<{
   label: string;
@@ -93,74 +56,17 @@ const QUICK_3D_PRESETS: Array<{
   zoom: number;
   pitch: number;
   bearing: number;
-  target?: SelectedEarthTarget;
 }> = [
-  {
-    label: "🌍 Uzayдан Tam Küre",
-    lat: 28.0,
-    lon: 35.0,
-    zoom: 2.1,
-    pitch: 15,
-    bearing: 0,
-  },
-  {
-    label: "🇹🇷 İstanbul Boğazı 3D",
-    lat: 41.042,
-    lon: 29.035,
-    zoom: 13.6,
-    pitch: 68,
-    bearing: 22,
-  },
-  {
-    label: "🛢️ Hürmüz Boğazı 3D",
-    lat: 26.566,
-    lon: 56.25,
-    zoom: 9.8,
-    pitch: 62,
-    bearing: -35,
-  },
-  {
-    label: "☢️ Zaporizhzhia Nükleer (Reaktör Yakın Plan)",
-    lat: 47.5086,
-    lon: 34.5844,
-    zoom: 15.2,
-    pitch: 66,
-    bearing: 40,
-    target: NUCLEAR_TARGETS[0],
-  },
-  {
-    label: "☢️ Natanz Tesisleri 3D Dağ Kabartması",
-    lat: 33.7244,
-    lon: 51.7275,
-    zoom: 14.4,
-    pitch: 68,
-    bearing: -20,
-    target: NUCLEAR_TARGETS[1],
-  },
-  {
-    label: "🚢 Babülmendep & Kızıldeniz",
-    lat: 12.583,
-    lon: 43.333,
-    zoom: 10.2,
-    pitch: 60,
-    bearing: 15,
-  },
-  {
-    label: "🚢 Süveyş Kanalı (Port Said / İsmailiye)",
-    lat: 30.585,
-    lon: 32.305,
-    zoom: 12.8,
-    pitch: 62,
-    bearing: 0,
-  },
-  {
-    label: "💻 TSMC Hsinchu Fabrika Kampüsü (Tayvan)",
-    lat: 24.7736,
-    lon: 121.0114,
-    zoom: 15.2,
-    pitch: 65,
-    bearing: -15,
-  },
+  { label: "🌍 Uzaydan Tam Küre", lat: 28.0, lon: 35.0, zoom: 2.1, pitch: 15, bearing: 0 },
+  { label: "🇹🇷 İstanbul Boğazı 3D", lat: 41.042, lon: 29.035, zoom: 13.6, pitch: 68, bearing: 22 },
+  { label: "🛢️ Hürmüz Boğazı (21 Mbpd)", lat: 26.566, lon: 56.25, zoom: 9.8, pitch: 62, bearing: -35 },
+  { label: "☢️ Zaporizhzhia Nükleer Santrali", lat: 47.5086, lon: 34.5844, zoom: 15.2, pitch: 66, bearing: 40 },
+  { label: "🏔️ Natanz Uranyum Dağ Kompleksi", lat: 33.7244, lon: 51.7275, zoom: 14.4, pitch: 68, bearing: -20 },
+  { label: "🚢 Bab el-Mendep & Kızıldeniz", lat: 12.583, lon: 43.333, zoom: 10.2, pitch: 60, bearing: 15 },
+  { label: "🚢 Süveyş Kanalı Konvoyu", lat: 30.585, lon: 32.305, zoom: 12.8, pitch: 62, bearing: 0 },
+  { label: "💻 TSMC Hsinchu Fabrika Kampüsü", lat: 24.7736, lon: 121.0114, zoom: 15.2, pitch: 65, bearing: -15 },
+  { label: "💎 Salar de Atacama Lityum Çölü", lat: -23.5, lon: -68.3, zoom: 11.5, pitch: 58, bearing: 10 },
+  { label: "📡 Doğu Akdeniz GPS Karıştırma", lat: 34.8, lon: 34.0, zoom: 7.8, pitch: 45, bearing: 0 },
 ];
 
 export default function GoogleEarth3DMapLibre() {
@@ -169,7 +75,25 @@ export default function GoogleEarth3DMapLibre() {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
 
-  const [selectedTarget, setSelectedTarget] = useState<SelectedEarthTarget>(NUCLEAR_TARGETS[0]);
+  // Systemic Shock state
+  const shockMetrics = useMemo(() => calculateGlobalGeopoliticalShock(), []);
+  const [showHedgeModal, setShowHedgeModal] = useState(false);
+  const [orderExecutedAlert, setOrderExecutedAlert] = useState<string | null>(null);
+
+  // Layer Visibility Filters (CFR + Liveuamap + Kpler style)
+  const [activeLayers, setActiveLayers] = useState({
+    nuclear: true,
+    chokepoints: true,
+    conflicts: true,
+    minerals: true,
+    jamming: true,
+    pipelines: true,
+    cables: true,
+    flights: true,
+    satellites: true,
+    cyber: true,
+  });
+
   const [spectralFilter, setSpectralFilter] = useState<"OPTICAL_3D" | "SAR_RADAR" | "THERMAL_IR">("OPTICAL_3D");
   const [terrain3DEnabled, setTerrain3DEnabled] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
@@ -181,76 +105,157 @@ export default function GoogleEarth3DMapLibre() {
     bearing: 0,
   });
 
-  // Build unified interactive targets list
-  const allTargets = React.useMemo<SelectedEarthTarget[]>(() => {
-    const list: SelectedEarthTarget[] = [...NUCLEAR_TARGETS];
+  // Build unified interactive targets list from all institutional feeds
+  const allTargets = useMemo<SelectedEarthTarget[]>(() => {
+    const list: SelectedEarthTarget[] = [];
 
-    ACTIVE_CONFLICT_THEATERS.forEach((c) => {
-      list.push({
-        id: c.id,
-        category: "CONFLICT",
-        name: `⚔️ ${c.name}`,
-        subtitle: `CEPHE: ${c.theater} • ${c.activeUnitsCount} Tugay/Birim`,
-        lat: c.lat,
-        lon: c.lon,
-        zoom: 11.5,
-        pitch: 62,
-        riskLevel: c.threatLevel === "EXTREME" ? "CRITICAL" : "HIGH",
-        details: `${c.region} | Taraflar: ${c.belligerents.join(" vs ")} | Durum: ${c.tacticalStatus}`,
-        correlatedAssets: c.correlatedAssets,
+    // 1. Nuclear Facilities (IAEA / NTI)
+    if (activeLayers.nuclear) {
+      GLOBAL_NUCLEAR_FACILITIES.forEach((n) => {
+        list.push({
+          id: n.id,
+          category: "NUCLEAR",
+          name: n.name,
+          subtitle: `${n.country} • TİP: ${n.type} • IAEA: ${n.iaeaInspectionStatus}`,
+          lat: n.lat,
+          lon: n.lon,
+          zoom: 14.8,
+          pitch: 65,
+          riskLevel: n.riskScore > 85 ? "CRITICAL" : n.riskScore > 60 ? "HIGH" : "STABLE",
+          details: n.details,
+          correlatedAssets: n.financialHedges.map((h) => `${h.assetTicker} (${h.expectedImpactPct})`),
+          financialHedges: n.financialHedges,
+          statsBadge: n.enrichmentLevel || `${n.warheadsEstimated || 0} Başlık`,
+        });
       });
-    });
+    }
 
-    STRATEGIC_CHOKEPOINTS.forEach((chk) => {
-      list.push({
-        id: `chk-${chk.id}`,
-        category: "CHOKEPOINT",
-        name: `⚓ ${chk.name}`,
-        subtitle: `GÜNLÜK PETROL: ${chk.dailyCrudeThroughputMbpd}M Varil • ${chk.activeTankerCount} AIS Tanker`,
-        lat: chk.lat,
-        lon: chk.lng,
-        zoom: 11.2,
-        pitch: 62,
-        riskLevel: chk.currentRiskLevel === "HIGH_ALERT" ? "CRITICAL" : "HIGH",
-        details: `${chk.lastIncidentReport} | Savaş Sigorta Primi: +${chk.insuranceWarRiskPremiumPct}%`,
-        correlatedAssets: ["BZ=F (Brent)", "CL=F (WTI)", "BDI", "FRO"],
+    // 2. Maritime Chokepoints (Kpler / AIS)
+    if (activeLayers.chokepoints) {
+      COMPREHENSIVE_MARITIME_CHOKEPOINTS.forEach((chk) => {
+        list.push({
+          id: chk.id,
+          category: "CHOKEPOINT",
+          name: chk.name,
+          subtitle: `GÜNLÜK PETROL: ${chk.dailyCrudeThroughputMbpd}M Varil/Gün • ${chk.activeTankersAIS} AIS Tanker`,
+          lat: chk.lat,
+          lon: chk.lon,
+          zoom: 11.2,
+          pitch: 62,
+          riskLevel: chk.status === "CRITICAL_THREAT" ? "CRITICAL" : chk.status === "RESTRICTED_CONVOY" ? "HIGH" : "STABLE",
+          details: `${chk.lastEventSummary} | Savaş Sigortası Primi: +${chk.warRiskInsuranceSurchargeBps} bps | Ümit Burnu Sapması: %${chk.reroutingCapeGoodHopePct}`,
+          correlatedAssets: chk.financialHedges.map((h) => `${h.assetTicker} (${h.expectedImpactPct})`),
+          financialHedges: chk.financialHedges,
+          statsBadge: `${chk.dailyCrudeThroughputMbpd} Mbpd`,
+        });
       });
-    });
+    }
 
-    LIVE_MILITARY_FLIGHT_TRACKS.forEach((ac) => {
-      list.push({
-        id: `ac-${ac.icao24}`,
-        category: "SIGINT_AIR",
-        name: `🛩️ ${ac.callsign} — ${ac.type}`,
-        subtitle: `${ac.operator} • İRTİFA: ${ac.altitudeMeters.toLocaleString()}m • HIZ: ${ac.speedKnots} kts`,
-        lat: ac.lat,
-        lon: ac.lon,
-        zoom: 9.5,
-        pitch: 55,
-        riskLevel: ac.interceptRisk === "CRITICAL" ? "CRITICAL" : "HIGH",
-        details: `Bölge: ${ac.theater} | Görev: ${ac.missionProfile}`,
-        correlatedAssets: ["LMT", "RTX", "ASELS.IS", "BZ=F"],
+    // 3. Global Conflicts (CFR / ACLED)
+    if (activeLayers.conflicts) {
+      GLOBAL_CONFLICT_THEATERS.forEach((c) => {
+        list.push({
+          id: c.id,
+          category: "CONFLICT",
+          name: `⚔️ ${c.name}`,
+          subtitle: `BÖLGE: ${c.region} • ${c.cfrCategory} • ${c.threatSeverity}`,
+          lat: c.lat,
+          lon: c.lon,
+          zoom: 11.0,
+          pitch: 62,
+          riskLevel: c.threatSeverity === "DEFCON_1" || c.threatSeverity === "DEFCON_2" ? "CRITICAL" : "HIGH",
+          details: `${c.tacticalSummary} | Taraflar: ${c.belligerents.join(", ")} | Aktif Birlik: ${c.activePersonnelEstimate} | Yıllık Kayıp: ${c.fatalityCountYear.toLocaleString()}`,
+          correlatedAssets: c.financialHedges.map((h) => `${h.assetTicker} (${h.expectedImpactPct})`),
+          financialHedges: c.financialHedges,
+          statsBadge: c.trajectory,
+        });
       });
-    });
+    }
 
-    ORBITAL_SATELLITE_FLEET.forEach((sat) => {
-      list.push({
-        id: sat.id,
-        category: "SATELLITE",
-        name: `🛰️ ${sat.name}`,
-        subtitle: `${sat.code} • ÇÖZÜNÜRLÜK: ${sat.resolutionGsd}`,
-        lat: sat.lat,
-        lon: sat.lon,
-        zoom: 8.5,
-        pitch: 50,
-        riskLevel: "HIGH",
-        details: `Sensör: ${sat.sensorType} | Görev: ${sat.missionFocus}`,
-        correlatedAssets: sat.correlatedAssets,
+    // 4. Critical Minerals (USGS)
+    if (activeLayers.minerals) {
+      STRATEGIC_MINERAL_CONCESSIONS.forEach((min) => {
+        list.push({
+          id: min.id,
+          category: "MINERAL",
+          name: `💎 ${min.name}`,
+          subtitle: `${min.country} • MADEN: ${min.mineral} • DÜNYA PAYI: %${min.shareOfGlobalReservesPct}`,
+          lat: min.lat,
+          lon: min.lon,
+          zoom: 12.0,
+          pitch: 60,
+          riskLevel: "HIGH",
+          details: `${min.significance} | İşletici: ${min.operator}`,
+          correlatedAssets: min.financialHedges.map((h) => `${h.assetTicker} (${h.expectedImpactPct})`),
+          financialHedges: min.financialHedges,
+          statsBadge: `%${min.shareOfGlobalReservesPct} Rezerv`,
+        });
       });
-    });
+    }
+
+    // 5. Electronic Warfare & Jamming (GPSJAM)
+    if (activeLayers.jamming) {
+      GLOBAL_EW_JAMMING_ZONES.forEach((ew) => {
+        list.push({
+          id: ew.id,
+          category: "JAMMING",
+          name: `📡 ${ew.name}`,
+          subtitle: `YARIÇAP: ${ew.radiusKm} km • ŞİDDET: ${ew.severity}`,
+          lat: ew.centerLat,
+          lon: ew.centerLon,
+          zoom: 8.5,
+          pitch: 45,
+          riskLevel: ew.severity === "SEVERE_GPS_DENIAL" ? "CRITICAL" : "HIGH",
+          details: `${ew.lastSignalIntelligenceReport} | Etkilenen Hava Sahası: ${ew.affectedAirspace}`,
+          correlatedAssets: ew.financialHedges.map((h) => `${h.assetTicker} (${h.expectedImpactPct})`),
+          financialHedges: ew.financialHedges,
+          statsBadge: `${ew.radiusKm} km GNSS Jam`,
+        });
+      });
+    }
+
+    // 6. SIGINT Flights
+    if (activeLayers.flights) {
+      LIVE_MILITARY_FLIGHT_TRACKS.forEach((ac) => {
+        list.push({
+          id: `ac-${ac.icao24}`,
+          category: "SIGINT_AIR",
+          name: `🛩️ ${ac.callsign} — ${ac.type}`,
+          subtitle: `${ac.operator} • İRTİFA: ${ac.altitudeMeters.toLocaleString()}m • ${ac.speedKnots} kts`,
+          lat: ac.lat,
+          lon: ac.lon,
+          zoom: 9.5,
+          pitch: 55,
+          riskLevel: ac.interceptRisk === "CRITICAL" ? "CRITICAL" : "HIGH",
+          details: `Bölge: ${ac.theater} | Görev: ${ac.missionProfile}`,
+          correlatedAssets: ["LMT (+2.8%)", "RTX (+2.1%)", "ASELS.IS (+3.5%)"],
+        });
+      });
+    }
+
+    // 7. Satellites
+    if (activeLayers.satellites) {
+      ORBITAL_SATELLITE_FLEET.forEach((sat) => {
+        list.push({
+          id: sat.id,
+          category: "SATELLITE",
+          name: `🛰️ ${sat.name}`,
+          subtitle: `${sat.code} • ÇÖZÜNÜRLÜK: ${sat.resolutionGsd}`,
+          lat: sat.lat,
+          lon: sat.lon,
+          zoom: 8.5,
+          pitch: 50,
+          riskLevel: "HIGH",
+          details: `Sensör: ${sat.sensorType} | Görev: ${sat.missionFocus}`,
+          correlatedAssets: sat.correlatedAssets,
+        });
+      });
+    }
 
     return list;
-  }, []);
+  }, [activeLayers]);
+
+  const [selectedTarget, setSelectedTarget] = useState<SelectedEarthTarget | null>(allTargets[0] || null);
 
   const flyToTarget = useCallback((t: SelectedEarthTarget) => {
     setSelectedTarget(t);
@@ -266,6 +271,7 @@ export default function GoogleEarth3DMapLibre() {
     }
   }, []);
 
+  // Teleport camera when focusedCoordinates is set from IDE
   useEffect(() => {
     if (focusedCoordinates && mapRef.current) {
       const [lat, lon] = focusedCoordinates;
@@ -280,12 +286,13 @@ export default function GoogleEarth3DMapLibre() {
     }
   }, [focusedCoordinates]);
 
+  // Map Initialization
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
-      center: [34.5, 34.0],
+      center: [34.5, 32.0],
       zoom: 2.35,
       pitch: 32,
       bearing: 0,
@@ -365,10 +372,9 @@ export default function GoogleEarth3DMapLibre() {
     });
 
     map.on("load", () => {
-      // 1. Add Tactical Frontlines, Pipelines, Subsea Cables & Cyber Attack Arcs as GeoJSON lines
+      // 1. Add Tactical Frontlines, Pipelines, Subsea Cables & Cyber Attack Arcs
       const geojsonFeatures: any[] = [];
 
-      // Tactical Frontlines
       TACTICAL_FRONTLINES.forEach((fl) => {
         geojsonFeatures.push({
           type: "Feature",
@@ -380,7 +386,6 @@ export default function GoogleEarth3DMapLibre() {
         });
       });
 
-      // Strategic Oil & Gas Pipelines
       STRATEGIC_PIPELINES.forEach((pipe) => {
         geojsonFeatures.push({
           type: "Feature",
@@ -396,7 +401,6 @@ export default function GoogleEarth3DMapLibre() {
         });
       });
 
-      // Submarine Fiber Cables
       SUBMARINE_FIBER_CABLES.forEach((cab) => {
         geojsonFeatures.push({
           type: "Feature",
@@ -408,7 +412,6 @@ export default function GoogleEarth3DMapLibre() {
         });
       });
 
-      // Cyber Attack Arcs
       ACTIVE_CYBER_ATTACK_ARCS.forEach((arc) => {
         geojsonFeatures.push({
           type: "Feature",
@@ -441,51 +444,6 @@ export default function GoogleEarth3DMapLibre() {
           "line-opacity": 0.85,
         },
       });
-
-      // 2. Mount Interactive Pulsing 3D Markers on the Globe
-      allTargets.forEach((target) => {
-        const el = document.createElement("div");
-        el.className = "cursor-pointer group";
-
-        const badgeColor =
-          target.category === "NUCLEAR"
-            ? "border-rose-500 bg-rose-950/90 text-rose-200"
-            : target.category === "CONFLICT"
-            ? "border-red-500 bg-red-950/90 text-red-200"
-            : target.category === "CHOKEPOINT"
-            ? "border-amber-400 bg-amber-950/90 text-amber-200"
-            : target.category === "SATELLITE"
-            ? "border-emerald-400 bg-emerald-950/90 text-emerald-200"
-            : "border-cyan-400 bg-cyan-950/90 text-cyan-200";
-
-        const shortTag =
-          target.category === "NUCLEAR"
-            ? "☢️ NÜKLEER"
-            : target.category === "CONFLICT"
-            ? "⚔️ ÇATIŞMA"
-            : target.category === "CHOKEPOINT"
-            ? "⚓ BOĞAZ/AIS"
-            : target.category === "SATELLITE"
-            ? "🛰️ UYDU"
-            : "🛩️ SIGINT";
-
-        el.innerHTML = `
-          <div class="flex items-center gap-1 px-2 py-0.5 rounded-full border ${badgeColor} shadow-lg text-[10px] font-mono font-bold whitespace-nowrap hover:scale-110 transition-transform">
-            <span>${shortTag}</span>
-            <span class="max-w-[130px] truncate">${target.name.replace(/^[^\s]+\s/, "")}</span>
-          </div>
-        `;
-
-        el.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          flyToTarget(target);
-        });
-
-        const marker = new maplibregl.Marker({ element: el })
-          .setLngLat([target.lon, target.lat])
-          .addTo(map);
-        markersRef.current.push(marker);
-      });
     });
 
     mapRef.current = map;
@@ -496,6 +454,65 @@ export default function GoogleEarth3DMapLibre() {
       map.remove();
       mapRef.current = null;
     };
+  }, []);
+
+  // Update Markers when allTargets / activeLayers change
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    // Clear existing markers
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = [];
+
+    allTargets.forEach((target) => {
+      const el = document.createElement("div");
+      el.className = "cursor-pointer group";
+
+      let badgeColor = "border-cyan-400 bg-cyan-950/90 text-cyan-200";
+      let shortTag = "🎯 HEDEF";
+
+      if (target.category === "NUCLEAR") {
+        badgeColor = "border-rose-500 bg-rose-950/90 text-rose-200";
+        shortTag = "☢️ NÜKLEER";
+      } else if (target.category === "CHOKEPOINT") {
+        badgeColor = "border-amber-400 bg-amber-950/90 text-amber-200";
+        shortTag = "⚓ BOĞAZ/AIS";
+      } else if (target.category === "CONFLICT") {
+        badgeColor = "border-red-500 bg-red-950/90 text-red-200";
+        shortTag = "⚔️ ÇATIŞMA";
+      } else if (target.category === "MINERAL") {
+        badgeColor = "border-emerald-400 bg-emerald-950/90 text-emerald-200";
+        shortTag = "💎 MADEN";
+      } else if (target.category === "JAMMING") {
+        badgeColor = "border-purple-400 bg-purple-950/90 text-purple-200";
+        shortTag = "📡 GNSS JAM";
+      } else if (target.category === "SATELLITE") {
+        badgeColor = "border-blue-400 bg-blue-950/90 text-blue-200";
+        shortTag = "🛰️ UYDU";
+      } else if (target.category === "SIGINT_AIR") {
+        badgeColor = "border-sky-400 bg-sky-950/90 text-sky-200";
+        shortTag = "🛩️ SIGINT";
+      }
+
+      el.innerHTML = `
+        <div class="flex items-center gap-1 px-2 py-0.5 rounded-full border ${badgeColor} shadow-xl text-[10px] font-mono font-bold whitespace-nowrap hover:scale-115 transition-transform backdrop-blur-md">
+          <span>${shortTag}</span>
+          <span class="max-w-[130px] truncate">${target.name.replace(/^[^\s]+\s/, "")}</span>
+          ${target.statsBadge ? `<span class="px-1 rounded bg-black/60 text-[9px] text-amber-300">${target.statsBadge}</span>` : ""}
+        </div>
+      `;
+
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        flyToTarget(target);
+      });
+
+      const marker = new maplibregl.Marker({ element: el })
+        .setLngLat([target.lon, target.lat])
+        .addTo(map);
+      markersRef.current.push(marker);
+    });
   }, [allTargets, flyToTarget]);
 
   // Toggle 3D Terrain DEM
@@ -520,164 +537,262 @@ export default function GoogleEarth3DMapLibre() {
     }
   };
 
+  const handleSimulateHedgeOrder = (ticker: string, action: string) => {
+    setOrderExecutedAlert(`⚡ DMA EMİR İLETİLDİ: [${action}] ${ticker} (Risk Parity Hedge Portföyüne eklendi)`);
+    setTimeout(() => setOrderExecutedAlert(null), 4000);
+  };
+
   return (
     <div className="relative w-full h-full flex flex-col bg-[#030711] overflow-hidden font-mono select-none">
-      {/* Top Google Earth 3D Quick-Fly & Sensor Bar */}
-      <div className="z-20 bg-slate-950/95 border-b border-slate-800 px-3 py-2 flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-[10px]">
-              GOOGLE EARTH 3D WEBGL + 0.15m UYDU + 3D ARAZİ (DEM)
-            </span>
-            <span className="text-[11px] text-slate-300">
-              Uzaydan Bireysel Gemi, Liman, Nükleer Reaktör Kubbesi ve Dağ Kabartmasına Kesintisiz 3D Yakınlaştırma
-            </span>
+      {/* ── Top Level Sovereign Tension & Global Risk Dashboard Bar ──────── */}
+      <div className="z-20 bg-slate-950/95 border-b border-cyan-500/30 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
+            <span className="font-bold text-white text-xs">GLOBAL CONFLICT &amp; GEOFINANCIAL MATRIX</span>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            {[
-              { id: "OPTICAL_3D", label: "👁️ Gerçek 3D Optik Uydu" },
-              { id: "SAR_RADAR", label: "📡 Sentinel-1 SAR Radar" },
-              { id: "THERMAL_IR", label: "🔥 NASA FIRMS Termal IR" },
-            ].map((mode) => (
-              <button
-                key={mode.id}
-                onClick={() => setSpectralFilter(mode.id as any)}
-                className={`px-2.5 py-1 rounded text-[10px] font-bold border transition ${
-                  spectralFilter === mode.id
-                    ? "bg-cyan-500 text-black border-cyan-400"
-                    : "bg-slate-900 text-slate-300 border-slate-700 hover:text-white"
-                }`}
-              >
-                {mode.label}
-              </button>
-            ))}
-
-            <button
-              onClick={toggleTerrain}
-              className={`px-2.5 py-1 rounded text-[10px] font-bold border transition ${
-                terrain3DEnabled
-                  ? "bg-amber-500/25 border-amber-400 text-amber-200"
-                  : "bg-slate-900 border-slate-700 text-slate-400"
-              }`}
-            >
-              ⛰️ 3D Dağ/Arazi: {terrain3DEnabled ? "AÇIK (1.65x)" : "KAPALI"}
-            </button>
-
-            <button
-              onClick={toggleLabels}
-              className={`px-2 py-1 rounded text-[10px] font-bold border transition ${
-                showLabels
-                  ? "bg-emerald-500/20 border-emerald-400 text-emerald-200"
-                  : "bg-slate-900 border-slate-700 text-slate-400"
-              }`}
-            >
-              🏷️ Şehir/Sınır İsimleri
-            </button>
+          {/* Risk Badges */}
+          <div className="flex items-center gap-2 text-[10px]">
+            <span className="px-2 py-0.5 rounded bg-red-500/20 border border-red-500/50 text-red-300 font-bold">
+              GERİLİM: {shockMetrics.globalTensionIndex}/100 ({shockMetrics.nuclearThreatLevel})
+            </span>
+            <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold">
+              RİSKTEKİ PETROL: {shockMetrics.crudeAtRiskMbpd} Mbpd
+            </span>
+            <span className="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 font-bold">
+              AKTİF SICAK NOKTA: {shockMetrics.activeHotspotsCount}
+            </span>
           </div>
         </div>
 
-        {/* 1-Click 3D Camera Presets */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <span className="text-[10px] text-amber-400 font-bold shrink-0">⚡ 3D KAMERA UÇUŞ NOKTALARI:</span>
-          {QUICK_3D_PRESETS.map((preset) => (
-            <button
-              key={preset.label}
-              onClick={() => {
-                if (preset.target) setSelectedTarget(preset.target);
-                mapRef.current?.flyTo({
-                  center: [preset.lon, preset.lat],
-                  zoom: preset.zoom,
-                  pitch: preset.pitch,
-                  bearing: preset.bearing,
-                  duration: 2500,
-                  essential: true,
-                });
-              }}
-              className="px-2.5 py-1 rounded bg-slate-900 hover:bg-cyan-500/25 border border-slate-700 hover:border-cyan-400 text-[10px] text-slate-200 shrink-0 transition"
-            >
-              {preset.label}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowHedgeModal(!showHedgeModal)}
+            className="flex items-center gap-1.5 px-3 py-1 rounded bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-110 text-black font-bold text-[10px] shadow-md transition"
+          >
+            <span>🛡️</span>
+            <span>SİSTEMİK HEDGE PORTFÖYÜ ({shockMetrics.recommendedHedgePortfolio.length} Varlık)</span>
+          </button>
         </div>
       </div>
 
-      {/* Main 3D Globe & Terrain Viewport */}
-      <div className="relative flex-1 w-full h-full overflow-hidden">
+      {/* ── Second Row: Multi-Layer Filters (CFR + Liveuamap + Kpler) ───── */}
+      <div className="z-20 bg-[#070e1c] border-b border-slate-800 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+        {/* Layer Toggles */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-slate-400 font-bold mr-1">KATMANLAR:</span>
+          {[
+            { key: "nuclear" as const, label: "☢️ Nükleer (IAEA)", color: "rose" },
+            { key: "chokepoints" as const, label: "⚓ Boğazlar & Tanker AIS (Kpler)", color: "amber" },
+            { key: "conflicts" as const, label: "⚔️ Çatışmalar (CFR/ACLED)", color: "red" },
+            { key: "minerals" as const, label: "💎 Kritik Madenler (USGS)", color: "emerald" },
+            { key: "jamming" as const, label: "📡 GPS Karıştırma (EW)", color: "purple" },
+            { key: "flights" as const, label: "🛩️ SIGINT Uçuşlar", color: "sky" },
+            { key: "satellites" as const, label: "🛰️ Uydular", color: "blue" },
+          ].map((l) => (
+            <button
+              key={l.key}
+              onClick={() => setActiveLayers((prev) => ({ ...prev, [l.key]: !prev[l.key] }))}
+              className={`px-2 py-0.5 rounded border font-bold transition ${
+                activeLayers[l.key]
+                  ? "bg-cyan-500/20 border-cyan-400 text-cyan-200"
+                  : "bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300"
+              }`}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+
+        {/* 3D Engine & Shader Controls */}
+        <div className="flex items-center gap-1.5">
+          {[
+            { id: "OPTICAL_3D", label: "👁️ Optik 3D" },
+            { id: "SAR_RADAR", label: "📡 SAR Radar" },
+            { id: "THERMAL_IR", label: "🔥 Termal IR" },
+          ].map((mode) => (
+            <button
+              key={mode.id}
+              onClick={() => setSpectralFilter(mode.id as any)}
+              className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
+                spectralFilter === mode.id
+                  ? "bg-cyan-500 text-black border-cyan-400"
+                  : "bg-slate-900 text-slate-300 border-slate-700 hover:text-white"
+              }`}
+            >
+              {mode.label}
+            </button>
+          ))}
+
+          <button
+            onClick={toggleTerrain}
+            className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
+              terrain3DEnabled ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-slate-900 border-slate-700 text-slate-400"
+            }`}
+          >
+            ⛰️ 3D Arazi (DEM): {terrain3DEnabled ? "AÇIK" : "KAPALI"}
+          </button>
+
+          <button
+            onClick={toggleLabels}
+            className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
+              showLabels ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-slate-900 border-slate-700 text-slate-400"
+            }`}
+          >
+            🏷️ Etiketler
+          </button>
+        </div>
+      </div>
+
+      {/* ── Third Row: 1-Click 3D Camera Fly-To Presets ───────────────── */}
+      <div className="z-20 bg-black/60 border-b border-slate-800/80 px-3 py-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <span className="text-[10px] text-amber-400 font-bold shrink-0">⚡ 3D HIZLI UÇUŞ:</span>
+        {QUICK_3D_PRESETS.map((preset) => (
+          <button
+            key={preset.label}
+            onClick={() => {
+              mapRef.current?.flyTo({
+                center: [preset.lon, preset.lat],
+                zoom: preset.zoom,
+                pitch: preset.pitch,
+                bearing: preset.bearing,
+                duration: 2500,
+                essential: true,
+              });
+            }}
+            className="px-2.5 py-0.5 rounded bg-slate-900 hover:bg-cyan-500/25 border border-slate-700 hover:border-cyan-400 text-[10px] text-slate-200 shrink-0 transition"
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+
+      {/* ── Order Execution Alert Pill ─────────────────────────────────── */}
+      {orderExecutedAlert && (
+        <div className="absolute top-28 left-1/2 -translate-x-1/2 z-40 bg-emerald-950/95 border border-emerald-400 text-emerald-200 text-xs px-4 py-2 rounded-xl shadow-2xl animate-bounce flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+          <span>{orderExecutedAlert}</span>
+        </div>
+      )}
+
+      {/* ── Main Map Container ────────────────────────────────────────── */}
+      <div className="flex-1 relative overflow-hidden">
         <div
           ref={mapContainerRef}
           className="w-full h-full"
           style={{
             filter:
               spectralFilter === "SAR_RADAR"
-                ? "grayscale(100%) contrast(190%) brightness(92%)"
+                ? "grayscale(100%) contrast(210%) brightness(85%)"
                 : spectralFilter === "THERMAL_IR"
-                ? "sepia(100%) hue-rotate(-45deg) saturate(300%) contrast(145%)"
+                ? "hue-rotate(280deg) saturate(320%) contrast(150%)"
                 : "none",
           }}
         />
 
         {/* Top-Left Live Orbital Telemetry HUD */}
-        <div className="absolute top-3 left-3 z-10 bg-black/80 backdrop-blur-md border border-cyan-500/40 rounded-xl px-3 py-2 text-[10px] text-slate-200 space-y-1 pointer-events-none">
+        <div className="absolute top-3 left-3 z-10 bg-black/85 backdrop-blur-md border border-cyan-500/40 rounded-xl px-3 py-2 text-[10px] text-slate-200 space-y-1 pointer-events-none">
           <div className="text-cyan-400 font-bold flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span>CANLI 3D UYDU KÜRESİ &amp; DEM ARAZİ MOTORU</span>
+            <span>FOTOGERÇEKÇİ 3D GOOGLE EARTH + DEM ARAZİ MOTORU</span>
           </div>
           <div className="flex items-center gap-3 text-slate-300">
             <span>LAT: {cameraTelemetry.lat}°</span>
             <span>LON: {cameraTelemetry.lon}°</span>
             <span>ZOOM: {cameraTelemetry.zoom}x</span>
-            <span>EĞİM (PITCH): {cameraTelemetry.pitch}°</span>
+            <span>EĞİM: {cameraTelemetry.pitch}°</span>
           </div>
           <div className="text-[9px] text-amber-300">
-            İpucu: Sol tık basılı tutarak döndürün • Sağ tık (veya Ctrl+Sol tık) ile 3D eğimi (dağ/bina açısını) değiştirin • Tekerlekle sokak/reaktör seviyesine inin
+            Sağ tık basılı tutarak 3D açıyı değiştirin • Tekerlek ile 0.15m uydu yakın planına inin
           </div>
         </div>
 
         {/* Bottom-Right Selected Target Intelligence & Financial Hedge Card */}
         {selectedTarget && (
-          <div className="absolute bottom-4 right-4 z-10 w-96 max-w-[92vw] bg-slate-950/95 backdrop-blur-xl border border-cyan-500/50 rounded-2xl p-3.5 shadow-2xl space-y-2.5 text-xs">
+          <div className="absolute bottom-4 right-4 z-10 w-[420px] max-w-[92vw] bg-slate-950/95 backdrop-blur-xl border border-cyan-500/60 rounded-2xl p-4 shadow-2xl space-y-3 text-xs">
             <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2">
               <div>
-                <div className="text-[9px] text-cyan-400 font-bold uppercase">
-                  🛰️ KİLİTLİ 3D UYDU HEDEFİ ({selectedTarget.category})
+                <div className="text-[9px] text-cyan-400 font-bold uppercase flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                  <span>KİLİTLİ JEOPOLİTİK HEDEF ({selectedTarget.category})</span>
                 </div>
-                <div className="font-bold text-white text-xs mt-0.5">{selectedTarget.name}</div>
+                <div className="font-bold text-white text-sm mt-0.5">{selectedTarget.name}</div>
                 <div className="text-[10px] text-amber-300">{selectedTarget.subtitle}</div>
               </div>
-              <span
-                className={`px-2 py-0.5 rounded text-[9px] font-bold ${
-                  selectedTarget.riskLevel === "CRITICAL"
-                    ? "bg-red-500/25 border border-red-500/50 text-red-300"
-                    : "bg-emerald-500/25 border border-emerald-500/50 text-emerald-300"
-                }`}
+              <button
+                onClick={() => setSelectedTarget(null)}
+                className="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-white/5"
               >
-                {selectedTarget.riskLevel}
-              </span>
+                ✕
+              </button>
             </div>
 
-            <div className="text-[10px] text-slate-300 leading-relaxed">{selectedTarget.details}</div>
+            <div className="text-[11px] text-slate-300 leading-relaxed max-h-24 overflow-y-auto">
+              {selectedTarget.details}
+            </div>
 
-            <div className="space-y-1">
-              <div className="text-[9px] text-slate-400 font-bold">FİNANSAL VARLIK ETKİSİ &amp; HEDGE KORELASYONU:</div>
-              <div className="flex flex-wrap gap-1">
-                {selectedTarget.correlatedAssets.map((ast, i) => (
-                  <span
-                    key={i}
-                    className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold"
-                  >
-                    {ast}
-                  </span>
-                ))}
+            {/* Financial Hedges Table */}
+            {selectedTarget.financialHedges && selectedTarget.financialHedges.length > 0 ? (
+              <div className="space-y-1.5 border-t border-slate-800 pt-2">
+                <div className="text-[9px] text-amber-400 font-bold uppercase flex items-center justify-between">
+                  <span>FİNANSAL PORTFÖY HEDGE HESAPLAYICI:</span>
+                  <span className="text-slate-400">Risk Oranı: %{Math.round(selectedTarget.financialHedges[0].hedgeRatio * 100)}</span>
+                </div>
+                <div className="space-y-1">
+                  {selectedTarget.financialHedges.map((h, i) => (
+                    <div
+                      key={i}
+                      className="p-1.5 rounded bg-black/60 border border-slate-800 flex items-center justify-between text-[10px]"
+                    >
+                      <div>
+                        <span className="font-bold text-white">{h.assetTicker}</span>
+                        <span className="text-slate-400 ml-1">({h.assetName})</span>
+                        <div className="text-[9px] text-slate-400">{h.rationale}</div>
+                      </div>
+                      <div className="text-right shrink-0 ml-2">
+                        <span
+                          className={`px-1.5 py-0.5 rounded font-bold text-[9px] ${
+                            h.direction === "LONG"
+                              ? "bg-emerald-500/20 text-emerald-300"
+                              : "bg-red-500/20 text-red-300"
+                          }`}
+                        >
+                          {h.direction} {h.expectedImpactPct}
+                        </span>
+                        <button
+                          onClick={() => handleSimulateHedgeOrder(h.assetTicker, h.direction)}
+                          className="block mt-1 px-2 py-0.5 rounded bg-cyan-600 hover:bg-cyan-500 text-black font-bold text-[8px] transition"
+                        >
+                          EMİR İLET
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="space-y-1">
+                <div className="text-[9px] text-slate-400 font-bold">KORELE VARLIKLAR:</div>
+                <div className="flex flex-wrap gap-1">
+                  {selectedTarget.correlatedAssets.map((ast, i) => (
+                    <span
+                      key={i}
+                      className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold"
+                    >
+                      {ast}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
               <button
                 onClick={() =>
                   mapRef.current?.flyTo({
                     center: [selectedTarget.lon, selectedTarget.lat],
-                    zoom: 16.2,
+                    zoom: 15.8,
                     pitch: 70,
                     bearing: 35,
                     duration: 2200,
@@ -685,7 +800,7 @@ export default function GoogleEarth3DMapLibre() {
                 }
                 className="py-1.5 rounded bg-cyan-500 text-black font-bold text-[10px] hover:brightness-110 transition"
               >
-                🔍 MAKSİMUM 0.15m YAKIN PLAN (16x)
+                🔍 0.15m REAKTÖR/GEMİ YAKIN PLAN (16x)
               </button>
               <button
                 onClick={() =>
@@ -704,8 +819,66 @@ export default function GoogleEarth3DMapLibre() {
             </div>
           </div>
         )}
+
+        {/* ── Systemic Hedge Portfolio Drawer Modal ────────────────────── */}
+        {showHedgeModal && (
+          <div className="absolute top-4 left-4 z-30 w-[440px] max-w-[94vw] bg-black/95 backdrop-blur-2xl border border-amber-500/60 rounded-2xl p-4 shadow-2xl space-y-3 text-xs">
+            <div className="flex items-center justify-between border-b border-amber-500/40 pb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-amber-400 font-bold text-sm">🛡️ SOVEREIGN JEOPOLİTİK HEDGE PORTFÖYÜ</span>
+              </div>
+              <button onClick={() => setShowHedgeModal(false)} className="text-slate-400 hover:text-white text-xs">
+                ✕
+              </button>
+            </div>
+
+            <div className="text-[11px] text-slate-300">
+              Küresel gerilim endeksi (<span className="text-red-400 font-bold">{shockMetrics.globalTensionIndex}/100</span>) ve risk altındaki <span className="text-amber-300 font-bold">{shockMetrics.crudeAtRiskMbpd} Mbpd</span> ham petrol akışı için optimize edilmiş 5-enstrümanlı makro korunma modeli:
+            </div>
+
+            <div className="space-y-1.5">
+              {shockMetrics.recommendedHedgePortfolio.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="p-2 rounded-xl bg-slate-900/80 border border-slate-700 flex items-center justify-between"
+                >
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-bold text-white text-xs">{item.ticker}</span>
+                      <span className="text-[10px] text-slate-400">({item.name})</span>
+                    </div>
+                    <div className="text-[9px] text-amber-300 font-mono">
+                      Pozisyon: {item.action} • Portföy Ağırlığı: %{item.weightPct}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-emerald-300 font-bold text-xs">{item.expectedMove}</span>
+                    <button
+                      onClick={() => handleSimulateHedgeOrder(item.ticker, item.action)}
+                      className="block mt-1 px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-black font-bold text-[9px] transition"
+                    >
+                      UYGULA
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-2 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-400">
+              <span>Hedging Modeli: Black-Litterman Geopolitical Prior</span>
+              <button
+                onClick={() => {
+                  shockMetrics.recommendedHedgePortfolio.forEach((p) => handleSimulateHedgeOrder(p.ticker, p.action));
+                  setShowHedgeModal(false);
+                }}
+                className="px-3 py-1.5 rounded bg-emerald-500 text-black font-bold hover:brightness-110 transition"
+              >
+                TÜM SEPETİ ÇALIŞTIR (%100)
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
-
