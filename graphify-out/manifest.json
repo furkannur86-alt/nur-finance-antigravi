@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/StatusBar.tsx": {
-    "mtime": 1794171576.7698245,
-    "seen": 1794299709.2886627,
-    "ast_hash": "f8bfd9f82765ff8d6bc6fe20b169e227",
+    "mtime": 1794319588.607241,
+    "seen": 1794320159.0753987,
+    "ast_hash": "b349b7b741609e1570406b5be9e3aed3",
     "semantic_hash": ""
   },
   "src/components/layout/TopBar.tsx": {
@@ -1992,15 +1992,15 @@
     "semantic_hash": ""
   },
   "src/lib/quant/portfolio-optimizer.test.ts": {
-    "mtime": 1794242279.7572043,
-    "seen": 1794299709.2886627,
-    "ast_hash": "35fd3f5ad2b012bd808848cc95af76b8",
+    "mtime": 1794319935.2726955,
+    "seen": 1794320159.106969,
+    "ast_hash": "ce04b7fc3580619125c6ecd8b382a295",
     "semantic_hash": ""
   },
   "src/lib/quant/portfolio-optimizer.ts": {
-    "mtime": 1794242280.5841348,
-    "seen": 1794299709.2886627,
-    "ast_hash": "7442f9749c21bc87c1020d9d05c2397e",
+    "mtime": 1794319914.1196053,
+    "seen": 1794320159.106969,
+    "ast_hash": "3eb951f95d450c809c328e5cb796fd6e",
     "semantic_hash": ""
   },
   "src/lib/quant/sovereign-v6-engines.test.ts": {
@@ -2826,9 +2826,21 @@
     "semantic_hash": ""
   },
   "src/lib/pillars/tatar-finans.test.ts": {
-    "mtime": 1794319252.591698,
-    "seen": 1794319370.56181,
-    "ast_hash": "11f061dca2ec3f96e85975cf4ae6ecc6",
+    "mtime": 1794319416.6975262,
+    "seen": 1794320159.106969,
+    "ast_hash": "d5c20392c7ae5dc2fea6e596b4bf9d08",
+    "semantic_hash": ""
+  },
+  "src/lib/quant/iasam-regime.test.ts": {
+    "mtime": 1794320060.923586,
+    "seen": 1794320159.106969,
+    "ast_hash": "d05c83950b1c5a87e1eb57c7a2b9e4c6",
+    "semantic_hash": ""
+  },
+  "src/lib/quant/iasam-regime.ts": {
+    "mtime": 1794320107.8214774,
+    "seen": 1794320159.106969,
+    "ast_hash": "1b2d4a276aec7366c94cde532ceafd23",
     "semantic_hash": ""
   },
   "package-lock.json": {
