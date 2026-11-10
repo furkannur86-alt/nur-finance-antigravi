@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import EagleCrest from "@/components/ui/EagleCrest";
+import GoogleEarth3DMapLibre from "./GoogleEarth3DMapLibre";
 import * as THREE from "three";
 import { useIDEStore } from "@/stores/useIDEStore";
 
@@ -60,7 +61,7 @@ const SOVEREIGN_INSTITUTIONAL_DOSSIERS: any[] = [];
 import { GLOBAL_BOURSES, GlobalBourse, GEOFINANCIAL_COMMODITY_SHOCKS } from "@/lib/geo/globalBourseData";
 
 export type SensorMode = "TRUE_COLOR" | "FLIR_THERMAL" | "CYBER_NIGHT" | "DEFCON_WAR_ROOM";
-export type ViewportMode = "3D_GLOBE" | "2D_TACTICAL_MAP" | "STARSHIP_BRIDGE";
+export type ViewportMode = "3D_GLOBE" | "GOOGLE_EARTH_3D" | "2D_TACTICAL_MAP" | "STARSHIP_BRIDGE";
 export type CommandIntelligenceLayer = "PHYSICAL_DEFENSE" | "FINANCIAL_MATRIX" | "CYBER_WARFARE" | "SOVEREIGN_INSTITUTIONAL";
 
 export interface GeoEntity {
@@ -771,7 +772,7 @@ export default function NurEarth3DGlobe() {
 
   // Initial Setup: Three.js Scene Setup & Geometry Assembly
   useEffect(() => {
-    if (viewportMode === "2D_TACTICAL_MAP") return;
+    if (viewportMode === "2D_TACTICAL_MAP" || viewportMode === "GOOGLE_EARTH_3D") return;
     const mount = mountRef.current;
     if (!mount) return;
 
@@ -1369,12 +1370,20 @@ export default function NurEarth3DGlobe() {
             {/* Viewport Toggles */}
             <div className="flex items-center p-0.5 rounded bg-cyan-950/60 border border-cyan-500/40 text-[10px] font-mono">
               <button
+                onClick={() => handleViewportChange("GOOGLE_EARTH_3D")}
+                className={`px-2.5 py-1 rounded transition-all ${
+                  viewportMode === "GOOGLE_EARTH_3D" ? "bg-cyan-500 text-black font-bold shadow-md" : "text-cyan-300 hover:text-white"
+                }`}
+              >
+                🛰️ GOOGLE EARTH 3D
+              </button>
+              <button
                 onClick={() => handleViewportChange("3D_GLOBE")}
                 className={`px-2.5 py-1 rounded transition-all ${
                   viewportMode === "3D_GLOBE" ? "bg-cyan-500 text-black font-bold shadow-md" : "text-cyan-300 hover:text-white"
                 }`}
               >
-                🌐 3D GLOBE
+                🌐 ORBITAL MESH
               </button>
               <button
                 onClick={() => handleViewportChange("2D_TACTICAL_MAP")}
@@ -1671,6 +1680,13 @@ export default function NurEarth3DGlobe() {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ── VIEWPORT 3: PHOTOREALISTIC GOOGLE EARTH 3D + TERRAIN DEM ───────────────── */}
+      {viewportMode === "GOOGLE_EARTH_3D" && (
+        <div className="flex-1 relative overflow-hidden">
+          <GoogleEarth3DMapLibre />
         </div>
       )}
 
