@@ -1223,6 +1223,15 @@ python -c "from core_engine.broadcast_composer import compose_video; compose_vid
 - [x] **Easley-López de Prado-O'Hara Bulk Volume Classification (BVC) & VPIN Toxicity Engine (`src/lib/quant/vpin-darkpool-engine.ts`):** Partitions volume bars into equal volume buckets $V$, classifies buy/sell volume via Student-$t$ / Normal CDF of normalized price changes $Z = \Delta P / \sigma_{\Delta P}$, and computes real-time $\text{VPIN} = \frac{\sum_{\tau=1}^{n} |V_\tau^B - V_\tau^S|}{n \cdot V}$ to warn liquidity providers ahead of informed institutional sweeps.
 - [x] **Off-Exchange Dark Pool / FINRA TRF & BIST Kurumsal Özel Emir Block-Print Reconstructor (`src/lib/quant/vpin-darkpool-engine.ts`):** Infers institutional accumulation/distribution direction from sub-penny midpoint execution prints and Lee-Ready tick-test imbalances.
 
+## Phase 20 — Sovereign Fixed-Income Nelson-Siegel-Svensson (NSS) Yield Curve & Key-Rate Convexity Engine (`NSS <GO>`)
+
+- [x] **6-Parameter Nelson-Siegel-Svensson Zero-Coupon & Instantaneous Forward Curve Engine (`src/lib/quant/nelson-siegel-svensson.ts`):** Computes zero-coupon yields $y(\tau) = \beta_0 + \beta_1 \frac{1-e^{-\tau/\lambda_1}}{\tau/\lambda_1} + \beta_2 \left(\frac{1-e^{-\tau/\lambda_1}}{\tau/\lambda_1} - e^{-\tau/\lambda_1}\right) + \beta_3 \left(\frac{1-e^{-\tau/\lambda_2}}{\tau/\lambda_2} - e^{-\tau/\lambda_2}\right)$ across US Treasury, German Bund, and TR Sovereign TLREF/Eurobond curves.
+- [x] **Modified Duration, DV01 & Convexity Shock Analytics (`src/lib/quant/nelson-siegel-svensson.ts`):** Calculates exact bond price sensitivity $\frac{\Delta P}{P} \approx -D_{\text{mod}} \Delta y + \frac{1}{2} C (\Delta y)^2$ and 2s10s/5s30s butterfly arbitrage signals.
+
+## Phase 21 — Sovereign v6.5 Complete 7-Tab Institutional Telemetry & Morning Alpha Briefing (`SOV6 <GO>`)
+
+- [x] **7-Tab Sovereign v6.5 Workstation Panel (`src/components/quant/SovereignV6TelemetryPanel.tsx`):** Integrates live tabs for (1) Hawkes & Almgren-Chriss, (2) TMS 29 BIST Inflation Alpha, (3) Central Bank Taylor Rule & Basis Arb, (4) VPIN Bulk Volume Toxicity & Dark Pool Reconstruction, (5) Nelson-Siegel-Svensson Yield Curve & DV01 Convexity, (6) DePIN PoUW SHA-256 Verifier, and (7) 2026 5-Jurisdiction Regulatory & C2PA 2.1 Sentinel.
+
 ---
 
 ## 🔑 Dış Servis Anahtarları Kontrol Listesi (`.env.local` — Asla Git'e Commit Edilmez)

@@ -19,6 +19,14 @@ import {
   getGlobalCentralBankMatrix,
   evaluateCashAndCarryBasis,
 } from "@/lib/quant/central-bank-rate-arb";
+import {
+  computeVpinBulkVolumeToxicity,
+  reconstructDarkPoolBlockPrint,
+} from "@/lib/quant/vpin-darkpool-engine";
+import {
+  buildSovereignNssCurve,
+  computeBondDurationAndConvexity,
+} from "@/lib/quant/nelson-siegel-svensson";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -108,6 +116,41 @@ export async function GET(request: NextRequest) {
     }),
   ];
 
+  const vpinToxicity = computeVpinBulkVolumeToxicity([
+    { priceChangeDelta: 0.45, bucketVolume: 50_000 },
+    { priceChangeDelta: 0.62, bucketVolume: 50_000 },
+    { priceChangeDelta: -0.12, bucketVolume: 50_000 },
+    { priceChangeDelta: 0.58, bucketVolume: 50_000 },
+    { priceChangeDelta: 0.71, bucketVolume: 50_000 },
+  ]);
+
+  const darkPoolPrint = reconstructDarkPoolBlockPrint({
+    symbol,
+    tradePrice: 312.68,
+    nbboBid: 312.5,
+    nbboAsk: 312.75,
+    shareSize: 85_000,
+    venue: "BIST_KURUMSAL_OZEL_EMIR",
+  });
+
+  const nssCurve = buildSovereignNssCurve({
+    curveId: "TR_SOVEREIGN_TL",
+    beta0: 28.5,
+    beta1: 14.0,
+    beta2: -6.5,
+    beta3: 3.2,
+    lambda1: 1.6,
+    lambda2: 4.5,
+  });
+
+  const bondConvexity = computeBondDurationAndConvexity({
+    notionalUsd: 1_000_000,
+    couponRatePct: 32.0,
+    yieldToMaturityPct: 34.5,
+    maturityYears: 10,
+    shockBps: -100,
+  });
+
   return NextResponse.json({
     status: "OK",
     version: "6.5.0-SOVEREIGN-LOOP",
@@ -128,6 +171,14 @@ export async function GET(request: NextRequest) {
     phase17_macroTaylorAndBasisArb: {
       centralBanks,
       basisScanner,
+    },
+    phase19_vpinAndDarkPool: {
+      vpinToxicity,
+      darkPoolPrint,
+    },
+    phase20_nssYieldCurveAndConvexity: {
+      nssCurve,
+      bondConvexity,
     },
   });
 }

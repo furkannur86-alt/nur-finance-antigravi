@@ -24,6 +24,14 @@ import {
   evaluateCashAndCarryBasis,
   getGlobalCentralBankMatrix,
 } from "./central-bank-rate-arb";
+import {
+  computeVpinBulkVolumeToxicity,
+  reconstructDarkPoolBlockPrint,
+} from "./vpin-darkpool-engine";
+import {
+  buildSovereignNssCurve,
+  computeBondDurationAndConvexity,
+} from "./nelson-siegel-svensson";
 
 describe("Phases 12-17 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, DePIN PoUW, Regulatory Sentinel & Taylor/Basis Arb", () => {
   it("Phase 12: enforces Google Flow 3-Ingredient consistency lock (including Umay Nur zero-decollete rule) and generates 12s live SEC/KAP unboxing shows", () => {
@@ -153,6 +161,52 @@ describe("Phases 12-17 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, DePIN P
     });
     expect(arb.arbitrageAction).toBe("LONG_SPOT_SHORT_FUTURES_ARB");
     expect(arb.netArbitrageSpreadAnnualPct).toBeGreaterThan(15);
+  });
+
+  it("Phase 19: computes Easley-Lopez de Prado-O'Hara BVC VPIN toxicity and reconstructs Dark Pool institutional block prints", () => {
+    const vpin = computeVpinBulkVolumeToxicity([
+      { priceChangeDelta: 1.2, bucketVolume: 50_000 },
+      { priceChangeDelta: 1.5, bucketVolume: 50_000 },
+      { priceChangeDelta: 1.1, bucketVolume: 50_000 },
+      { priceChangeDelta: 1.4, bucketVolume: 50_000 },
+    ]);
+    expect(vpin.vpinScore).toBeGreaterThan(0.55);
+    expect(vpin.informedFlowRegime).toBe("CRITICAL_PREDATORY_TOXICITY");
+
+    const dp = reconstructDarkPoolBlockPrint({
+      symbol: "THYAO",
+      tradePrice: 312.72,
+      nbboBid: 312.5,
+      nbboAsk: 312.75,
+      shareSize: 100_000,
+      venue: "BIST_KURUMSAL_OZEL_EMIR",
+    });
+    expect(dp.inferredSide).toBe("INSTITUTIONAL_DARK_BUY");
+    expect(dp.confidencePct).toBeGreaterThan(80);
+  });
+
+  it("Phase 20: computes 6-parameter Nelson-Siegel-Svensson sovereign yield curve and bond duration/convexity shock PnL", () => {
+    const nss = buildSovereignNssCurve({
+      curveId: "US_TREASURY",
+      beta0: 4.5,
+      beta1: -0.8,
+      beta2: 0.4,
+      beta3: 0.2,
+      lambda1: 1.5,
+      lambda2: 4.0,
+    });
+    expect(nss.points).toHaveLength(6);
+    expect(nss.spread2s10sBps).toBeGreaterThan(20);
+
+    const bond = computeBondDurationAndConvexity({
+      notionalUsd: 1_000_000,
+      couponRatePct: 4.5,
+      yieldToMaturityPct: 4.5,
+      maturityYears: 10,
+      shockBps: -100,
+    });
+    expect(bond.modifiedDurationYears).toBeGreaterThan(7);
+    expect(bond.estimatedPnLUsd).toBeGreaterThan(70_000);
   });
 });
 

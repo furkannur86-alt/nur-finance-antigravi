@@ -11,6 +11,8 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertTriangle,
+  Eye,
+  LineChart,
 } from "lucide-react";
 
 interface SovereignV6TelemetryProps {
@@ -21,7 +23,13 @@ export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6Telemet
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<
-    "HAWKES_ALMGREN" | "TMS29_BIST" | "DEPIN_POUW" | "CBANK_ARB" | "REG_AUDIT"
+    | "HAWKES_ALMGREN"
+    | "TMS29_BIST"
+    | "CBANK_ARB"
+    | "VPIN_DARKPOOL"
+    | "NSS_CONVEXITY"
+    | "DEPIN_POUW"
+    | "REG_AUDIT"
   >("HAWKES_ALMGREN");
 
   const fetchTelemetry = useCallback(async () => {
@@ -47,7 +55,7 @@ export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6Telemet
     return (
       <div className="bg-[#0B0F17] border border-slate-800 rounded p-3 text-xs text-slate-400 flex items-center gap-2">
         <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-400" />
-        <span>Sovereign v6.5 Kuantum Mikroyapı, TMS 29, DePIN PoUW ve Merkez Bankası Telemetrisi yükleniyor...</span>
+        <span>Sovereign v6.5 Kuantum Mikroyapı, TMS 29, VPIN, NSS Getiri Eğrisi ve DePIN PoUW yükleniyor...</span>
       </div>
     );
   }
@@ -60,6 +68,8 @@ export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6Telemet
   const depin = data.phase14_depinPoUW;
   const audit = data.phase15_regulatoryAudit;
   const macro = data.phase17_macroTaylorAndBasisArb;
+  const vpinData = data.phase19_vpinAndDarkPool;
+  const nssData = data.phase20_nssYieldCurveAndConvexity;
   const unbox = data.phase12_mediaUnboxing;
 
   return (
@@ -71,16 +81,18 @@ export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6Telemet
             SOV6 &lt;GO&gt;
           </span>
           <span className="font-bold text-slate-100">
-            NUR SOVEREIGN v6.5 — MIKROYAPI, TMS 29, DePIN PoUW &amp; TAYLOR ARB MATRİSİ ({data.symbol})
+            NUR SOVEREIGN v6.5 — 7-MODÜL KURUMSAL TELEMETRİ MATRİSİ ({data.symbol})
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {[
-            { id: "HAWKES_ALMGREN", label: "Hawkes & Almgren-Chriss", icon: Activity },
-            { id: "TMS29_BIST", label: "TMS 29 Enflasyon Alfa", icon: TrendingUp },
-            { id: "CBANK_ARB", label: "Merkez Bankası & Basis Arb", icon: Landmark },
-            { id: "DEPIN_POUW", label: "DePIN PoUW SHA-256", icon: Cpu },
-            { id: "REG_AUDIT", label: "2026 Regülasyon & C2PA", icon: ShieldCheck },
+            { id: "HAWKES_ALMGREN", label: "Hawkes & Almgren", icon: Activity },
+            { id: "TMS29_BIST", label: "TMS 29 Alfa", icon: TrendingUp },
+            { id: "CBANK_ARB", label: "Taylor & Basis Arb", icon: Landmark },
+            { id: "VPIN_DARKPOOL", label: "VPIN & Dark Pool", icon: Eye },
+            { id: "NSS_CONVEXITY", label: "NSS Eğri & DV01", icon: LineChart },
+            { id: "DEPIN_POUW", label: "DePIN PoUW", icon: Cpu },
+            { id: "REG_AUDIT", label: "2026 Regülasyon", icon: ShieldCheck },
           ].map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
@@ -258,7 +270,112 @@ export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6Telemet
         </div>
       )}
 
-      {/* Tab 4: DePIN PoUW SHA-256 Verifier */}
+      {/* Tab 4: VPIN & Dark Pool Block Reconstruction */}
+      {activeTab === "VPIN_DARKPOOL" && vpinData && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-1.5">
+            <div className="text-[11px] font-bold text-amber-400 flex items-center justify-between">
+              <span>EASLEY-LÓPEZ DE PRADO-O&apos;HARA VPIN TOKSİSİTE MOTORU</span>
+              <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">
+                {vpinData.vpinToxicity?.informedFlowRegime}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-[10px]">
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">VPIN Skoru</div>
+                <div className="text-amber-300 font-bold text-sm">{vpinData.vpinToxicity?.vpinScore}</div>
+              </div>
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">BVC Alım Oranı</div>
+                <div className="text-emerald-300 font-bold text-sm">
+                  %{Math.round((vpinData.vpinToxicity?.averageBuyRatio ?? 0.5) * 100)}
+                </div>
+              </div>
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">Hacim Kovası</div>
+                <div className="text-slate-100 font-bold text-sm">{vpinData.vpinToxicity?.bucketCount}</div>
+              </div>
+            </div>
+            <div className="text-[10px] text-slate-400 pt-1">{vpinData.vpinToxicity?.marketMakerAction}</div>
+          </div>
+
+          <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-1.5">
+            <div className="text-[11px] font-bold text-cyan-400 flex items-center justify-between">
+              <span>DARK POOL / KURUMSAL ÖZEL EMİR REKONSTRÜKSİYONU</span>
+              <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">
+                {vpinData.darkPoolPrint?.inferredSide}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-[10px]">
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">Borsa Dışı Hacim</div>
+                <div className="text-slate-100 font-bold">
+                  {vpinData.darkPoolPrint?.notionalValue?.toLocaleString()} ₺
+                </div>
+              </div>
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">Spread İçi Konum</div>
+                <div className="text-cyan-300 font-bold">{vpinData.darkPoolPrint?.priceLocationInSpread}</div>
+              </div>
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">Güven Oranı</div>
+                <div className="text-emerald-300 font-bold">%{vpinData.darkPoolPrint?.confidencePct}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 5: Nelson-Siegel-Svensson Yield Curve & Bond Convexity */}
+      {activeTab === "NSS_CONVEXITY" && nssData && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-1.5">
+            <div className="text-[11px] font-bold text-amber-400 flex items-center justify-between">
+              <span>6-PARAMETRELİ NELSON-SIEGEL-SVENSSON (NSS) GETİRİ EĞRİSİ</span>
+              <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">
+                2s10s: {nssData.nssCurve?.spread2s10sBps} bps
+              </span>
+            </div>
+            <div className="grid grid-cols-6 gap-1.5 text-[10px]">
+              {nssData.nssCurve?.points?.map((pt: any) => (
+                <div key={pt.tenorLabel} className="bg-slate-950 p-1.5 rounded border border-slate-800 text-center">
+                  <div className="text-slate-400">{pt.tenorLabel}</div>
+                  <div className="text-emerald-300 font-bold">%{pt.zeroYieldPct}</div>
+                  <div className="text-slate-500 text-[9px]">Fwd %{pt.instantaneousForwardPct}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-1.5">
+            <div className="text-[11px] font-bold text-cyan-400">
+              TAHVİL MODİFİYE SÜRE (DURATION), DV01 &amp; KONVEKSİTE ŞOK ANALİZİ (-100 bps)
+            </div>
+            <div className="grid grid-cols-4 gap-2 text-[10px]">
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">Mod. Duration</div>
+                <div className="text-slate-100 font-bold">{nssData.bondConvexity?.modifiedDurationYears} Yıl</div>
+              </div>
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">Konveksite</div>
+                <div className="text-cyan-300 font-bold">{nssData.bondConvexity?.convexity}</div>
+              </div>
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">DV01 ($1M)</div>
+                <div className="text-amber-300 font-bold">${nssData.bondConvexity?.dv01Usd}</div>
+              </div>
+              <div className="bg-slate-950 p-2 rounded border border-slate-800">
+                <div className="text-slate-400">-100 bps P&amp;L</div>
+                <div className="text-emerald-300 font-bold">
+                  +${nssData.bondConvexity?.estimatedPnLUsd?.toLocaleString()}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 6: DePIN PoUW SHA-256 Verifier */}
       {activeTab === "DEPIN_POUW" && depin && (
         <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-2">
           <div className="flex items-center justify-between">
@@ -288,7 +405,7 @@ export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6Telemet
         </div>
       )}
 
-      {/* Tab 5: 2026 Multi-Jurisdiction Regulatory Audit */}
+      {/* Tab 7: 2026 Multi-Jurisdiction Regulatory Audit */}
       {activeTab === "REG_AUDIT" && audit && (
         <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-2">
           <div className="flex items-center justify-between">
@@ -314,4 +431,3 @@ export default function SovereignV6TelemetryPanel({ symbol }: SovereignV6Telemet
     </div>
   );
 }
-
