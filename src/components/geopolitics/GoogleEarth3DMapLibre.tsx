@@ -23,6 +23,7 @@ import {
   calculateGlobalGeopoliticalShock,
   AssetHedgeRecommendation,
 } from "@/lib/geo/globalConflictIntelligence";
+import { getSolarTerminatorGeoJson } from "@/lib/geo/solarTerminator";
 
 export interface SelectedEarthTarget {
   id: string;
@@ -124,6 +125,7 @@ export default function GoogleEarth3DMapLibre() {
     satellites: true,
     cyber: true,
     exchanges: true,
+    dayNight: true,
   });
 
   const [tvMode, setTvMode] = useState(false);
@@ -485,6 +487,39 @@ export default function GoogleEarth3DMapLibre() {
         });
       });
 
+      // 1.5. Solar Day/Night Terminator (Sun Declination & Night Polygon)
+      const terminatorData = getSolarTerminatorGeoJson();
+      map.addSource("solar-terminator", {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: [terminatorData.nightPolygon as any, terminatorData.twilightLine as any],
+        },
+      });
+
+      map.addLayer({
+        id: "solar-terminator-night",
+        type: "fill",
+        source: "solar-terminator",
+        filter: ["==", "$type", "Polygon"],
+        paint: {
+          "fill-color": "#020617",
+          "fill-opacity": 0.40,
+        },
+      });
+
+      map.addLayer({
+        id: "solar-terminator-line",
+        type: "line",
+        source: "solar-terminator",
+        filter: ["==", "$type", "LineString"],
+        paint: {
+          "line-color": "#f59e0b",
+          "line-width": 1.8,
+          "line-opacity": 0.55,
+        },
+      });
+
       map.addSource("geopolitical-lines", {
         type: "geojson",
         data: {
@@ -576,6 +611,35 @@ export default function GoogleEarth3DMapLibre() {
       markersRef.current.push(marker);
     });
   }, [allTargets, flyToTarget]);
+
+  // Synchronize Solar Terminator visibility and periodic sun position updates
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const visibility = activeLayers.dayNight ? "visible" : "none";
+    if (map.getLayer("solar-terminator-night")) {
+      map.setLayoutProperty("solar-terminator-night", "visibility", visibility);
+    }
+    if (map.getLayer("solar-terminator-line")) {
+      map.setLayoutProperty("solar-terminator-line", "visibility", visibility);
+    }
+  }, [activeLayers.dayNight]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const map = mapRef.current;
+      if (!map) return;
+      const source = map.getSource("solar-terminator") as maplibregl.GeoJSONSource | undefined;
+      if (source && typeof source.setData === "function") {
+        const { nightPolygon, twilightLine } = getSolarTerminatorGeoJson();
+        source.setData({
+          type: "FeatureCollection",
+          features: [nightPolygon as any, twilightLine as any],
+        });
+      }
+    }, 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   // TV Mode Auto-Orbit and Preset Cycling
   useEffect(() => {
@@ -688,6 +752,7 @@ export default function GoogleEarth3DMapLibre() {
             <div className="flex flex-wrap items-center gap-1 text-[10px]">
               {[
                 { key: "exchanges" as const, label: "🏛️ Borsalar" },
+                { key: "dayNight" as const, label: "☀️ Gece/Gündüz" },
                 { key: "nuclear" as const, label: "☢️ Nükleer" },
                 { key: "chokepoints" as const, label: "⚓ Boğazlar" },
                 { key: "conflicts" as const, label: "⚔️ Çatışmalar" },

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { WISHFrameworkScore, PairTradeCandidate } from "@/types";
 import EagleCrest from "@/components/ui/EagleCrest";
+import AiWatermarkBadge from "@/components/ai/AiWatermarkBadge";
 
 const WISH_DATA: WISHFrameworkScore = {
   worldview: {
@@ -201,6 +202,7 @@ export default function AIQuantCopilot() {
               <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-[rgba(99,102,241,0.15)] text-[var(--ag-accent2)]">
                 SIMONS QUANT ARCHITECTURE
               </span>
+              <AiWatermarkBadge modelName="NUR DeepQuant v5 (Hermes)" />
             </div>
             <p className="text-[11px] text-[var(--ag-muted)]">
               Worldview &bull; Indicators &bull; Setup Gatekeeping &bull; Gaussian Kelly Discipline
@@ -481,8 +483,13 @@ export default function AIQuantCopilot() {
                       : "bg-[var(--ag-accent)]/15 border border-[var(--ag-accent)]/30 text-white ml-8"
                   }`}
                 >
-                  <div className="text-[10px] font-bold uppercase mb-1" style={{ color: msg.role === "assistant" ? "var(--ag-accent)" : "var(--ag-accent2)" }}>
-                    {msg.role === "assistant" ? "NUR Quant Copilot" : "Operator"}
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-bold uppercase" style={{ color: msg.role === "assistant" ? "var(--ag-accent)" : "var(--ag-accent2)" }}>
+                      {msg.role === "assistant" ? "NUR Quant Copilot" : "Operator"}
+                    </span>
+                    {msg.role === "assistant" && (
+                      <AiWatermarkBadge compact modelName="NUR DeepQuant v5 (Hermes)" />
+                    )}
                   </div>
                   <div className="whitespace-pre-line">{msg.text}</div>
                 </div>

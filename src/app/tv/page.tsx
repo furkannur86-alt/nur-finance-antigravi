@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
+import AiWatermarkBadge from "@/components/ai/AiWatermarkBadge";
 import {
   channels,
   hosts,
@@ -842,6 +843,7 @@ export default function NurTVPage() {
           >
             ☢️ Sismik Kesme
           </button>
+          <AiWatermarkBadge modelName="NUR Media Studio (MuseTalk + TTS)" confidenceScore={97.8} />
           <Link
             href={`/terminal/pro?symbol=${activeSymbol}`}
             className="px-3 py-1.5 rounded-lg font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30"

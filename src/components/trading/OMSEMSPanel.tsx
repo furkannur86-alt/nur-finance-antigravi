@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { OrderType, OrderSide, TimeInForce } from "@/types";
 import EagleCrest from "@/components/ui/EagleCrest";
@@ -73,6 +73,33 @@ export default function OMSEMSPanel() {
     return { asks, bids };
   }, [currentAsset.price]);
 
+  const [brokerDestination, setBrokerDestination] = useState<"ALPACA_SANDBOX" | "PAPER_SIMULATOR">("ALPACA_SANDBOX");
+  const [accountTelemetry, setAccountTelemetry] = useState<{
+    buyingPowerUsd: number;
+    cashUsd: number;
+    status: string;
+    latencyMs: number;
+  }>({
+    buyingPowerUsd: 100_000,
+    cashUsd: 100_000,
+    status: "CONNECTED_SANDBOX",
+    latencyMs: 42,
+  });
+
+  useEffect(() => {
+    fetch("/api/trading/order")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.telemetry) {
+          const destKey = brokerDestination === "ALPACA_SANDBOX" ? "ALPACA" : "PAPER_SIMULATOR";
+          if (data.telemetry[destKey]) {
+            setAccountTelemetry(data.telemetry[destKey]);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [brokerDestination]);
+
   interface PendingTicket {
     symbol: string;
     side: OrderSide;
@@ -86,6 +113,7 @@ export default function OMSEMSPanel() {
     navSharePct: number;
     isRiskValid: boolean;
     riskMessage: string;
+    destination: "ALPACA_SANDBOX" | "PAPER_SIMULATOR";
   }
 
   const [pendingTicket, setPendingTicket] = useState<PendingTicket | null>(null);
@@ -95,7 +123,7 @@ export default function OMSEMSPanel() {
     e.preventDefault();
     const effectivePrice = orderType === "MARKET" ? currentAsset.price : price;
     const notional = quantity * effectivePrice;
-    const deskNav = 1_000_000; // Simulated institutional desk NAV ($1M)
+    const deskNav = accountTelemetry.buyingPowerUsd > 0 ? accountTelemetry.buyingPowerUsd : 1_000_000;
     const navShare = (notional / deskNav) * 100;
     const isRiskValid = navShare <= 5; // Max 5% NAV dynamic risk guard
 
@@ -114,6 +142,7 @@ export default function OMSEMSPanel() {
       riskMessage: isRiskValid
         ? "✅ Dinamik Risk Guard: %5 NAV sınırına uygun."
         : `⚠️ Risk Uyarısı: İşlem portföy NAV'ının %${navShare.toFixed(1)}'ini aşıyor (Limit: %5).`,
+      destination: brokerDestination,
     });
   };
 
@@ -250,6 +279,44 @@ export default function OMSEMSPanel() {
               >
                 SELL / SHORT
               </button>
+            </div>
+
+            {/* Execution Broker Gateway Selector */}
+            <div className="p-2 rounded border bg-black/20" style={{ borderColor: "var(--ag-border)" }}>
+              <div className="flex justify-between items-center mb-1">
+                <label className="text-[10px] font-semibold text-[var(--ag-muted)] uppercase">Execution Gateway</label>
+                <span className="text-[9px] font-mono text-emerald-400">
+                  {accountTelemetry.latencyMs}ms &bull; {accountTelemetry.status}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  onClick={() => setBrokerDestination("ALPACA_SANDBOX")}
+                  className={`px-2 py-1 rounded text-[10px] font-mono font-bold border transition ${
+                    brokerDestination === "ALPACA_SANDBOX"
+                      ? "bg-amber-500/20 border-amber-400 text-amber-200"
+                      : "border-[var(--ag-border)] text-slate-400 hover:text-white"
+                  }`}
+                >
+                  🦙 Alpaca Sandbox
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBrokerDestination("PAPER_SIMULATOR")}
+                  className={`px-2 py-1 rounded text-[10px] font-mono font-bold border transition ${
+                    brokerDestination === "PAPER_SIMULATOR"
+                      ? "bg-cyan-500/20 border-cyan-400 text-cyan-200"
+                      : "border-[var(--ag-border)] text-slate-400 hover:text-white"
+                  }`}
+                >
+                  🖥️ Desk Simulator
+                </button>
+              </div>
+              <div className="text-[9px] text-[var(--ag-muted)] mt-1.5 flex justify-between font-mono">
+                <span>Alım Gücü (BP):</span>
+                <span className="text-white font-bold">${accountTelemetry.buyingPowerUsd.toLocaleString()}</span>
+              </div>
             </div>
 
             {/* Order Type */}
@@ -674,6 +741,14 @@ export default function OMSEMSPanel() {
             </div>
 
             <div className="bg-black/50 border border-white/5 rounded-lg p-3 space-y-2 text-xs">
+              <div className="flex justify-between items-center pb-1 border-b border-white/5">
+                <span className="text-slate-400">Broker Köprüsü:</span>
+                <span className="font-bold text-amber-300">
+                  {pendingTicket.destination === "ALPACA_SANDBOX"
+                    ? "🦙 Alpaca Paper Bridge (Direct REST API)"
+                    : "🖥️ Local Desk Simulator"}
+                </span>
+              </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">İşlem / Yön:</span>
                 <span className={`font-bold ${pendingTicket.side === "BUY" ? "text-emerald-400" : "text-red-400"}`}>
