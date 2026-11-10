@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { cyberSound } from "@/lib/audio/sound-synth";
+import RegionalDeskPanel from "./RegionalDeskPanel";
+import NurAudioBriefing from "@/components/media/NurAudioBriefing";
 
 interface MarketItem {
   symbol: string;
@@ -31,7 +33,7 @@ interface ExchangeInfo {
   region: string;
 }
 
-type TabId = "indices" | "commodities" | "forex" | "crypto" | "stocks";
+type TabId = "indices" | "commodities" | "forex" | "crypto" | "stocks" | "sovereign";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "indices", label: "Indices" },
@@ -39,6 +41,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "commodities", label: "Commodities" },
   { id: "forex", label: "Forex" },
   { id: "crypto", label: "Crypto" },
+  { id: "sovereign", label: "🏛️ Sovereign Desks (7 Regions)" },
 ];
 
 const REGIONS = ["All", "US", "Europe", "Asia", "Americas", "MiddleEast", "Africa"];
@@ -62,6 +65,10 @@ export default function GlobalMarketsPanel() {
   const [stockLoading, setStockLoading] = useState(false);
 
   const fetchData = useCallback(async () => {
+    if (activeTab === "sovereign") {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const params = new URLSearchParams({ type: activeTab });
@@ -353,8 +360,16 @@ export default function GlobalMarketsPanel() {
         </div>
       )}
 
-      {/* Market data tables (non-stocks tabs) */}
-      {activeTab !== "stocks" && (
+      {/* Sovereign Desks & Audio Briefing Tab */}
+      {activeTab === "sovereign" && (
+        <div className="flex flex-col gap-4">
+          <NurAudioBriefing />
+          <RegionalDeskPanel />
+        </div>
+      )}
+
+      {/* Market data tables (non-stocks, non-sovereign tabs) */}
+      {activeTab !== "stocks" && activeTab !== "sovereign" && (
         loading ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-xs" style={{ color: "var(--ag-muted)" }}>Loading...</div>

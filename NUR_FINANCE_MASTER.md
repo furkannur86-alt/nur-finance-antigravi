@@ -289,21 +289,32 @@ Kullanıcı tek tıkla veya klavye koduyla ihtiyacına uygun uzman modeli devrey
 ---
 
 <a id="bölüm-8"></a>
-## 📺 BÖLÜM 8 — NUR MEDIA NETWORK, NUR EARTH 3D CANLI WEBGL TV BACKDROP & OTONOM VİDEO FABRİKASI
+## 📺 BÖLÜM 8 — NUR MEDIA NETWORK: SES ÖNCELİKLİ AI PİYASA BRİFİNGİ (PERPLEXITY MODELİ) & KADEMELİ AI TV MİMARİSİ
 
-### 8.1. Canlı WebGL TV Backdrop Devrimi (%99.97 Maliyet Tasarrufu)
-Geleneksel video üreticilerinin (Veo 3.1, Sora) sürekli video render maliyeti (ayda on binlerce dolar) yayıncılığı imkânsız kılar. NUR Finance bunu dahi bir mühendislikle çözmüştür:
+### 8.1. Piyasa Gerçeği & Saçmalık Filtresi (Reality-Check)
+Geleneksel fanteziler (15 canlı TV kanalı, 1.170 karakter, 1.125 doktoralı şehir eğitmeni, 4'lü küresel reji) elenmiş; küresel finans ve AI devlerinin kanıtlanmış büyüme modeli benimsenmiştir:
+* **Sektör Referansları:** **Perplexity Discover Daily**, **NotebookLM Audio Overview** ve **GNOMI Finance** — hepsi **SES ÖNCELİKLİ (Audio-First)** başlamıştır.
+* **Mevcut Çalışan Altyapı:**
+  1. `/api/ai/tts`: 13 dil, 26 nöral ses profili, `word boundary` desteği (`msedge-tts` — $0 maliyet, sıfır API anahtarı bağımlılığı; ElevenLabs Multilingual v2 opsiyonel).
+  2. `marketRecapRenderer.ts`: Canvas/SVG kare üretimi + ffmpeg H.264/AAC 1080p60 MP4 üretim pipeline'ı.
+  3. `GlobeView.tsx` / `WebGLStudioBackdrop.tsx`: %99.97 bant genişliği tasarruflu NUR Earth 3D Küre ve canlı Three.js TV stüdyo arka planı.
+  4. `/api/ai/briefing` & `briefing-generator.ts`: 7 Egemen Dil ve Bölgeye (TR, EN, DE, JA, ZH, AR, ES) anında adapte olan sabah/kapanış brifing sentezleyici.
 
-* **Stüdyo Arka Planı:** Önceden render edilmiş video DEĞİLDİR; doğrudan kodla çalışan **NUR Earth 3D WebGL Canvas'tır (`GoogleEarth3DMapLibre.tsx`)**.
-* **Spiker Katmanı:** Arka planda 3D dünya yavaşça sinematik dönerken, önde yalnızca spikerin dudak ve mimik alanı **MuseTalk 1.5** ile yerel GPU üzerinde (<25ms) ses dalgasına göre birleştirilir (compositing).
-* **Maliyet Karşılaştırması:**
-  * Veo 3.1 Sürekli Video Render: ~$300.000+/yıl
-  * **NUR Canlı WebGL Canvas + MuseTalk:** **~$1.500 – $3.000 / yıl (Yalnızca yerel elektrik ve donanım)** — **%99.97 Tasarruf!**
-
-### 8.2. Kademeli Karakter Planı (1.170 Fantezisi Yerine Gerçekçi Büyüme)
-* **Faz 1 (Lansman — İlk 6 Ay):** 10–15 Ana Kurumsal Spiker (Umay Nur, Umay Gül, Victoria Ashworth, Katharina Vogt vb.).
-* **Faz 2 (6–12 Ay):** 50 Spiker + 30 Bölgesel Analist.
-* **Faz 3 (12–18 Ay):** DePIN dağıtık ağı ile küresel genişleme.
+### 8.2. Kademeli 3 Fazlı Medya Büyüme Stratejisi
+* **Faz 1 (Lansman — %100 Çalışır & $0 Ek Maliyet):**
+  * **"NUR Audio Briefing":** Sabah ve akşam tek tıkla çalışan kurumsal sesli piyasa brifingleri (`NurAudioBriefing.tsx`).
+  * **Çift Odaklı 7 Bölge Masası:** Kullanıcının diline ve yargı alanına göre (BIST/TCMB, S&P 500/Fed, DAX/EZB, Nikkei/BOJ, CSI/PBOC, Tadawul/SAMA, IBEX/CNMV).
+  * **2 Kurumsal Ses Profili:** 1 Kadın (ör. Elif / Aria), 1 Erkek (ör. Kaan / Christopher).
+  * **Word-Boundary Karaoke Altyazı:** Milisaniye hassasiyetinde konuşulan kelimeyi vurgulayan senkronize metin paneli.
+  * **Canlı Backdrop:** NUR Earth 3D Küre dönerken ses çalar; Bloomberg TV'nin $200M bütçeyle sunduğu haber deneyimi $0 maliyetle verilir.
+* **Faz 2 (Kısa Vade — 2–4 Hafta):**
+  * **"NUR TV Lite":** 1 kadın, 1 erkek yüksek çözünürlüklü minimalist kurumsal AI portresi (Flux/Midjourney).
+  * **Mikro CSS Animasyonu:** Konuşurken hafif nefes alma ve göz kırpma döngüsü.
+  * **"Spikere Soru Sor":** Kullanıcının terminal üzerinden sorduğu sorulara anında sesli ve metin yanıtı.
+* **Faz 3 (Orta/Uzun Vade — 3+ Ay, Opsiyonel):**
+  * **"NUR TV Pro (Video Avatarları)":**
+    * *Seçenek A (GPU / Ücretsiz):* MuseTalk 1.5 ile önceden render edilen günlük brifing MP4 videoları.
+    * *Seçenek B (API / Ücretli):* HeyGen API veya Synthesia ile doğrudan video akışı. Pro kullanıcı hacmine ve nakit akışına göre aktive edilir.
 
 ---
 
@@ -390,9 +401,18 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 ### 11.2. İleri Seviye Fazlar (Faz 5 — 10)
 - **Phase 5 — DePIN NCC Kredi Sistemi (Tamamlanma: %100 ✅):** Merkezi veritabanı indirim kredisi (NCC); PSD2 Madde 3(k) Sınırlı Ağ İstisnası ile MiCA lisans muafiyeti; PoUW hesaplama ve abonelik düşüm API'si (`/api/depin/ncc`, `ncc-engine.test.ts` 5/5 passing).
 - **Phase 6 — AI Omni-Command & Generative UI (Tamamlanma: %100 ✅):** 25 Bloomberg kodu deterministik lexer (`<GO>` sonek ayrıştırma); `GEN <İSTEK>` güvenli sandbox ile anında çalışan Python/PineScript v6 ve reaktif UI widget sentezleyici (`omni-engine.test.ts` 7/7 passing).
-- **Phase 7 — NUR Media Network & Karakter Sistemi (Tamamlanma: %100 ✅):** 15 ana kurumsal spiker (Faz 1); %99.97 tasarruflu Three.js WebGL TV stüdyo arka planı (`WebGLStudioBackdrop.tsx`); 90 saniyelik kurumsal adli bilanço parçalama (`google-flow-veo-pipeline.ts`, `sovereign-v6-engines.test.ts` 8/8 passing).
+- **Phase 7 — NUR Media Network & Sesli Piyasa Brifingleri (Tamamlanma: %100 ✅):** Perplexity Discover Daily / NotebookLM modeli ses öncelikli günlük sabah & kapanış brifing motoru (`/api/ai/briefing`, `briefing-generator.ts`, `briefing-engine.test.ts` 15/15 passing); 7 egemen bölge x 2 ses profili (kadın/erkek); msedge-tts HD neural ses ($0 marjinal maliyet); word-boundary karaoke altyazı senkronu; NUR Earth 3D Globe ve WebGL Studio backdrop entegrasyonu (`NurAudioBriefing.tsx`).
 - **Phase 8 — Observability & Sistem Sağlığı (Tamamlanma: %100 ✅):** `/api/system-health` telemetrisi ile 8 piyasa servisinin (Supabase, Alpaca, FRED, Finnhub, Marketaux, AlphaVantage, SEC EDGAR, Binance) anlık sağlık kontrolü (%100 yeşil).
-- **Phase 9 — Türkiye Derin Veri Masası (Tamamlanma: %100 ✅):** TCMB EVDS resmi kur/enflasyon istemcisi (`tcmb-evds.ts`), KAP canlı bildirim ayrıştırıcı (`kap.ts`) ve TEFAS fon analitiği (`tefas.ts`).
+- **Phase 9 — Küresel Çoklu-Bölge Piyasa Masaları & Dil Uyumlu Veri Mimarisi (Global Multi-Region Sovereign Desks — Tamamlanma: %100 ✅):** 
+  Terminal tek bir ülkeye bağımlı değildir; kullanıcının diline ve yargı alanına (jurisdiction) göre **Çift Odaklı (Dual-Focus: Global Makro + Yerel Egemen Piyasa)** veri masası devreye girer:
+  1. 🇬🇧 / 🇺🇸 **Global / North America (EN):** Fed / BoE, SEC EDGAR, NYSE/NASDAQ, CME Vadeli, US 10Y Hazine Tahvili.
+  2. 🇩🇪 **DACH & Avrupa Birliği (DE):** Bundesbank / ECB, BaFin, Deutsche Börse XETRA (DAX 40), Euro Stoxx 50, Eurex Bunds.
+  3. 🇯🇵 **Japonya & Doğu Asya (JA):** Bank of Japan (BOJ), JFSA / TDnet bildirimleri, Tokyo Menkul Kıymetler Borsası (Nikkei 225, TOPIX), JGB 10Y.
+  4. 🇨🇳 **Çin & Greater China (ZH):** PBOC (Çin Halk Bankası), CSRC / CNINFO bildirimleri, Şanghay/Shenzhen (CSI 300), Hong Kong (Hang Seng).
+  5. 🇦🇪 / 🇸🇦 **GCC & Orta Doğu (AR):** CBUAE / SAMA, Suudi Tadawul (TASI), DFM / ADX, Dubai Mercantile Exchange (Umman Ham Petrolü), Sukuk fonları.
+  6. 🇪🇸 / 🇲🇽 **İberya & Latin Amerika (ES):** CNMV / BME (IBEX 35), Banxico / BMV (IPC Meksika), LatAm egemen borçlanma tahvilleri.
+  7. 🇹🇷 **Türkiye & BIST (TR):** TCMB EVDS kur/enflasyon serileri (`tcmb-evds.ts`), SPK / KAP canlı bildirim ayrıştırıcı (`kap.ts`) ve TEFAS fon analitiği (`tefas.ts`).
+  * Birleşik API: `/api/market/regional` (ve geriye uyumlu `/api/market/turkey`) + `regional-desks.ts` ve kapsamlı test paketi (`regional-desks.test.ts`).
 - **Phase 10 — Kurumsal Holding & Sovereign Kurulum (Tamamlanma: %100 ✅):** `Tatar Finans™` (+EV davranışsal quant dönüşüm hunisi ve bileşik faiz fırsat maliyeti motoru — `tatar-finans.ts`, `tatar-finans.test.ts` 2/2 passing); Sovereign air-gapped on-premise mimarisi.
 
 ---
