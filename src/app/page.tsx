@@ -138,22 +138,34 @@ export default function LandingPage() {
             Hisse senetleri, kripto, döviz ve altın için gerçek zamanlı borsa grafikleri, yapay zeka destekli piyasa analisti ve kesintisiz canlı finans televizyonu. İster tarayıcınızdan tek tıkla açın, ister bilgisayarınıza masaüstü terminali olarak yükleyin.
           </p>
 
-          {/* İki Büyük ve Net Çağrı Butonu */}
+          {/* Üç Büyük ve Net Çağrı Butonu */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
+            <Link
+              href="/terminal/pro?view=geopolitics"
+              onClick={() => cyberSound.playClick()}
+              className="w-full sm:w-auto px-8 py-3.5 rounded-xl text-base font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-[0_0_25px_rgba(6,182,212,0.35)] hover:scale-105 transition-all flex items-center justify-center gap-2"
+            >
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+              </span>
+              <span>🌍 NUR Earth 3D Haritayı Aç</span>
+            </Link>
+
             <Link
               href="/terminal/free"
               onClick={() => cyberSound.playClick()}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl text-base font-bold bg-[#00c896] hover:bg-[#00b084] text-black shadow-[0_0_25px_rgba(0,200,150,0.35)] hover:scale-105 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-xl text-base font-bold bg-[#00c896] hover:bg-[#00b084] text-black shadow-[0_0_25px_rgba(0,200,150,0.35)] hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
-              <span>🚀 Ücretsiz Terminali Aç (Tarayıcıda)</span>
+              <span>🚀 Ücretsiz Terminali Aç</span>
             </Link>
 
             <Link
               href="/download"
               onClick={() => cyberSound.playClick()}
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl text-base font-bold bg-[#141926] hover:bg-[#1e2436] text-white border border-[#2a344a] hover:scale-105 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-xl text-base font-bold bg-[#141926] hover:bg-[#1e2436] text-white border border-[#2a344a] hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
-              <span>💻 Masaüstü Uygulamasını İndir (.exe / .dmg)</span>
+              <span>💻 Masaüstü Uygulaması (.exe / .dmg)</span>
             </Link>
           </div>
 
