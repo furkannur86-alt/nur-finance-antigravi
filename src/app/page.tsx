@@ -180,12 +180,21 @@ export default function LandingPage() {
           <div className="flex items-center justify-between border-b border-[#181d2a] bg-[#080b12] px-4 py-2 overflow-x-auto text-xs font-semibold">
             <div className="flex items-center gap-2 shrink-0">
               <button
+                onClick={() => { cyberSound.playClick(); setActiveTab("earth3d"); }}
+                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                  activeTab === "earth3d" ? "bg-cyan-400 text-black font-bold shadow-md shadow-cyan-500/20" : "text-[#8e97a8] hover:text-white"
+                }`}
+              >
+                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                <span>🌍 1. NUR Earth 3D & Boğazlar</span>
+              </button>
+              <button
                 onClick={() => { cyberSound.playClick(); setActiveTab("terminal"); }}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   activeTab === "terminal" ? "bg-[#00c896] text-black font-bold" : "text-[#8e97a8] hover:text-white"
                 }`}
               >
-                📊 1. Canlı Borsa Terminali
+                📊 2. Canlı Borsa Terminali
               </button>
               <button
                 onClick={() => { cyberSound.playClick(); setActiveTab("ai"); }}
@@ -193,7 +202,7 @@ export default function LandingPage() {
                   activeTab === "ai" ? "bg-[#00d4ff] text-black font-bold" : "text-[#8e97a8] hover:text-white"
                 }`}
               >
-                🤖 2. Yapay Zeka Finans Asistanı
+                🤖 3. Yapay Zeka Finans Asistanı
               </button>
               <button
                 onClick={() => { cyberSound.playClick(); setActiveTab("tv"); }}
@@ -201,7 +210,7 @@ export default function LandingPage() {
                   activeTab === "tv" ? "bg-[#f5a623] text-black font-bold" : "text-[#8e97a8] hover:text-white"
                 }`}
               >
-                📺 3. 7/24 Canlı Finans TV
+                📺 4. 7/24 Canlı Finans TV
               </button>
               <button
                 onClick={() => { cyberSound.playClick(); setActiveTab("depin"); }}
@@ -209,13 +218,98 @@ export default function LandingPage() {
                   activeTab === "depin" ? "bg-[#a78bfa] text-black font-bold" : "text-[#8e97a8] hover:text-white"
                 }`}
               >
-                ⛏️ 4. Bedava Kullanım (Madencilik)
+                ⛏️ 5. Bedava Kullanım (Madencilik)
               </button>
             </div>
 
-            <Link href="/terminal/free" className="text-xs text-[#00c896] hover:underline font-bold shrink-0 hidden sm:block">
-              Terminali Tam Ekran Aç →
+            <Link href="/terminal/pro?view=geopolitics" className="text-xs text-cyan-400 hover:underline font-bold shrink-0 hidden sm:block">
+              NUR Earth 3D Tam Ekran Aç →
             </Link>
+          </div>
+
+          {/* Sekme 0: NUR Earth 3D & Jeopolitik Boğazlar Vitrini */}
+          {activeTab === "earth3d" && (
+            <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+              <div className="md:col-span-2 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-xl font-bold text-white font-mono">NUR Earth 3D Jeofinansal Radar</h3>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                        CANLI UYDU & AIS
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#7a8090]">
+                      CFR Global Conflict Tracker • NTI/IAEA Nükleer Tesisler • Kpler Boğazlar Ham Petrol Trafiği
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-2xl font-extrabold text-cyan-400">20.5 Mbpd</span>
+                    <span className="text-xs font-bold text-amber-400 block">Hürmüz Ham Petrol Akışı</span>
+                  </div>
+                </div>
+
+                {/* 3D Görsel Kartlar Temsili */}
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="bg-[#07090e] p-3 rounded-xl border border-cyan-500/30">
+                    <div className="text-[10px] text-cyan-400 font-mono font-bold flex items-center justify-between">
+                      <span>⚓ BOĞAZLAR AIS</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                    </div>
+                    <div className="text-sm font-bold text-white mt-1">Hürmüz & Babülmendep</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">384 Tanker Seyirde • %62 Ümit Burnu Sapması</div>
+                  </div>
+
+                  <div className="bg-[#07090e] p-3 rounded-xl border border-red-500/30">
+                    <div className="text-[10px] text-red-400 font-mono font-bold flex items-center justify-between">
+                      <span>☢️ NÜKLEER (IAEA)</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-ping" />
+                    </div>
+                    <div className="text-sm font-bold text-white mt-1">Natanz & Zaporijya</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">%60+ HEU Zenginleştirme • DEFCON 2</div>
+                  </div>
+
+                  <div className="bg-[#07090e] p-3 rounded-xl border border-amber-500/30">
+                    <div className="text-[10px] text-amber-400 font-mono font-bold flex items-center justify-between">
+                      <span>🛡️ PORTFÖY HEDGE</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                    </div>
+                    <div className="text-sm font-bold text-white mt-1">Brent & Altın & FRO</div>
+                    <div className="text-[10px] text-emerald-400 mt-0.5">+4.2% Şok Hedging Koruması</div>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-cyan-950/20 border border-cyan-500/20 rounded-xl text-xs text-cyan-200/90 font-mono flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <span className="text-base">🌐</span>
+                    Sentinel-1 SAR Radar, Kpler Tanker Akışları ve TeleGeography Okyanus Altı Kabloları Tek Ekranda.
+                  </span>
+                  <Link href="/terminal/pro?view=geopolitics" className="font-bold underline text-white hover:text-cyan-300">
+                    3D Haritayı Aç →
+                  </Link>
+                </div>
+              </div>
+
+              <div className="bg-[#0e121c] p-5 rounded-xl border border-cyan-500/30 space-y-3">
+                <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider block">NE SAĞLAR?</span>
+                <h4 className="text-base font-bold text-white">Savaş, Nükleer & Petrol Risk Kalkanı</h4>
+                <p className="text-xs text-[#8e97a8] leading-relaxed">
+                  Geleneksel terminaller haritayı haberden ayırır. NUR Earth 3D, Hürmüz veya Süveyş'teki bir tankerin durmasını doğrudan Brent Petrol ve Altın koruma emirlerine çevirir.
+                </p>
+                <ul className="text-xs text-[#9aa2b1] space-y-1.5 pt-2">
+                  <li>✓ 6 Stratejik boğazda canlı AIS tanker ve ham petrol hacmi</li>
+                  <li>✓ 8 Küresel nükleer merkez ve IAEA denetim statüsü</li>
+                  <li>✓ Tek tıkla otomatik portföy hedge hesaplayıcı</li>
+                </ul>
+                <Link
+                  href="/terminal/pro?view=geopolitics"
+                  className="mt-3 block text-center py-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-cyan-500/25"
+                >
+                  3D Haritayı Başlat (F5)
+                </Link>
+              </div>
+            </div>
+          )}
           </div>
 
           {/* Sekme 1: Canlı Borsa Terminali Vitrini */}
