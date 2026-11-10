@@ -692,3 +692,4 @@ export function calculateGlobalGeopoliticalShock(): SystemicShockCalculation {
     ],
   };
 }
+
