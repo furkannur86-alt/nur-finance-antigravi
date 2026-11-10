@@ -20,13 +20,22 @@
       "output": "dist-electron"
     },
     "win": {
-      "target": ["nsis", "portable"]
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "mac": {
-      "target": ["dmg", "zip"]
+      "target": [
+        "dmg",
+        "zip"
+      ]
     },
     "linux": {
-      "target": ["AppImage", "deb"]
+      "target": [
+        "AppImage",
+        "deb"
+      ]
     }
   },
   "dependencies": {
@@ -37,6 +46,7 @@
     "ccxt": "^4.5.92",
     "chart.js": "^4.5.1",
     "lucide-react": "^1.35.0",
+    "maplibre-gl": "^6.17.0",
     "msedge-tts": "^2.0.7",
     "next": "16.3.3",
     "prismjs": "^1.30.0",

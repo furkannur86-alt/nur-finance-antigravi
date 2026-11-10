@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
 import NurEarth3DGlobe from "./NurEarth3DGlobe";
+import GoogleEarth3DMapLibre from "./GoogleEarth3DMapLibre";
 import EagleCrest from "@/components/ui/EagleCrest";
 import { STRATEGIC_CHOKEPOINTS } from "@/lib/geo/maritime-ais";
 import { ORBITAL_SATELLITE_FLEET } from "@/lib/geo/orbitalIntelligenceFeeds";
@@ -282,7 +283,7 @@ export default function GeopoliticsPanel() {
   const [data, setData] = useState<ConflictSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"earth-3d" | "sar-radar" | "overview" | "events" | "assets">("earth-3d");
+  const [activeTab, setActiveTab] = useState<"google-earth-3d" | "earth-3d" | "sar-radar" | "overview" | "events" | "assets">("google-earth-3d");
   const [sarFilter, setSarFilter] = useState<"OPTICAL" | "SAR" | "THERMAL">("SAR");
 
   const fetchData = useCallback(async () => {
@@ -355,7 +356,8 @@ export default function GeopoliticsPanel() {
         <div className="flex items-center gap-1">
           {(
             [
-              { id: "earth-3d" as const, label: "🌐 NUR Earth 3D" },
+              { id: "google-earth-3d" as const, label: "🛰️ Google Earth 3D" },
+              { id: "earth-3d" as const, label: "🌐 Orbital Three.js" },
               { id: "sar-radar" as const, label: "📡 SAR Radar & Chokepoints" },
               { id: "overview" as const, label: "📊 Risk Overview" },
               { id: "events" as const, label: "⚔ Event Log" },
@@ -388,6 +390,9 @@ export default function GeopoliticsPanel() {
       </div>
 
       <div className="flex-1 overflow-hidden">
+        {activeTab === "google-earth-3d" && (
+          <GoogleEarth3DMapLibre />
+        )}
         {activeTab === "earth-3d" && (
           <NurEarth3DGlobe />
         )}
