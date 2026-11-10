@@ -57,3 +57,6 @@ lintout.txt
 .swarm/tasks/active/
 .swarm/tasks/completed/
 .swarm/bridge-state.json
+
+# Graphify AST Knowledge Graph artifacts
+graphify-out/
