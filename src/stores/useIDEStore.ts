@@ -20,6 +20,11 @@ import {
   parseAndChoreograph,
   synthesizeGenerativeWidget,
 } from "@/lib/terminal/omni-engine";
+import {
+  normalizeSignalTicker,
+  type AssetCategory,
+  type GeoFinancialSignal,
+} from "@/lib/geo/geoFinancialBridge";
 
 
 const INITIAL_ORDERS: SimulatedOrder[] = [
@@ -179,8 +184,18 @@ interface IDEState {
   lastChoreographyPlan: WorkspaceChoreographyPlan | null;
   savedCustomWidgets: GenerativeWidgetDSL[];
 
+  // Geo-Financial 3D Globe & Chart Sync State
+  globeAssetFilter: AssetCategory;
+  autopilotPaused: boolean;
+  activeGeoEvent: GeoFinancialSignal | null;
+  pauseThreeRender: boolean;
+
   // Actions
   setActiveSymbol: (symbol: string) => void;
+  setGlobeAssetFilter: (cat: AssetCategory) => void;
+  setAutopilotPaused: (paused: boolean) => void;
+  setActiveGeoEvent: (event: GeoFinancialSignal | null) => void;
+  setPauseThreeRender: (paused: boolean) => void;
   setSelectedBrain: (brain: NurAiBrainId) => void;
   setSecondarySplitView: (view: PanelView | null) => void;
   setForensicSubTab: (tab: string) => void;
@@ -280,6 +295,26 @@ export const useIDEStore = create<IDEState>((set, get) => ({
       "THYAO"
     ),
   ],
+  globeAssetFilter: "ALL",
+  autopilotPaused: false,
+  activeGeoEvent: null,
+  pauseThreeRender: false,
+
+  setGlobeAssetFilter: (globeAssetFilter) => set({ globeAssetFilter }),
+  setAutopilotPaused: (autopilotPaused) => set({ autopilotPaused }),
+  setPauseThreeRender: (pauseThreeRender) => set({ pauseThreeRender }),
+  setActiveGeoEvent: (activeGeoEvent) => {
+    if (!activeGeoEvent) {
+      set({ activeGeoEvent: null });
+      return;
+    }
+    const clean = normalizeSignalTicker(activeGeoEvent.primaryTicker);
+    set({
+      activeGeoEvent,
+      activeSymbol: clean,
+      focusedCoordinates: [activeGeoEvent.lat, activeGeoEvent.lon],
+    });
+  },
 
   setActiveSymbol: (activeSymbol) => {
     const clean = activeSymbol.toUpperCase().trim() || "THYAO";

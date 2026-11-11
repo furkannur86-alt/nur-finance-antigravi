@@ -1,10 +1,20 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
+import Link from "next/link";
 import NurEarth3DGlobe from "./NurEarth3DGlobe";
 import GoogleEarth3DMapLibre from "./GoogleEarth3DMapLibre";
 import EagleCrest from "@/components/ui/EagleCrest";
+import NurChart from "@/components/chart/NurChart";
 import { STRATEGIC_CHOKEPOINTS } from "@/lib/geo/maritime-ais";
 import { ORBITAL_SATELLITE_FLEET } from "@/lib/geo/orbitalIntelligenceFeeds";
+import {
+  buildGeoFinancialSignals,
+  filterGeoSignalsByCategory,
+  getNextAutoDirectorSignal,
+  normalizeSignalTicker,
+  type AssetCategory,
+  type GeoFinancialSignal,
+} from "@/lib/geo/geoFinancialBridge";
 import { useIDEStore } from "@/stores/useIDEStore";
 
 interface ConflictEvent {
@@ -278,13 +288,101 @@ function WorldHeatMap({ hotspots }: { hotspots: Hotspot[] }) {
   );
 }
 
-export default function GeopoliticsPanel() {
-  const { setFocusedCoordinates } = useIDEStore();
+const CATEGORY_OPTIONS: { id: AssetCategory; label: string }[] = [
+  { id: "ALL", label: "🌐 TÜMÜ" },
+  { id: "EQUITIES", label: "📈 BORSALAR" },
+  { id: "COMMODITIES", label: "🛢️ EMTİA" },
+  { id: "CRYPTO", label: "₿ KRİPTO" },
+  { id: "FX_RATES", label: "💱 DÖVİZ / FAİZ" },
+  { id: "CYBER", label: "🛡️ SİBER" },
+];
+
+export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PRO" }) {
+  const {
+    setFocusedCoordinates,
+    globeAssetFilter,
+    setGlobeAssetFilter,
+    autopilotPaused,
+    setAutopilotPaused,
+    activeGeoEvent,
+    setActiveGeoEvent,
+    setPauseThreeRender,
+    activeSymbol,
+    setActiveSymbol,
+  } = useIDEStore();
   const [data, setData] = useState<ConflictSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"google-earth-3d" | "earth-3d" | "sar-radar" | "overview" | "events" | "assets">("google-earth-3d");
   const [sarFilter, setSarFilter] = useState<"OPTICAL" | "SAR" | "THERMAL">("SAR");
+
+  const geoSignals = useMemo(() => buildGeoFinancialSignals(), []);
+  const filteredSignals = useMemo(
+    () => filterGeoSignalsByCategory(geoSignals, globeAssetFilter),
+    [geoSignals, globeAssetFilter]
+  );
+
+  // Sync Three.js pause state with MapLibre 3D view (Intel HD 620 WebGL safety)
+  useEffect(() => {
+    setPauseThreeRender(activeTab === "google-earth-3d");
+    return () => setPauseThreeRender(false);
+  }, [activeTab, setPauseThreeRender]);
+
+  // Select top filtered signal when category filter changes
+  useEffect(() => {
+    if (filteredSignals.length === 0) return;
+    if (!activeGeoEvent || (globeAssetFilter !== "ALL" && activeGeoEvent.assetCategory !== globeAssetFilter)) {
+      setActiveGeoEvent(filteredSignals[0]);
+    }
+  }, [filteredSignals, globeAssetFilter, activeGeoEvent, setActiveGeoEvent]);
+
+  // Autonomous 5-second Geo-Financial Auto-Director
+  useEffect(() => {
+    if (autopilotPaused || (activeTab !== "google-earth-3d" && activeTab !== "earth-3d")) return;
+    const timer = setInterval(() => {
+      const next = getNextAutoDirectorSignal(
+        filteredSignals,
+        activeGeoEvent?.id ?? null
+      );
+      if (next) setActiveGeoEvent(next);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [autopilotPaused, activeTab, filteredSignals, activeGeoEvent, setActiveGeoEvent]);
+
+  const currentSignal: GeoFinancialSignal | null = activeGeoEvent ?? filteredSignals[0] ?? null;
+  const chartSymbol = currentSignal
+    ? normalizeSignalTicker(currentSignal.primaryTicker)
+    : activeSymbol;
+  const chartMarkers = useMemo(
+    () =>
+      currentSignal
+        ? [
+            {
+              time: currentSignal.timestampSec,
+              label: `${currentSignal.assetCategory} · ${currentSignal.historicalCorrelation}`,
+              color:
+                currentSignal.historicalCorrelation === "TYPICALLY_UP"
+                  ? "#22c55e"
+                  : currentSignal.historicalCorrelation === "TYPICALLY_DOWN"
+                    ? "#ef4444"
+                    : "#f59e0b",
+            },
+          ]
+        : [],
+    [currentSignal]
+  );
+
+  const handleSelectSignal = (sig: GeoFinancialSignal) => {
+    setAutopilotPaused(true);
+    setActiveGeoEvent(sig);
+  };
+
+  const handleSatelliteZoom = (sig: GeoFinancialSignal) => {
+    setAutopilotPaused(true);
+    setActiveGeoEvent(sig);
+    setActiveTab("google-earth-3d");
+    setFocusedCoordinates([sig.lat, sig.lon]);
+  };
 
   const fetchData = useCallback(async () => {
     try {
@@ -312,7 +410,9 @@ export default function GeopoliticsPanel() {
         sum + (h.riskLevel === "critical" ? 25 : h.riskLevel === "high" ? 15 : h.riskLevel === "elevated" ? 8 : 3), 0)))
     : 0;
 
-  if (loading && !data) {
+  const isDataDependentTab = activeTab === "overview" || activeTab === "events" || activeTab === "assets";
+
+  if (isDataDependentTab && loading && !data) {
     return (
       <div className="flex items-center justify-center h-full" style={{ background: "var(--ag-bg)" }}>
         <div className="text-center">
@@ -323,7 +423,7 @@ export default function GeopoliticsPanel() {
     );
   }
 
-  if (error && !data) {
+  if (isDataDependentTab && error && !data) {
     return (
       <div className="flex items-center justify-center h-full" style={{ background: "var(--ag-bg)" }}>
         <div className="text-center">
@@ -336,8 +436,6 @@ export default function GeopoliticsPanel() {
       </div>
     );
   }
-
-  if (!data) return null;
 
   return (
     <div className="flex flex-col h-full overflow-hidden" style={{ background: "var(--ag-bg)" }}>
@@ -386,12 +484,217 @@ export default function GeopoliticsPanel() {
         </div>
       </div>
 
+      {/* Asset Category & Auto-Director Control Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1 border-b border-cyan-500/15 bg-[#060911] shrink-0 font-mono text-[10px]">
+        <div className="flex flex-wrap items-center gap-1">
+          {CATEGORY_OPTIONS.map((cat) => {
+            const active = globeAssetFilter === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setGlobeAssetFilter(cat.id)}
+                className={`px-2 py-0.5 rounded border transition ${
+                  active
+                    ? "bg-cyan-500/20 border-cyan-400 text-cyan-200 font-bold"
+                    : "bg-slate-900/70 border-slate-800 text-slate-400 hover:text-white"
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAutopilotPaused(!autopilotPaused)}
+            className={`px-2.5 py-0.5 rounded border font-bold transition ${
+              !autopilotPaused
+                ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-300"
+                : "bg-amber-500/15 border-amber-400/50 text-amber-300"
+            }`}
+          >
+            {!autopilotPaused ? "🎬 AUTO-DIRECTOR ON (5s)" : "⏸ AUTO-DIRECTOR DURAKLATILDI"}
+          </button>
+          {tier === "FREE" && (
+            <Link
+              href="/terminal/pro"
+              className="px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-300 font-bold hover:bg-amber-500/20"
+            >
+              PRO: Full SAR &amp; Sovereign
+            </Link>
+          )}
+        </div>
+      </div>
+
       <div className="flex-1 overflow-hidden">
-        {activeTab === "google-earth-3d" && (
-          <GoogleEarth3DMapLibre />
-        )}
-        {activeTab === "earth-3d" && (
-          <NurEarth3DGlobe />
+        {(activeTab === "google-earth-3d" || activeTab === "earth-3d") && (
+          <>
+            {/* Mobile <768px 2D Lightweight Fallback (WebGL Safe) */}
+            <div className="md:hidden h-full overflow-y-auto p-3 space-y-3 bg-[#060911] font-mono">
+              {data && <WorldHeatMap hotspots={data.hotspots} />}
+              {currentSignal && (
+                <div className="rounded-lg border border-cyan-500/30 bg-slate-950 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold text-cyan-300 uppercase">
+                      {currentSignal.assetCategory} · {chartSymbol}
+                    </span>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">
+                      Tarihsel Korelasyon: {currentSignal.historicalCorrelation}
+                    </span>
+                  </div>
+                  <div className="text-xs font-bold text-white">{currentSignal.title}</div>
+                  <div className="text-[10px] text-slate-400">{currentSignal.causalMechanism}</div>
+                  <div className="rounded border border-slate-800 overflow-hidden bg-[#05080f]">
+                    <NurChart
+                      symbol={chartSymbol}
+                      interval="15m"
+                      height={200}
+                      compact
+                      markers={chartMarkers}
+                    />
+                  </div>
+                </div>
+              )}
+              <div className="space-y-1.5">
+                {filteredSignals.slice(0, 6).map((sig) => (
+                  <button
+                    key={sig.id}
+                    type="button"
+                    onClick={() => handleSelectSignal(sig)}
+                    className={`w-full text-left p-2.5 rounded border transition ${
+                      currentSignal?.id === sig.id
+                        ? "border-cyan-400 bg-cyan-500/10"
+                        : "border-slate-800 bg-slate-900/60"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[10px]">
+                      <span className="font-bold text-cyan-300">{sig.primaryTicker}</span>
+                      <span className="text-slate-400">{sig.affectedBourse}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-200 mt-0.5 truncate">{sig.title}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Desktop 3D Globe + Synced Live Canvas2D Chart & Causality Drawer */}
+            <div className="hidden md:flex h-full overflow-hidden">
+              <div className="flex-1 min-w-0 h-full">
+                {activeTab === "google-earth-3d" ? (
+                  <GoogleEarth3DMapLibre />
+                ) : (
+                  <NurEarth3DGlobe />
+                )}
+              </div>
+
+              <aside className="hidden lg:flex w-[390px] xl:w-[430px] border-l border-cyan-500/20 bg-[#070b14] flex-col shrink-0 overflow-y-auto font-mono">
+                {currentSignal && (
+                  <div className="p-3 space-y-2.5 border-b border-slate-800">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
+                        {currentSignal.assetCategory} · {chartSymbol}
+                      </span>
+                      <span
+                        className={`text-[9px] font-bold px-2 py-0.5 rounded border ${
+                          currentSignal.historicalCorrelation === "TYPICALLY_UP"
+                            ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
+                            : currentSignal.historicalCorrelation === "TYPICALLY_DOWN"
+                              ? "bg-red-500/15 border-red-500/30 text-red-300"
+                              : "bg-amber-500/15 border-amber-500/30 text-amber-300"
+                        }`}
+                      >
+                        Korelasyon: {currentSignal.historicalCorrelation}
+                      </span>
+                    </div>
+
+                    <div className="text-xs font-bold text-white leading-snug">
+                      {currentSignal.title}
+                    </div>
+                    <div className="text-[10px] text-slate-400 leading-relaxed">
+                      {currentSignal.causalMechanism}
+                    </div>
+
+                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <span>{currentSignal.source}</span>
+                      <span>
+                        {currentSignal.lat.toFixed(2)}°, {currentSignal.lon.toFixed(2)}°
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleSatelliteZoom(currentSignal)}
+                        className="px-2 py-1 rounded text-[10px] font-bold bg-sky-500/20 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30"
+                      >
+                        🛰️ Uydu Zoom
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveSymbol(chartSymbol)}
+                        className="px-2 py-1 rounded text-[10px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25"
+                      >
+                        📈 Senkron Sembol: {chartSymbol}
+                      </button>
+                    </div>
+
+                    <div className="rounded-lg border border-slate-800 overflow-hidden bg-[#05080f]">
+                      <NurChart
+                        symbol={chartSymbol}
+                        interval="15m"
+                        height={230}
+                        compact
+                        markers={chartMarkers}
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap gap-1">
+                      {currentSignal.relatedTickers.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setActiveSymbol(normalizeSignalTicker(t))}
+                          className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300 hover:border-cyan-400"
+                        >
+                          {normalizeSignalTicker(t)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-3 space-y-1.5 flex-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Canlı Jeo-Finansal Akış ({filteredSignals.length})
+                  </div>
+                  {filteredSignals.slice(0, 8).map((sig) => (
+                    <button
+                      key={sig.id}
+                      type="button"
+                      onClick={() => handleSelectSignal(sig)}
+                      className={`w-full text-left p-2 rounded border transition ${
+                        currentSignal?.id === sig.id
+                          ? "border-cyan-400/60 bg-cyan-500/10"
+                          : "border-slate-800/80 bg-slate-900/50 hover:border-slate-700"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="font-bold text-cyan-300">
+                          {sig.primaryTicker} · {sig.assetCategory}
+                        </span>
+                        <span className="text-slate-400">Etki {sig.severity}</span>
+                      </div>
+                      <div className="text-[11px] text-slate-200 mt-0.5 line-clamp-1">
+                        {sig.title}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </aside>
+            </div>
+          </>
         )}
         {activeTab === "sar-radar" && (
           <div className="p-4 space-y-4 overflow-y-auto h-full font-mono text-xs">
@@ -529,7 +832,7 @@ export default function GeopoliticsPanel() {
             </div>
           </div>
         )}
-        {activeTab === "overview" && (
+        {activeTab === "overview" && data && (
           <div className="p-4 space-y-4">
             <div className="grid grid-cols-4 gap-3">
               <StatCard label="Global Risk" value={globalRiskScore} sub="composite score" color={globalRiskScore >= 70 ? "#ef4444" : globalRiskScore >= 50 ? "#f97316" : "#eab308"} />
@@ -583,7 +886,7 @@ export default function GeopoliticsPanel() {
           </div>
         )}
 
-        {activeTab === "events" && (
+        {activeTab === "events" && data && (
           <div>
             <div className="px-4 py-2 border-b flex items-center gap-2" style={{ borderColor: "var(--ag-border)" }}>
               <span className="text-[10px]" style={{ color: "var(--ag-muted)" }}>
@@ -596,7 +899,7 @@ export default function GeopoliticsPanel() {
           </div>
         )}
 
-        {activeTab === "assets" && (
+        {activeTab === "assets" && data && (
           <div className="p-4 space-y-4">
             <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: "var(--ag-muted)" }}>
               Conflict-Correlated Asset Impacts

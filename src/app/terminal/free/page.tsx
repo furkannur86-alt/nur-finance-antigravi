@@ -15,7 +15,7 @@ import CyberThreatRadarPanel from "@/components/geopolitics/CyberThreatRadarPane
 import NuclearSeismicPanel from "@/components/geopolitics/NuclearSeismicPanel";
 import AIDebateRoomPanel from "@/components/ai/AIDebateRoomPanel";
 import GenerativeUIPanel from "@/components/ai/GenerativeUIPanel";
-import GoogleEarth3DMapLibre from "@/components/geopolitics/GoogleEarth3DMapLibre";
+import GeopoliticsPanel from "@/components/geopolitics/GeopoliticsPanel";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { NUR_AI_BRAINS, NurAiBrainId } from "@/lib/terminal/omni-engine";
 
@@ -206,7 +206,7 @@ export default function FreeWebTerminal() {
       {/* ── MAIN WORKSPACE ── */}
       <main className="flex-1 flex min-h-0 relative">
         <div className="flex-1 min-w-0 flex flex-col overflow-hidden bg-[#080b12]">
-          {activeTab === "earth3d" && <GoogleEarth3DMapLibre />}
+          {activeTab === "earth3d" && <GeopoliticsPanel tier="FREE" />}
           {activeTab === "charts" && <ChartsPanel tier="FREE" />}
           {activeTab === "markets" && <GlobalMarketsPanel />}
           {activeTab === "news" && <NewsFeedPanel />}

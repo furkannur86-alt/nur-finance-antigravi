@@ -56,8 +56,9 @@ import {
   STRATEGIC_MINERAL_RESERVES,
   MineralDeposit,
 } from "@/lib/geo/mineralResources";
-const SOVEREIGN_EXPLORATION_DEPOSITS: any[] = [];
-const SOVEREIGN_INSTITUTIONAL_DOSSIERS: any[] = [];
+import { SOVEREIGN_EXPLORATION_DEPOSITS } from "@/lib/geo/deepEarthExplorationEngine";
+import { SOVEREIGN_INSTITUTIONAL_DOSSIERS } from "@/lib/geo/institutionalIntelligenceEngine";
+import type { GeoFinancialSignal } from "@/lib/geo/geoFinancialBridge";
 import { GLOBAL_BOURSES, GlobalBourse, GEOFINANCIAL_COMMODITY_SHOCKS } from "@/lib/geo/globalBourseData";
 
 export type SensorMode = "TRUE_COLOR" | "FLIR_THERMAL" | "CYBER_NIGHT" | "DEFCON_WAR_ROOM";
@@ -313,7 +314,19 @@ function latLonToVec3(lat: number, lon: number, radius = 1): THREE.Vector3 {
 }
 
 export default function NurEarth3DGlobe() {
-  const { focusedCoordinates, setFocusedCoordinates, openFloatingWindow, popoutToNativeWindow } = useIDEStore();
+  const {
+    focusedCoordinates,
+    setFocusedCoordinates,
+    openFloatingWindow,
+    popoutToNativeWindow,
+    setAutopilotPaused,
+    activeGeoEvent,
+    pauseThreeRender,
+  } = useIDEStore();
+  const pauseThreeRenderRef = useRef(pauseThreeRender);
+  useEffect(() => {
+    pauseThreeRenderRef.current = pauseThreeRender;
+  }, [pauseThreeRender]);
   const mountRef = useRef<HTMLDivElement>(null);
   const [viewportMode, setViewportMode] = useState<ViewportMode>("3D_GLOBE");
 
@@ -731,6 +744,40 @@ export default function NurEarth3DGlobe() {
 
     return () => clearInterval(interval);
   }, [autonomousScannerActive, allInteractiveEntities, flyToEntity]);
+
+  const syncCameraToGeoSignal = useCallback(
+    (signal: GeoFinancialSignal) => {
+      setSelectedEntity({
+        id: signal.id,
+        type: signal.assetCategory === "CYBER" ? "CYBER_ATTACK" : "OSINT_EVENT",
+        name: signal.title,
+        code: `${signal.source} • ${signal.affectedBourse}`,
+        lat: signal.lat,
+        lon: signal.lon,
+        riskScore: signal.severity,
+        riskLevel: signal.severity >= 90 ? "CRITICAL" : "HIGH",
+        details: signal.causalMechanism,
+        correlatedAssets: signal.relatedTickers,
+      });
+      const phi = (90 - signal.lat) * (Math.PI / 180);
+      const theta = (signal.lon + 180) * (Math.PI / 180);
+      targetCamRef.current = {
+        yaw: -theta + Math.PI / 2,
+        pitch: Math.max(-0.8, Math.min(0.8, Math.PI / 2 - phi)),
+        zoom: 2.35,
+      };
+      setAutoRotate(false);
+      updateSatelliteTile(signal.lat, signal.lon, satelliteZoomLevel);
+      setSelectedWeather(calculateAtmosphericWeather(signal.lat, signal.lon));
+    },
+    [updateSatelliteTile, satelliteZoomLevel]
+  );
+
+  // Sync Three.js camera smoothly when Auto-Director or category filter selects a GeoFinancialSignal
+  useEffect(() => {
+    if (!activeGeoEvent || pauseThreeRender) return;
+    syncCameraToGeoSignal(activeGeoEvent);
+  }, [activeGeoEvent, pauseThreeRender, syncCameraToGeoSignal]);
 
   // Teleport Camera when focusedCoordinates is set from other panels (e.g. Geophysics Concessions)
   useEffect(() => {
@@ -1177,6 +1224,7 @@ export default function NurEarth3DGlobe() {
 
     const animate = () => {
       animFrameRef.current = requestAnimationFrame(animate);
+      if (pauseThreeRenderRef.current) return;
 
       if (targetCamRef.current) {
         currentYaw += (targetCamRef.current.yaw - currentYaw) * 0.06;
@@ -1274,6 +1322,7 @@ export default function NurEarth3DGlobe() {
     isDragging.current = true;
     lastMousePos.current = { x: e.clientX, y: e.clientY };
     setAutoRotate(false);
+    setAutopilotPaused(true);
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
@@ -1296,6 +1345,7 @@ export default function NurEarth3DGlobe() {
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
+    setAutopilotPaused(true);
     const delta = -e.deltaY * 0.0015;
     setZoom((z) => Math.max(0.7, Math.min(5.5, z + delta)));
   };
