@@ -54,7 +54,7 @@ const LANDING_COPY: Record<
     heroFoot: "No credit card required • Zero install needed • 1-click sovereign market data",
     navFree: "Launch Free",
     navPro: "Pro Terminal",
-    navBriefing: "Audio Briefings",
+    navBriefing: "Media & Shorts",
   },
   tr: {
     subtitle: "KÜRESEL FİNANS İSTİHBARATI & QUANT TERMİNALİ",
@@ -378,7 +378,7 @@ export default function LandingPage() {
                   activeTab === "tv" ? "bg-[#f5a623] text-black font-bold" : "text-[#8e97a8] hover:text-white"
                 }`}
               >
-                📺 4. 7/24 Canlı Finans TV
+                {locale === "tr" ? "🎬 4. Medya & Shorts Stüdyosu" : "🎬 4. Media & Shorts Studio"}
               </button>
               <button
                 onClick={() => { cyberSound.playClick(); setActiveTab("depin"); }}
@@ -618,47 +618,65 @@ export default function LandingPage() {
             </div>
           )}
 
-          {/* Sekme 3: 7/24 Canlı TV Yayını */}
+          {/* Tab 4: NUR Media & Quant Broadcast Studio */}
           {activeTab === "tv" && (
             <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
               <div className="md:col-span-2 space-y-3">
                 <div className="relative aspect-video bg-black rounded-xl border border-[#1e2538] flex flex-col justify-between p-4 overflow-hidden">
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded bg-red-600 text-white font-bold text-[10px] animate-pulse">
-                      CANLI YAYINDA
+                    <span className="px-2 py-0.5 rounded bg-[#00c896] text-black font-bold text-[10px]">
+                      PHASE 0 BOOTSTRAP • $0/MO
                     </span>
-                    <span className="text-xs text-white font-bold">NUR TÜRKİYE • İSTANBUL MASLAK MASASI</span>
+                    <span className="text-xs text-white font-bold">
+                      @NURFinance (EN) • @NURFinans (TR)
+                    </span>
                   </div>
 
                   <div className="text-center my-auto space-y-1">
-                    <span className="text-2xl">🎙️</span>
-                    <h4 className="text-lg font-bold text-white">Elif Nur ile Piyasa Açılışı</h4>
-                    <p className="text-xs text-[#8e97a8]">BIST 100, Dolar Kuru ve Küresel Emtialar Masada</p>
+                    <span className="text-2xl">🎬</span>
+                    <h4 className="text-lg font-bold text-white">
+                      {locale === "tr"
+                        ? "Günlük EN+TR Shorts & Mathematica Quant Yayını"
+                        : "Automated EN+TR Daily Shorts & Mathematica Quant Studio"}
+                    </h4>
+                    <p className="text-xs text-[#8e97a8]">
+                      {locale === "tr"
+                        ? "Google Flow değişmeli haber masası B-roll + Pillow %100 metin/rakam tutarlılığı (9:16 & 16:9)"
+                        : "Google Flow rotating newsroom desks + deterministic Pillow overlays (9:16 Shorts & 16:9 Landscape)"}
+                    </p>
                   </div>
 
                   <div className="bg-black/80 backdrop-blur-md p-2 rounded text-xs text-[#f5a623] font-mono flex items-center justify-between">
-                    <span>SON DAKİKA: Brent Petrol $78.45 seviyesinde dengelendi</span>
-                    <Link href="/tv" className="underline text-white font-bold">Yayına Git</Link>
+                    <span>MATHEMATICA 13.2 + ARXIV Q-FIN + KEYLESS PULSE</span>
+                    <Link href="/tv" className="underline text-white font-bold">
+                      {locale === "tr" ? "Stüdyoyu Aç →" : "Open Studio →"}
+                    </Link>
                   </div>
                 </div>
               </div>
 
               <div className="bg-[#0e121c] p-5 rounded-xl border border-[#1b2234] space-y-3">
-                <span className="text-xs font-bold text-[#f5a623] uppercase tracking-wider block">NE SAĞLAR?</span>
-                <h4 className="text-base font-bold text-white">Bloomberg TV Kalitesinde Yayın</h4>
+                <span className="text-xs font-bold text-[#f5a623] uppercase tracking-wider block">
+                  {locale === "tr" ? "YENİ MİMARİ" : "WHAT IT DELIVERS"}
+                </span>
+                <h4 className="text-base font-bold text-white">
+                  {locale === "tr" ? "Otonom Finans Medya Fabrikası" : "Autonomous Quant Media Factory"}
+                </h4>
                 <p className="text-xs text-[#8e97a8] leading-relaxed">
-                  İstanbul, New York, Londra ve Frankfurt stüdyolarımızdan günün her saati canlı piyasa yorumlarını ve son dakika haberlerini izleyin.
+                  {locale === "tr"
+                    ? "quark19 sunucusu her sabah ECB, Binance, Yahoo ve Mathematica 13.2 verilerinden EN+TR Shorts, yatay video ve araştırma bülteni üretir."
+                    : "quark19 renders daily EN+TR Shorts, widescreen videos, and arXiv q-fin digests from zero-key market APIs and Mathematica 13.2."}
                 </p>
                 <ul className="text-xs text-[#9aa2b1] space-y-1.5 pt-2">
-                  <li>✓ 15 global finans kanalı</li>
-                  <li>✓ 30'dan fazla uzman spiker kadrosu</li>
-                  <li>✓ Reklamsız ve kesintisiz borsa bültenleri</li>
+                  <li>✓ {locale === "tr" ? "Haftalık 12–14 EN+TR video ($0 API maliyeti)" : "12–14 EN+TR videos/week ($0 API cost)"}</li>
+                  <li>✓ {locale === "tr" ? "Google Flow haber masaları + kesin veri overlay" : "Google Flow newsroom B-roll + exact market numbers"}</li>
+                  <li>✓ {locale === "tr" ? "Gelirle büyüyen fazlar (Phase 0 → Phase 3)" : "Revenue-gated multi-language scaling (Phase 0 → 3)"}</li>
                 </ul>
                 <Link
                   href="/tv"
                   className="mt-3 block text-center py-2.5 rounded-lg bg-[#f5a623] text-black font-bold text-xs"
                 >
-                  Canlı Televizyonu İzle
+                  {locale === "tr" ? "Medya Stüdyosunu Aç →" : "Open Media Studio →"}
                 </Link>
               </div>
             </div>
@@ -747,10 +765,14 @@ export default function LandingPage() {
           </div>
 
           <div className="p-6 bg-[#0a0e17] border border-[#181d2a] rounded-2xl space-y-3 hover:border-[#f5a623]/40 transition-all">
-            <span className="text-3xl">📺</span>
-            <h3 className="text-base font-bold text-white">3. 7/24 Canlı Finans Televizyonu</h3>
+            <span className="text-3xl">🎬</span>
+            <h3 className="text-base font-bold text-white">
+              {locale === "tr" ? "3. EN+TR Shorts & Quant Stüdyosu" : "3. EN+TR Shorts & Quant Studio"}
+            </h3>
             <p className="text-xs text-[#8e97a8] leading-relaxed">
-              New York, Londra ve İstanbul yayın masalarımızdan gün boyu canlı piyasa analizleri, son dakika gelişmeleri ve uzman bültenleri.
+              {locale === "tr"
+                ? "Google Flow haber masaları, Mathematica 13.2 Monte Carlo görselleri ve haftalık arXiv q-fin özetleriyle günlük otomatik yayın."
+                : "Automated daily EN+TR market Shorts, Google Flow newsroom visuals, Mathematica 13.2 charts, and weekly arXiv q-fin video briefs."}
             </p>
           </div>
 
@@ -1020,7 +1042,7 @@ export default function LandingPage() {
               <p className="text-xs text-[#8e97a8] mt-2">Bireysel yatırımcılar için anında canlı borsa, grafikler ve haberler.</p>
               <ul className="mt-4 space-y-2 text-xs text-[#9aa2b1]">
                 <li>✓ Canlı hisse ve kripto grafikleri</li>
-                <li>✓ 7/24 NUR Finans TV yayını</li>
+                <li>✓ Daily EN+TR Shorts & Open Quant Signals CDN</li>
                 <li>✓ İsteğe bağlı madencilikle bedava Pro erişim</li>
                 <li>✓ Kurulum ve kart gerekmez</li>
               </ul>
@@ -1134,7 +1156,9 @@ export default function LandingPage() {
                 <span className="font-extrabold text-white text-sm">NUR FINANCE</span>
               </div>
               <p className="text-[11px] leading-relaxed">
-                Yatırımcılar ve analistler için bağımsız küresel piyasa terminali, yapay zeka araştırma motoru ve 7/24 finans medya ağı.
+                {locale === "tr"
+                  ? "Yatırımcılar ve analistler için bağımsız küresel piyasa terminali, Mathematica quant motoru ve otonom finans medya stüdyosu."
+                  : "Independent global market intelligence terminal, Mathematica quant signals engine, and automated EN+TR financial media studio."}
               </p>
               <div className="text-[10px] text-[#00c896] font-bold flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#00c896]" />
@@ -1147,7 +1171,7 @@ export default function LandingPage() {
               <ul className="space-y-2">
                 <li><Link href="/terminal/free" className="hover:text-white transition-colors">Ücretsiz Web Terminali</Link></li>
                 <li><Link href="/terminal/pro" className="hover:text-white transition-colors">Pro Workspace (33 Panel)</Link></li>
-                <li><Link href="/tv" className="hover:text-white transition-colors">7/24 Canlı Finans TV</Link></li>
+                <li><Link href="/tv" className="hover:text-white transition-colors">{locale === "tr" ? "Medya & Shorts Stüdyosu" : "Media & Shorts Studio"}</Link></li>
                 <li><Link href="/download" className="hover:text-white transition-colors">Masaüstü Uygulamasını İndir</Link></li>
                 <li><Link href="/status" className="hover:text-white transition-colors">Sistem Sağlık Durumu</Link></li>
               </ul>

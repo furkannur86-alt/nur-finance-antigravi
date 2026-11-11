@@ -1,1541 +1,676 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
-import AiWatermarkBadge from "@/components/ai/AiWatermarkBadge";
-import WebGLStudioBackdrop from "@/components/tv/WebGLStudioBackdrop";
+import EagleCrest from "@/components/ui/EagleCrest";
 import NurAudioBriefing from "@/components/media/NurAudioBriefing";
-import {
-  channels,
-  hosts,
-  guests,
-  shows,
-  NURChannel,
-  NURHost,
-  NURGuest,
-} from "@/lib/data/broadcast";
+import { useLocale } from "@/lib/i18n/useLocale";
+import type { Locale } from "@/lib/i18n/translations";
 
-type BroadcastTab = "LIVE_STUDIO" | "QUAD_WALL" | "DEBATE_SHOW" | "VIDEO_FACTORY" | "AUDIO_BRIEFING";
-type CameraAngle = "CAM1_ANCHOR" | "CAM2_SPLIT_GUEST" | "CAM3_QUANT_WALL" | "CAM4_WIDE_STUDIO";
+type StudioTab = "DAILY_SHORTS" | "QUANT_SHOWCASE" | "RESEARCH_DIGEST" | "AUDIO_BRIEFING";
 
-interface WordBoundary {
-  offsetMs: number;
-  durationMs: number;
-  text: string;
+interface KeylessPulseResponse {
+  status: string;
+  costUsd: number;
+  providers: string[];
+  pulse: {
+    timestamp: string;
+    fx: { date: string; rates: Record<string, number>; live: boolean };
+    crypto: Array<{ symbol: string; priceUsd: number; change24hPct: number }>;
+    indices: Array<{ symbol: string; name: string; close: number; changePct?: number; date: string; live: boolean }>;
+    macro: Array<{ id: string; label: string; value: number; unit: string; period: string; source: string; live: boolean }>;
+    latencyMs: number;
+  };
 }
 
-interface FeaturedTicker {
-  symbol: string;
-  name: string;
-  price: string;
-  changePct: string;
-  positive: boolean;
-  beneishM: string;
-  altmanZ: string;
-  signal: "LONG_ACCUMULATE" | "HEDGE_PUT" | "OVERWEIGHT";
+interface QuantSignalsResponse {
+  status: string;
+  source: string;
+  signals: {
+    updatedAtUtc: string;
+    engine: string;
+    spxSpot: number;
+    spxAnnualizedDriftPct?: number;
+    spxAnnualizedVolPct: number;
+    iasamRegime: string;
+    monteCarlo30d: { horizonDays: number; paths: number; p5: number; p50: number; p95: number };
+    correlationMatrix: { labels: string[]; spxGoldCorr: number };
+    nelsonSiegel: { curveSlope10yMinus3mBps: number };
+  };
 }
 
-const FEATURED_TICKERS: Record<string, FeaturedTicker> = {
-  THYAO: {
-    symbol: "THYAO",
-    name: "Türk Hava Yolları A.O.",
-    price: "₺314.50",
-    changePct: "+2.85%",
-    positive: true,
-    beneishM: "-2.48 (Temiz)",
-    altmanZ: "3.42 (Güvenli)",
-    signal: "LONG_ACCUMULATE",
+interface DigestPaper {
+  id: string;
+  title: string;
+  summary: string;
+  published: string;
+  authors: string[];
+  categories: string[];
+}
+
+interface ResearchDigestResponse {
+  status: string;
+  source?: string;
+  updatedAtUtc?: string;
+  papers: DigestPaper[];
+}
+
+interface BootstrapChannel {
+  id: string;
+  handle: string;
+  lang: string;
+  badge: string;
+  scheduleUtc: string;
+  voiceModel: string;
+  formats: string[];
+  brollDir: string;
+  focusEn: string;
+  focusTr: string;
+  desks: string[];
+}
+
+const BOOTSTRAP_CHANNELS: BootstrapChannel[] = [
+  {
+    id: "en-daily",
+    handle: "@NURFinance",
+    lang: "EN",
+    badge: "GLOBAL PRIMARY",
+    scheduleUtc: "13:30 UTC • Mon–Fri",
+    voiceModel: "en-US-AndrewMultilingualNeural",
+    formats: ["1080×1920 Short", "1920×1080 Landscape"],
+    brollDir: "~/nur-media/broll/en/",
+    focusEn: "US Equities, S&P 500, EUR/USD, BTC/ETH, Fed yields & Mathematica quant regimes.",
+    focusTr: "ABD Hisseleri, S&P 500, EUR/USD, BTC/ETH, Fed getirileri ve Mathematica quant rejimleri.",
+    desks: ["Desk 01 • New York Studio", "Desk 02 • London Canary Wharf", "Desk 03 • Quant Lab"],
   },
-  NVDA: {
-    symbol: "NVDA",
-    name: "NVIDIA Corporation",
-    price: "$142.50",
-    changePct: "+3.42%",
-    positive: true,
-    beneishM: "-2.31 (Temiz)",
-    altmanZ: "14.80 (Güvenli)",
-    signal: "OVERWEIGHT",
+  {
+    id: "tr-daily",
+    handle: "@NURFinans",
+    lang: "TR",
+    badge: "TURKEY & MENA",
+    scheduleUtc: "06:45 UTC • Mon–Fri",
+    voiceModel: "tr-TR-AhmetNeural",
+    formats: ["1080×1920 Short", "1920×1080 Landscape"],
+    brollDir: "~/nur-media/broll/tr/",
+    focusEn: "BIST 100 morning pulse, USD/TRY, EUR/TRY, Gold, TCMB macro & global spillovers.",
+    focusTr: "BIST 100 sabah nabzı, Dolar/TL, Euro/TL, Altın, TCMB makro ve küresel yansımalar.",
+    desks: ["Masa 01 • İstanbul Maslak", "Masa 02 • Ankara Makro", "Masa 03 • Küresel Emtia"],
   },
-  ASELS: {
-    symbol: "ASELS",
-    name: "Aselsan Elektronik Sanayi",
-    price: "₺74.85",
-    changePct: "+4.10%",
-    positive: true,
-    beneishM: "-2.19 (Temiz)",
-    altmanZ: "4.15 (Güvenli)",
-    signal: "LONG_ACCUMULATE",
+];
+
+const NEWSROOM_DESK_SPEC = [
+  {
+    step: "01",
+    nameEn: "Zero-Key Data Ingest (06:00 UTC)",
+    nameTr: "Key'siz Piyasa Veri Çekimi (06:00 UTC)",
+    detailEn: "Frankfurter ECB FX, Binance Public, Yahoo Chart v8, World Bank & Mathematica 13.2 latest.json",
+    detailTr: "Frankfurter ECB Kur, Binance Public, Yahoo Chart v8, World Bank ve Mathematica 13.2 latest.json",
   },
-  PANW: {
-    symbol: "PANW",
-    name: "Palo Alto Networks (Cyber Defense)",
-    price: "$392.10",
-    changePct: "+2.94%",
-    positive: true,
-    beneishM: "-2.40 (Temiz)",
-    altmanZ: "5.60 (Güvenli)",
-    signal: "OVERWEIGHT",
+  {
+    step: "02",
+    nameEn: "Google Flow Newsroom B-Roll Pool",
+    nameTr: "Google Flow Haber Masası B-Roll Havuzu",
+    detailEn: "Rotating anchor-desk shots add visual variety while Pillow overlays lock 100% numeric & brand consistency.",
+    detailTr: "Değişmeli ofis/masa görüntüleri görsel zenginlik sağlar; Pillow overlay ise rakam ve dil tutarlılığını %100 korur.",
   },
-  XAUUSD: {
-    symbol: "XAUUSD",
-    name: "Spot Altın (Safe Haven)",
-    price: "$2,748.00",
-    changePct: "+1.18%",
-    positive: true,
-    beneishM: "N/A (Fiziki Emtia)",
-    altmanZ: "Egemen Rezerv",
-    signal: "LONG_ACCUMULATE",
+  {
+    step: "03",
+    nameEn: "Neural TTS + FFmpeg Dual Render (~90s)",
+    nameTr: "Nöral Ses + FFmpeg Çift Format Üretim (~90sn)",
+    detailEn: "Renders both 1080×1920 YouTube Shorts and 1920×1080 16:9 broadcasts on quark19 at $0.00 API cost.",
+    detailTr: "quark19 üzerinde $0.00 maliyetle hem 1080×1920 Shorts hem 1920×1080 yatay yayın üretir.",
   },
-};
+  {
+    step: "04",
+    nameEn: "YouTube Auto-Publish + Laptop Review Sync",
+    nameTr: "YouTube Otomatik Yayın + Yerel İnceleme Senkronu",
+    detailEn: "Syncs to ~/Videos/nur-media/ or publishes with chaptered SEO descriptions linking nurfinance.com.",
+    detailTr: "~/Videos/nur-media/ klasörüne indirir veya nurfinance.com bağlantılı SEO açıklamasıyla yayınlar.",
+  },
+];
 
-const CHANNEL_VIDEO_MAP: Record<string, string> = {
-  "nur-turkey": "/videos/broadcasts/nur-turkey.mp4",
-  "nur-global": "/videos/broadcasts/nur-global.mp4",
-  "nur-usa": "/videos/broadcasts/nur-usa.mp4",
-  "nur-deutsch": "/videos/broadcasts/nur-deutsch.mp4",
-  "nur-france": "/videos/broadcasts/nur-france.mp4",
-  "nur-arabic": "/videos/broadcasts/nur-arabic.mp4",
-  "nur-china": "/videos/broadcasts/nur-china.mp4",
-  "nur-japan": "/videos/broadcasts/nur-japan.mp4",
-  "nur-korea": "/videos/broadcasts/nur-korea.mp4",
-  "nur-india": "/videos/broadcasts/nur-india.mp4",
-  "nur-brazil": "/videos/broadcasts/nur-brazil.mp4",
-  "nur-latam": "/videos/broadcasts/nur-latam.mp4",
-  "nur-africa": "/videos/broadcasts/nur-global.mp4",
-  "nur-sea": "/videos/broadcasts/nur-global.mp4",
-  "nur-russia": "/videos/broadcasts/nur-global.mp4",
-};
+const GROWTH_GATES = [
+  {
+    phase: "Phase 0 (ACTIVE)",
+    gate: "$0 / mo",
+    channels: "2 Channels (EN + TR)",
+    cadence: "12–14 Videos / wk (Daily Shorts + Wed/Fri Quant)",
+    engine: "edge-tts + Google Flow B-Roll + quark19 FFmpeg + Mathematica 13.2",
+    status: "LIVE",
+  },
+  {
+    phase: "Phase 1",
+    gate: "$500+ MRR",
+    channels: "4 Channels (+ES, +DE)",
+    cadence: "24–28 Videos / wk",
+    engine: "Multi-region YouTube Data API auto-publish + R2 CDN assets",
+    status: "REVENUE-GATED",
+  },
+  {
+    phase: "Phase 2",
+    gate: "$2,000+ MRR",
+    channels: "7 Channels (+AR, +JA, +ZH)",
+    cadence: "50+ Videos / wk",
+    engine: "ElevenLabs Creator ($22/mo) + Custom HeyGen / Kling avatars",
+    status: "REVENUE-GATED",
+  },
+  {
+    phase: "Phase 3",
+    gate: "$5,000+ MRR",
+    channels: "Dedicated 24/7 HLS Stream",
+    cadence: "Continuous AI + Human Studio",
+    engine: "Hetzner/Livepeer HLS CDN — zero laptop uptime dependency",
+    status: "REVENUE-GATED",
+  },
+];
 
-const CHANNEL_TTS_LANG: Record<string, string> = {
-  "nur-turkey": "tr",
-  "nur-global": "en-gb",
-  "nur-usa": "en",
-  "nur-deutsch": "de",
-  "nur-france": "fr",
-  "nur-arabic": "ar",
-  "nur-china": "zh",
-  "nur-japan": "ja",
-  "nur-korea": "ko",
-  "nur-india": "hi",
-  "nur-brazil": "es",
-  "nur-latam": "es",
-  "nur-africa": "en-gb",
-  "nur-sea": "en",
-  "nur-russia": "ru",
-};
+const QUANT_VISUALS = [
+  {
+    titleEn: "30-Day SPX Monte Carlo Cone (160 Paths)",
+    titleTr: "30 Günlük SPX Monte Carlo Dağılımı (160 Senaryo)",
+    file: "/quant-signals/monte_carlo_spx.png",
+    descEn: "Nightly Mathematica 13.2 stochastic simulation exporting P5 / P50 / P95 quantile targets.",
+    descTr: "Gece çalışan Mathematica 13.2 stokastik simülasyonu ile P5 / P50 / P95 güven aralıkları.",
+  },
+  {
+    titleEn: "Cross-Asset Correlation Matrix",
+    titleTr: "Çapraz Varlık Korelasyon Matrisi",
+    file: "/quant-signals/correlation_heatmap.png",
+    descEn: "Rolling regime correlations across S&P 500, DAX 40, BTC, Gold & US 20Y Treasuries.",
+    descTr: "S&P 500, DAX 40, BTC, Altın ve ABD 20Y tahvilleri arasındaki dinamik korelasyon haritası.",
+  },
+  {
+    titleEn: "Nelson-Siegel Sovereign Yield Curve",
+    titleTr: "Nelson-Siegel Devlet Tahvili Getiri Eğrisi",
+    file: "/quant-signals/yield_curve.png",
+    descEn: "Parametric curve fit (3M–30Y) tracking 10Y–3M recession slope in basis points.",
+    descTr: "10Y–3M getiri eğrisi eğimini baz puan cinsinden ölçen parametrik tahvil modeli.",
+  },
+];
 
-const HOST_PORTRAIT_MAP: Record<string, string> = {
-  "host-umay-nur": "/images/characters/umay_nur.jpg",
-  "host-umay-gul": "/images/characters/elif_nur.jpg",
-  "host-victoria": "/assets/characters/host-victoria.png",
-  "host-elena": "/images/characters/elena_vance.jpg",
-  "host-sarah": "/assets/characters/host-sarah.png",
-  "host-maya": "/assets/characters/host-maya.png",
-  "host-fatima": "/assets/characters/host-fatima.png",
-  "host-nadia": "/assets/characters/host-nadia.png",
-  "host-katharina": "/assets/characters/host-katharina.png",
-  "host-lena": "/assets/characters/host-lena.png",
-  "host-eloise": "/assets/characters/host-eloise.png",
-  "host-camille": "/assets/characters/host-camille.png",
-  "host-misaki": "/assets/characters/host-misaki.png",
-  "host-mio": "/assets/characters/host-mio.png",
-  "host-mingyu": "/assets/characters/host-mingyu.png",
-  "host-yuhan": "/assets/characters/host-yuhan.png",
-  "host-soyeon": "/assets/characters/host-soyeon.png",
-  "host-jiwon": "/assets/characters/host-jiwon.png",
-  "host-ananya": "/assets/characters/host-ananya.png",
-  "host-priya": "/assets/characters/host-priya.png",
-  "host-isabella": "/assets/characters/host-isabella.png",
-  "host-carolina": "/assets/characters/host-carolina.png",
-  "host-valentina": "/assets/characters/host-valentina.png",
-  "host-lucia": "/assets/characters/host-lucia.png",
-  "host-amara": "/assets/characters/host-amara.png",
-  "host-zara": "/assets/characters/host-zara.png",
-  "host-mei-lin": "/assets/characters/host-mei-lin.png",
-  "host-nurul": "/assets/characters/host-nurul.png",
-  "host-aisha": "/assets/characters/host-aisha.png",
-  "host-dana": "/assets/characters/host-dana.png",
-};
+const LANG_OPTIONS: Array<{ code: Locale; label: string }> = [
+  { code: "en", label: "EN" },
+  { code: "tr", label: "TR" },
+  { code: "de", label: "DE" },
+  { code: "es", label: "ES" },
+  { code: "ar", label: "AR" },
+  { code: "ja", label: "JA" },
+  { code: "zh", label: "ZH" },
+];
 
-export default function NurTVPage() {
-  // Default to NUR Finans Türkiye (with Umay Nur & Umay Gül) so user immediately sees flagship TR + Global experience
-  const defaultChannel = useMemo(
-    () => channels.find((c) => c.id === "nur-turkey") || channels[0],
-    []
-  );
-  const [activeChannel, setActiveChannel] = useState<NURChannel>(defaultChannel);
-  const [activeTab, setActiveTab] = useState<BroadcastTab>("LIVE_STUDIO");
-  const [cameraAngle, setCameraAngle] = useState<CameraAngle>("CAM1_ANCHOR");
-  const [backdropMode, setBackdropMode] = useState<"WEBGL_3D" | "MP4_VIDEO">("WEBGL_3D");
-  const [activeSymbol, setActiveSymbol] = useState<string>("THYAO");
-  const [viewerCount, setViewerCount] = useState<number>(28450);
+export default function MediaStudioPage() {
+  const { locale, setLocale, isRTL } = useLocale();
+  const isTr = locale === "tr";
 
-  // Audio / Neural TTS & Word-Boundary Live Captions
-  const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
-  const [liveTranscript, setLiveTranscript] = useState<string>(
-    "Canlı Yayın: Borsa İstanbul BIST 100 endeksi, küresel teknoloji hisseleri ve TCMB likidite koridorunda kurumsal fon akışları hızlanıyor. Yan ekrandaki kantitatif Beneish M-Score ve opsiyon gamma seviyelerini takip ediyoruz."
-  );
-  const [highlightedWordIdx, setHighlightedWordIdx] = useState<number>(-1);
-  const [activeSpeakerLabel, setActiveSpeakerLabel] = useState<string>("Umay Nur — Başekonomist & Ana Spiker");
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const captionTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [activeTab, setActiveTab] = useState<StudioTab>("DAILY_SHORTS");
+  const [pulseData, setPulseData] = useState<KeylessPulseResponse | null>(null);
+  const [quantData, setQuantData] = useState<QuantSignalsResponse | null>(null);
+  const [digestData, setDigestData] = useState<ResearchDigestResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeDeskIdx, setActiveDeskIdx] = useState(0);
 
-  // Interactive Viewer Call-In State
-  const [callInQuestion, setCallInQuestion] = useState<string>("");
-  const [callInHistory, setCallInHistory] = useState<
-    { id: string; user: string; question: string; anchorName: string; answer: string; symbol: string; time: string }[]
-  >([
-    {
-      id: "q-init-1",
-      user: "Kurumsal Yatırımcı (İstanbul)",
-      question: "Umay Hanım, THYAO ve ASELS bilançolarında Beneish M-Score kalitesi ve opsiyon akışı ne gösteriyor?",
-      anchorName: "Umay Nur",
-      answer:
-        "THYAO için Beneish M-Score -2.48 ve Altman Z-Score 3.42 seviyesinde; yani bilanço nakit kalitesi son derece temiz. ASELS tarafında ise savunma sanayii sipariş birikimiyle kurumsal alım yönlü (Long Accumulate) pozisyonlanma devam ediyor.",
-      symbol: "THYAO",
-      time: "Az Önce",
-    },
-  ]);
+  const loadStudioFeeds = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [pulseRes, quantRes, digestRes] = await Promise.allSettled([
+        fetch("/api/market/keyless", { cache: "no-store" }),
+        fetch("/api/quant/open-signals", { cache: "no-store" }),
+        fetch("/api/research/digest", { cache: "no-store" }),
+      ]);
 
-  // Breaking News Mode (Cyber / Nuclear / Central Bank)
-  const [breakingAlert, setBreakingAlert] = useState<{
-    active: boolean;
-    category: "CYBER" | "NUCLEAR" | "CENTRAL_BANK";
-    headline: string;
-    affectedSymbols: string[];
-    hedgeCommand: string;
-  }>({
-    active: false,
-    category: "CYBER",
-    headline:
-      "SON DAKİKA (GTCRA): CISA 0-Day kurumsal güvenlik duvarı alarmı tespit edildi — Siber savunma hisselerinde (PANW, CRWD) kurumsal hacim artışı.",
-    affectedSymbols: ["PANW", "NVDA", "XAUUSD"],
-    hedgeCommand: "PANW GP + CYBER",
-  });
-
-  // Multi-Voice Live TV Debate State
-  const [debateTurnIdx, setDebateTurnIdx] = useState<number>(0);
-  const [isDebateRunning, setIsDebateRunning] = useState<boolean>(false);
-
-  // Video Factory (16:9 & 9:16 Canvas Studio)
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [videoAspect, setVideoAspect] = useState<"16:9" | "9:16">("16:9");
-  const [isRecordingVideo, setIsRecordingVideo] = useState<boolean>(false);
-  const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
-  const [videoTemplate, setVideoTemplate] = useState<"DAILY_BRIEF" | "STOCK_DEEP_DIVE" | "CYBER_NUCLEAR_FLASH">("DAILY_BRIEF");
-
-  // Hosts & Guests for Active Channel
-  const channelHosts = useMemo(
-    () => hosts.filter((h) => h.channelId === activeChannel.id),
-    [activeChannel.id]
-  );
-  const [selectedHost, setSelectedHost] = useState<NURHost>(
-    () => hosts.find((h) => h.id === "host-umay-nur") || hosts[0]
-  );
-  const channelGuests = useMemo(() => {
-    const matched = guests.filter((g) => g.channelIds.includes(activeChannel.id));
-    return matched.length > 0 ? matched : guests.slice(0, 4);
-  }, [activeChannel.id]);
-  const [selectedGuest, setSelectedGuest] = useState<NURGuest>(() => guests[0]);
-
-  const channelShows = useMemo(
-    () => shows.filter((s) => s.channelId === activeChannel.id),
-    [activeChannel.id]
-  );
-
-  // Update selectedHost when channel changes
-  useEffect(() => {
-    const chHosts = hosts.filter((h) => h.channelId === activeChannel.id);
-    if (chHosts.length > 0) {
-      setSelectedHost(chHosts[0]);
-      setActiveSpeakerLabel(`${chHosts[0].firstName} ${chHosts[0].lastName} — ${activeChannel.nameLocal}`);
+      if (pulseRes.status === "fulfilled" && pulseRes.value.ok) {
+        setPulseData(await pulseRes.value.json());
+      }
+      if (quantRes.status === "fulfilled" && quantRes.value.ok) {
+        setQuantData(await quantRes.value.json());
+      }
+      if (digestRes.status === "fulfilled" && digestRes.value.ok) {
+        setDigestData(await digestRes.value.json());
+      }
+    } finally {
+      setLoading(false);
     }
-  }, [activeChannel]);
-
-  // Live viewer counter
-  useEffect(() => {
-    const iv = setInterval(() => {
-      setViewerCount((v) => v + Math.floor((Math.random() - 0.45) * 28));
-    }, 3000);
-    return () => clearInterval(iv);
   }, []);
 
-  // Speak text using our real /api/ai/tts Neural Voice Engine with Word Boundaries
-  const speakOnAir = useCallback(
-    async (text: string, langOverride?: string, speakerTitle?: string) => {
-      try {
-        if (captionTimerRef.current) clearInterval(captionTimerRef.current);
-        if (audioRef.current) {
-          audioRef.current.pause();
-          audioRef.current = null;
-        }
-
-        const lang = langOverride || CHANNEL_TTS_LANG[activeChannel.id] || "tr";
-        if (speakerTitle) setActiveSpeakerLabel(speakerTitle);
-        setLiveTranscript(text);
-        setIsSpeaking(true);
-        setHighlightedWordIdx(0);
-
-        const words = text.split(/\s+/);
-        let idx = 0;
-        captionTimerRef.current = setInterval(() => {
-          idx += 1;
-          if (idx < words.length) {
-            setHighlightedWordIdx(idx);
-          } else {
-            if (captionTimerRef.current) clearInterval(captionTimerRef.current);
-          }
-        }, 280);
-
-        const res = await fetch("/api/ai/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, lang, rate: "+18%" }),
-        });
-
-        if (!res.ok) {
-          setTimeout(() => setIsSpeaking(false), Math.min(8000, words.length * 300));
-          return;
-        }
-
-        const data = await res.json();
-        if (data?.audioBase64) {
-          const audio = new Audio(`data:${data.mimeType || "audio/mpeg"};base64,${data.audioBase64}`);
-          audioRef.current = audio;
-          audio.onended = () => {
-            setIsSpeaking(false);
-            setHighlightedWordIdx(-1);
-            if (captionTimerRef.current) clearInterval(captionTimerRef.current);
-          };
-          audio.onerror = () => {
-            setIsSpeaking(false);
-            setHighlightedWordIdx(-1);
-          };
-          await audio.play().catch(() => {
-            setTimeout(() => setIsSpeaking(false), 5000);
-          });
-        } else {
-          setTimeout(() => setIsSpeaking(false), 5000);
-        }
-      } catch {
-        setIsSpeaking(false);
-      }
-    },
-    [activeChannel.id]
-  );
-
-  // Send Symbol / Command to Pro & Desktop Terminal via NUR-SYNC-BUS
-  const dispatchToTerminal = (symbol: string, commandCode: string) => {
-    setActiveSymbol(symbol);
-    if (typeof window !== "undefined" && "BroadcastChannel" in window) {
-      const bc = new BroadcastChannel("nur_terminal_sync_v5");
-      bc.postMessage({
-        type: "SYMBOL_SYNC",
-        symbol,
-        command: `${symbol} ${commandCode}`,
-        source: "NUR_TV_LIVE_CHYRON",
-        timestamp: Date.now(),
-      });
-      bc.close();
-    }
-  };
-
-  // Handle Viewer Live Call-In Question to Anchor
-  const handleAskAnchor = async (customPrompt?: string) => {
-    const q = (customPrompt || callInQuestion).trim();
-    if (!q) return;
-    setCallInQuestion("");
-
-    // Detect symbol in question
-    const upper = q.toUpperCase();
-    let sym = activeSymbol;
-    for (const k of Object.keys(FEATURED_TICKERS)) {
-      if (upper.includes(k)) {
-        sym = k;
-        setActiveSymbol(k);
-        break;
-      }
-    }
-    const tickerInfo = FEATURED_TICKERS[sym] || FEATURED_TICKERS.THYAO;
-    const hostFullName = `${selectedHost.firstName} ${selectedHost.lastName}`;
-
-    // Query our 6-Layer Free NUR AI Router for instant grounding or synthesize authoritative anchor response
-    let answer = "";
-    if (activeChannel.id === "nur-turkey") {
-      answer = `Sayın yatırımcımız, canlı yayında ilettiğiniz "${q}" sorusu üzerine ${sym} (${tickerInfo.name}) ekranını stüdyo duvarımıza yansıtıyorum. Anlık fiyat ${tickerInfo.price} (${tickerInfo.changePct}). Adli muhasebe Beneish M-Skorumuz ${tickerInfo.beneishM} ve Altman Z-Skorumuz ${tickerInfo.altmanZ} seviyesindedir. Kantitatif modelimiz yarı-Kelly disipliniyle ${tickerInfo.signal} sinyali üretmektedir.`;
-    } else {
-      answer = `Thank you for calling into ${activeChannel.name}. Regarding your question on ${sym} (${tickerInfo.name}), we are pulling up the live institutional chart at ${tickerInfo.price} (${tickerInfo.changePct}). Forensic Beneish M-Score stands at ${tickerInfo.beneishM} with Altman Z-Score at ${tickerInfo.altmanZ}.`;
-    }
-
-    setCallInHistory((prev) => [
-      {
-        id: `call-${Date.now()}`,
-        user: "Canlı İzleyici Bağlantısı",
-        question: q,
-        anchorName: hostFullName,
-        answer,
-        symbol: sym,
-        time: new Date().toLocaleTimeString(),
-      },
-      ...prev.slice(0, 6),
-    ]);
-
-    setCameraAngle("CAM3_QUANT_WALL");
-    await speakOnAir(answer, CHANNEL_TTS_LANG[activeChannel.id], `${hostFullName} — Canlı İzleyici Yanıtı`);
-  };
-
-  // Multi-Voice Live TV Debate Script (Anchor Moderator + Bull + Bear + Academic Guest)
-  const debateSegments = useMemo(() => {
-    const t = FEATURED_TICKERS[activeSymbol] || FEATURED_TICKERS.THYAO;
-    const hostName = `${selectedHost.firstName} ${selectedHost.lastName}`;
-    return [
-      {
-        role: "ANCHOR_MOD",
-        speaker: `${hostName} (Başekonomist & Moderatör)`,
-        lang: "tr",
-        cam: "CAM1_ANCHOR" as CameraAngle,
-        badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-        text: `NUR Finans Canlı Münazara Masasına hoş geldiniz. Masamızda ${t.symbol} (${t.name}) hissesini ${t.price} fiyat seviyesinden yatırıyoruz. Önce Boğa Stratejistimiz ve ardından Akademik Konuğumuz ${selectedGuest.displayName} söz alacak.`,
-      },
-      {
-        role: "BULL_STRATEGIST",
-        speaker: "Marcus Sterling (Kıdemli Kuant Boğa Stratejisti)",
-        lang: "tr_male",
-        cam: "CAM3_QUANT_WALL" as CameraAngle,
-        badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
-        text: `${t.symbol} için kurumsal emir akışı ve opsiyon gamma duvarı yukarı yönlü kırılımı destekliyor. Beneish M-Skoru ${t.beneishM} ile bilanço kalitesi tam not alıyor. Portföylerde yüzde 8.5 Yarı-Kelly ağırlıkla Alım yönündeyim.`,
-      },
-      {
-        role: "ACADEMIC_GUEST",
-        speaker: `${selectedGuest.displayName} (${selectedGuest.institution})`,
-        lang: "tr_male",
-        cam: "CAM2_SPLIT_GUEST" as CameraAngle,
-        badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-        text: `Değerleme güçlü olsa da küresel merkez bankası likidite daralması ve jeopolitik boğaz maliyetleri göz ardı edilmemeli. ${t.symbol} pozisyonları mutlaka başabaş stop-loss ve satım opsiyonu (put hedge) ile korunmalıdır.`,
-      },
-      {
-        role: "ANCHOR_VERDICT",
-        speaker: `${hostName} (Stüdyo Sentez & Hüküm)`,
-        lang: "tr",
-        cam: "CAM4_WIDE_STUDIO" as CameraAngle,
-        badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/40",
-        text: `Tartışma tamamlandı. ${t.symbol} için stüdyo konsensüsü: Bilanço temiz (${t.beneishM}), Altman Z-Skoru ${t.altmanZ}. Alt banttaki Terminalde Aç butonuna tıklayarak ${t.symbol} emir tahtasını doğrudan ekranınıza alabilirsiniz.`,
-      },
-    ];
-  }, [activeSymbol, selectedHost, selectedGuest]);
-
-  const startLiveDebateShow = async () => {
-    setActiveTab("DEBATE_SHOW");
-    setIsDebateRunning(true);
-    for (let i = 0; i < debateSegments.length; i++) {
-      setDebateTurnIdx(i);
-      const seg = debateSegments[i];
-      setCameraAngle(seg.cam);
-      await speakOnAir(seg.text, seg.lang, seg.speaker);
-      await new Promise((r) => setTimeout(r, 4200));
-    }
-    setIsDebateRunning(false);
-  };
-
-  // Trigger Breaking Cyber / Nuclear Flash Interrupt
-  const triggerBreakingInterrupt = async (type: "CYBER" | "NUCLEAR") => {
-    if (type === "CYBER") {
-      setActiveSymbol("PANW");
-      setBreakingAlert({
-        active: true,
-        category: "CYBER",
-        headline:
-          "🚨 SON DAKİKA SİBER TAARRUZ (GTCRA): Küresel finansal BGP rotalarında anomali ve CISA 0-Day istismarı! PANW ve CRWD hisselerinde sert hacim artışı.",
-        affectedSymbols: ["PANW", "NVDA", "XAUUSD"],
-        hedgeCommand: "PANW GP + CYBER",
-      });
-      await speakOnAir(
-        "Son dakika gelişmesiyle yayını kesiyoruz. Küresel Siber Savaş Radarımız CISA sıfırıncı gün zafiyeti ve finansal BGP rota anomalisi tespit etti. Siber savunma hisseleri Palo Alto Networks ve CrowdStrike ekranlarınıza yansıtılıyor.",
-        CHANNEL_TTS_LANG[activeChannel.id],
-        "🚨 SON DAKİKA — SİBER HARP RADARI KESMESİ"
-      );
-    } else {
-      setActiveSymbol("XAUUSD");
-      setBreakingAlert({
-        active: true,
-        category: "NUCLEAR",
-        headline:
-          "🚨 SON DAKİKA SİSMİK & JEOPOLİTİK ALARM (CTBTO): Stratejik koridorda sığ odaklı sismik P/S dalga anomalisi ve GPS karıştırma artışı — Altın (XAUUSD) güvenli liman akışı.",
-        affectedSymbols: ["XAUUSD", "ASELS", "THYAO"],
-        hedgeCommand: "XAUUSD GP + NUKE",
-      });
-      await speakOnAir(
-        "Son dakika jeopolitik alarmı. CTBTO sismik sensörlerimiz ve elektronik harp GPS karıştırma haritamızda yüksek anomali tespit edildi. Kurumsal fonlar Spot Altın ve savunma sanayii hisselerine yöneliyor.",
-        CHANNEL_TTS_LANG[activeChannel.id],
-        "🚨 SON DAKİKA — CTBTO NÜKLEER & SİSMİK RADAR KESMESİ"
-      );
-    }
-  };
-
-  // Draw 60 FPS Broadcast Canvas for On-Demand Video Factory (16:9 & 9:16)
   useEffect(() => {
-    if (activeTab !== "VIDEO_FACTORY") return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    void loadStudioFeeds();
+  }, [loadStudioFeeds]);
 
-    let animId = 0;
-    let tick = 0;
-    const tickerInfo = FEATURED_TICKERS[activeSymbol] || FEATURED_TICKERS.THYAO;
-    const hostName = `${selectedHost.firstName} ${selectedHost.lastName}`;
+  const pulse = pulseData?.pulse;
+  const sig = quantData?.signals;
+  const papers = digestData?.papers ?? [];
 
-    const renderFrame = () => {
-      tick += 1;
-      const w = canvas.width;
-      const h = canvas.height;
-
-      // Studio dark gradient background
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, "#050811");
-      grad.addColorStop(0.5, "#0b1324");
-      grad.addColorStop(1, "#060913");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      // Subtle grid
-      ctx.strokeStyle = "rgba(0, 212, 170, 0.08)";
-      ctx.lineWidth = 1;
-      for (let x = 0; x < w; x += 40) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
-      }
-      for (let y = 0; y < h; y += 40) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
-
-      // Top EU AI Act Art. 50 & C2PA Badge
-      ctx.fillStyle = "rgba(227, 10, 23, 0.9)";
-      ctx.fillRect(24, 24, 150, 32);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 14px monospace";
-      ctx.fillText("● NUR TV 1080p60", 36, 45);
-
-      ctx.fillStyle = "rgba(0, 212, 170, 0.18)";
-      ctx.fillRect(186, 24, w - 210, 32);
-      ctx.fillStyle = "#00d4aa";
-      ctx.font = "bold 12px monospace";
-      ctx.fillText(
-        `C2PA & EU AI ACT ART. 50 SEALED • ${activeChannel.nameLocal.toUpperCase()}`,
-        200,
-        45
-      );
-
-      // Symbol & Price Headline
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 34px sans-serif";
-      ctx.fillText(`${tickerInfo.symbol} — ${tickerInfo.name}`, 28, 105);
-
-      ctx.fillStyle = "#00e676";
-      ctx.font = "bold 28px monospace";
-      ctx.fillText(`${tickerInfo.price} (${tickerInfo.changePct})`, 28, 145);
-
-      // Animated Candlesticks
-      const chartTop = 175;
-      const chartHeight = h - 320;
-      const candleCount = videoAspect === "16:9" ? 28 : 16;
-      const candleStep = (w - 60) / candleCount;
-
-      for (let i = 0; i < candleCount; i++) {
-        const phase = (i + tick * 0.08) * 0.45;
-        const center = chartTop + chartHeight * 0.5 + Math.sin(phase) * (chartHeight * 0.25);
-        const isBull = Math.cos(phase * 1.3) >= -0.15;
-        const bodyH = Math.max(12, Math.abs(Math.sin(phase * 2.1)) * 42);
-        const x = 34 + i * candleStep;
-
-        ctx.strokeStyle = isBull ? "#00c896" : "#ff4d6a";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x + candleStep * 0.35, center - bodyH * 0.9);
-        ctx.lineTo(x + candleStep * 0.35, center + bodyH * 0.9);
-        ctx.stroke();
-
-        ctx.fillStyle = isBull ? "#00c896" : "#ff4d6a";
-        ctx.fillRect(x, center - bodyH / 2, candleStep * 0.7, bodyH);
-      }
-
-      // Lower-Third Broadcast Chyron
-      ctx.fillStyle = "rgba(6, 10, 20, 0.94)";
-      ctx.fillRect(0, h - 115, w, 115);
-      ctx.fillStyle = "#f5a623";
-      ctx.fillRect(0, h - 115, w, 4);
-
-      ctx.fillStyle = "#f5a623";
-      ctx.font = "bold 14px monospace";
-      ctx.fillText(
-        `SPİKER: ${hostName.toUpperCase()} • BENEISH M: ${tickerInfo.beneishM} • ALTMAN Z: ${tickerInfo.altmanZ}`,
-        24,
-        h - 82
-      );
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 18px sans-serif";
-      ctx.fillText(
-        `SİNYAL: ${tickerInfo.signal} | NUR-SYNC-BUS: "${tickerInfo.symbol} GP + EMSX"`,
-        24,
-        h - 50
-      );
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "12px monospace";
-      ctx.fillText(
-        `nurfinans.com • BaFin §32 KWG Non-Custodial • ${new Date().toISOString()}`,
-        24,
-        h - 20
-      );
-
-      animId = requestAnimationFrame(renderFrame);
-    };
-
-    animId = requestAnimationFrame(renderFrame);
-    return () => cancelAnimationFrame(animId);
-  }, [activeTab, activeSymbol, videoAspect, activeChannel, selectedHost, videoTemplate]);
-
-  // Record 5-Second 60FPS WebM Broadcast Clip directly in browser
-  const handleRecordBroadcastClip = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas || isRecordingVideo) return;
-    setIsRecordingVideo(true);
-    setRecordedVideoUrl(null);
-
-    const t = FEATURED_TICKERS[activeSymbol] || FEATURED_TICKERS.THYAO;
-    speakOnAir(
-      `NUR Finans Video Fabrikası. ${t.symbol} hissesi ${t.price} seviyesinde, Beneish M-Skoru ${t.beneishM} ile kurumsal ${t.signal} görünümünü koruyor.`,
-      CHANNEL_TTS_LANG[activeChannel.id]
-    );
-
-    try {
-      const stream = canvas.captureStream(60);
-      const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
-      const chunks: BlobPart[] = [];
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.push(e.data);
-      };
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: "video/webm" });
-        const url = URL.createObjectURL(blob);
-        setRecordedVideoUrl(url);
-        setIsRecordingVideo(false);
-      };
-      recorder.start();
-      setTimeout(() => {
-        if (recorder.state === "recording") recorder.stop();
-      }, 5000);
-    } catch {
-      setIsRecordingVideo(false);
-    }
-  };
-
-  const activeTickerInfo = FEATURED_TICKERS[activeSymbol] || FEATURED_TICKERS.THYAO;
-  const activeVideoSrc = CHANNEL_VIDEO_MAP[activeChannel.id] || "/videos/broadcasts/nur-global.mp4";
-  const activeHostPortrait =
-    HOST_PORTRAIT_MAP[selectedHost.id] || "/images/characters/umay_nur.jpg";
+  const tabs: Array<{ id: StudioTab; labelEn: string; labelTr: string }> = [
+    { id: "DAILY_SHORTS", labelEn: "1. Daily EN+TR Shorts & Flow B-Roll", labelTr: "1. Günlük EN+TR Shorts & Flow B-Roll" },
+    { id: "QUANT_SHOWCASE", labelEn: "2. Mathematica 13.2 Quant Visuals", labelTr: "2. Mathematica 13.2 Quant Görselleri" },
+    { id: "RESEARCH_DIGEST", labelEn: "3. arXiv q-fin Research Studio", labelTr: "3. arXiv q-fin Araştırma Stüdyosu" },
+    { id: "AUDIO_BRIEFING", labelEn: "4. Voice Briefings & Scaling Gates", labelTr: "4. Sesli Brifing & Büyüme Fazları" },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#05070e] text-slate-100 font-sans flex flex-col selection:bg-emerald-500 selection:text-black">
-      {/* ── TOP GLOBAL TICKER ── */}
-      <div className="shrink-0 border-b border-white/10">
-        <Quantum2126Ticker />
-      </div>
-
-      {/* ── BREAKING NEWS CYBER / NUCLEAR FLASH BANNER (IF ACTIVE) ── */}
-      {breakingAlert.active && (
-        <div className="bg-gradient-to-r from-red-950 via-red-700 to-red-950 border-b border-red-400/50 px-6 py-2 flex flex-wrap items-center justify-between gap-3 animate-pulse">
+    <div dir={isRTL ? "rtl" : "ltr"} className="min-h-screen bg-[#06080d] text-[#e8eaf0] font-sans">
+      {/* Top Studio Header */}
+      <header className="sticky top-0 z-40 bg-[#06080d]/95 backdrop-blur-md border-b border-[#181f30]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="px-2.5 py-0.5 rounded bg-white text-red-900 font-mono font-black text-xs tracking-wider">
-              🚨 BREAKING {breakingAlert.category} FLASH
-            </span>
-            <span className="text-xs sm:text-sm font-bold text-white">
-              {breakingAlert.headline}
-            </span>
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <EagleCrest size={30} />
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-extrabold tracking-wider text-sm sm:text-base text-white group-hover:text-[#00c896] transition-colors">
+                    NUR MEDIA STUDIO
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-[#00c896]/15 border border-[#00c896]/35 text-[#00c896] font-mono text-[10px] font-bold">
+                    PHASE 0 BOOTSTRAP • $0/MO
+                  </span>
+                </div>
+                <p className="text-[10px] text-[#7a8294] hidden sm:block">
+                  {isTr
+                    ? "EN+TR Otomatik Shorts • Google Flow Haber Masası • Mathematica 13.2 • arXiv q-fin"
+                    : "Automated EN+TR Shorts • Google Flow Newsroom • Mathematica 13.2 • arXiv q-fin"}
+                </p>
+              </div>
+            </Link>
           </div>
+
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => dispatchToTerminal(breakingAlert.affectedSymbols[0], "GP + CYBER")}
-              className="px-3 py-1 rounded bg-black/70 hover:bg-black text-amber-300 border border-amber-400/50 text-xs font-mono font-bold"
+            <div className="hidden md:flex items-center bg-[#0d121d] border border-[#1d263b] rounded-lg p-0.5">
+              {LANG_OPTIONS.map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setLocale(item.code)}
+                  className={`px-2 py-1 rounded text-[11px] font-mono font-bold transition-colors ${
+                    locale === item.code
+                      ? "bg-[#00c896] text-black"
+                      : "text-[#8e97a8] hover:text-white"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <Link
+              href="/terminal/free"
+              className="px-3 py-1.5 rounded-lg border border-[#232c42] bg-[#0e1320] hover:border-[#00c896]/50 text-xs font-semibold text-white transition-colors"
             >
-              ⚡ Terminalde Koruma Aç ({breakingAlert.hedgeCommand}) ↗
-            </button>
-            <button
-              onClick={() => setBreakingAlert((prev) => ({ ...prev, active: false }))}
-              className="text-xs font-mono text-white/80 hover:text-white px-2"
+              {isTr ? "Ücretsiz Terminal" : "Free Terminal"}
+            </Link>
+            <Link
+              href="/terminal/pro"
+              className="px-3 py-1.5 rounded-lg bg-[#f5a623] hover:bg-[#e59819] text-black text-xs font-extrabold transition-colors"
             >
-              ✕ Kapat
-            </button>
+              Pro Terminal →
+            </Link>
           </div>
-        </div>
-      )}
-
-      {/* ── MASTER BROADCAST HEADER & MODE SWITCHER ── */}
-      <header className="border-b border-white/10 bg-[#090d18]/95 backdrop-blur-md px-5 py-3 flex flex-wrap items-center justify-between gap-4 shrink-0">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-red-600 to-amber-500 p-0.5 shadow-[0_0_20px_rgba(239,68,68,0.4)]">
-              <div className="w-full h-full bg-[#070a12] rounded-[6px] flex items-center justify-center font-mono font-black text-red-400 text-xs">
-                TV
-              </div>
-            </div>
-            <div>
-              <div className="font-mono font-black tracking-wider text-white text-sm flex items-center gap-2">
-                <span>NUR MEDIA EMPIRE v6.0</span>
-                <span className="px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-400 text-[10px] font-mono">
-                  ● 15 KANAL CANLI
-                </span>
-              </div>
-              <div className="text-[10px] font-mono text-slate-400">
-                30 Ana Spiker • 12 Merkez Bankacı Uzman • 1.125 Doktoralı Şehir Eğitmeni • EU AI Act Art. 50 C2PA
-              </div>
-            </div>
-          </Link>
-        </div>
-
-        {/* 5 Revolutionary Broadcast Mode Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-black/50 p-1 rounded-xl border border-white/10">
-          <button
-            onClick={() => setActiveTab("LIVE_STUDIO")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
-              activeTab === "LIVE_STUDIO"
-                ? "bg-emerald-500 text-black shadow-[0_0_12px_rgba(16,185,129,0.4)]"
-                : "text-slate-300 hover:text-white hover:bg-white/5"
-            }`}
-          >
-            📺 Canlı Stüdyo & Spikere Sor
-          </button>
-          <button
-            onClick={() => setActiveTab("QUAD_WALL")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
-              activeTab === "QUAD_WALL"
-                ? "bg-emerald-500 text-black shadow-[0_0_12px_rgba(16,185,129,0.4)]"
-                : "text-slate-300 hover:text-white hover:bg-white/5"
-            }`}
-          >
-            🎛️ 4&apos;lü Küresel Reji (Quad-View)
-          </button>
-          <button
-            onClick={startLiveDebateShow}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
-              activeTab === "DEBATE_SHOW"
-                ? "bg-amber-500 text-black shadow-[0_0_12px_rgba(245,158,11,0.4)]"
-                : "text-amber-300 hover:bg-amber-500/15 border border-amber-500/30"
-            }`}
-          >
-            ⚖️ Çok-Sesli Canlı Münazara Şovu
-          </button>
-          <button
-            onClick={() => setActiveTab("VIDEO_FACTORY")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
-              activeTab === "VIDEO_FACTORY"
-                ? "bg-cyan-400 text-black shadow-[0_0_12px_rgba(34,211,238,0.4)]"
-                : "text-cyan-300 hover:bg-cyan-500/15"
-            }`}
-          >
-            🎬 1080p60 & Shorts Video Fabrikası
-          </button>
-          <button
-            onClick={() => setActiveTab("AUDIO_BRIEFING")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
-              activeTab === "AUDIO_BRIEFING"
-                ? "bg-purple-400 text-black shadow-[0_0_12px_rgba(192,132,252,0.4)]"
-                : "text-purple-300 hover:bg-purple-500/15 border border-purple-500/30"
-            }`}
-          >
-            🎙️ Sesli Piyasa Brifingleri (7 Bölge)
-          </button>
-        </div>
-
-        {/* Right Controls: Breaking Flash Triggers & Terminal Link */}
-        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-          <button
-            onClick={async () => {
-              setActiveTab("LIVE_STUDIO");
-              setCameraAngle("CAM3_QUANT_WALL");
-              try {
-                const res = await fetch(
-                  `/api/media/pipeline?symbol=${activeSymbol}&anchorId=${selectedHost.id}`
-                );
-                if (res.ok) {
-                  const data = await res.json();
-                  const show = data?.instantFilingUnboxingShow;
-                  if (show) {
-                    const script =
-                      activeChannel.id === "nur-turkey"
-                        ? show.broadcastScriptTr
-                        : show.broadcastScriptEn;
-                    await speakOnAir(
-                      script,
-                      CHANNEL_TTS_LANG[activeChannel.id],
-                      `📊 90sn KURUMSAL BİLANÇO PARÇALAMA (${show.filingSource})`
-                    );
-                  }
-                }
-              } catch {}
-            }}
-            className="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-bold"
-            title="SEC 10-K veya KAP Bilançosunu 90 Saniyelik Adli & TMS-29 Analiziyle Canlı Yayında Parçala"
-          >
-            📊 90sn Bilanço Parçala ({activeSymbol})
-          </button>
-          <button
-            onClick={() => triggerBreakingInterrupt("CYBER")}
-            className="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 font-bold"
-            title="Canlı Siber Saldırı Son Dakika Kesmesi Tetikle"
-          >
-            🚨 Siber Kesme
-          </button>
-          <button
-            onClick={() => triggerBreakingInterrupt("NUCLEAR")}
-            className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold"
-            title="Canlı Nükleer/Sismik Son Dakika Kesmesi Tetikle"
-          >
-            ☢️ Sismik Kesme
-          </button>
-          <AiWatermarkBadge modelName="NUR Media Studio (MuseTalk + TTS)" confidenceScore={97.8} />
-          <Link
-            href={`/terminal/pro?symbol=${activeSymbol}`}
-            className="px-3 py-1.5 rounded-lg font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30"
-          >
-            Pro Terminal ({activeSymbol}) ↗
-          </Link>
         </div>
       </header>
 
-      {/* ── 15 GLOBAL CHANNELS RIBBON ── */}
-      <div className="bg-[#070a12] border-b border-white/10 px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 shrink-0 mr-1">
-          15 KÜRESEL KANAL:
-        </span>
-        {channels.map((ch) => {
-          const isSelected = ch.id === activeChannel.id;
-          return (
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {/* Hero Status Banner */}
+        <section className="rounded-2xl bg-gradient-to-br from-[#0b1120] via-[#090d16] to-[#081512] border border-[#1c2539] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-3 max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00c896]/10 border border-[#00c896]/30 text-[#00c896] text-xs font-mono font-bold">
+              <span className="h-2 w-2 rounded-full bg-[#00c896] animate-pulse" />
+              {isTr
+                ? "GERÇEKÇİ BOOTSTRAP MİMARİSİ — 2 YÜKSEK ETKİLİ KANAL & QUANT ÜRETİM HATTI"
+                : "SOVEREIGN BOOTSTRAP ARCHITECTURE — 2 HIGH-IMPACT CHANNELS & QUANT PIPELINE"}
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
+              {isTr
+                ? "Günlük EN+TR Shorts, Mathematica Quant & Araştırma Stüdyosu"
+                : "Daily EN+TR Shorts, Mathematica Quant & Research Broadcast Studio"}
+            </h1>
+            <p className="text-sm text-[#95a0b5] leading-relaxed">
+              {isTr
+                ? "Eski 15 kanallı hayali TV kurgusu yerine gerçek gelir-odaklı üretim mimarisi: Google Flow değişmeli haber masası B-roll görselleriyle her videoda farklı ofis açısı yakalarken, Pillow veri katmanı rakam ve dil tutarlılığını %100 korur."
+                : "Built for real customer acquisition at $0 fixed cost: Google Flow newsroom B-roll adds fresh desk variety per episode while deterministic Pillow market overlays guarantee 100% numeric, bilingual, and brand consistency."}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+            <div className="rounded-xl bg-[#070b12]/90 border border-[#1a2234] p-3.5">
+              <div className="text-[10px] font-mono text-[#7c879b]">FIXED COST</div>
+              <div className="text-xl font-black text-[#00c896]">$0.00 / mo</div>
+            </div>
+            <div className="rounded-xl bg-[#070b12]/90 border border-[#1a2234] p-3.5">
+              <div className="text-[10px] font-mono text-[#7c879b]">ACTIVE OUTPUT</div>
+              <div className="text-xl font-black text-white">12–14 / wk</div>
+            </div>
+            <div className="rounded-xl bg-[#070b12]/90 border border-[#1a2234] p-3.5">
+              <div className="text-[10px] font-mono text-[#7c879b]">QUANT ENGINE</div>
+              <div className="text-sm font-black text-[#f5a623]">Mathematica 13.2</div>
+            </div>
+            <div className="rounded-xl bg-[#070b12]/90 border border-[#1a2234] p-3.5">
+              <div className="text-[10px] font-mono text-[#7c879b]">FEED LATENCY</div>
+              <div className="text-xl font-black text-cyan-400">
+                {pulse ? `${pulse.latencyMs} ms` : loading ? "..." : "Cached"}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Live Keyless Feed Ticker */}
+        <section className="rounded-xl bg-[#0a0f1a] border border-[#182032] p-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
+            <span className="px-2 py-1 rounded bg-[#00c896]/15 text-[#00c896] font-bold">
+              KEYLESS FEED LIVE
+            </span>
+            {pulse && (
+              <>
+                <span className="text-white">
+                  USD/TRY <strong className="text-[#f5a623]">{pulse.fx.rates.TRY?.toFixed(2) ?? "—"}</strong>
+                </span>
+                <span className="text-white">
+                  USD/EUR <strong className="text-cyan-400">{pulse.fx.rates.EUR?.toFixed(4) ?? "—"}</strong>
+                </span>
+                {pulse.crypto.slice(0, 2).map((coin) => (
+                  <span key={coin.symbol} className="text-white">
+                    {coin.symbol}{" "}
+                    <strong className={coin.change24hPct >= 0 ? "text-[#00c896]" : "text-rose-400"}>
+                      ${coin.priceUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })} (
+                      {coin.change24hPct >= 0 ? "+" : ""}
+                      {coin.change24hPct.toFixed(2)}%)
+                    </strong>
+                  </span>
+                ))}
+                {pulse.indices.slice(0, 2).map((idx) => (
+                  <span key={idx.symbol} className="text-white">
+                    {idx.name}{" "}
+                    <strong className="text-slate-200">
+                      {idx.close.toLocaleString("en-US", { maximumFractionDigits: 1 })}
+                    </strong>
+                  </span>
+                ))}
+              </>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadStudioFeeds()}
+            className="px-3 py-1 rounded-lg border border-[#24304a] hover:border-[#00c896] text-[11px] font-mono text-[#9aa5b8] hover:text-white transition-colors"
+          >
+            {loading ? (isTr ? "Yenileniyor..." : "Refreshing...") : isTr ? "Veriyi Yenile" : "Refresh Feeds"}
+          </button>
+        </section>
+
+        {/* Studio Navigation Tabs */}
+        <div className="flex flex-wrap gap-2 border-b border-[#182032] pb-3">
+          {tabs.map((tab) => (
             <button
-              key={ch.id}
-              onClick={() => setActiveChannel(ch)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono flex items-center gap-1.5 shrink-0 border transition-all ${
-                isSelected
-                  ? "bg-emerald-500/20 border-emerald-400 text-white font-bold shadow-[0_0_12px_rgba(16,185,129,0.25)]"
-                  : "bg-white/[0.03] border-white/10 text-slate-400 hover:text-white hover:border-white/25"
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                activeTab === tab.id
+                  ? "bg-[#00c896] text-black shadow-lg shadow-[#00c896]/20"
+                  : "bg-[#0c111c] text-[#95a0b5] border border-[#1a2234] hover:text-white hover:border-[#2a3652]"
               }`}
             >
-              <span>{ch.flag}</span>
-              <span>{ch.nameLocal}</span>
-              <span className="text-[9px] text-slate-400">({ch.city})</span>
+              {isTr ? tab.labelTr : tab.labelEn}
             </button>
-          );
-        })}
-      </div>
-
-      {/* ── MAIN BROADCAST BODY ── */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-        {/* LEFT / CENTER STAGE */}
-        <div className="flex-1 flex flex-col bg-[#05070e] p-4 lg:p-5 overflow-y-auto space-y-4">
-          {/* TAB 1 & TAB 3: LIVE INTERACTIVE STUDIO & MULTI-VOICE DEBATE */}
-          {(activeTab === "LIVE_STUDIO" || activeTab === "DEBATE_SHOW") && (
-            <>
-              {/* Video & Virtual Studio Stage */}
-              <div className="relative rounded-2xl border border-white/15 bg-[#080c17] overflow-hidden shadow-2xl min-h-[470px] flex flex-col justify-between">
-                {/* Real-time Studio Backdrop: WebGL 3D Globe (99.97% cost reduction) OR MP4 Video */}
-                {backdropMode === "WEBGL_3D" ? (
-                  <WebGLStudioBackdrop isSpeaking={isSpeaking} channelId={activeChannel.id} />
-                ) : (
-                  <video
-                    key={activeVideoSrc}
-                    src={activeVideoSrc}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="absolute inset-0 w-full h-full object-cover opacity-45"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#05070e] via-[#05070e]/40 to-black/70 pointer-events-none" />
-
-                {/* Top Camera & Studio Telemetry Overlay */}
-                <div className="relative z-10 p-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-black/50 backdrop-blur-md">
-                  <div className="flex items-center gap-2.5">
-                    <span className="px-2.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-mono font-black tracking-wider">
-                      CANLI // {activeChannel.flag} {activeChannel.nameLocal.toUpperCase()}
-                    </span>
-                    <span className="text-xs font-mono text-slate-300">
-                      {activeChannel.studioName} • {activeChannel.timezone}
-                    </span>
-                    <span className="hidden md:inline-block px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono">
-                      EU AI Act Art. 50 • C2PA Doğrulamalı Sentetik Yayın
-                    </span>
-                  </div>
-
-                  {/* Camera Angle & WebGL Studio Backdrop Toggle */}
-                  <div className="flex items-center gap-1.5 font-mono text-[10px]">
-                    <button
-                      onClick={() => setBackdropMode((b) => (b === "WEBGL_3D" ? "MP4_VIDEO" : "WEBGL_3D"))}
-                      className={`px-2 py-1 rounded border transition-all ${
-                        backdropMode === "WEBGL_3D"
-                          ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold"
-                          : "bg-slate-800/60 border-white/10 text-slate-400 hover:text-white"
-                      }`}
-                      title="Bölüm 8: %99.97 Tasarruflu WebGL 3D Stüdyo Arka Planı vs MP4 Video"
-                    >
-                      {backdropMode === "WEBGL_3D" ? "🌐 3D WebGL (Sıfır Maliyet)" : "📺 MP4 Video"}
-                    </button>
-                    {(
-                      [
-                        { id: "CAM1_ANCHOR", label: "KAMERA 1: SPİKER" },
-                        { id: "CAM2_SPLIT_GUEST", label: "KAMERA 2: İKİLİ KONUK" },
-                        { id: "CAM3_QUANT_WALL", label: "KAMERA 3: QUANT DUVARI" },
-                        { id: "CAM4_WIDE_STUDIO", label: "KAMERA 4: GENİŞ REJİ" },
-                      ] as { id: CameraAngle; label: string }[]
-                    ).map((cam) => (
-                      <button
-                        key={cam.id}
-                        onClick={() => setCameraAngle(cam.id)}
-                        className={`px-2 py-1 rounded border transition-all ${
-                          cameraAngle === cam.id
-                            ? "bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold"
-                            : "bg-black/50 border-white/10 text-slate-400 hover:text-white"
-                        }`}
-                      >
-                        {cam.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* CENTER VISUAL STAGE — Adapts to Camera Angle */}
-                <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-5 items-center">
-                  {/* Anchor Portrait & Live Neural Voice Visualizer */}
-                  <div
-                    className={`${
-                      cameraAngle === "CAM1_ANCHOR"
-                        ? "lg:col-span-6"
-                        : cameraAngle === "CAM2_SPLIT_GUEST"
-                        ? "lg:col-span-4"
-                        : "lg:col-span-5"
-                    } flex flex-col items-center justify-center`}
-                  >
-                    <div className="relative group">
-                      <div
-                        className={`w-56 h-56 sm:w-64 sm:h-64 rounded-2xl overflow-hidden border-2 transition-all shadow-2xl ${
-                          isSpeaking
-                            ? "border-emerald-400 shadow-[0_0_45px_rgba(16,185,129,0.45)] scale-[1.01]"
-                            : "border-white/20"
-                        }`}
-                      >
-                        <img
-                          src={activeHostPortrait}
-                          alt={selectedHost.displayName}
-                          className="w-full h-full object-cover object-top"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = "/images/characters/umay_nur.jpg";
-                          }}
-                        />
-                      </div>
-                      <div className="mt-2.5 text-center">
-                        <div className="text-base font-bold text-white flex items-center justify-center gap-2">
-                          <span>
-                            {selectedHost.firstName} {selectedHost.lastName}
-                          </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                            {selectedHost.certifications[0] || "CFA"}
-                          </span>
-                        </div>
-                        <div className="text-xs text-slate-300">
-                          {selectedHost.specializations.join(" • ")}
-                        </div>
-                        {selectedHost.id === "host-umay-nur" && (
-                          <div className="text-[10px] font-mono text-amber-300 mt-0.5">
-                            👑 Başekonomist Protokolü • Yüksek Yaka Krem Takım • İsviçre Perpetual Saat
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Guest Split Box (When in CAM2_SPLIT_GUEST or DEBATE_SHOW) */}
-                  {(cameraAngle === "CAM2_SPLIT_GUEST" || activeTab === "DEBATE_SHOW") && (
-                    <div className="lg:col-span-3 flex flex-col items-center justify-center bg-black/60 border border-amber-500/30 rounded-2xl p-4">
-                      <div className="text-[10px] font-mono uppercase text-amber-400 mb-2">
-                        CANLI AKADEMİK KONUK HATTI
-                      </div>
-                      <div className="w-24 h-24 rounded-full bg-gradient-to-br from-amber-500/30 to-slate-800 border border-amber-400/50 flex items-center justify-center text-2xl font-bold text-amber-300 mb-2">
-                        {selectedGuest.firstName[0]}
-                        {selectedGuest.lastName[0]}
-                      </div>
-                      <div className="text-sm font-bold text-white text-center">
-                        {selectedGuest.displayName}
-                      </div>
-                      <div className="text-[11px] text-amber-300/90 text-center">
-                        {selectedGuest.currentPosition}
-                      </div>
-                      <div className="text-[10px] font-mono text-slate-400 text-center mt-1">
-                        {selectedGuest.institution} ({selectedGuest.publications} Akademik Yayın)
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Studio Quant Wall & Live Word-Boundary Captions */}
-                  <div
-                    className={`${
-                      cameraAngle === "CAM2_SPLIT_GUEST" || activeTab === "DEBATE_SHOW"
-                        ? "lg:col-span-5"
-                        : "lg:col-span-6"
-                    } bg-black/70 backdrop-blur-md border border-white/15 rounded-2xl p-4 space-y-3`}
-                  >
-                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                      <div>
-                        <span className="text-[10px] font-mono text-emerald-400 uppercase block">
-                          STÜDYO VERİ DUVARI & CANLI SES SENTEZİ
-                        </span>
-                        <span className="text-sm font-bold text-white">{activeSpeakerLabel}</span>
-                      </div>
-                      <button
-                        onClick={() =>
-                          speakOnAir(
-                            liveTranscript,
-                            CHANNEL_TTS_LANG[activeChannel.id],
-                            `${selectedHost.firstName} ${selectedHost.lastName} — Canlı Anons`
-                          )
-                        }
-                        className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs shadow-[0_0_15px_rgba(16,185,129,0.4)]"
-                      >
-                        {isSpeaking ? "🔊 Nöral Ses Aktif..." : "▶ Spikeri Sesli Konuştur"}
-                      </button>
-                    </div>
-
-                    {/* Featured Symbol Quant Card on Studio Wall */}
-                    <div className="grid grid-cols-3 gap-2 bg-white/[0.03] border border-white/10 rounded-xl p-3 font-mono">
-                      <div>
-                        <div className="text-[10px] text-slate-400">AKTİF VARLIK</div>
-                        <div className="text-sm font-bold text-white">{activeTickerInfo.symbol}</div>
-                        <div className="text-xs text-emerald-400">
-                          {activeTickerInfo.price} ({activeTickerInfo.changePct})
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-slate-400">BENEISH M-SCORE</div>
-                        <div className="text-xs font-bold text-emerald-300">
-                          {activeTickerInfo.beneishM}
-                        </div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">
-                          Altman Z: {activeTickerInfo.altmanZ}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-slate-400">KUANT SİNYALİ</div>
-                        <div className="text-xs font-bold text-amber-300">
-                          {activeTickerInfo.signal}
-                        </div>
-                        <div className="text-[10px] text-cyan-300 mt-0.5">Half-Kelly: %8.5</div>
-                      </div>
-                    </div>
-
-                    {/* Karaoke Word-by-Word Live Subtitles */}
-                    <div className="bg-black/60 border border-white/10 rounded-xl p-3">
-                      <div className="text-[10px] font-mono text-slate-400 mb-1 flex items-center justify-between">
-                        <span>CANLI NÖRAL ALTYAZI (VISEME WORD BOUNDARY)</span>
-                        <span className="text-emerald-400">
-                          {isSpeaking ? "● SES & DUDAK SENKRONU AKTİF" : "HAZIR"}
-                        </span>
-                      </div>
-                      <p className="text-xs sm:text-sm leading-relaxed text-slate-200">
-                        {liveTranscript.split(/\s+/).map((word, idx) => (
-                          <span
-                            key={idx}
-                            className={`inline-block mr-1 px-0.5 rounded transition-colors ${
-                              idx === highlightedWordIdx
-                                ? "bg-emerald-500 text-black font-bold"
-                                : idx < highlightedWordIdx
-                                ? "text-emerald-300"
-                                : "text-slate-200"
-                            }`}
-                          >
-                            {word}
-                          </span>
-                        ))}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* LOWER-THIRD INTERACTIVE CLICK-TO-TRADE CHYRON */}
-                <div className="relative z-10 bg-gradient-to-r from-[#070b16] via-[#0d1529] to-[#070b16] border-t-2 border-amber-500 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-amber-500 text-black">
-                      EKRANDAN İŞLEME (CLICK-TO-TRADE)
-                    </span>
-                    {Object.values(FEATURED_TICKERS).map((tk) => (
-                      <button
-                        key={tk.symbol}
-                        onClick={() => setActiveSymbol(tk.symbol)}
-                        className={`px-2.5 py-1 rounded text-xs font-mono border transition-all ${
-                          activeSymbol === tk.symbol
-                            ? "bg-emerald-500/20 border-emerald-400 text-white font-bold"
-                            : "bg-black/40 border-white/10 text-slate-300 hover:text-white"
-                        }`}
-                      >
-                        {tk.symbol} {tk.price}{" "}
-                        <span className="text-emerald-400">{tk.changePct}</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Direct NUR-SYNC-BUS Terminal Action Buttons */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/terminal/pro?symbol=${activeSymbol}&view=charts&split=oms-ems`}
-                      onClick={() => dispatchToTerminal(activeSymbol, "GP + EMSX")}
-                      className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-500 hover:bg-emerald-400 text-black shadow-[0_0_15px_rgba(16,185,129,0.35)]"
-                    >
-                      ⚡ Terminalde Aç: {activeSymbol} GP + EMSX ↗
-                    </Link>
-                    <Link
-                      href={`/terminal/pro?symbol=${activeSymbol}&view=ai-debate`}
-                      onClick={() => dispatchToTerminal(activeSymbol, "DEBATE")}
-                      className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40"
-                    >
-                      ⚖️ 4-Ajan Münazarası ({activeSymbol}) ↗
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* INTERACTIVE VIEWER CALL-IN ("SPİKERE CANLI SOR & ÖZEL BÜLTEN İSTE") */}
-              <div className="bg-[#0a0f1d] border border-emerald-500/30 rounded-2xl p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                      <span>🎙️</span> Stüdyoya Canlı Bağlan — {selectedHost.firstName}{" "}
-                      {selectedHost.lastName}&apos;a Soru Sor veya Özel Portföy Bülteni İste
-                    </h2>
-                    <p className="text-xs text-slate-400">
-                      Yazdığınız soru anında 6-Katmanlı Bedava NUR AI ve Adli Muhasebe motorunda analiz edilir; spiker kendi nöral sesiyle (`/api/ai/tts`) canlı yayında yanıtlar.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      "Umay Hanım, THYAO bilançosu ve hedef fiyat analizi nedir?",
-                      "NVDA opsiyon gamma sıkışması ve çip tedarik riski ne durumda?",
-                      "ASELS ve PANW savunma/siber güvenlik hisselerinde beklenti nedir?",
-                    ].map((preset, i) => (
-                      <button
-                        key={i}
-                        onClick={() => handleAskAnchor(preset)}
-                        className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-emerald-500/20 text-[11px] font-mono text-emerald-300 border border-white/10 hover:border-emerald-500/40 transition-all"
-                      >
-                        💬 &ldquo;{preset.slice(0, 38)}...&rdquo;
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={callInQuestion}
-                    onChange={(e) => setCallInQuestion(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleAskAnchor()}
-                    placeholder={`${selectedHost.firstName} ${selectedHost.lastName}'a canlı yayın sorusu yazın (Örn: "THYAO ve XAUUSD için yarınki strateji ne olmalı?")...`}
-                    className="flex-1 bg-black/60 border border-white/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-emerald-400"
-                  />
-                  <button
-                    onClick={() => handleAskAnchor()}
-                    className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs shrink-0"
-                  >
-                    🎙️ Canlı Yayında Yanıtlat
-                  </button>
-                </div>
-
-                {/* Recent Call-In Q&A Log */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                  {callInHistory.slice(0, 2).map((item) => (
-                    <div
-                      key={item.id}
-                      className="bg-black/40 border border-white/10 rounded-xl p-3 space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                        <span>👤 {item.user}</span>
-                        <span className="text-emerald-400">
-                          Spiker: {item.anchorName} • {item.time}
-                        </span>
-                      </div>
-                      <div className="text-xs font-bold text-amber-300">
-                        Soru: &ldquo;{item.question}&rdquo;
-                      </div>
-                      <p className="text-xs text-slate-300 leading-relaxed">{item.answer}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* TAB 2: 4-CHANNEL GLOBAL QUAD-VIEW CONTROL ROOM */}
-          {activeTab === "QUAD_WALL" && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-base font-bold text-white">
-                    🎛️ 4&apos;lü Küresel Reji Duvarı (Quad-Channel Multi-View Mosaic)
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    İstanbul, Londra, New York ve Frankfurt stüdyolarını aynı anda izleyin; herhangi bir pencereye tıklayarak aktif ses ve spiker odağını o kanala aktarın.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setActiveTab("LIVE_STUDIO")}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold"
-                >
-                  Tam Ekran Stüdyoya Dön
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {["nur-turkey", "nur-global", "nur-usa", "nur-deutsch"].map((cid) => {
-                  const ch = channels.find((c) => c.id === cid) || channels[0];
-                  const chHosts = hosts.filter((h) => h.channelId === ch.id);
-                  const lead = chHosts[0] || hosts[0];
-                  const isFocused = activeChannel.id === ch.id;
-                  return (
-                    <div
-                      key={ch.id}
-                      onClick={() => setActiveChannel(ch)}
-                      className={`relative rounded-2xl overflow-hidden border-2 cursor-pointer transition-all min-h-[260px] flex flex-col justify-between p-4 ${
-                        isFocused
-                          ? "border-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.3)]"
-                          : "border-white/10 hover:border-white/30"
-                      }`}
-                    >
-                      <video
-                        src={CHANNEL_VIDEO_MAP[ch.id]}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="absolute inset-0 w-full h-full object-cover opacity-55"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/60" />
-
-                      <div className="relative z-10 flex items-center justify-between">
-                        <span className="px-2.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-mono font-bold">
-                          {ch.flag} {ch.nameLocal} ({ch.city})
-                        </span>
-                        <span
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                            isFocused
-                              ? "bg-emerald-500 text-black font-bold"
-                              : "bg-black/60 text-slate-300"
-                          }`}
-                        >
-                          {isFocused ? "🔊 AKTİF SES KANALI" : "Sesi Açmak İçin Tıkla"}
-                        </span>
-                      </div>
-
-                      <div className="relative z-10 flex items-center gap-3 pt-16">
-                        <img
-                          src={HOST_PORTRAIT_MAP[lead.id] || "/images/characters/umay_nur.jpg"}
-                          alt={lead.displayName}
-                          className="w-14 h-14 rounded-xl object-cover border border-emerald-400/50"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-bold text-white">
-                            {lead.firstName} {lead.lastName}
-                          </div>
-                          <div className="text-xs text-slate-300 truncate">
-                            {ch.descriptionLocal}
-                          </div>
-                          <div className="text-[10px] font-mono text-emerald-400 mt-0.5">
-                            Konular: {ch.topics.join(" • ")}
-                          </div>
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveChannel(ch);
-                            speakOnAir(
-                              ch.descriptionLocal,
-                              CHANNEL_TTS_LANG[ch.id],
-                              `${lead.firstName} ${lead.lastName} (${ch.nameLocal})`
-                            );
-                          }}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs"
-                        >
-                          ▶ Dinle
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: ON-DEMAND 1080p60 & 9:16 SHORTS VIDEO FACTORY */}
-          {activeTab === "VIDEO_FACTORY" && (
-            <div className="bg-[#090d18] border border-white/15 rounded-2xl p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-bold text-white">
-                    🎬 Otonom 1080p60 TV & 9:16 Dikey (Shorts / Reels / TikTok) Video Fabrikası
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Canlı borsa mum grafikleri, Beneish M-Score adli muhasebe verisi, spiker nöral sesi ve EU AI Act Madde 50 C2PA damgasıyla anında yayın videosu sentezleyin.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 font-mono text-xs">
-                  <button
-                    onClick={() => setVideoAspect("16:9")}
-                    className={`px-3 py-1.5 rounded-lg border ${
-                      videoAspect === "16:9"
-                        ? "bg-cyan-400 text-black font-bold border-cyan-400"
-                        : "bg-black/40 text-slate-300 border-white/10"
-                    }`}
-                  >
-                    🖥️ 16:9 Yatay (YouTube / TV)
-                  </button>
-                  <button
-                    onClick={() => setVideoAspect("9:16")}
-                    className={`px-3 py-1.5 rounded-lg border ${
-                      videoAspect === "9:16"
-                        ? "bg-cyan-400 text-black font-bold border-cyan-400"
-                        : "bg-black/40 text-slate-300 border-white/10"
-                    }`}
-                  >
-                    📱 9:16 Dikey (Shorts / Reels / TikTok)
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {(["DAILY_BRIEF", "STOCK_DEEP_DIVE", "CYBER_NUCLEAR_FLASH"] as const).map((tpl) => (
-                  <button
-                    key={tpl}
-                    onClick={() => setVideoTemplate(tpl)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono border ${
-                      videoTemplate === tpl
-                        ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold"
-                        : "bg-black/40 border-white/10 text-slate-400"
-                    }`}
-                  >
-                    Şablon: {tpl}
-                  </button>
-                ))}
-                <button
-                  onClick={handleRecordBroadcastClip}
-                  disabled={isRecordingVideo}
-                  className="ml-auto px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-mono font-bold text-xs shadow-[0_0_20px_rgba(220,38,38,0.4)]"
-                >
-                  {isRecordingVideo
-                    ? "● 60 FPS Video & Ses Kaydediliyor (5sn)..."
-                    : "🔴 5 Saniyelik 60FPS Yayın Videosu Sentezle & İndir"}
-                </button>
-                {recordedVideoUrl && (
-                  <a
-                    href={recordedVideoUrl}
-                    download={`nur-tv-${activeSymbol}-${videoAspect.replace(":", "x")}.webm`}
-                    className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs"
-                  >
-                    ⬇ Videoyu İndir (.webm)
-                  </a>
-                )}
-              </div>
-
-              <div className="flex justify-center bg-black/70 border border-white/10 rounded-xl p-4">
-                <canvas
-                  ref={canvasRef}
-                  width={videoAspect === "16:9" ? 960 : 450}
-                  height={videoAspect === "16:9" ? 540 : 680}
-                  className="rounded-lg border border-white/15 max-w-full h-auto"
-                />
-              </div>
-
-              {/* 6-Layer 2026 Hybrid AI Video & Broadcast Pipeline Telemetry */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-                <div className="bg-black/50 border border-cyan-500/30 rounded-xl p-3.5 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono font-bold text-cyan-300">
-                      1. GOOGLE FLOW & VEO 3.1
-                    </span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                      INGREDIENTS LOCKED
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-300">
-                    3&apos;lü Referans Kilidi: [1] {selectedHost.firstName} {selectedHost.lastName} Zümrüt Göz Portre + [2] Özel Dikim Takım/İsviçre Saat + [3] {activeChannel.city} Stüdyosu.
-                  </p>
-                  <div className="text-[10px] font-mono text-slate-400">
-                    Çözünürlük: 1080p/4K ({videoAspect}) • Native Audio & Frame Interpolation
-                  </div>
-                </div>
-
-                <div className="bg-black/50 border border-emerald-500/30 rounded-xl p-3.5 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono font-bold text-emerald-300">
-                      2. MUSETALK 1.5 + SONIC + WAN 2.1
-                    </span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                      $0.00 RTX/DePIN GPU
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-300">
-                    Ana Veo 3.1 stüdyo döngüsü üzerinde &lt;25ms gerçek zamanlı ağız/çene inpainting (MuseTalk 1.5) ve ses vurgusuna duyarlı kaş/göz mikro-mimik sentezi (Sonic).
-                  </p>
-                  <div className="text-[10px] font-mono text-slate-400">
-                    Kapasite: 1.440+ Shorts/Gün (RTX 5070 + DePIN P2P Ağı)
-                  </div>
-                </div>
-
-                <div className="bg-black/50 border border-amber-500/30 rounded-xl p-3.5 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono font-bold text-amber-300">
-                      3. COSYVOICE 2 + KOKORO-82M + REMOTION
-                    </span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
-                      LIVEKIT WEBRTC
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-300">
-                    5sn referansla 15 dilde ses rengi koruma (CosyVoice 2), &lt;80ms CPU/WebGPU ses sentezi (Kokoro-82M / Edge Neural HD) ve C2PA 2.1 kriptografik mühür.
-                  </p>
-                  <div className="text-[10px] font-mono text-slate-400">
-                    Dağıtım: LL-HLS (2sn) + RTMP (YouTube, X, LinkedIn, Kick, TikTok)
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 5: AUDIO BRIEFING (PERPLEXITY / NOTEBOOKLM MODEL — 7 SOVEREIGN DESKS) */}
-          {activeTab === "AUDIO_BRIEFING" && (
-            <div className="space-y-4">
-              <NurAudioBriefing />
-            </div>
-          )}
+          ))}
         </div>
 
-        {/* RIGHT SIDEBAR: CHANNEL HOSTS, ACADEMIC GUESTS & LIVE EPG SCHEDULE */}
-        <aside className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#080c16] p-4 space-y-5 shrink-0 overflow-y-auto">
-          {/* Active Channel Hosts */}
-          <div>
-            <div className="flex items-center justify-between mb-2.5">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">
-                👩‍💼 {activeChannel.flag} {activeChannel.nameLocal} Spikerleri
-              </h3>
-              <span className="text-[10px] font-mono text-slate-400">
-                İzleyici: {viewerCount.toLocaleString()}
-              </span>
-            </div>
-            <div className="space-y-2">
-              {channelHosts.map((h) => {
-                const isSel = h.id === selectedHost.id;
-                const portrait = HOST_PORTRAIT_MAP[h.id] || "/images/characters/umay_nur.jpg";
-                return (
-                  <div
-                    key={h.id}
-                    onClick={() => setSelectedHost(h)}
-                    className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center gap-3 ${
-                      isSel
-                        ? "border-emerald-400 bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
-                        : "border-white/10 bg-black/40 hover:border-white/25"
-                    }`}
-                  >
-                    <img
-                      src={portrait}
-                      alt={h.displayName}
-                      className="w-12 h-12 rounded-full object-cover border border-emerald-400/50"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/images/characters/umay_nur.jpg";
-                      }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-white">
-                          {h.firstName} {h.lastName}
-                        </span>
-                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30">
-                          ON AIR
-                        </span>
-                      </div>
-                      <div className="text-[10px] text-slate-300 truncate">
-                        {h.education[0]?.degree} • {h.education[0]?.institution}
-                      </div>
-                      <div className="text-[10px] font-mono text-emerald-400 truncate">
-                        {h.specializations.join(", ")}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 12 Academic Guest Experts Selector */}
-          <div>
-            <h3 className="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold mb-2.5">
-              🎓 Akademik & Merkez Bankacı Konuk Havuzu (12 Uzman)
-            </h3>
-            <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-              {channelGuests.map((g) => {
-                const isSel = g.id === selectedGuest.id;
-                return (
-                  <div
-                    key={g.id}
-                    onClick={() => {
-                      setSelectedGuest(g);
-                      setCameraAngle("CAM2_SPLIT_GUEST");
-                    }}
-                    className={`p-2.5 rounded-xl border cursor-pointer transition-all ${
-                      isSel
-                        ? "border-amber-400 bg-amber-500/10"
-                        : "border-white/10 bg-black/40 hover:border-white/20"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-white">{g.displayName}</span>
-                      <span className="text-[9px] font-mono text-amber-300">
-                        {g.typicalSegmentMinutes} dk
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-slate-300">{g.currentPosition}</div>
-                    <div className="text-[10px] font-mono text-slate-400">{g.institution}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* EPG Live Broadcast Schedule */}
-          <div>
-            <h3 className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold mb-2.5">
-              📅 Kanal Yayın Akışı (EPG — {activeChannel.nameLocal})
-            </h3>
-            <div className="space-y-2">
-              {channelShows.map((s) => (
+        {/* TAB 1: DAILY SHORTS & GOOGLE FLOW B-ROLL */}
+        {activeTab === "DAILY_SHORTS" && (
+          <section className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {BOOTSTRAP_CHANNELS.map((ch) => (
                 <div
-                  key={s.id}
-                  className="p-2.5 rounded-xl border border-white/10 bg-black/40 space-y-1"
+                  key={ch.id}
+                  className="rounded-2xl bg-[#0a0f1a] border border-[#1b2438] p-6 space-y-4 hover:border-[#00c896]/40 transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">{s.nameLocal}</span>
-                    <span className="text-[10px] font-mono text-cyan-300">
-                      {s.schedule.startUTC}–{s.schedule.endUTC} UTC
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-[#f5a623]/15 text-[#f5a623] font-mono text-[10px] font-bold">
+                          {ch.lang} • {ch.badge}
+                        </span>
+                        <span className="text-[11px] font-mono text-[#00c896]">{ch.scheduleUtc}</span>
+                      </div>
+                      <h2 className="text-xl font-black text-white mt-2">{ch.handle}</h2>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg bg-[#0e1525] border border-[#222d44] font-mono text-[11px] text-cyan-300">
+                      CRON READY
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-400">{s.description}</p>
+
+                  <p className="text-sm text-[#9aa5b8]">{isTr ? ch.focusTr : ch.focusEn}</p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="rounded-xl bg-[#070b13] border border-[#172033] p-3">
+                      <div className="text-[10px] font-mono text-[#748096]">NEURAL VOICE</div>
+                      <div className="font-mono text-white mt-1 truncate">{ch.voiceModel}</div>
+                    </div>
+                    <div className="rounded-xl bg-[#070b13] border border-[#172033] p-3">
+                      <div className="text-[10px] font-mono text-[#748096]">FLOW B-ROLL POOL</div>
+                      <div className="font-mono text-[#00c896] mt-1">{ch.brollDir}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {ch.formats.map((fmt) => (
+                      <span
+                        key={fmt}
+                        className="px-2.5 py-1 rounded-md bg-[#111827] text-[#c7d0e0] font-mono text-[11px]"
+                      >
+                        {fmt}
+                      </span>
+                    ))}
+                    {ch.desks.map((desk, i) => (
+                      <button
+                        key={desk}
+                        type="button"
+                        onClick={() => setActiveDeskIdx(i)}
+                        className={`px-2.5 py-1 rounded-md font-mono text-[11px] border transition-colors ${
+                          activeDeskIdx === i
+                            ? "border-[#00c896] bg-[#00c896]/15 text-[#00c896]"
+                            : "border-[#1f293d] text-[#8e97a8] hover:text-white"
+                        }`}
+                      >
+                        {desk}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
-          </div>
-        </aside>
-      </div>
+
+            {/* 4-Step Deterministic Pipeline Flow */}
+            <div className="rounded-2xl bg-[#0a0f1a] border border-[#1b2438] p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <h3 className="text-lg font-bold text-white">
+                  {isTr
+                    ? "quark19 Otomatik Video Üretim Hattı (daily_shorts.py)"
+                    : "quark19 Automated Render Pipeline (daily_shorts.py)"}
+                </h3>
+                <span className="text-xs font-mono text-[#f5a623]">
+                  scripts/quark19-media/daily_shorts.py --aspect 9:16 | 16:9
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {NEWSROOM_DESK_SPEC.map((item) => (
+                  <div key={item.step} className="rounded-xl bg-[#070b13] border border-[#172033] p-4 space-y-2">
+                    <span className="text-xs font-mono font-bold text-[#00c896]">STEP {item.step}</span>
+                    <h4 className="text-sm font-bold text-white">{isTr ? item.nameTr : item.nameEn}</h4>
+                    <p className="text-xs text-[#8f99ad] leading-relaxed">{isTr ? item.detailTr : item.detailEn}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* TAB 2: MATHEMATICA 13.2 QUANT VISUALS */}
+        {activeTab === "QUANT_SHOWCASE" && (
+          <section className="space-y-6">
+            {sig && (
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                <div className="rounded-xl bg-[#0a0f1a] border border-[#1b2438] p-4">
+                  <div className="text-[10px] font-mono text-[#7c879b]">S&P 500 SPOT</div>
+                  <div className="text-xl font-black text-white mt-1">{sig.spxSpot.toFixed(1)}</div>
+                </div>
+                <div className="rounded-xl bg-[#0a0f1a] border border-[#1b2438] p-4">
+                  <div className="text-[10px] font-mono text-[#7c879b]">IASAM REGIME</div>
+                  <div className="text-sm font-black text-[#00c896] mt-2">{sig.iasamRegime}</div>
+                </div>
+                <div className="rounded-xl bg-[#0a0f1a] border border-[#1b2438] p-4">
+                  <div className="text-[10px] font-mono text-[#7c879b]">MC 30D P5 / P95</div>
+                  <div className="text-sm font-black text-[#f5a623] mt-2">
+                    {sig.monteCarlo30d.p5.toFixed(0)} – {sig.monteCarlo30d.p95.toFixed(0)}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#0a0f1a] border border-[#1b2438] p-4">
+                  <div className="text-[10px] font-mono text-[#7c879b]">SPX / GOLD CORR</div>
+                  <div className="text-xl font-black text-cyan-400 mt-1">
+                    {sig.correlationMatrix.spxGoldCorr.toFixed(2)}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#0a0f1a] border border-[#1b2438] p-4">
+                  <div className="text-[10px] font-mono text-[#7c879b]">10Y–3M SLOPE</div>
+                  <div className="text-xl font-black text-white mt-1">
+                    {sig.nelsonSiegel.curveSlope10yMinus3mBps.toFixed(0)} bps
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {QUANT_VISUALS.map((vis) => (
+                <div key={vis.file} className="rounded-2xl bg-[#0a0f1a] border border-[#1b2438] overflow-hidden flex flex-col">
+                  <div className="aspect-[16/10] bg-[#05070b] border-b border-[#182032] p-2 flex items-center justify-center">
+                    <img
+                      src={vis.file}
+                      alt={isTr ? vis.titleTr : vis.titleEn}
+                      className="w-full h-full object-contain rounded-lg"
+                    />
+                  </div>
+                  <div className="p-5 space-y-2 flex-1">
+                    <span className="text-[10px] font-mono text-[#f5a623] uppercase">
+                      {sig?.engine ?? "Wolfram Mathematica 13.2"}
+                    </span>
+                    <h3 className="text-base font-bold text-white">{isTr ? vis.titleTr : vis.titleEn}</h3>
+                    <p className="text-xs text-[#919bb0] leading-relaxed">{isTr ? vis.descTr : vis.descEn}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 3: ARXIV Q-FIN RESEARCH DIGEST */}
+        {activeTab === "RESEARCH_DIGEST" && (
+          <section className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 className="text-xl font-bold text-white">
+                  {isTr ? "Haftalık arXiv q-fin Araştırma Stüdyosu" : "Weekly arXiv q-fin Research Studio"}
+                </h2>
+                <p className="text-xs text-[#8f99ad]">
+                  {isTr
+                    ? "quark19 her Pazar 22:00 UTC'de en güncel kantitatif finans makalelerini özetleyip haftalık YouTube Quant bölümü senaryosuna hazırlar."
+                    : "quark19 digests open-access quantitative finance preprints every Sunday at 22:00 UTC for weekly Quant YouTube episodes & user newsletters."}
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-lg bg-[#0d1424] border border-[#1d2842] font-mono text-xs text-cyan-400">
+                {papers.length} {isTr ? "Makale Yüklü" : "Preprints Loaded"}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {papers.map((paper) => (
+                <article key={paper.id} className="rounded-2xl bg-[#0a0f1a] border border-[#1b2438] p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {paper.categories.map((cat) => (
+                        <span
+                          key={cat}
+                          className="px-2 py-0.5 rounded bg-[#00c896]/15 text-[#00c896] font-mono text-[10px] font-bold"
+                        >
+                          {cat}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="text-[11px] font-mono text-[#7b869a]">{paper.published}</span>
+                  </div>
+                  <h3 className="text-sm font-bold text-white leading-snug">{paper.title}</h3>
+                  <p className="text-xs text-[#94a0b5] leading-relaxed">{paper.summary}</p>
+                  <div className="flex items-center justify-between pt-2 border-t border-[#151d2e] text-[11px]">
+                    <span className="text-[#7e899f] truncate max-w-[70%]">{paper.authors.join(", ")}</span>
+                    <a
+                      href={paper.id}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-cyan-400 hover:text-cyan-300 font-semibold"
+                    >
+                      arXiv PDF →
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 4: VOICE BRIEFING & REVENUE-GATED SCALING */}
+        {activeTab === "AUDIO_BRIEFING" && (
+          <section className="space-y-6">
+            <div className="rounded-2xl bg-[#0a0f1a] border border-[#1b2438] p-4 sm:p-6">
+              <NurAudioBriefing />
+            </div>
+
+            <div className="rounded-2xl bg-[#0a0f1a] border border-[#1b2438] p-6 space-y-4">
+              <h3 className="text-lg font-bold text-white">
+                {isTr
+                  ? "Gelire Bağlı Büyüme Kapıları (Revenue-Gated Medya Genişlemesi)"
+                  : "Revenue-Gated Media Expansion Roadmap (Phase 0 → Phase 3)"}
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#1c2438] text-[#7f899f] font-mono">
+                      <th className="py-2.5 pr-4">PHASE</th>
+                      <th className="py-2.5 pr-4">REVENUE GATE</th>
+                      <th className="py-2.5 pr-4">CHANNELS</th>
+                      <th className="py-2.5 pr-4">WEEKLY CADENCE</th>
+                      <th className="py-2.5 pr-4">STACK</th>
+                      <th className="py-2.5">STATUS</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#151d2f]">
+                    {GROWTH_GATES.map((row) => (
+                      <tr key={row.phase}>
+                        <td className="py-3 pr-4 font-bold text-white">{row.phase}</td>
+                        <td className="py-3 pr-4 font-mono text-[#00c896]">{row.gate}</td>
+                        <td className="py-3 pr-4 text-slate-200">{row.channels}</td>
+                        <td className="py-3 pr-4 text-[#9aa5b8]">{row.cadence}</td>
+                        <td className="py-3 pr-4 text-[#8c96ab]">{row.engine}</td>
+                        <td className="py-3">
+                          <span
+                            className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                              row.status === "LIVE"
+                                ? "bg-[#00c896]/20 text-[#00c896]"
+                                : "bg-[#1a2234] text-[#9aa5b8]"
+                            }`}
+                          >
+                            {row.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[11px] text-[#7a8499] pt-1">
+                {isTr
+                  ? "Uygunluk: Non-custodial araştırma ve medya yayınıdır (§32 KWG / BaFin kapsamı dışındadır; yatırım tavsiyesi değildir)."
+                  : "Compliance: Strictly non-custodial analytics and educational market broadcasts (§32 KWG / BaFin compliant; not investment advice)."}
+              </p>
+            </div>
+          </section>
+        )}
+      </main>
     </div>
   );
 }
