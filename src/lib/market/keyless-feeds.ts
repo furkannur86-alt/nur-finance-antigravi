@@ -312,13 +312,16 @@ export async function fetchEcbEstrRate(): Promise<KeylessMacroIndicator> {
 
 export async function fetchKeylessGlobalPulse(): Promise<KeylessGlobalPulse> {
   const start = Date.now();
-  const [fx, cryptoRes, spx, dax, bist, nkx, wbMacro, ecbEstr] = await Promise.all([
+  const [fx, cryptoRes, spx, dax, ftse, bist, nkx, gold, oil, wbMacro, ecbEstr] = await Promise.all([
     fetchKeylessFx("USD"),
     fetchKeylessCrypto(),
     fetchKeylessIndexQuote("^GSPC", "^spx", "S&P 500"),
     fetchKeylessIndexQuote("^GDAXI", "^dax", "DAX 40"),
+    fetchKeylessIndexQuote("^FTSE", "^ukx", "FTSE 100"),
     fetchKeylessIndexQuote("XU100.IS", "^xu100", "BIST 100"),
     fetchKeylessIndexQuote("^N225", "^nkx", "Nikkei 225"),
+    fetchKeylessIndexQuote("GC=F", "xauusd", "Gold"),
+    fetchKeylessIndexQuote("CL=F", "cl.f", "WTI Crude"),
     fetchWorldBankMacro(),
     fetchEcbEstrRate(),
   ]);
@@ -327,7 +330,7 @@ export async function fetchKeylessGlobalPulse(): Promise<KeylessGlobalPulse> {
     timestamp: new Date().toISOString(),
     fx,
     crypto: cryptoRes.quotes,
-    indices: [spx, dax, bist, nkx],
+    indices: [spx, dax, ftse, bist, nkx, gold, oil],
     macro: [ecbEstr, ...wbMacro],
     latencyMs: Date.now() - start,
   };

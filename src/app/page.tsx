@@ -1,6 +1,7 @@
 "use client";
 
 import { KeylessPulseStrip } from "@/components/market/KeylessPulseStrip";
+import { NurQuantResearchCard } from "@/components/quant/NurQuantResearchCard";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -339,6 +340,7 @@ export default function LandingPage() {
         </div>
 
         <KeylessPulseStrip locale={locale} />
+        <NurQuantResearchCard locale={locale} />
 
         {/* 6. İNTERAKTİF ÜRÜN ÖNİZLEMESİ (NE İŞE YARADIĞINI GÖZLE GÖRÜLEBİLİR KILAN VİTRİN) */}
         <div className="mt-12 max-w-5xl mx-auto bg-[#0b0e17] border border-[#1b2234] rounded-2xl shadow-2xl overflow-hidden text-left">

@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PIL import Image
+import arxiv_digest
 import daily_shorts
 import generate_quant_visuals
 import youtube_uploader
@@ -77,6 +78,19 @@ class TestBootstrapMediaPipeline(unittest.TestCase):
             bundle = youtube_uploader.validate_upload_bundle(fake_mp4, meta_json, privacy="unlisted")
             self.assertEqual(bundle["body"]["status"]["privacyStatus"], "unlisted")
             self.assertFalse(bundle["body"]["status"]["selfDeclaredMadeForKids"])
+
+    def test_arxiv_atom_parser(self):
+        sample_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<feed xmlns="http://www.w3.org/2005/Atom">'
+            "<entry><id>http://arxiv.org/abs/2611.00001</id><published>2026-11-11T00:00:00Z</published>"
+            "<title>Stochastic Volatility Jump Regimes</title><summary>Quant study on SPX options.</summary>"
+            "<author><name>Jane Doe</name></author><category term=\"q-fin.RM\"/></entry></feed>"
+        )
+        papers = arxiv_digest.parse_arxiv_atom(sample_xml)
+        self.assertEqual(len(papers), 1)
+        self.assertEqual(papers[0]["title"], "Stochastic Volatility Jump Regimes")
+        self.assertEqual(papers[0]["categories"], ["q-fin.RM"])
 
 
 if __name__ == "__main__":

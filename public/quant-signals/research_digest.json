@@ -1,0 +1,120 @@
+{
+  "updatedAtUtc": "2026-11-11T13:45:41Z",
+  "source": "arXiv q-fin Open-Access",
+  "count": 8,
+  "papers": [
+    {
+      "id": "http://arxiv.org/abs/2611.14325v1",
+      "title": "Point-in-Time Encoders for Earnings Calls",
+      "summary": "Text encoders turn earnings calls into vectors for search, for language models that answer from retrieved passages, and for forecasting models. A live retriever can use an encoder trained once on all available text, as finance retrievers are, but a backtest needs an encoder that read no text written after the date of e...",
+      "published": "2026-11-10",
+      "authors": [
+        "Alessio Brini"
+      ],
+      "categories": [
+        "cs.CL",
+        "cs.IR",
+        "q-fin.ST"
+      ]
+    },
+    {
+      "id": "http://arxiv.org/abs/2611.14245v1",
+      "title": "Deep Learning for Operator Maps in Optimal Liquidation",
+      "summary": "We analyze the solution map of a optimal execution problem in which price dynamics are subject to a general transient impact kernel. Given the structure of the optimal trading strategy derived by Abi Jaber and Neuman in \\cite{https://doi.org/10.1111/mafi.12465}, we show that the strategy is locally Lipschitz continuous...",
+      "published": "2026-11-10",
+      "authors": [
+        "Ryan Donnelly",
+        "Luca Galimberti",
+        "Brian Healy"
+      ],
+      "categories": [
+        "q-fin.TR",
+        "math.PR"
+      ]
+    },
+    {
+      "id": "http://arxiv.org/abs/2611.14117v1",
+      "title": "Fine-Tuning an Order-Flow Foundation Model for Sub-Second Forecasting",
+      "summary": "Generative models have become the standard approach in language and vision. These models are typically pretrained first and then fine-tuned. Recent work demonstrates how to pretrain an autoregressive generative model on Level-3 order-flow data. However, to our knowledge, no one has fine-tuned such a model yet for downs...",
+      "published": "2026-11-10",
+      "authors": [
+        "Fedor Shabashev"
+      ],
+      "categories": [
+        "q-fin.TR"
+      ]
+    },
+    {
+      "id": "http://arxiv.org/abs/2611.13962v1",
+      "title": "Deceleration without identification: testing a power-law trend in Bitcoin prices under persistent noise",
+      "summary": "Plotted against time since its first block on logarithmic axes, the price of Bitcoin lies close to a straight line, and a power law in time has been proposed as its long-run trend. A good fit is weak evidence: when deviations from a trend are as persistent as a random walk, regressions on time find trends and high $R^2...",
+      "published": "2026-11-10",
+      "authors": [
+        "Carlos Baquero",
+        "Raquel Menezes"
+      ],
+      "categories": [
+        "stat.AP",
+        "q-fin.ST",
+        "stat.ME"
+      ]
+    },
+    {
+      "id": "http://arxiv.org/abs/2611.13616v1",
+      "title": "Optimal Trading Speed on Blockchain",
+      "summary": "On blockchain-based exchanges, faster blocks weaken the priority-fee competition among arbitrageurs and shift rents from the block producer to them. Equilibrium liquidity peaks at an interior block speed; beyond a threshold, an active liquidity provider cream-skims and passive capital shrinks. Evidence from the Base Fl...",
+      "published": "2026-11-10",
+      "authors": [
+        "Ruizhe Jia",
+        "Shihao Yu"
+      ],
+      "categories": [
+        "q-fin.TR",
+        "econ.GN"
+      ]
+    },
+    {
+      "id": "http://arxiv.org/abs/2611.13550v1",
+      "title": "Tabular Foundation Models in Financial Predictions",
+      "summary": "This technical note introduces tabular foundation models (TFMs) to accounting research and evaluates their performance in one common benchmark task: predicting firms' next-year earnings changes. TFMs produce numeric predictions and learn in context, without post-release training or tuning, making them natural and easy ...",
+      "published": "2026-11-10",
+      "authors": [
+        "Ed deHaan",
+        "Allen H. Huang"
+      ],
+      "categories": [
+        "cs.LG",
+        "q-fin.CP",
+        "q-fin.ST"
+      ]
+    },
+    {
+      "id": "http://arxiv.org/abs/2611.13365v1",
+      "title": "Making sense of rule 605",
+      "summary": "The paper analyzes monthly reports of two companies: one market maker, Virtu, and one broker-dealer, SoHo, in the period between January 2021 and March 2024. The predictive power of standard methods for the probability laws of stock orders- linear regression and LSTM- is poor, despite their probability laws being relat...",
+      "published": "2026-11-09",
+      "authors": [
+        "Peter B. Lerner"
+      ],
+      "categories": [
+        "q-fin.TR",
+        "q-fin.GN",
+        "q-fin.ST"
+      ]
+    },
+    {
+      "id": "http://arxiv.org/abs/2611.11803v1",
+      "title": "Diversified-Risk-Perception Risk Measures and Portfolio Selection",
+      "summary": "Traditional risk measures generally rely on a single probability model, potentially overlooking information from alternative models and leading to biased risk assessments. This limitation cannot be addressed by asset diversification alone in risk management. In this paper, we propose a Diversified-Risk-Perception (DRP)...",
+      "published": "2026-11-09",
+      "authors": [
+        "Yang Liu",
+        "Yuhao Liu",
+        "Jiani Shen"
+      ],
+      "categories": [
+        "q-fin.RM"
+      ]
+    }
+  ]
+}

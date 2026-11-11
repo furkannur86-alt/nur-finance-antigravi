@@ -317,6 +317,20 @@ Kullanıcı tek tıkla veya klavye koduyla ihtiyacına uygun uzman modeli devrey
 ---
 
 <a id="bölüm-9"></a>
+### 8.3. Kapsamlı Lansman Stratejisi — Open Quant Signals CDN, `arXiv` Digest & Cloudflare Tunnel (\$0 MVP)
+
+> *Bu bölüm [`NUR_COMPREHENSIVE_LAUNCH_STRATEGY.md`] ile kalıcı mimari olarak bütünleştirilmiştir:*
+
+1. **Katman 3 — Open Quant Signals CDN (`quark19` Mathematica 13.2 → Cloudflare R2 / `/quant-signals`):**
+   * `FinancialData[]` ilk çağrı gecikmesi (~15 sn) ve akademik lisans sınırı nedeniyle canlı SaaS terminalinin anlık veri sağlayıcısı OLMAZ (`<100ms` Yahoo v8 / Finnhub WS / Binance / Frankfurter kullanılır).
+   * Bunun yerine `quark19` geceleri halka açık 90 günlük verilerden **Monte Carlo 30-günlük S&P 500 fan konisi, Nelson-Siegel verim eğrisi, 5×5 Korelasyon `MatrixPlot` ve IASAM volatilite rejimini** hesaplayıp statik JSON + PNG olarak üretir; web terminali bu çıktıyı `<50ms` içinde vitrinde gösterir.
+2. **Açık Erişim Akademik İstihbarat (`arXiv q-fin` + OpenAlex + SEC EDGAR XBRL):**
+   * Haftalık `arXiv q-fin.*` makaleleri taranır, web üzerinde **NUR Research Digest** bileşeni olarak yayımlanır ve organik e-posta/abone kazanımı için kullanılır.
+3. **Zero-Cost Yayın & Hosting Hibriti:**
+   * Kısa vadede (`MVP`): Windows laptop üzerinden **Cloudflare Tunnel** (`cloudflared tunnel --url http://localhost:3000 run nur-finance`) ile SSL/DDoS korumalı `\$0` yayın veya Vercel Hobby + Cloudflare R2 (`10 GB`, egress `\$0`). Gelir gelince Hetzner VPS (`~€4.35/ay`, GDPR uyumlu).
+4. **Tier-1 API Öncelik Sırası:** `Finnhub` (real-time ABD hisse WS) → `TCMB EVDS` (TR makro temeli) → `Alpaca` (Paper Trading dönüşüm motoru).
+5. **5 Farklılaştırıcı Pazarlama Mesajı:** *(1) Mathematica-Powered Quant Signals · (2) 160+ Veri Kaynağı Tek Ekranda · (3) 7 Dilli AI Finance Copilot · (4) Non-Custodial (§32 KWG) · (5) Free Forever Tier.*
+
 ## 🛡️ BÖLÜM 9 — SİBER GÜVENLİK, KÜRESEL REGÜLASYON KALKANI (2026) & 6 ÇEKİRDEK PATENT (IP)
 
 ### 9.1. EU AI Act Madde 50 (2 Ağustos 2026 Kesin Uyum Standardı)
@@ -414,6 +428,17 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 - **Phase 10 — Kurumsal Holding & Sovereign Kurulum (Tamamlanma: %100 ✅):** `Tatar Finans™` (+EV davranışsal quant dönüşüm hunisi ve bileşik faiz fırsat maliyeti motoru — `tatar-finans.ts`, `tatar-finans.test.ts` 2/2 passing); Sovereign air-gapped on-premise mimarisi.
 
 ---
+
+### 11.3. 2–3 Haftalık MVP Lansman Öncelik Sırası (`\$0` Bütçe)
+
+| Sıra | İş | Hedef | Durum |
+|------|----|-------|-------|
+| 1 | **Key'siz 7+ Global Veri & `KeylessPulseStrip`** | Sıfır key ile anlık web terminali | ✅ Tamamlandı |
+| 2 | **Open Quant Signals CDN & Mathematica Ana Sayfa Vitrini** | `latest.json` + PNG'ler ana sayfada `<50ms` | 🔄 Aktif Kodlanıyor |
+| 3 | **EN-First Landing + `arXiv q-fin` Research Digest** | Küresel konumlandırma + haftalık araştırma | 🔄 Aktif Kodlanıyor |
+| 4 | **Cloudflare Tunnel ile `nurfinance.com` Canlı Yayın** | `\$0` DDoS korumalı SSL tünel | 📋 Betik Hazır |
+| 5 | **Finnhub WS + TCMB EVDS + Alpaca Paper Trading** | Canlı hisse akışı + TR makro + sanal emir | 📋 Tier-1 Sırası |
+| 6 | **YouTube EN + TR İlk 10 Shorts + Stripe Pro (€49/ay)** | Organik müşteri kazanımı ve ilk gelir | 📋 Kanal Kurulumu |
 
 ## 🔑 Dış Servis Anahtarları Kontrol Listesi (`.env.local`)
 

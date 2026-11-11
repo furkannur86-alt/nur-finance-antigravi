@@ -117,7 +117,7 @@ describe("Keyless Live Market Feeds ($0 / No API Key)", () => {
     const pulse = await fetchKeylessGlobalPulse();
     expect(pulse.fx.rates.TRY).toBeGreaterThan(0);
     expect(pulse.crypto.length).toBeGreaterThanOrEqual(3);
-    expect(pulse.indices).toHaveLength(4);
+    expect(pulse.indices).toHaveLength(7);
     expect(pulse.macro.length).toBeGreaterThanOrEqual(3);
   });
 });

@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1794403983.874976,
-    "seen": 1794404190.4958918,
-    "ast_hash": "8b0328e05d8fdedeec4607d9a8b5f824",
+    "mtime": 1794404787.9311652,
+    "seen": 1794405001.3559296,
+    "ast_hash": "950cd47241b4eba3c4b432a746630bda",
     "semantic_hash": ""
   },
   "src/app/robots.ts": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "NUR_FINANCE_MASTER.md": {
-    "mtime": 1794400401.4872358,
-    "seen": 1794400940.699969,
-    "ast_hash": "8679216a6af3362c7afce0d63cb17a0b",
+    "mtime": 1794404644.2717628,
+    "seen": 1794405001.4092464,
+    "ast_hash": "3b84ee82abb0ae23f26ddebe1fca8035",
     "semantic_hash": ""
   },
   "public/characters_showcase.html": {
@@ -2958,15 +2958,15 @@
     "semantic_hash": ""
   },
   "src/lib/market/keyless-feeds.test.ts": {
-    "mtime": 1794403959.0968356,
-    "seen": 1794404190.544535,
-    "ast_hash": "c6132ce9618d129d31417dddcbd8363e",
+    "mtime": 1794404797.013309,
+    "seen": 1794405001.3894153,
+    "ast_hash": "1f7cc62d7f8332284a67a8857dc89401",
     "semantic_hash": ""
   },
   "src/lib/market/keyless-feeds.ts": {
-    "mtime": 1794403953.2224827,
-    "seen": 1794404190.544535,
-    "ast_hash": "90f947924e94232dac2130e4629fa44e",
+    "mtime": 1794404793.1560862,
+    "seen": 1794405001.3894153,
+    "ast_hash": "660107348949194f5667ba56b2999976",
     "semantic_hash": ""
   },
   "scripts/quark19-media/daily_shorts.py": {
@@ -2976,9 +2976,9 @@
     "semantic_hash": ""
   },
   "scripts/quark19-media/generate_quant_visuals.py": {
-    "mtime": 1794403483.7824862,
-    "seen": 1794404190.477242,
-    "ast_hash": "6e1ef02e7480a7857fb569fc4466e46e",
+    "mtime": 1794404710.0962665,
+    "seen": 1794405001.328271,
+    "ast_hash": "440a04bb05a5663799b4a1fe9daef1a8",
     "semantic_hash": ""
   },
   "scripts/quark19-media/run_from_laptop.ps1": {
@@ -2988,9 +2988,9 @@
     "semantic_hash": ""
   },
   "scripts/quark19-media/test_media_pipeline.py": {
-    "mtime": 1794403525.120754,
-    "seen": 1794404190.477242,
-    "ast_hash": "3918b4c9ce86aa6212ae164e6843139d",
+    "mtime": 1794404814.423459,
+    "seen": 1794405001.328271,
+    "ast_hash": "2a7bd654de5a9c06e9fadfb64090649e",
     "semantic_hash": ""
   },
   "scripts/quark19-media/youtube_uploader.py": {
@@ -3003,6 +3003,66 @@
     "mtime": 1794404130.440426,
     "seen": 1794404190.5244782,
     "ast_hash": "8352df59d81d5e9f0b4defedcdfdae14",
+    "semantic_hash": ""
+  },
+  "public/quant-signals/latest.json": {
+    "mtime": 1794404882.8918087,
+    "seen": 1794405001.3242586,
+    "ast_hash": "581523331c96baf11b0b8e74ed34945b",
+    "semantic_hash": ""
+  },
+  "public/quant-signals/research_digest.json": {
+    "mtime": 1794404884.0766292,
+    "seen": 1794405001.3242586,
+    "ast_hash": "70e65ec345b610f52ed6549923b66045",
+    "semantic_hash": ""
+  },
+  "scripts/quark19-media/arxiv_digest.py": {
+    "mtime": 1794404929.2987149,
+    "seen": 1794405001.328271,
+    "ast_hash": "094bf1630613ee4b2f1fa719cd2a3578",
+    "semantic_hash": ""
+  },
+  "scripts/start-tunnel.ps1": {
+    "mtime": 1794404949.0546384,
+    "seen": 1794405001.328271,
+    "ast_hash": "1d81dd15e4478a2f77b191597ba3a727",
+    "semantic_hash": ""
+  },
+  "src/app/api/quant/open-signals/route.ts": {
+    "mtime": 1794404949.654049,
+    "seen": 1794405001.3402882,
+    "ast_hash": "ff5cb27168410804b48d732ea4dbf4f8",
+    "semantic_hash": ""
+  },
+  "src/app/api/research/digest/route.ts": {
+    "mtime": 1794404950.157623,
+    "seen": 1794405001.3402882,
+    "ast_hash": "e835da253ce29688d0e714afb31e84f7",
+    "semantic_hash": ""
+  },
+  "src/components/quant/NurQuantResearchCard.tsx": {
+    "mtime": 1794404952.4477994,
+    "seen": 1794405001.371946,
+    "ast_hash": "a67e1b7e5b8bdeb6b95aca6e2da96961",
+    "semantic_hash": ""
+  },
+  "public/quant-signals/correlation_heatmap.png": {
+    "mtime": 1794404883.5126846,
+    "seen": 1794405001.4198716,
+    "ast_hash": "1833b8cccb004737b01e457a433cefd1",
+    "semantic_hash": ""
+  },
+  "public/quant-signals/monte_carlo_spx.png": {
+    "mtime": 1794404883.212805,
+    "seen": 1794405001.4198716,
+    "ast_hash": "1ad3735dac4711910c3c398fa72ebe11",
+    "semantic_hash": ""
+  },
+  "public/quant-signals/yield_curve.png": {
+    "mtime": 1794404883.79555,
+    "seen": 1794405001.4198716,
+    "ast_hash": "b6927b4d00a3be42f773ccb3838c1df3",
     "semantic_hash": ""
   },
   "package-lock.json": {

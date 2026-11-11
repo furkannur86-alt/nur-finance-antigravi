@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-NUR FINANCE — WEEKLY MATHEMATICA 13.2 QUANT VISUALS & VIDEO GENERATOR
-Pulls 90-day public price series via Yahoo Chart v8 (zero secrets),
+NUR FINANCE — WEEKLY & OVERNIGHT MATHEMATICA 13.2 OPEN QUANT SIGNALS GENERATOR
+Pulls 90-day public price series + US Treasury curve via Yahoo Chart v8 (zero secrets),
 computes realized drift/volatility and cross-asset returns, invokes
 Mathematica 13.2 (/mnt/soft/bin/wolfram -script mathematica_quant.wl)
-to export institutional PNG charts, and optionally builds a Quant Short MP4.
+to export PNG charts + structured JSON (latest.json) for <50ms Web/CDN delivery,
+optionally syncs to a local web directory or Cloudflare R2, and optionally builds a Quant Short MP4.
 """
 
 import argparse
@@ -13,11 +14,12 @@ import datetime
 import json
 import math
 import os
+import shutil
 import subprocess
 import urllib.parse
 import urllib.request
 
-from daily_shorts import FFMPEG_BIN, MEDIA_ROOT, VOICE_PROFILES, render_mp4, synthesize_voice
+from daily_shorts import MEDIA_ROOT, VOICE_PROFILES, render_mp4, synthesize_voice
 
 WOLFRAM_BIN = "/mnt/soft/bin/wolfram"
 ASSETS = [
@@ -28,6 +30,13 @@ ASSETS = [
     ("TLT", "US 20Y"),
 ]
 
+TREASURY_TENORS = [
+    ("^IRX", 0.25, 4.35),
+    ("^FVX", 5.0, 4.12),
+    ("^TNX", 10.0, 4.28),
+    ("^TYX", 30.0, 4.52),
+]
+
 
 def fetch_daily_closes(ticker: str) -> list[float]:
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(ticker)}?range=3mo&interval=1d"
@@ -36,6 +45,20 @@ def fetch_daily_closes(ticker: str) -> list[float]:
         payload = json.loads(resp.read().decode("utf-8"))
     closes = payload["chart"]["result"][0]["indicators"]["quote"][0]["close"]
     return [round(float(c), 4) for c in closes if c is not None and float(c) > 0]
+
+
+def fetch_latest_yield(ticker: str, fallback: float) -> float:
+    try:
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(ticker)}?range=2d&interval=1d"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 NURQuantBot/1.0"})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        val = float(payload["chart"]["result"][0]["meta"].get("regularMarketPrice") or 0)
+        if 0.05 < val < 25.0:
+            return round(val, 3)
+    except Exception:
+        pass
+    return fallback
 
 
 def log_returns(series: list[float]) -> list[float]:
@@ -66,7 +89,6 @@ def prepare_quant_inputs() -> dict:
             pass
 
     if len(returns) < 2:
-        # Offline/CI deterministic fallback sample
         labels = ["S&P 500", "DAX 40", "BTC", "Gold", "US 20Y"]
         base = [0.004, -0.002, 0.006, 0.001, -0.005, 0.003, 0.002, -0.001] * 4
         returns = [
@@ -77,6 +99,8 @@ def prepare_quant_inputs() -> dict:
             [-x * 0.6 for x in base],
         ]
 
+    yield_points = [[tenor, fetch_latest_yield(ticker, fb)] for ticker, tenor, fb in TREASURY_TENORS]
+
     return {
         "date": datetime.date.today().isoformat(),
         "spxLast": spx_last,
@@ -84,6 +108,7 @@ def prepare_quant_inputs() -> dict:
         "spxVol": spx_vol,
         "labels": labels,
         "returns": returns,
+        "yieldPoints": yield_points,
     }
 
 
@@ -115,10 +140,39 @@ def render_quant_vertical_card(chart_png: str, title: str, subtitle: str, out_ca
     img.save(out_card_png)
 
 
+def maybe_upload_r2(files: list[tuple[str, str, str]]) -> dict:
+    endpoint = os.environ.get("CLOUDFLARE_R2_ENDPOINT", "").strip()
+    bucket = os.environ.get("CLOUDFLARE_R2_BUCKET", "").strip()
+    key_id = os.environ.get("CLOUDFLARE_R2_ACCESS_KEY_ID", "").strip()
+    secret = os.environ.get("CLOUDFLARE_R2_SECRET_ACCESS_KEY", "").strip()
+    if not (endpoint and bucket and key_id and secret):
+        return {"uploaded": False, "reason": "R2 credentials not provided in RAM env"}
+
+    try:
+        import boto3
+    except ImportError:
+        return {"uploaded": False, "reason": "boto3 not installed in venv"}
+
+    client = boto3.client(
+        "s3",
+        endpoint_url=endpoint,
+        aws_access_key_id=key_id,
+        aws_secret_access_key=secret,
+        region_name="auto",
+    )
+    uploaded = []
+    for local_path, object_key, content_type in files:
+        if os.path.exists(local_path):
+            client.upload_file(local_path, bucket, object_key, ExtraArgs={"ContentType": content_type})
+            uploaded.append(object_key)
+    return {"uploaded": True, "bucket": bucket, "keys": uploaded}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lang", default="en", choices=["en", "tr"])
     parser.add_argument("--make-video", action="store_true")
+    parser.add_argument("--export-web-dir", default=None)
     args = parser.parse_args()
 
     today = datetime.date.today().isoformat()
@@ -136,6 +190,8 @@ def main():
 
     out_mc = os.path.join(out_dir, "monte_carlo_spx.png")
     out_corr = os.path.join(out_dir, "correlation_heatmap.png")
+    out_yc = os.path.join(out_dir, "yield_curve.png")
+    out_signals = os.path.join(out_dir, "latest.json")
     wl_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mathematica_quant.wl")
 
     if os.path.exists(WOLFRAM_BIN):
@@ -143,9 +199,32 @@ def main():
         wl_env["NUR_QUANT_INPUT"] = in_json
         wl_env["NUR_OUT_MC"] = out_mc
         wl_env["NUR_OUT_CORR"] = out_corr
+        wl_env["NUR_OUT_YC"] = out_yc
+        wl_env["NUR_OUT_JSON"] = out_signals
         subprocess.run([WOLFRAM_BIN, "-script", wl_script], env=wl_env, check=True)
 
-    result = {"status": "OK", "inputsJson": in_json, "monteCarloPng": out_mc, "correlationPng": out_corr}
+    if args.export_web_dir:
+        os.makedirs(args.export_web_dir, exist_ok=True)
+        for src in (out_mc, out_corr, out_yc, out_signals):
+            if os.path.exists(src):
+                shutil.copy2(src, os.path.join(args.export_web_dir, os.path.basename(src)))
+
+    r2_status = maybe_upload_r2([
+        (out_signals, "quant/latest.json", "application/json"),
+        (out_mc, "quant/monte_carlo_spx.png", "image/png"),
+        (out_corr, "quant/correlation_heatmap.png", "image/png"),
+        (out_yc, "quant/yield_curve.png", "image/png"),
+    ])
+
+    result = {
+        "status": "OK",
+        "inputsJson": in_json,
+        "signalsJson": out_signals,
+        "monteCarloPng": out_mc,
+        "correlationPng": out_corr,
+        "yieldCurvePng": out_yc,
+        "r2Sync": r2_status,
+    }
 
     if args.make_video and os.path.exists(out_mc):
         quant_card = os.path.join(out_dir, f"quant_card_{args.lang}.png")
