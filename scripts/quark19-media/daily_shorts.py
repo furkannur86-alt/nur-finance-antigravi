@@ -68,7 +68,7 @@ def fetch_public_market_data() -> dict:
         pass
 
     try:
-        symbols = urllib.parse.quote(json.dumps(["BTCUSDT", "ETHUSDT"]))
+        symbols = urllib.parse.quote(json.dumps(["BTCUSDT", "ETHUSDT"], separators=(",", ":")))
         tickers = fetch_json(f"https://api.binance.com/api/v3/ticker/24hr?symbols={symbols}")
         for t in tickers:
             if t["symbol"] == "BTCUSDT":
@@ -78,18 +78,28 @@ def fetch_public_market_data() -> dict:
                 data["eth"] = round(float(t["lastPrice"]), 0)
                 data["eth_chg"] = round(float(t["priceChangePercent"]), 2)
     except Exception:
-        pass
-
-    for ticker, key in [("^spx", "spx"), ("^dax", "dax")]:
         try:
-            url = f"https://stooq.com/q/l/?s={urllib.parse.quote(ticker)}&f=sd2t2ohlcv&h&e=csv"
-            req = urllib.request.Request(url, headers={"User-Agent": "NURFinanceMediaBot/1.0"})
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                lines = resp.read().decode("utf-8").strip().splitlines()
-                if len(lines) >= 2:
-                    close_val = float(lines[1].split(",")[6])
-                    if close_val > 0:
-                        data[key] = round(close_val, 1)
+            cg = fetch_json(
+                "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true"
+            )
+            if cg.get("bitcoin", {}).get("usd"):
+                data["btc"] = round(float(cg["bitcoin"]["usd"]), 0)
+                data["btc_chg"] = round(float(cg["bitcoin"].get("usd_24h_change", 0.0)), 2)
+            if cg.get("ethereum", {}).get("usd"):
+                data["eth"] = round(float(cg["ethereum"]["usd"]), 0)
+                data["eth_chg"] = round(float(cg["ethereum"].get("usd_24h_change", 0.0)), 2)
+        except Exception:
+            pass
+
+    for ticker, key in [("^GSPC", "spx"), ("^GDAXI", "dax")]:
+        try:
+            url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(ticker)}?range=1d&interval=1d"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+                price = payload["chart"]["result"][0]["meta"].get("regularMarketPrice")
+                if price and float(price) > 0:
+                    data[key] = round(float(price), 1)
         except Exception:
             pass
 
