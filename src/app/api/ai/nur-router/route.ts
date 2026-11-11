@@ -3,11 +3,11 @@ import {
   NurAiBrainId,
   NUR_AI_BRAINS,
   parseAndChoreograph,
-  synthesizeGenerativeWidget,
+  synthesizeGenerativeWidgetWithAi,
 } from "@/lib/terminal/omni-engine";
 import {
   ZERO_COST_MESH_LAYERS,
-  runFourAgentDebate,
+  runFourAgentDebateWithAi,
 } from "@/lib/ai/nur-ai-mesh";
 import { PanelView } from "@/types";
 
@@ -18,15 +18,29 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const symbol = searchParams.get("symbol") || "THYAO";
   const mode = searchParams.get("mode") || "status";
+  const locale = searchParams.get("locale") || "tr";
 
   if (mode === "debate") {
-    const debate = runFourAgentDebate(symbol);
-    return NextResponse.json({
+    const cacheKey = `debate:${symbol.toUpperCase()}:${locale}`;
+    const cached = semanticCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      return NextResponse.json({
+        ...(cached.payload as Record<string, unknown>),
+        cacheHit: true,
+      });
+    }
+
+    const debate = await runFourAgentDebateWithAi(symbol, locale);
+    const payload = {
       status: "OK",
       costUsd: 0,
-      providerLayer: "Katman 3 — NUR DePIN P2P AI Grid + Katman 4 Semantic Cache",
+      providerLayer: debate.aiPowered
+        ? `Katman 5 — OpenRouter Neural Committee (${debate.aiModel || "deepseek-chat"}) + Katman 4 Cache`
+        : "Katman 3 — NUR DePIN P2P AI Grid + Katman 4 Semantic Cache",
       debate,
-    });
+    };
+    semanticCache.set(cacheKey, { timestamp: Date.now(), payload });
+    return NextResponse.json(payload);
   }
 
   return NextResponse.json({
@@ -47,10 +61,11 @@ export async function POST(req: NextRequest) {
     const query = String(body.query || body.prompt || "").trim();
     const brain = (body.brain as NurAiBrainId) || "NUR-Flash";
     const symbol = String(body.symbol || "NVDA").toUpperCase();
+    const locale = String(body.locale || "tr");
     const currentView = (body.currentView as PanelView) || "dashboard";
     const action = String(body.action || "choreograph");
 
-    const cacheKey = `${action}:${brain}:${symbol}:${query.toLowerCase()}`;
+    const cacheKey = `${action}:${brain}:${symbol}:${locale}:${query.toLowerCase()}`;
     const cached = semanticCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
       return NextResponse.json({
@@ -61,11 +76,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "debate") {
-      const debate = runFourAgentDebate(symbol);
+      const debate = await runFourAgentDebateWithAi(symbol, locale);
       const payload = {
         status: "OK",
         costUsd: 0,
-        routedLayer: "Katman 3 — NUR DePIN P2P 4-Agent Ensemble ($0.00)",
+        routedLayer: debate.aiPowered
+          ? `Katman 5 — OpenRouter Neural Committee (${debate.aiModel || "deepseek-chat"})`
+          : "Katman 3 — NUR DePIN P2P 4-Agent Ensemble ($0.00)",
         debate,
       };
       semanticCache.set(cacheKey, { timestamp: Date.now(), payload });
@@ -73,11 +90,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "generate-ui") {
-      const widget = synthesizeGenerativeWidget(query, symbol);
+      const widget = await synthesizeGenerativeWidgetWithAi(query, symbol);
       const payload = {
         status: "OK",
         costUsd: 0,
-        routedLayer: "Katman 1/2 — NUR-QuantCoder Sandbox Synthesizer ($0.00)",
+        routedLayer: widget.aiPowered
+          ? "Katman 5 — OpenRouter Neural QuantCoder (deepseek-chat)"
+          : "Katman 1/2 — NUR-QuantCoder Sandbox Synthesizer ($0.00)",
         widget,
       };
       semanticCache.set(cacheKey, { timestamp: Date.now(), payload });

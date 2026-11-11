@@ -1,5 +1,5 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { app, BrowserWindow, Menu, globalShortcut, shell } = require("electron");
+const { app, BrowserWindow, Menu, globalShortcut, shell, Notification } = require("electron");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const path = require("path");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -92,13 +92,13 @@ function buildSovereignMenu() {
           click: () => spawnSecondaryMonitorWindow("geopolitics", "Monitör #2 — NUR Earth 3D & Boğazlar Radarı"),
         },
         {
-          label: "2. Ekranda 7/24 Canlı AI Finans TV Yayını Aç (15 Kanal & Spikere Sor)",
+          label: "2. Ekranda 7 Bölge Sesli Piyasa Brifingi & Stüdyoyu Aç (BRIEFING)",
           accelerator: "CmdOrCtrl+Shift+T",
           click: () => {
             const tvWin = new BrowserWindow({
               width: 1440,
               height: 900,
-              title: "NUR Media Empire v6.0 — 15 Küresel Kanal, Canlı Spiker Soru-Cevap & Video Fabrikası",
+              title: "NUR Media — 7 Bölge Sesli Piyasa Brifingi & WebGL Küre Stüdyosu",
               icon: path.join(__dirname, "public", "favicon.ico"),
               backgroundColor: "#05070e",
               autoHideMenuBar: false,
@@ -180,6 +180,15 @@ function buildSovereignMenu() {
           click: () => sendViewCommand(mainWindow, "gen-ui"),
         },
         {
+          label: "F12 — BRIEFING: 7 Bölge Sesli Piyasa Brifingi",
+          accelerator: "F12",
+          click: () => sendViewCommand(mainWindow, "briefing"),
+        },
+        {
+          label: "DESK: Küresel Egemen Bölge Masaları (7 Bölge)",
+          click: () => sendViewCommand(mainWindow, "sovereign-desk"),
+        },
+        {
           label: "FORENSIC: Beneish M-Score Hile Tespiti & Kriz Zaman Makinesi",
           click: () => sendViewCommand(mainWindow, "forensic-quant"),
         },
@@ -189,7 +198,7 @@ function buildSovereignMenu() {
       label: "⚡ DePIN Atıl GPU & Bedava NUR AI Ağı",
       submenu: [
         {
-          label: "🟢 DePIN P2P AI Çıkarım Düğümü: AKTİF ($0.00 Bedava AI + $NUR Ödülü)",
+          label: "🟢 DePIN P2P AI Çıkarım Düğümü: AKTİF ($0.00 Bedava AI + NCC Ödülü)",
           click: () => sendViewCommand(mainWindow, "depin-miner"),
         },
         {
@@ -197,8 +206,13 @@ function buildSovereignMenu() {
           click: () => sendViewCommand(mainWindow, "ai-debate"),
         },
         {
-          label: "🪙 $NUR Coin Hazine & Staking Kasası",
+          label: "⚡ NCC İndirim Kredisi Kasası (PSD2 Madde 3(k) Kapalı Döngü)",
           click: () => sendViewCommand(mainWindow, "nur-coin-vault"),
+        },
+        { type: "separator" },
+        {
+          label: "🔔 Sabah Piyasa Brifingi Bildirimini Göster",
+          click: () => notifyBriefingReady("MORNING"),
         },
       ],
     },
@@ -293,6 +307,30 @@ function createWindow() {
   }
 }
 
+function notifyBriefingReady(edition = "MORNING") {
+  try {
+    if (!Notification.isSupported()) return;
+    const isMorning = edition === "MORNING";
+    const n = new Notification({
+      title: isMorning
+        ? "🎙️ NUR Finance — Sabah Piyasa Brifingi Hazır"
+        : "🎙️ NUR Finance — Kapanış Piyasa Özeti Hazır",
+      body: "7 Egemen Bölge ve Merkez Bankası analizi msedge-tts nöral ses ile dinlemeye hazır. Açmak için tıklayın.",
+      icon: path.join(__dirname, "public", "favicon.ico"),
+    });
+    n.on("click", () => {
+      if (mainWindow) {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.focus();
+        sendViewCommand(mainWindow, "briefing");
+      }
+    });
+    n.show();
+  } catch (err) {
+    log("[Electron] Notification error:", err.message);
+  }
+}
+
 app.whenReady()
   .then(() => {
     log("[Electron] app.whenReady resolved.");
@@ -302,6 +340,13 @@ app.whenReady()
     try {
       globalShortcut.register("CommandOrControl+Shift+N", () => {
         spawnSecondaryMonitorWindow("cyber-radar", "Monitör #2 (NUR-SYNC-BUS)");
+      });
+      globalShortcut.register("CommandOrControl+Shift+B", () => {
+        if (mainWindow) {
+          if (mainWindow.isMinimized()) mainWindow.restore();
+          mainWindow.focus();
+          sendViewCommand(mainWindow, "briefing");
+        }
       });
     } catch (err) {
       log("[Electron] Global shortcut registration failed:", err);

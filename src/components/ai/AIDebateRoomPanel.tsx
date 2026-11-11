@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useIDEStore } from "@/stores/useIDEStore";
 import {
+  AiEnhancedDebateResult,
   runFourAgentDebate,
   ZERO_COST_MESH_LAYERS,
 } from "@/lib/ai/nur-ai-mesh";
@@ -24,10 +25,40 @@ export default function AIDebateRoomPanel() {
   const [orderSubmitted, setOrderSubmitted] = useState<string | null>(null);
   const [showMeshDetails, setShowMeshDetails] = useState(false);
 
-  const debate = useMemo(
-    () => runFourAgentDebate(activeSymbol || "THYAO"),
+  const baselineDebate = useMemo<AiEnhancedDebateResult>(
+    () => ({ ...runFourAgentDebate(activeSymbol || "THYAO"), aiPowered: false }),
     [activeSymbol]
   );
+
+  const [aiDebate, setAiDebate] = useState<AiEnhancedDebateResult | null>(null);
+  const [isAiLoading, setIsAiLoading] = useState(false);
+
+  useEffect(() => {
+    const sym = activeSymbol || "THYAO";
+    let cancelled = false;
+    setIsAiLoading(true);
+    setAiDebate(null);
+
+    fetch(`/api/ai/nur-router?mode=debate&symbol=${encodeURIComponent(sym)}&locale=tr`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.debate) {
+          setAiDebate(data.debate as AiEnhancedDebateResult);
+        }
+      })
+      .catch(() => {
+        // Silent fallback to baselineDebate
+      })
+      .finally(() => {
+        if (!cancelled) setIsAiLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSymbol]);
+
+  const debate = aiDebate ?? baselineDebate;
 
   const handleSymbolSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,13 +91,23 @@ export default function AIDebateRoomPanel() {
             ⚖️
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30 font-bold">
                 KOD: DEBATE {debate.symbol} • F12 NUR-COUNCIL
               </span>
-              <span className="text-xs font-mono text-emerald-400">
-                ● 6-KATMANLI BEDAVA NUR AI ŞEBEKESİ AKTİF ($0.00 API MALİYETİ)
-              </span>
+              {isAiLoading ? (
+                <span className="text-xs font-mono text-amber-300 animate-pulse">
+                  ⟳ OPENROUTER NÖRAL KOMİTE SENTEZLENİYOR...
+                </span>
+              ) : debate.aiPowered ? (
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  🧠 CANLI OPENROUTER KOMİTESİ ({debate.aiModel || "deepseek/deepseek-chat"})
+                </span>
+              ) : (
+                <span className="text-xs font-mono text-emerald-400">
+                  ● 6-KATMANLI BEDAVA NUR AI ŞEBEKESİ AKTİF ($0.00 API MALİYETİ)
+                </span>
+              )}
             </div>
             <h1 className="text-lg font-bold text-white mt-1">
               4-Ajanlı Yatırım Münazara Mahkemesi & Çoklu-Model Bedava NUR AI Konseyi

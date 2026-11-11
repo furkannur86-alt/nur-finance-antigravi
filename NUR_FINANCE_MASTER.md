@@ -428,7 +428,8 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 | `ALPACA_API_KEY` / `ALPACA_API_SECRET` | Alpaca Paper Trading Köprüsü (P0) | Eklenecek (`alpaca.markets`) |
 | `DATABENTO_API_KEY` / `MASSIVE_API_KEY` | Kurumsal Canlı L1/L2 Veri Akışı (P0) | Eklenecek |
 | `TCMB_EVDS_KEY` | Türkiye Merkez Bankası Resmi Veri Serisi | Eklenecek (`evds2.tcmb.gov.tr`) |
-| `OPENROUTER_API_KEY` / `PERPLEXITY_API_KEY` | Çoklu-Model LLM Havuzu & Canlı Arama | Eklenecek |
+| `OPENROUTER_API_KEY` | Çoklu-Model LLM Havuzu (DeepSeek / Llama / Claude) | Mevcut / Aktif ✅ |
+| `PERPLEXITY_API_KEY` | Canlı Web Arama & Haber Doğrulama | İsteğe Bağlı |
 | `SOVEREIGN_ADMIN_PASSKEY` / `NUR_VIP_INVITE_HASHES` | Kurumsal Yönetici & HMAC Davet Doğrulama | `.env.local` Üzerinde Yönetilir |
 
 ---

@@ -822,6 +822,68 @@ plotshape(nurBuySignal, title="NUR +EV Alım Sinyali", style=shape.labelup, loca
 }
 
 /**
+ * OpenRouter AI-Enhanced Generative UI Widget Synthesizer.
+ * Uses DeepSeek/Llama when configured to synthesize bespoke Python & PineScript v6
+ * quant code and factor weights tailored directly to any user request, with safe fallback.
+ */
+export async function synthesizeGenerativeWidgetWithAi(
+  rawPrompt: string,
+  activeSymbol = "THYAO"
+): Promise<GenerativeWidgetDSL & { aiPowered: boolean }> {
+  const baseline = synthesizeGenerativeWidget(rawPrompt, activeSymbol);
+  if (!process.env.OPENROUTER_API_KEY) {
+    return { ...baseline, aiPowered: false };
+  }
+
+  try {
+    const { chat } = await import("../ai/openrouter");
+    const prompt = `You are NUR-QuantCoder inside NUR Finance Terminal.
+Generate executable quant screening code and a highlight formula for: "${baseline.prompt}" (focus symbol: ${activeSymbol}).
+Respond ONLY with valid JSON matching this schema:
+{
+  "title": "Concise title",
+  "highlightRule": "Boolean screening rule e.g. RSI(14) < 40 && EV_EBITDA < 8",
+  "generatedPythonCode": "Complete valid pandas/numpy screening function named run_nur_custom_screen(df)",
+  "generatedPineScriptCode": "Complete valid //@version=6 PineScript indicator"
+}`;
+
+    const res = await chat(
+      [
+        { role: "system", content: "You output strict valid JSON containing financial Python and PineScript v6 code." },
+        { role: "user", content: prompt },
+      ],
+      {
+        model: "deepseek/deepseek-chat",
+        temperature: 0.2,
+        maxTokens: 700,
+        responseFormat: "json",
+      }
+    );
+
+    if (!res?.content) return { ...baseline, aiPowered: false };
+
+    const cleaned = res.content.replace(/```json\s*|\s*```/gi, "").trim();
+    const parsed = JSON.parse(cleaned) as {
+      title?: string;
+      highlightRule?: string;
+      generatedPythonCode?: string;
+      generatedPineScriptCode?: string;
+    };
+
+    return {
+      ...baseline,
+      title: parsed.title || baseline.title,
+      highlightRule: parsed.highlightRule || baseline.highlightRule,
+      generatedPythonCode: parsed.generatedPythonCode || baseline.generatedPythonCode,
+      generatedPineScriptCode: parsed.generatedPineScriptCode || baseline.generatedPineScriptCode,
+      aiPowered: true,
+    };
+  } catch {
+    return { ...baseline, aiPowered: false };
+  }
+}
+
+/**
  * Master Stage 1-4 Parser & Workspace Choreographer.
  * Handles:
  *  - Multi-panel chains: "ASELS GP + FA", "THYAO FA + SPLC"

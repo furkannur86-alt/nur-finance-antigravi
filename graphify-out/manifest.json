@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "electron-main.js": {
-    "mtime": 1794302619.0811796,
-    "seen": 1794317696.900756,
-    "ast_hash": "8102c1b345784c34be9317cedc9e1ace",
+    "mtime": 1794394300.974279,
+    "seen": 1794397012.5337331,
+    "ast_hash": "7b56bc5d649c05763095bd52149c7fa1",
     "semantic_hash": ""
   },
   "electron/gpu-worker.ts": {
@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "src/app/api/ai/nur-router/route.ts": {
-    "mtime": 1794253655.1689565,
-    "seen": 1794299709.2876487,
-    "ast_hash": "2a3e81c4da3125b469a8217b5284f068",
+    "mtime": 1794396234.1137683,
+    "seen": 1794397012.5557594,
+    "ast_hash": "422cbfd3025f9865b62d36f6ee04dea4",
     "semantic_hash": ""
   },
   "src/app/api/ai/tts/route.ts": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "src/components/ai/AIDebateRoomPanel.tsx": {
-    "mtime": 1794253671.3015573,
-    "seen": 1794299709.2886627,
-    "ast_hash": "59f345faa8728b2a5cb0a59dbe262581",
+    "mtime": 1794394648.9489577,
+    "seen": 1794397012.602709,
+    "ast_hash": "066680b0c6606bd23642c163d2bdcfe0",
     "semantic_hash": ""
   },
   "src/components/ai/AIQuantCopilot.tsx": {
@@ -1518,9 +1518,9 @@
     "semantic_hash": ""
   },
   "src/lib/ai/nur-ai-mesh.ts": {
-    "mtime": 1794253826.7860727,
-    "seen": 1794299709.2886627,
-    "ast_hash": "a97cc0ba1c9d168f6a4c95bc352588f2",
+    "mtime": 1794394206.0515895,
+    "seen": 1794397012.6349466,
+    "ast_hash": "d1f920fb7e32629246e996ad4512c5e3",
     "semantic_hash": ""
   },
   "src/lib/ai/openrouter.ts": {
@@ -2082,9 +2082,9 @@
     "semantic_hash": ""
   },
   "src/lib/terminal/omni-engine.ts": {
-    "mtime": 1794314153.7775059,
-    "seen": 1794317696.9936614,
-    "ast_hash": "1b62820ea04c2a74e4c72db896133d4b",
+    "mtime": 1794396223.7701674,
+    "seen": 1794397012.6839144,
+    "ast_hash": "a9cdfb68ec4853c4e75dba99e9a9edd8",
     "semantic_hash": ""
   },
   "src/lib/trading/adapters/btcturk.ts": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "NUR_FINANCE_MASTER.md": {
-    "mtime": 1794326024.5205643,
-    "seen": 1794327453.6092412,
-    "ast_hash": "e7e4a162e4c91291c05ea0a335f61570",
+    "mtime": 1794394304.5459664,
+    "seen": 1794397012.7149847,
+    "ast_hash": "48dff80d09e449337bba51125856d01d",
     "semantic_hash": ""
   },
   "public/characters_showcase.html": {
@@ -2844,9 +2844,9 @@
     "semantic_hash": ""
   },
   "src/app/api/ai/briefing/route.ts": {
-    "mtime": 1794326202.4765913,
-    "seen": 1794327453.4855862,
-    "ast_hash": "9555035cff7ca948cdc1f616c069d4af",
+    "mtime": 1794329041.9718418,
+    "seen": 1794397012.5557594,
+    "ast_hash": "845aa217f16af9aa30c82e9e9a2993b0",
     "semantic_hash": ""
   },
   "src/app/api/billing/checkout/checkout.test.ts": {
@@ -2868,9 +2868,9 @@
     "semantic_hash": ""
   },
   "src/app/api/verify-invitation/verify-invitation.test.ts": {
-    "mtime": 1794327294.845442,
-    "seen": 1794327453.498222,
-    "ast_hash": "d4e40d27fcb856aa311c6694f9bd3812",
+    "mtime": 1794327510.4197285,
+    "seen": 1794397012.5904903,
+    "ast_hash": "958ebc6951ae43bda2327ee57e908c4f",
     "semantic_hash": ""
   },
   "src/components/markets/RegionalDeskPanel.tsx": {
@@ -2910,15 +2910,15 @@
     "semantic_hash": ""
   },
   "src/lib/media/briefing-generator.ts": {
-    "mtime": 1794326203.7816052,
-    "seen": 1794327453.5764742,
-    "ast_hash": "2537bc8541a4dadf51e4d54227bb4cf1",
+    "mtime": 1794329018.6173947,
+    "seen": 1794397012.6667547,
+    "ast_hash": "6272ccf72ef2ef759285130246f29553",
     "semantic_hash": ""
   },
   "src/lib/pillars/pillars.test.ts": {
-    "mtime": 1794327240.872512,
-    "seen": 1794327453.584577,
-    "ast_hash": "8e02ece4480da33ad2843b3827cdab45",
+    "mtime": 1794327510.7721379,
+    "seen": 1794397012.6707551,
+    "ast_hash": "2c695c9c575a386e69eff5f8897335de",
     "semantic_hash": ""
   },
   "src/lib/trading/pre-trade-risk.test.ts": {
@@ -2937,6 +2937,18 @@
     "mtime": 1794327272.8795118,
     "seen": 1794327453.6012568,
     "ast_hash": "184bbec96ffe89b623bd88f3a6bd1bc9",
+    "semantic_hash": ""
+  },
+  "src/lib/ai/nur-ai-mesh.test.ts": {
+    "mtime": 1794396853.1806614,
+    "seen": 1794397012.6349466,
+    "ast_hash": "39d5ea4f77167981cd59b164ed7c6002",
+    "semantic_hash": ""
+  },
+  "src/lib/ai/openrouter.test.ts": {
+    "mtime": 1794330647.971586,
+    "seen": 1794397012.6349466,
+    "ast_hash": "3305820f73fddc7ac48f655612296b09",
     "semantic_hash": ""
   },
   "package-lock.json": {

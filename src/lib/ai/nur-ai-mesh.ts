@@ -435,3 +435,188 @@ export function runFourAgentDebate(rawSymbol: string): FourAgentDebateResult {
 export function getBrainMeta(brainId: NurAiBrainId) {
   return NUR_AI_BRAINS.find((b) => b.id === brainId) || NUR_AI_BRAINS[0];
 }
+
+export interface AiEnhancedDebateResult extends FourAgentDebateResult {
+  aiPowered: boolean;
+  aiModel?: string;
+}
+
+/**
+ * Live OpenRouter Multi-Agent Adversarial Debate Engine.
+ * Invokes DeepSeek/Llama via OpenRouter to dynamically synthesize institutional
+ * Bull, Bear, Forensic, and CRO Judge arguments for any requested asset ticker.
+ * Gracefully falls back to deterministic quantitative debate when offline or unconfigured.
+ */
+export async function runFourAgentDebateWithAi(
+  rawSymbol: string,
+  locale = "tr"
+): Promise<AiEnhancedDebateResult> {
+  const baseline = runFourAgentDebate(rawSymbol);
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) {
+    return { ...baseline, aiPowered: false };
+  }
+
+  try {
+    const { chat } = await import("./openrouter");
+    const sym = baseline.symbol;
+    const langMap: Record<string, string> = {
+      tr: "Turkish",
+      en: "English",
+      de: "German",
+      ja: "Japanese",
+      zh: "Simplified Chinese",
+      ar: "Arabic",
+      es: "Spanish",
+    };
+    const targetLang = langMap[locale.toLowerCase().slice(0, 2)] || "English";
+
+    const prompt = `You are the 4-Agent NUR Finance Sovereign Investment Committee analyzing ticker "${sym}".
+Respond ONLY with valid JSON (no markdown fences) written in ${targetLang} matching this exact schema:
+{
+  "companyName": "Full corporate or asset name for ${sym}",
+  "sector": "Accurate sector/exchange",
+  "bull": {
+    "headlineThesis": "1 crisp sentence institutional bull thesis",
+    "evidencePoints": ["catalyst 1", "catalyst 2", "catalyst 3"],
+    "confidencePct": 82
+  },
+  "bear": {
+    "headlineThesis": "1 crisp sentence devil's advocate risk thesis",
+    "evidencePoints": ["risk 1", "risk 2", "risk 3"],
+    "confidencePct": 60
+  },
+  "forensic": {
+    "headlineThesis": "1 crisp sentence accounting/balance-sheet & cash conversion analysis",
+    "confidencePct": 90
+  },
+  "judge": {
+    "finalAction": "LONG_ACCUMULATE",
+    "headlineThesis": "1 crisp sentence synthesizing Bull vs Bear via Bayesian expected value & Half-Kelly sizing",
+    "expectedValuePct": 16.5,
+    "winProbabilityPct": 66,
+    "halfKellyAllocationPct": 7.5
+  }
+}`;
+
+    const res = await chat(
+      [
+        {
+          role: "system",
+          content: "You are an institutional quantitative risk committee outputting strict JSON only.",
+        },
+        { role: "user", content: prompt },
+      ],
+      {
+        model: "deepseek/deepseek-chat",
+        temperature: 0.25,
+        maxTokens: 700,
+        responseFormat: "json",
+      }
+    );
+
+    if (!res?.content) {
+      return { ...baseline, aiPowered: false };
+    }
+
+    const cleaned = res.content.replace(/```json\s*|\s*```/gi, "").trim();
+    const parsed = JSON.parse(cleaned) as {
+      companyName?: string;
+      sector?: string;
+      bull?: { headlineThesis?: string; evidencePoints?: string[]; confidencePct?: number };
+      bear?: { headlineThesis?: string; evidencePoints?: string[]; confidencePct?: number };
+      forensic?: { headlineThesis?: string; confidencePct?: number };
+      judge?: {
+        finalAction?: FourAgentDebateResult["judgeVerdict"]["finalAction"];
+        headlineThesis?: string;
+        expectedValuePct?: number;
+        winProbabilityPct?: number;
+        halfKellyAllocationPct?: number;
+      };
+    };
+
+    const validActions = new Set([
+      "LONG_ACCUMULATE",
+      "MARKET_NEUTRAL_PAIR",
+      "DEFENSIVE_HEDGE",
+      "AVOID_OR_SHORT",
+    ]);
+
+    const updatedAgents = baseline.agents.map((agent) => {
+      if (agent.agentId === "BULL" && parsed.bull) {
+        return {
+          ...agent,
+          confidencePct: typeof parsed.bull.confidencePct === "number" ? parsed.bull.confidencePct : agent.confidencePct,
+          headlineThesis: parsed.bull.headlineThesis || agent.headlineThesis,
+          evidencePoints:
+            Array.isArray(parsed.bull.evidencePoints) && parsed.bull.evidencePoints.length > 0
+              ? parsed.bull.evidencePoints.slice(0, 3)
+              : agent.evidencePoints,
+        };
+      }
+      if (agent.agentId === "BEAR" && parsed.bear) {
+        return {
+          ...agent,
+          confidencePct: typeof parsed.bear.confidencePct === "number" ? parsed.bear.confidencePct : agent.confidencePct,
+          headlineThesis: parsed.bear.headlineThesis || agent.headlineThesis,
+          evidencePoints:
+            Array.isArray(parsed.bear.evidencePoints) && parsed.bear.evidencePoints.length > 0
+              ? parsed.bear.evidencePoints.slice(0, 3)
+              : agent.evidencePoints,
+        };
+      }
+      if (agent.agentId === "FORENSIC" && parsed.forensic) {
+        return {
+          ...agent,
+          confidencePct: typeof parsed.forensic.confidencePct === "number" ? parsed.forensic.confidencePct : agent.confidencePct,
+          headlineThesis: parsed.forensic.headlineThesis || agent.headlineThesis,
+        };
+      }
+      if (agent.agentId === "JUDGE" && parsed.judge) {
+        return {
+          ...agent,
+          headlineThesis: parsed.judge.headlineThesis || agent.headlineThesis,
+        };
+      }
+      return agent;
+    });
+
+    const finalAction =
+      parsed.judge?.finalAction && validActions.has(parsed.judge.finalAction)
+        ? parsed.judge.finalAction
+        : baseline.judgeVerdict.finalAction;
+
+    const evPct =
+      typeof parsed.judge?.expectedValuePct === "number"
+        ? Number(parsed.judge.expectedValuePct.toFixed(1))
+        : baseline.judgeVerdict.expectedValuePct;
+
+    const winProb =
+      typeof parsed.judge?.winProbabilityPct === "number"
+        ? Math.min(95, Math.max(5, Math.round(parsed.judge.winProbabilityPct)))
+        : baseline.judgeVerdict.winProbabilityPct;
+
+    const kelly =
+      typeof parsed.judge?.halfKellyAllocationPct === "number"
+        ? Math.min(25, Math.max(1, Number(parsed.judge.halfKellyAllocationPct.toFixed(1))))
+        : baseline.judgeVerdict.halfKellyAllocationPct;
+
+    return {
+      ...baseline,
+      companyName: parsed.companyName || baseline.companyName,
+      sector: parsed.sector || baseline.sector,
+      agents: updatedAgents,
+      judgeVerdict: {
+        ...baseline.judgeVerdict,
+        finalAction,
+        expectedValuePct: evPct,
+        winProbabilityPct: winProb,
+        halfKellyAllocationPct: kelly,
+      },
+      aiPowered: true,
+      aiModel: res.model,
+    };
+  } catch {
+    return { ...baseline, aiPowered: false };
+  }
+}
