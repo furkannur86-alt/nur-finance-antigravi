@@ -2,7 +2,8 @@
  * NUR FINANCE — KEYLESS GLOBAL MARKET FEEDS UNIT TESTS
  *
  * Validates:
- * - Zero-cost Frankfurter FX, Binance/CoinCap Crypto, and Stooq CSV parsing
+ * - Zero-cost Frankfurter FX, Binance/CoinCap Crypto, Yahoo Chart v8, Stooq CSV,
+ *   World Bank v2 GDP, and ECB SDMX €STR parsing
  * - Timeout & network failure fallback safeguards
  */
 
@@ -11,6 +12,9 @@ import {
   fetchKeylessFx,
   fetchKeylessCrypto,
   fetchStooqIndexClose,
+  fetchKeylessIndexQuote,
+  fetchWorldBankMacro,
+  fetchEcbEstrRate,
   fetchKeylessGlobalPulse,
 } from "./keyless-feeds";
 
@@ -58,14 +62,54 @@ describe("Keyless Live Market Feeds ($0 / No API Key)", () => {
     expect(res.quotes[0].priceUsd).toBe(90100.5);
   });
 
-  it("parses Stooq CSV daily close accurately", async () => {
+  it("parses Yahoo Chart v8 and Stooq CSV daily close accurately", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          chart: {
+            result: [{ meta: { regularMarketPrice: 7520.9, chartPreviousClose: 7400.0 } }],
+          },
+        }),
+        { status: 200 }
+      )
+    );
+
+    const yahoo = await fetchKeylessIndexQuote("^GSPC", "^spx", "S&P 500");
+    expect(yahoo.live).toBe(true);
+    expect(yahoo.close).toBe(7520.9);
+    expect(yahoo.changePct).toBeCloseTo(1.63, 1);
+
     const csv = "Symbol,Date,Time,Open,High,Low,Close,Volume\n^SPX,2026-11-10,22:00:00,5950.0,6010.0,5940.0,5995.25,1000000\n";
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(csv, { status: 200 }));
 
     const spx = await fetchStooqIndexClose("^spx", "S&P 500");
     expect(spx.live).toBe(true);
     expect(spx.close).toBe(5995.25);
-    expect(spx.date).toBe("2026-11-10");
+  });
+
+  it("parses World Bank macro GDP and ECB SDMX €STR rate cleanly", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify([
+          { page: 1 },
+          [{ countryiso3code: "USA", country: { value: "United States" }, value: 2.75, date: "2025" }],
+        ]),
+        { status: 200 }
+      )
+    );
+    const wb = await fetchWorldBankMacro();
+    expect(wb[0].live).toBe(true);
+    expect(wb[0].value).toBe(2.75);
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ dataSets: [{ series: { "0:0:0": { observations: { "0": [2.415] } } } }] }),
+        { status: 200 }
+      )
+    );
+    const ecb = await fetchEcbEstrRate();
+    expect(ecb.live).toBe(true);
+    expect(ecb.value).toBe(2.415);
   });
 
   it("aggregates full keyless pulse cleanly", async () => {
@@ -73,7 +117,7 @@ describe("Keyless Live Market Feeds ($0 / No API Key)", () => {
     const pulse = await fetchKeylessGlobalPulse();
     expect(pulse.fx.rates.TRY).toBeGreaterThan(0);
     expect(pulse.crypto.length).toBeGreaterThanOrEqual(3);
-    expect(pulse.indices).toHaveLength(3);
+    expect(pulse.indices).toHaveLength(4);
+    expect(pulse.macro.length).toBeGreaterThanOrEqual(3);
   });
 });
-

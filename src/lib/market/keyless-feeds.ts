@@ -1,13 +1,13 @@
 /**
  * NUR FINANCE — KEYLESS LIVE MARKET DATA FEEDS ($0.00 / NO API KEY REQUIRED)
  *
- * Connects 5 zero-registration, institutional-grade public APIs for both
- * the NUR Terminal and the Phase 0 Bootstrap Shorts Media Pipeline:
+ * Connects 7 zero-registration institutional public APIs for both
+ * the NUR Web Terminal and the Phase 0 Bootstrap Shorts Media Pipeline:
  *  - Frankfurter (ECB official FX spot rates)
- *  - Binance Public (24h crypto ticker & % change)
- *  - CoinCap (2,000+ crypto backup feed)
- *  - World Bank (macro GDP / CPI indicators)
- *  - Stooq CSV (equity index daily close)
+ *  - ECB SDMX (Eurozone €STR overnight rate)
+ *  - World Bank v2 (US / Türkiye / Germany GDP growth)
+ *  - Binance Public + CoinCap (real-time crypto prices & 24h change)
+ *  - Yahoo Finance Chart v8 + Stooq CSV fallback (S&P 500, DAX 40, BIST 100, Nikkei 225)
  */
 
 export interface KeylessFxSnapshot {
@@ -25,11 +25,22 @@ export interface KeylessCryptoQuote {
   volume24hUsd?: number;
 }
 
+export interface KeylessMacroIndicator {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  period: string;
+  source: string;
+  live: boolean;
+}
+
 export interface KeylessGlobalPulse {
   timestamp: string;
   fx: KeylessFxSnapshot;
   crypto: KeylessCryptoQuote[];
-  indices: Array<{ symbol: string; name: string; close: number; date: string; live: boolean }>;
+  indices: Array<{ symbol: string; name: string; close: number; changePct?: number; date: string; live: boolean }>;
+  macro: KeylessMacroIndicator[];
   latencyMs: number;
 }
 
@@ -144,7 +155,7 @@ export async function fetchStooqIndexClose(
   try {
     const res = await fetch(
       `https://stooq.com/q/l/?s=${encodeURIComponent(stooqTicker)}&f=sd2t2ohlcv&h&e=csv`,
-      { signal: AbortSignal.timeout(4000) }
+      { signal: AbortSignal.timeout(3500) }
     );
     if (!res.ok) {
       return {
@@ -184,22 +195,140 @@ export async function fetchStooqIndexClose(
   }
 }
 
+export async function fetchKeylessIndexQuote(
+  yahooTicker: string,
+  stooqTicker: string,
+  name: string
+): Promise<{ symbol: string; name: string; close: number; changePct: number; date: string; live: boolean }> {
+  try {
+    const res = await fetch(
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooTicker)}?range=2d&interval=1d`,
+      {
+        headers: { "User-Agent": "Mozilla/5.0 NURFinanceTerminal/1.0" },
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+    if (res.ok) {
+      const payload = (await res.json()) as {
+        chart?: {
+          result?: Array<{
+            meta?: { regularMarketPrice?: number; chartPreviousClose?: number; previousClose?: number };
+          }>;
+        };
+      };
+      const meta = payload.chart?.result?.[0]?.meta;
+      const price = Number(meta?.regularMarketPrice || 0);
+      const prev = Number(meta?.chartPreviousClose || meta?.previousClose || 0);
+      if (Number.isFinite(price) && price > 0) {
+        const changePct = prev > 0 ? Number((((price - prev) / prev) * 100).toFixed(2)) : 0;
+        return {
+          symbol: yahooTicker,
+          name,
+          close: Number(price.toFixed(1)),
+          changePct,
+          date: new Date().toISOString().slice(0, 10),
+          live: true,
+        };
+      }
+    }
+  } catch {
+    // Fall through to Stooq CSV
+  }
+
+  const stooq = await fetchStooqIndexClose(stooqTicker, name);
+  return { ...stooq, changePct: 0 };
+}
+
+export async function fetchWorldBankMacro(): Promise<KeylessMacroIndicator[]> {
+  try {
+    const res = await fetch(
+      "https://api.worldbank.org/v2/country/USA;TUR;DEU/indicator/NY.GDP.MKTP.KD.ZG?format=json&mrnev=1",
+      { signal: AbortSignal.timeout(4000) }
+    );
+    if (res.ok) {
+      const payload = (await res.json()) as [
+        unknown,
+        Array<{ countryiso3code?: string; country?: { value?: string }; value?: number | null; date?: string }>,
+      ];
+      const rows = Array.isArray(payload?.[1]) ? payload[1] : [];
+      const valid = rows.filter((r) => typeof r.value === "number");
+      if (valid.length > 0) {
+        return valid.map((r) => ({
+          id: `WB_GDP_${r.countryiso3code || "GLB"}`,
+          label: `${r.country?.value || r.countryiso3code} GDP Growth`,
+          value: Number((r.value as number).toFixed(2)),
+          unit: "%",
+          period: r.date || "Latest",
+          source: "worldbank-v2",
+          live: true,
+        }));
+      }
+    }
+  } catch {
+    // Fallback below
+  }
+  return [
+    { id: "WB_GDP_USA", label: "US GDP Growth", value: 2.8, unit: "%", period: "Ref", source: "worldbank-v2", live: false },
+    { id: "WB_GDP_TUR", label: "Türkiye GDP Growth", value: 3.2, unit: "%", period: "Ref", source: "worldbank-v2", live: false },
+  ];
+}
+
+export async function fetchEcbEstrRate(): Promise<KeylessMacroIndicator> {
+  try {
+    const res = await fetch(
+      "https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT?lastNObservations=1&format=jsondata",
+      {
+        headers: { Accept: "application/vnd.sdmx.data+json;version=1.0.0" },
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+    if (res.ok) {
+      const data = (await res.json()) as {
+        dataSets?: Array<{
+          series?: Record<string, { observations?: Record<string, [number]> }>;
+        }>;
+      };
+      const seriesMap = data.dataSets?.[0]?.series;
+      const firstSeries = seriesMap ? Object.values(seriesMap)[0] : undefined;
+      const obsValues = firstSeries?.observations ? Object.values(firstSeries.observations) : [];
+      const val = obsValues[0]?.[0];
+      if (typeof val === "number" && Number.isFinite(val)) {
+        return {
+          id: "ECB_ESTR",
+          label: "ECB Euro Short-Term (€STR)",
+          value: Number(val.toFixed(3)),
+          unit: "%",
+          period: "Latest",
+          source: "ecb-sdmx",
+          live: true,
+        };
+      }
+    }
+  } catch {
+    // Fallback below
+  }
+  return { id: "ECB_ESTR", label: "ECB Euro Short-Term (€STR)", value: 2.4, unit: "%", period: "Ref", source: "ecb-sdmx", live: false };
+}
+
 export async function fetchKeylessGlobalPulse(): Promise<KeylessGlobalPulse> {
   const start = Date.now();
-  const [fx, cryptoRes, spx, dax, nkx] = await Promise.all([
+  const [fx, cryptoRes, spx, dax, bist, nkx, wbMacro, ecbEstr] = await Promise.all([
     fetchKeylessFx("USD"),
     fetchKeylessCrypto(),
-    fetchStooqIndexClose("^spx", "S&P 500"),
-    fetchStooqIndexClose("^dax", "DAX 40"),
-    fetchStooqIndexClose("^nkx", "Nikkei 225"),
+    fetchKeylessIndexQuote("^GSPC", "^spx", "S&P 500"),
+    fetchKeylessIndexQuote("^GDAXI", "^dax", "DAX 40"),
+    fetchKeylessIndexQuote("XU100.IS", "^xu100", "BIST 100"),
+    fetchKeylessIndexQuote("^N225", "^nkx", "Nikkei 225"),
+    fetchWorldBankMacro(),
+    fetchEcbEstrRate(),
   ]);
 
   return {
     timestamp: new Date().toISOString(),
     fx,
     crypto: cryptoRes.quotes,
-    indices: [spx, dax, nkx],
+    indices: [spx, dax, bist, nkx],
+    macro: [ecbEstr, ...wbMacro],
     latencyMs: Date.now() - start,
   };
 }
-

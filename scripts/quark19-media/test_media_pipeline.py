@@ -1,0 +1,84 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from PIL import Image
+import daily_shorts
+import generate_quant_visuals
+import youtube_uploader
+
+
+class TestBootstrapMediaPipeline(unittest.TestCase):
+    def setUp(self):
+        self.sample_market = {
+            "date": "2026-11-11",
+            "eur_usd": 1.1214,
+            "usd_try": 50.22,
+            "usd_jpy": 158.18,
+            "btc": 73891.0,
+            "btc_chg": -0.67,
+            "eth": 2053.0,
+            "eth_chg": -2.18,
+            "spx": 7520.9,
+            "spx_chg": 0.85,
+            "dax": 26529.0,
+            "dax_chg": 0.42,
+            "bist": 10240.5,
+            "bist_chg": 1.32,
+            "nikkei": 39100.0,
+            "nikkei_chg": -0.15,
+            "us10y": 4.28,
+            "us10y_chg": 0.02,
+            "vix": 14.95,
+            "vix_chg": -2.10,
+        }
+
+    def test_7_language_fallback_scripts_and_seo_metadata(self):
+        for lang in daily_shorts.VOICE_PROFILES.keys():
+            script = daily_shorts.build_script(lang, self.sample_market)
+            self.assertIn("nurfinance.com", script)
+            self.assertGreater(len(script), 40)
+
+        meta_en = daily_shorts.build_seo_metadata("en", self.sample_market)
+        meta_tr = daily_shorts.build_seo_metadata("tr", self.sample_market)
+        self.assertLessEqual(len(meta_en["title"]), 100)
+        self.assertIn("#Shorts", meta_en["title"])
+        self.assertIn("BIST 100", meta_tr["title"])
+
+    def test_render_cards_shorts_and_landscape(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            shorts_png = os.path.join(tmpdir, "shorts.png")
+            land_png = os.path.join(tmpdir, "landscape.png")
+            daily_shorts.render_data_card("en", self.sample_market, shorts_png, aspect="shorts")
+            daily_shorts.render_data_card("tr", self.sample_market, land_png, aspect="landscape")
+            with Image.open(shorts_png) as s_img:
+                self.assertEqual(s_img.size, (1080, 1920))
+            with Image.open(land_png) as l_img:
+                self.assertEqual(l_img.size, (1920, 1080))
+
+    def test_log_returns_and_mathematica_script_exists(self):
+        rets = generate_quant_visuals.log_returns([100.0, 105.0, 102.0])
+        self.assertEqual(len(rets), 2)
+        wl_path = os.path.join(os.path.dirname(__file__), "mathematica_quant.wl")
+        self.assertTrue(os.path.exists(wl_path))
+
+    def test_youtube_uploader_dry_run_bundle(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            fake_mp4 = os.path.join(tmpdir, "test.mp4")
+            meta_json = os.path.join(tmpdir, "meta_en.json")
+            with open(fake_mp4, "wb") as vf:
+                vf.write(b"ftypmp42")
+            with open(meta_json, "w", encoding="utf-8") as mf:
+                json.dump(daily_shorts.build_seo_metadata("en", self.sample_market), mf)
+            bundle = youtube_uploader.validate_upload_bundle(fake_mp4, meta_json, privacy="unlisted")
+            self.assertEqual(bundle["body"]["status"]["privacyStatus"], "unlisted")
+            self.assertFalse(bundle["body"]["status"]["selfDeclaredMadeForKids"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+

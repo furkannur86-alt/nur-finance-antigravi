@@ -7,7 +7,13 @@ export async function GET() {
     return NextResponse.json({
       status: "OK",
       costUsd: 0,
-      providers: ["Frankfurter ECB FX", "Binance Public / CoinCap", "Stooq CSV"],
+      providers: [
+        "Frankfurter ECB FX",
+        "ECB SDMX (€STR)",
+        "World Bank v2",
+        "Binance Public / CoinCap",
+        "Yahoo Chart v8 / Stooq CSV",
+      ],
       pulse,
     });
   } catch (err) {
@@ -20,4 +26,3 @@ export async function GET() {
     );
   }
 }
-

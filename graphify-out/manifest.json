@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1794400674.5406635,
-    "seen": 1794400940.601592,
-    "ast_hash": "458c58166fd674b718642f46ee6af6e5",
+    "mtime": 1794403983.874976,
+    "seen": 1794404190.4958918,
+    "ast_hash": "8b0328e05d8fdedeec4607d9a8b5f824",
     "semantic_hash": ""
   },
   "src/app/robots.ts": {
@@ -2952,27 +2952,57 @@
     "semantic_hash": ""
   },
   "src/app/api/market/keyless/route.ts": {
-    "mtime": 1794400928.0765133,
-    "seen": 1794400940.5915792,
-    "ast_hash": "5ce54fb15cc01c43a7346e00224cd084",
+    "mtime": 1794403956.1621172,
+    "seen": 1794404190.4802532,
+    "ast_hash": "98e6793020bca818f42eefe297d342b9",
     "semantic_hash": ""
   },
   "src/lib/market/keyless-feeds.test.ts": {
-    "mtime": 1794400928.6120043,
-    "seen": 1794400940.6656132,
-    "ast_hash": "12cd57c840fd8f2f1e6d01117a470867",
+    "mtime": 1794403959.0968356,
+    "seen": 1794404190.544535,
+    "ast_hash": "c6132ce9618d129d31417dddcbd8363e",
     "semantic_hash": ""
   },
   "src/lib/market/keyless-feeds.ts": {
-    "mtime": 1794400930.7614663,
-    "seen": 1794400940.6656132,
-    "ast_hash": "6394b9e2398406ca63c3fef10a96d37b",
+    "mtime": 1794403953.2224827,
+    "seen": 1794404190.544535,
+    "ast_hash": "90f947924e94232dac2130e4629fa44e",
     "semantic_hash": ""
   },
   "scripts/quark19-media/daily_shorts.py": {
-    "mtime": 1794401533.7590752,
-    "seen": 1794402060.4688675,
-    "ast_hash": "0d04bcd5bfc3615894e9b028efcbfadc",
+    "mtime": 1794402459.7716367,
+    "seen": 1794404190.477242,
+    "ast_hash": "8bc8311ee0001f05f8bd0bf89e76449e",
+    "semantic_hash": ""
+  },
+  "scripts/quark19-media/generate_quant_visuals.py": {
+    "mtime": 1794403483.7824862,
+    "seen": 1794404190.477242,
+    "ast_hash": "6e1ef02e7480a7857fb569fc4466e46e",
+    "semantic_hash": ""
+  },
+  "scripts/quark19-media/run_from_laptop.ps1": {
+    "mtime": 1794403524.8199234,
+    "seen": 1794404190.477242,
+    "ast_hash": "144c3d0453b7abae253d9ac821810399",
+    "semantic_hash": ""
+  },
+  "scripts/quark19-media/test_media_pipeline.py": {
+    "mtime": 1794403525.120754,
+    "seen": 1794404190.477242,
+    "ast_hash": "3918b4c9ce86aa6212ae164e6843139d",
+    "semantic_hash": ""
+  },
+  "scripts/quark19-media/youtube_uploader.py": {
+    "mtime": 1794403525.636924,
+    "seen": 1794404190.477242,
+    "ast_hash": "b2135bd41fffb4848c5cf88c6248123f",
+    "semantic_hash": ""
+  },
+  "src/components/market/KeylessPulseStrip.tsx": {
+    "mtime": 1794404130.440426,
+    "seen": 1794404190.5244782,
+    "ast_hash": "8352df59d81d5e9f0b4defedcdfdae14",
     "semantic_hash": ""
   },
   "package-lock.json": {

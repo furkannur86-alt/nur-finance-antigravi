@@ -1,5 +1,7 @@
 "use client";
 
+import { KeylessPulseStrip } from "@/components/market/KeylessPulseStrip";
+
 import { useState } from "react";
 import Link from "next/link";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
@@ -335,6 +337,8 @@ export default function LandingPage() {
 
           <p className="text-xs text-[#6b7280]">{copy.heroFoot}</p>
         </div>
+
+        <KeylessPulseStrip locale={locale} />
 
         {/* 6. İNTERAKTİF ÜRÜN ÖNİZLEMESİ (NE İŞE YARADIĞINI GÖZLE GÖRÜLEBİLİR KILAN VİTRİN) */}
         <div className="mt-12 max-w-5xl mx-auto bg-[#0b0e17] border border-[#1b2234] rounded-2xl shadow-2xl overflow-hidden text-left">
