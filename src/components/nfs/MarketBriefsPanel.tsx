@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { MarketBrief } from "@/lib/content/nfs-content";
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -45,10 +46,22 @@ export default function MarketBriefsPanel() {
       <header className="sticky top-0 z-10 border-b px-6 py-4" style={{ borderColor: "var(--ag-border)", background: "var(--ag-surface)" }}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold" style={{ color: "var(--ag-accent2)" }}>Market Briefs</h1>
-            <p className="text-xs mt-0.5" style={{ color: "var(--ag-muted)" }}>Real-time market intelligence</p>
+            <h1 className="text-lg font-bold" style={{ color: "var(--ag-accent2)" }}>Market Briefs &amp; Daily PDF Reports</h1>
+            <p className="text-xs mt-0.5" style={{ color: "var(--ag-muted)" }}>Real-time market intelligence, 8-market video broadcasts &amp; downloadable briefings</p>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Link
+              href="/reports"
+              className="px-2.5 py-1 text-[10px] rounded font-mono font-bold bg-amber-400 text-black hover:bg-amber-300"
+            >
+              📥 Daily PDF (/reports)
+            </Link>
+            <Link
+              href="/tv"
+              className="px-2.5 py-1 text-[10px] rounded font-mono font-bold border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/15 mr-2"
+            >
+              📺 Video Gallery
+            </Link>
             {["all", "macro", "equity", "fx", "crypto", "commodities"].map((cat) => (
               <button
                 key={cat}

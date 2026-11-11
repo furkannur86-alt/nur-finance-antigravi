@@ -235,6 +235,9 @@ export default function LandingPage() {
             <Link href="/terminal/pro?view=briefing" className="hover:text-emerald-300 transition-colors">
               🎙️ {copy.navBriefing}
             </Link>
+            <Link href="/reports" className="hover:text-amber-300 transition-colors">
+              📥 Daily PDF Reports
+            </Link>
             <Link href="/tools" className="hover:text-emerald-300 transition-colors">
               🧮 Free Tools
             </Link>
