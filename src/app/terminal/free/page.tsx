@@ -207,7 +207,7 @@ export default function FreeWebTerminal() {
       <main className="flex-1 flex min-h-0 relative">
         <div className="flex-1 min-w-0 flex flex-col overflow-hidden bg-[#080b12]">
           {activeTab === "earth3d" && <GoogleEarth3DMapLibre />}
-          {activeTab === "charts" && <ChartsPanel />}
+          {activeTab === "charts" && <ChartsPanel tier="FREE" />}
           {activeTab === "markets" && <GlobalMarketsPanel />}
           {activeTab === "news" && <NewsFeedPanel />}
           {activeTab === "debate" && <AIDebateRoomPanel />}
