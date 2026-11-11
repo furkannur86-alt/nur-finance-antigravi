@@ -24,7 +24,7 @@ export async function GET() {
     { name: "orchestrator-agent", role: "Swarm Conductor & Execution Pipeline", status: "active" },
     { name: "debug-sentinel", role: "Code Integrity & Zero-Error Guardian", status: "active" },
     { name: "quant-code-agent", role: "Mathematical Models & Monte Carlo Engine", status: "active" },
-    { name: "depin-crypto-agent", role: "Compute PoUW & NurCoin Blockchain", status: "active" },
+    { name: "ncc-credit-agent", role: "NCC Compute Credits Engine", status: "active" },
   ];
 
   return NextResponse.json({

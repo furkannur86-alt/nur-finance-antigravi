@@ -8,33 +8,21 @@ import {
   VAULT_ID,
   SweepTrigger,
 } from "@/lib/sovereign/vaultBridgeState";
-import {
-  getFleetSnapshot,
-  clearUnclaimedAfterSweep,
-} from "@/lib/sovereign/fleetMiningState";
 
 export const dynamic = "force-dynamic";
 
-// Called by Vercel Cron (GET) or the bridge control panel (POST with invariant).
-// Vercel Cron sends: GET /api/cron/vault-sweep with Authorization: Bearer $CRON_SECRET.
-
 function runSweep(trigger: SweepTrigger) {
   const t0 = Date.now();
-  const snapshot = getFleetSnapshot();
-  const totalUnswept = snapshot.reduce((acc, s) => acc + s.unclaimedTokens, 0);
-  const sweptToVault = parseFloat((totalUnswept * VAULT_SHARE).toFixed(2));
-  const retainedRegional = parseFloat((totalUnswept * (1 - VAULT_SHARE)).toFixed(2));
-
-  if (bridgeState.clearUnclaimedOnSweep) {
-    clearUnclaimedAfterSweep();
-  }
+  const pendingSettlement = 0;
+  const sweptToVault = 0;
+  const retainedRegional = 0;
 
   const newVaultBalance = VAULT_BASE_USD + bridgeState.totalSweptAllTime + sweptToVault;
   const record = recordSweep({
     ts: new Date().toISOString(),
     trigger,
-    shipCount: snapshot.length,
-    totalUnswept,
+    shipCount: 5,
+    totalUnswept: pendingSettlement,
     sweptToVault,
     retainedRegional,
     newVaultBalance,
@@ -93,6 +81,7 @@ export async function POST(req: Request) {
       receipt: record,
       vaultBalanceUSD: newVaultBalance,
       nextSweepTs: bridgeState.nextSweepTs,
+      vaultShareRatio: VAULT_SHARE,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Internal error";

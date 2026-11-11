@@ -62,19 +62,19 @@ export function SwarmTelemetryPanel() {
     },
     {
       id: "depin-04",
-      name: "depin-crypto-agent",
-      role: "Compute PoUW & NurCoin Blockchain",
+      name: "ncc-credit-agent",
+      role: "NCC Compute Credits & Token Verification",
       status: "running",
-      lastAction: "Validating PoC hashes (TR-NORTH Hub)",
+      lastAction: "Auditing PSD2 Art. 3(k) closed-loop NCC ledger",
       tasksCompleted: 112,
       health: 100,
     },
   ]);
 
   const [taskQueue, setTaskQueue] = useState<{ id: string; name: string; priority: string; status: string }[]>([
-    { id: "TQ-1", name: "24/7 RTMP Stream Health Monitor", priority: "HIGH", status: "PROCESSING" },
+    { id: "TQ-1", name: "24/7 Quantitative Video Stream Health Monitor", priority: "HIGH", status: "PROCESSING" },
     { id: "TQ-2", name: "KAP & TCMB EVDS Macro Cache Refresh", priority: "MEDIUM", status: "SCHEDULED" },
-    { id: "TQ-3", name: "DePIN Regional Pool Settlement Round #892", priority: "CRITICAL", status: "QUEUED" },
+    { id: "TQ-3", name: "NCC Compute Credits Settlement Audit #892", priority: "CRITICAL", status: "QUEUED" },
   ]);
 
   const [isRefreshing, setIsRefreshing] = useState(false);

@@ -250,11 +250,11 @@ export default function Home() {
       <TopBar />
       <WorkspaceSubNav />
 
-      {/* FLYOUT DRAWER: DePIN Miner & Web3 Vault (Only when toggled) */}
+      {/* FLYOUT DRAWER: NCC Closed-Loop Credits & Web3 Vault (Only when toggled) */}
       {depinDockOpen && (
         <div className="z-50 relative border-b border-emerald-500/40 shadow-2xl bg-[#080c14]/98 backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between px-3 py-1 bg-emerald-950/40 border-b border-emerald-500/20 text-[10px] font-mono">
-            <span className="text-emerald-400 font-bold">⛏️ DePIN COMPUTE-FOR-ACCESS &amp; WEB3 VAULT</span>
+            <span className="text-emerald-400 font-bold">🎫 NCC CREDITS &amp; NON-CUSTODIAL WEB3 VAULT</span>
             <button
               onClick={toggleDePINDock}
               className="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold"

@@ -924,11 +924,11 @@ export default function LandingPage() {
                     <td className="py-3.5 px-4 text-center"><Link href="/terminal/pro?symbol=ETH" className="px-2.5 py-1 rounded bg-[#141926] text-[#00c896] hover:bg-[#00c896] hover:text-black font-bold text-xs transition-colors">Grafiği Aç →</Link></td>
                   </tr>
                   <tr className="hover:bg-[#101522] transition-colors">
-                    <td className="py-3.5 px-4"><span className="font-bold text-white block text-sm">$NUR Coin</span><span className="text-[11px] text-[#7a8090]">NUR Finance DePIN & Madencilik Tokenı</span></td>
-                    <td className="py-3.5 px-4 text-right font-bold text-white text-sm">€0.1000</td>
-                    <td className="py-3.5 px-4 text-right"><span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#00c896]/15 text-[#00c896]">+15.20%</span></td>
-                    <td className="py-3.5 px-4 text-right text-[#8e97a8] hidden sm:table-cell">54.7 Milyon Sabit Arz</td>
-                    <td className="py-3.5 px-4 text-center"><Link href="/terminal/pro?view=dashboard" className="px-2.5 py-1 rounded bg-[#141926] text-[#00c896] hover:bg-[#00c896] hover:text-black font-bold text-xs transition-colors">Kasayı Gör →</Link></td>
+                    <td className="py-3.5 px-4"><span className="font-bold text-white block text-sm">Solana (SOL)</span><span className="text-[11px] text-[#7a8090]">Yüksek Hızlı Layer-1 Ağı</span></td>
+                    <td className="py-3.5 px-4 text-right font-bold text-white text-sm">$210.40</td>
+                    <td className="py-3.5 px-4 text-right"><span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#00c896]/15 text-[#00c896]">+3.95%</span></td>
+                    <td className="py-3.5 px-4 text-right text-[#8e97a8] hidden sm:table-cell">Canlı Spot Piyasa</td>
+                    <td className="py-3.5 px-4 text-center"><Link href="/terminal/pro?symbol=SOL-USD" className="px-2.5 py-1 rounded bg-[#141926] text-[#00c896] hover:bg-[#00c896] hover:text-black font-bold text-xs transition-colors">Grafiği Aç →</Link></td>
                   </tr>
                 </>
               )}

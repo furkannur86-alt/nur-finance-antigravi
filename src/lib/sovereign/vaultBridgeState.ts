@@ -1,9 +1,10 @@
 // Vault bridge — shared singleton state.
 // Tracks auto-sweep schedule, sweep ledger, and bridge configuration for the
-// NUR Coin mining-pool → treasury flow. All constants are env-overridable.
+// NUR Compute Credits (NCC) regional infrastructure → treasury accounting flow.
+// All constants are env-overridable.
 
 export const VAULT_BASE_USD = Number(process.env.NUR_VAULT_BASE_USD ?? 0);
-export const VAULT_SHARE = Number(process.env.NUR_VAULT_SHARE ?? 0.95); // default 95% of mined → vault
+export const VAULT_SHARE = Number(process.env.NUR_VAULT_SHARE ?? 0.95); // default 95% of settled NCC credits → vault
 export const VAULT_ID = process.env.NUR_VAULT_ID ?? "nur-vault-default";
 
 export type SweepTrigger = "cron" | "manual" | "api";

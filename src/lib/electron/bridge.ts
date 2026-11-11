@@ -8,20 +8,12 @@
  *   import { isDesktop, nurBridge } from "@/lib/electron/bridge"
  *
  *   if (isDesktop) {
- *     const { active } = await nurBridge.miningStatus()
+ *     const ver = await nurBridge.appVersion()
  *   }
  */
 
 // Type matches electron/preload.ts NurBridge — kept inline to avoid electron module dep
 export interface NurBridge {
-  miningStart:  () => Promise<{ ok: boolean }>;
-  miningStop:   () => Promise<{ ok: boolean }>;
-  miningStatus: () => Promise<{ active: boolean }>;
-  onMiningTick:    (cb: (data: unknown) => void) => () => void;
-  onMiningStats:   (cb: (data: unknown) => void) => () => void;
-  onMiningStarted: (cb: () => void) => () => void;
-  onMiningStopped: (cb: (data: { exitCode: number }) => void) => () => void;
-  onMiningError:   (cb: (msg: string) => void) => () => void;
   configGet: (key: string) => Promise<string | undefined>;
   configSet: (key: string, value: string) => Promise<{ ok: boolean }>;
   walletSave:   (privateKey: string, password: string) => Promise<{ ok: boolean; error?: string }>;
@@ -55,14 +47,6 @@ function getBridge(): NurBridge | null {
 const noop = () => () => {};
 
 const STUBS: NurBridge = {
-  miningStart:     () => Promise.resolve({ ok: false }),
-  miningStop:      () => Promise.resolve({ ok: false }),
-  miningStatus:    () => Promise.resolve({ active: false }),
-  onMiningTick:    noop,
-  onMiningStats:   noop,
-  onMiningStarted: noop,
-  onMiningStopped: noop,
-  onMiningError:   noop,
   configGet:       () => Promise.resolve(undefined),
   configSet:       () => Promise.resolve({ ok: false }),
   walletSave:      () => Promise.resolve({ ok: false, error: "Desktop only" }),

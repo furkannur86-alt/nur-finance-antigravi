@@ -23,15 +23,15 @@ const FEATURE_ROWS = [
   { icon: "📺", label: "NUR TV Live",  sub: "24/7 financial broadcast channel" },
   { icon: "💎", label: "Institutional Suite", sub: "7-pillar sovereign intelligence (€7.2K/mo value)" },
   { icon: "⛏️", label: "Resource Intelligence", sub: "Oil, gold, critical minerals (€27K/mo value)" },
-  { icon: "🔐", label: "Web3 Wallet Gateway", sub: "Multi-chain wallet, $NUR coin ecosystem" },
+  { icon: "🔐", label: "Web3 Wallet Gateway", sub: "Multi-chain non-custodial wallet, PSD2 Art. 3(k) NCC credits" },
 ];
 
 const TIERS = [
-  { label: "Browser Free",    price: "Free",  color: "#6b7280", note: "Limited features, watermarked" },
-  { label: "Analyst",         price: "€255/mo", color: "#00d4aa", note: "Full terminal, no mining" },
-  { label: "Desktop Free",    price: "€0",    color: "#f59e0b", note: "Full terminal — via compute sharing", highlight: true },
-  { label: "NUR Finance R",   price: "~€8.3K/mo", color: "#38bdf8", note: "Reuters-tier sovereign" },
-  { label: "NUR Finance B",   price: "~€8.3K/mo", color: "#a78bfa", note: "Bloomberg-tier sovereign" },
+  { label: "Browser Free",    price: "€0",      color: "#6b7280", note: "Real-time keyless feeds + 3D globe" },
+  { label: "Pro Terminal",    price: "€49/mo",  color: "#00d4aa", note: "25+ indicators, VIX Guard, alerts" },
+  { label: "Desktop Dual-UI", price: "Included",color: "#f59e0b", note: "Multi-monitor Electron shell (no background mining)", highlight: true },
+  { label: "Institutional",   price: "€499/mo", color: "#38bdf8", note: "FIX 4.4 / DORA 2025 / Enterprise" },
+  { label: "Sovereign Tier I",price: "$25K/yr", color: "#a78bfa", note: "OSINT ADS-B / AIS / CDS desk" },
 ];
 
 const SPECS = [
@@ -288,9 +288,9 @@ export default function DownloadAppModal({ open, onClose }: Props) {
                   ⚡ Why Download Instead of Use the Browser?
                 </h3>
                 <p className="text-[12px] leading-relaxed" style={{ color: "rgba(255,255,255,0.6)" }}>
-                  The browser version is a live demo. The desktop app is the real product — GPU-accelerated
-                  AI inference, native WebSocket data feeds, offline mode, system-level notifications,
-                  and background compute sharing that keeps the terminal completely free.
+                  The browser version delivers full instant access. The desktop app unlocks multi-monitor workspace pop-outs,
+                  persistent system-level price &amp; VIX notifications, hardware keystores, and low-latency native execution—with
+                  zero background cryptomining.
                 </p>
               </div>
 
@@ -298,14 +298,14 @@ export default function DownloadAppModal({ open, onClose }: Props) {
                 {[
                   {
                     icon: "🖥️",
-                    title: "GPU Compute Sharing — Your Free Pass",
-                    body: "When your laptop is idle, the NUR Desktop app uses a small slice of your GPU to run distributed financial model inference for NUR Finance's trading algorithms. You share compute → you get the full terminal, forever, for free. Non-aggressive mode by default — fan stays quiet.",
+                    title: "Multi-Monitor NUR-SYNC-BUS",
+                    body: "Spread your 3D Geo-Financial Globe, Canvas2D multi-charts, and OMS desk across multiple physical displays with instant ticker synchronization and zero browser tab throttling.",
                     color: "#00d4aa",
                   },
                   {
-                    icon: "🪙",
-                    title: "$NUR Coin Earnings (Coming)",
-                    body: "Each compute-sharing session earns $NUR tokens credited to your in-app wallet. Once our smart contract deploys on Polygon (low gas, ~$0.001/tx), earnings flow automatically. KYC users can withdraw to bank accounts via SEPA/SWIFT.",
+                    icon: "🎫",
+                    title: "NCC Closed-Loop Terminal Credits (PSD2 Art. 3(k))",
+                    body: "Unlock Pro analytics and media quotas using prepaid NUR Compute Credits (NCC)—strictly closed-loop utility credits with zero background cryptomining or fiat withdrawal complexity.",
                     color: "#f59e0b",
                   },
                   {

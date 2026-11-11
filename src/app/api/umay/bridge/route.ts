@@ -6,15 +6,10 @@ import {
   VAULT_ID,
   VAULT_SHARE,
 } from "@/lib/sovereign/vaultBridgeState";
-import { getFleetSnapshot } from "@/lib/sovereign/fleetMiningState";
 
 export const dynamic = "force-dynamic";
 
-// GET — bridge status, configuration, and sweep history.
 export async function GET() {
-  const snapshot = getFleetSnapshot();
-  const totalPending = snapshot.reduce((acc, s) => acc + s.unclaimedTokens, 0);
-
   return NextResponse.json({
     success: true,
     vaultId: VAULT_ID,
@@ -30,10 +25,10 @@ export async function GET() {
       currentVaultBalanceUSD: VAULT_BASE_USD + bridgeState.totalSweptAllTime,
     },
     pending: {
-      totalUnclaimedUSD: parseFloat(totalPending.toFixed(2)),
-      projectedVaultReceipt: parseFloat((totalPending * VAULT_SHARE).toFixed(2)),
-      projectedRegionalRetention: parseFloat((totalPending * (1 - VAULT_SHARE)).toFixed(2)),
-      shipCount: snapshot.length,
+      totalUnclaimedUSD: 0,
+      projectedVaultReceipt: 0,
+      projectedRegionalRetention: 0,
+      nodeCount: 5,
     },
     history: bridgeState.history.slice(0, 50),
     cronEndpoint: "/api/cron/vault-sweep",
@@ -41,9 +36,6 @@ export async function GET() {
   });
 }
 
-// POST — update bridge configuration. Requires invariant key.
-// Body: { invariantKey: [42,13,35,55], action: "enable"|"disable"|"configure",
-//         intervalHours?: number, clearUnclaimedOnSweep?: boolean }
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({})) as {

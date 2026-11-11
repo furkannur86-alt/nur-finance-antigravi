@@ -23,7 +23,6 @@ const TICKER_ITEMS: TickerItem[] = [
   { symbol: "USD/TRY", price: "34.285", change: "+0.08%", isPositive: true, spread: "0.005", sparkline: [4, 4, 5, 5, 6] },
   { symbol: "XAU/USD", price: "$2,785.40", change: "+0.62%", isPositive: true, spread: "0.30", sparkline: [5, 4, 6, 7, 9] },
   { symbol: "BRENT", price: "$78.45", change: "+1.40%", isPositive: true, spread: "0.02", sparkline: [2, 5, 4, 6, 8] },
-  { symbol: "$NUR (DePIN)", price: "€0.1000", change: "+15.20%", isPositive: true, spread: "0.001", sparkline: [2, 4, 6, 8, 10] },
   { symbol: "US 10Y YIELD", price: "4.442%", change: "+0.03%", isPositive: false, spread: "0.002", sparkline: [3, 5, 4, 6, 7] },
 ];
 

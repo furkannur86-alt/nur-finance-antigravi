@@ -52,7 +52,7 @@ export const UN_COUNTRY_DOSSIERS: Record<string, UNCountryDossier> = {
     languages: ["Turkish (Official)", "Kurdish", "Arabic", "English (Diplomatic/Trade)"],
     population: "85.8 Million",
     gdpNominalUSD: "$1.15 Trillion",
-    currency: "Turkish Lira (TRY) / Sovereign $NUR",
+    currency: "Turkish Lira (TRY)",
     defconRating: 3,
     nuclearStatus: {
       hasNuclearWeapons: false,

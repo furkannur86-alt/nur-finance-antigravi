@@ -78,28 +78,23 @@ export default function AGBPage() {
         </section>
 
         <section style={{ marginBottom: 32 }}>
-          <h2 style={sectionTitle}>§ 6 Smart Mining Free Access — Compute-for-Access</h2>
+          <h2 style={sectionTitle}>§ 6 NUR Compute Credits (NCC) — Closed-Loop Access (PSD2 Art. 3(k))</h2>
           <div style={card}>
             <p>
-              Users who activate the <strong>Smart Mining Free Access</strong> tier grant NUR Finance permission to utilize
-              idle GPU compute cycles on their device for cryptocurrency mining operations in exchange for full terminal access
-              at no subscription cost.
+              <strong>NUR Compute Credits (NCC)</strong> are strictly non-transferable, closed-loop prepaid platform service
+              credits issued under the EU PSD2 Article 3(k) Limited Network Exclusion solely for unlocking NUR Finance
+              terminal tools and research quotas.
             </p>
             <ul style={list}>
-              <li><strong>Germany (DE):</strong> Mining is capped at 14 off-peak hours/day. Maximum electricity cost to the user
-              is €30/month. Auto-throttle engages if the cap is approached. Minimum NUR Finance earning: €10/month per device.</li>
-              <li><strong>All other countries:</strong> Mining operates at maximum aggressive capacity with no electricity cap.
-              Mining hours range from 18–24 hours/day depending on regional electricity rates. Users accept full electricity cost
-              associated with GPU utilization.</li>
+              <li><strong>Zero Cryptomining Policy:</strong> NUR Finance never executes background cryptocurrency mining
+              (&quot;cryptojacking&quot;) on user browsers, CPUs, or GPUs.</li>
+              <li><strong>Non-Redeemable Research Credits:</strong> NCC balances have zero external fiat redemption value
+              and cannot be exchanged for EUR/USD via SEPA or SWIFT.</li>
             </ul>
             <p style={{ marginTop: 12 }}>
-              <strong>Hardware requirements:</strong> Minimum 4 GB dedicated VRAM and 8 GB system RAM.
-              Devices that do not meet the benchmark threshold will not activate mining.
-            </p>
-            <p style={{ marginTop: 8 }}>
-              Users may terminate compute-for-access at any time and switch to a paid subscription plan.
-              Mining ceases immediately upon opt-out. No refunds or credits are issued for compute cycles
-              already contributed during the active period.
+              <strong>Institutional &amp; Prop Disclaimers:</strong> NUR Finance does not accept investor deposits or manage
+              discretionary client portfolios (§32 KWG). Evaluation tiers (&quot;Prop Challenges&quot;) operate purely on
+              simulated market accounts for analytical assessment.
             </p>
           </div>
         </section>

@@ -12,16 +12,6 @@ import { contextBridge, ipcRenderer, IpcRendererEvent } from "electron";
 // ─── Type exposed to renderer ─────────────────────────────────────────────────
 
 export interface NurBridge {
-  // Mining
-  miningStart:  () => Promise<{ ok: boolean }>;
-  miningStop:   () => Promise<{ ok: boolean }>;
-  miningStatus: () => Promise<{ active: boolean }>;
-  onMiningTick:    (cb: (data: unknown) => void) => () => void;
-  onMiningStats:   (cb: (data: unknown) => void) => () => void;
-  onMiningStarted: (cb: () => void) => () => void;
-  onMiningStopped: (cb: (data: { exitCode: number }) => void) => () => void;
-  onMiningError:   (cb: (msg: string) => void) => () => void;
-
   // Config
   configGet: (key: string) => Promise<string | undefined>;
   configSet: (key: string, value: string) => Promise<{ ok: boolean }>;
@@ -60,16 +50,6 @@ function on(channel: string, cb: (...args: unknown[]) => void): () => void {
 // ─── Bridge implementation ────────────────────────────────────────────────────
 
 const bridge: NurBridge = {
-  // Mining
-  miningStart:  () => ipcRenderer.invoke("mining:start"),
-  miningStop:   () => ipcRenderer.invoke("mining:stop"),
-  miningStatus: () => ipcRenderer.invoke("mining:status"),
-  onMiningTick:    (cb) => on("mining-tick",    cb as (...a: unknown[]) => void),
-  onMiningStats:   (cb) => on("mining-stats",   cb as (...a: unknown[]) => void),
-  onMiningStarted: (cb) => on("mining-started", () => cb()),
-  onMiningStopped: (cb) => on("mining-stopped", (d) => cb(d as { exitCode: number })),
-  onMiningError:   (cb) => on("mining-error",   (m) => cb(m as string)),
-
   // Config
   configGet: (key) => ipcRenderer.invoke("config:get", key),
   configSet: (key, value) => ipcRenderer.invoke("config:set", key, value),

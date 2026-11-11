@@ -125,9 +125,9 @@ export default function FreeWebTerminal() {
                 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                 : "bg-white/5 text-slate-400 border-white/10 hover:text-white"
             }`}
-            title="DePIN PoUW GPU Madenci & Cüzdan Paneli"
+            title="NCC Kapalı Devre Kredi & Read-Only Cüzdan Paneli"
           >
-            ⛏️ DePIN
+            🎫 NCC
           </button>
 
           <button
@@ -188,7 +188,7 @@ export default function FreeWebTerminal() {
         )}
       </div>
 
-      {/* ── ON-DEMAND DEPIN PROOF-OF-COMPUTE & WEB3 VAULT DOCK ── */}
+      {/* ── ON-DEMAND NCC CLOSED-LOOP CREDITS & WEB3 VAULT DOCK ── */}
       {depinOpen && (
         <div className="border-b border-emerald-500/30 bg-[#080d16] shrink-0 animate-in slide-in-from-top-2 duration-150">
           <div className="flex justify-end px-3 py-1 bg-black/40 border-b border-white/5">

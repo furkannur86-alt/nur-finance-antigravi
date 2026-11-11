@@ -4,7 +4,6 @@
  * Responsibilities:
  *   - Create BrowserWindow serving the Next.js app (http://localhost:3000)
  *   - Native system tray integration with quick-launch menu
- *   - IPC bridge for GPU mining worker ↔ renderer
  *   - Native wallet keystore access (AES-256-GCM encrypted, stored in userData)
  *   - Auto-updater (GitHub releases)
  *   - Deep-link protocol handler: nurfin://
@@ -26,14 +25,12 @@ import {
   ipcMain,
   shell,
   dialog,
-  powerSaveBlocker,
   session,
   protocol,
 } from "electron";
 import { join } from "path";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "fs";
 import { createCipheriv, createDecipheriv, randomBytes, createHash } from "crypto";
-import { fork, ChildProcess } from "child_process";
 import { autoUpdater } from "electron-updater";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -47,9 +44,6 @@ const PROTOCOL  = "nurfin";
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
-let miningWorker: ChildProcess | null = null;
-let powerBlockerId: number | null = null;
-let miningActive = false;
 
 // ─── Single-instance lock ─────────────────────────────────────────────────────
 
@@ -119,12 +113,8 @@ function createMainWindow(): BrowserWindow {
     setTimeout(() => win.loadURL(APP_URL).catch(console.error), 2000);
   });
 
-  win.on("close", (e) => {
-    // Minimize to tray on close (keep miner running)
-    if (miningActive && process.platform !== "darwin") {
-      e.preventDefault();
-      win.hide();
-    }
+  win.on("close", () => {
+    mainWindow = null;
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -163,99 +153,16 @@ function updateTrayMenu(t: Tray) {
     },
     { type: "separator" },
     {
-      label: miningActive ? "⛏ Mining: ON  (click to stop)" : "⛏ Mining: OFF (click to start)",
-      click: () => {
-        miningActive ? stopMining() : startMining();
-        updateTrayMenu(t);
-      },
-    },
-    { type: "separator" },
-    {
       label: "NUR Finance Website",
       click: () => shell.openExternal("https://nur.finance"),
     },
     { type: "separator" },
     {
       label: "Quit",
-      click: () => { miningActive && stopMining(); app.quit(); },
+      click: () => { app.quit(); },
     },
   ]);
   t.setContextMenu(menu);
-}
-
-// ─── GPU Mining Worker ────────────────────────────────────────────────────────
-
-function startMining() {
-  if (miningWorker) return;
-
-  const workerPath = join(__dirname, "gpu-worker.js");
-  if (!existsSync(workerPath)) {
-    console.warn("[MAIN] gpu-worker.js not found — mining unavailable");
-    mainWindow?.webContents.send("mining-error", "GPU worker not compiled");
-    return;
-  }
-
-  miningWorker = fork(workerPath, [], {
-    env: {
-      ...process.env,
-      MINING_USER_ID:      loadConfig("userId") ?? "",
-      MINING_WALLET_ADDR:  loadConfig("walletAddress") ?? "",
-      NUR_POOL_URL:        "https://nur.finance/api/mining/pool",
-    },
-    silent: false,
-  });
-
-  miningWorker.on("message", (msg: unknown) => {
-    const data = msg as Record<string, unknown>;
-    if (data.type === "tick") {
-      mainWindow?.webContents.send("mining-tick", data);
-    } else if (data.type === "stats") {
-      mainWindow?.webContents.send("mining-stats", data);
-    }
-  });
-
-  miningWorker.on("exit", (code) => {
-    console.log("[MAIN] Mining worker exited with code", code);
-    miningWorker = null;
-    miningActive = false;
-    mainWindow?.webContents.send("mining-stopped", { exitCode: code });
-    if (tray) updateTrayMenu(tray);
-    // Release power-save blocker
-    if (powerBlockerId !== null) {
-      powerSaveBlocker.stop(powerBlockerId);
-      powerBlockerId = null;
-    }
-  });
-
-  miningWorker.on("error", (err) => {
-    console.error("[MAIN] Mining worker error:", err.message);
-    mainWindow?.webContents.send("mining-error", err.message);
-  });
-
-  // Prevent system sleep while mining
-  powerBlockerId = powerSaveBlocker.start("prevent-app-suspension");
-
-  miningActive = true;
-  mainWindow?.webContents.send("mining-started", {});
-  console.log("[MAIN] GPU mining worker started");
-}
-
-function stopMining() {
-  if (miningWorker) {
-    miningWorker.send({ type: "stop" });
-    setTimeout(() => {
-      miningWorker?.kill();
-      miningWorker = null;
-    }, 3000);
-  }
-  miningActive = false;
-  if (powerBlockerId !== null) {
-    powerSaveBlocker.stop(powerBlockerId);
-    powerBlockerId = null;
-  }
-  mainWindow?.webContents.send("mining-stopped", { exitCode: 0 });
-  if (tray) updateTrayMenu(tray);
-  console.log("[MAIN] GPU mining worker stopped");
 }
 
 // ─── Native Wallet (AES-256-GCM encrypted keystore) ──────────────────────────
@@ -305,11 +212,6 @@ function saveConfig(key: string, value: string) {
 // ─── IPC handlers ────────────────────────────────────────────────────────────
 
 function setupIpc() {
-  // Mining control
-  ipcMain.handle("mining:start", () => { startMining(); return { ok: true }; });
-  ipcMain.handle("mining:stop",  () => { stopMining();  return { ok: true }; });
-  ipcMain.handle("mining:status", () => ({ active: miningActive }));
-
   // Config
   ipcMain.handle("config:get", (_e, key: string) => loadConfig(key));
   ipcMain.handle("config:set", (_e, key: string, value: string) => {
@@ -437,11 +339,10 @@ app.whenReady().then(() => {
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {
-    if (miningActive) stopMining();
     app.quit();
   }
 });
 
 app.on("before-quit", () => {
-  if (miningActive) stopMining();
+  // Graceful shutdown
 });

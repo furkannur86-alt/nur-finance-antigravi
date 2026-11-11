@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useIDEStore } from "@/stores/useIDEStore";
 import EagleCrest from "@/components/ui/EagleCrest";
 
-type Tab = "platform" | "terminals" | "managed";
+type Tab = "platform" | "terminals" | "prop";
 
 interface PlatformTier {
   id: string;
@@ -24,13 +24,13 @@ const platformTiers: PlatformTier[] = [
     name: "Tier 1: Free Explorer",
     price: "€0",
     period: "/ay",
-    description: "Sıfır indirme ile tarayıcıda çalışan temel terminal veya DePIN Compute-For-Access ile ücretsiz kullanım.",
+    description: "Sıfır indirme ile tarayıcıda çalışan ücretsiz araştırma ve piyasa keşif terminali.",
     features: [
       "6 Çekirdek Panel (Grafik, Piyasalar, Haber, AI, 3D Küre)",
-      "15 Dakika Gecikmeli Küresel Piyasa Verisi",
-      "NUR Compute Credits (NCC) Madencilik ile Ücretsiz Erişim",
+      "Gecikmesiz Keyless Kripto & Yahoo v8 / Frankfurter Piyasa Verisi",
+      "PSD2 Art. 3(k) Kapalı Devre NUR Compute Credits (NCC) Seçeneği",
       "Temel Finansal Ansiklopedi & Haber Beslemesi",
-      "NUR TV 24/7 Canlı Yayın & Sabah Brifingi",
+      "NUR Media Studio & Günlük Kısa Quant Özetleri",
       "Topluluk Desteği",
     ],
     color: "#6b7280",
@@ -106,30 +106,38 @@ const platformTiers: PlatformTier[] = [
   },
 ];
 
-const managedTiers = [
+const propChallengeTiers = [
   {
-    id: "starter-fund",
-    name: "Managed Portfolio - Starter",
-    minInvestment: "€3,000",
-    description: "AI-guided investment for smaller portfolios with curated high-conviction picks.",
-    profitShare: "25%",
-    features: ["AI-selected stock picks", "Risk-adjusted position sizing", "Monthly rebalancing", "Performance dashboard"],
+    id: "prop-25k",
+    name: "Prop Evaluation — $25K Account",
+    fee: "$179",
+    payoutSplit: "80% Performance Award",
+    description: "Simulated evaluation challenge with objective risk limits (no client fund custody or §32 KWG asset management).",
+    features: ["$25,000 simulated paper capital", "5% daily / 10% max drawdown guard", "8% Phase-1 + 5% Phase-2 target", "Sharpe & VIX Guard telemetry certificate"],
   },
   {
-    id: "growth-fund",
-    name: "Managed Portfolio - Growth",
-    minInvestment: "€10,000",
-    description: "Diversified portfolio with sector rotation and momentum strategies.",
-    profitShare: "20%",
-    features: ["Multi-strategy allocation", "Weekly rebalancing", "Options hedging", "Dedicated analyst", "Tax-loss harvesting"],
+    id: "prop-50k",
+    name: "Prop Evaluation — $50K Account",
+    fee: "$359",
+    payoutSplit: "85% Performance Award",
+    description: "Two-step systematic paper evaluation with real-time Alpaca / Canvas2D execution analytics.",
+    features: ["$50,000 simulated paper capital", "Quantitative drawdown enforcement", "Instant performance journal export", "Access to 25+ Canvas2D indicators"],
   },
   {
-    id: "premium-fund",
-    name: "Managed Portfolio - Premium",
-    minInvestment: "€100,000",
-    description: "Full institutional strategy suite with global macro and quantitative alpha.",
-    profitShare: "15%",
-    features: ["Global macro strategies", "Quantitative alpha generation", "Daily rebalancing", "Direct fund manager access", "Custom risk parameters", "Private research reports"],
+    id: "prop-100k",
+    name: "Prop Evaluation — $100K Desk",
+    fee: "$579",
+    payoutSplit: "85% Performance Award",
+    description: "Institutional paper evaluation desk with macro & geopolitical risk overlays.",
+    features: ["$100,000 simulated paper capital", "Automated Kelly & CVaR risk sizing audit", "Priority Alpaca paper routing", "Verified track-record NFT/SHA-256 certificate"],
+  },
+  {
+    id: "prop-200k",
+    name: "Prop Evaluation — $200K Quant",
+    fee: "$1,089",
+    payoutSplit: "90% Performance Award",
+    description: "Flagship systematic evaluation program for experienced multi-asset discretionary & quant traders.",
+    features: ["$200,000 simulated paper capital", "Full 22-panel Pro terminal access during trial", "Zero time limit on Phase 1 & Phase 2", "Top tier performance split on qualification"],
   },
 ];
 
@@ -195,7 +203,7 @@ export default function PricingPanel() {
           {([
             { key: "platform" as Tab, label: "Platform" },
             { key: "terminals" as Tab, label: "NUR Terminals" },
-            { key: "managed" as Tab, label: "Managed Portfolios" },
+            { key: "prop" as Tab, label: "Prop Challenges" },
           ]).map((t) => (
             <button
               key={t.key}
@@ -486,10 +494,10 @@ export default function PricingPanel() {
           </div>
         )}
 
-        {/* Managed Portfolios */}
-        {tab === "managed" && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {managedTiers.map((tier) => (
+        {/* Prop Challenges (100% §32 KWG Compliant Simulated Evaluation) */}
+        {tab === "prop" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {propChallengeTiers.map((tier) => (
               <div
                 key={tier.id}
                 className="flex flex-col rounded-xl border p-5"
@@ -500,13 +508,13 @@ export default function PricingPanel() {
 
                 <div className="flex items-center gap-4 mb-4 p-3 rounded-lg" style={{ background: "var(--ag-bg)" }}>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider" style={{ color: "var(--ag-muted)" }}>Min. Investment</div>
-                    <div className="text-lg font-bold" style={{ color: "var(--ag-text)" }}>{tier.minInvestment}</div>
+                    <div className="text-[10px] uppercase tracking-wider" style={{ color: "var(--ag-muted)" }}>One-Time Fee</div>
+                    <div className="text-lg font-bold" style={{ color: "var(--ag-text)" }}>{tier.fee}</div>
                   </div>
                   <div className="w-px h-8" style={{ background: "var(--ag-border)" }} />
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider" style={{ color: "var(--ag-muted)" }}>Profit Share</div>
-                    <div className="text-lg font-bold" style={{ color: "var(--ag-accent)" }}>{tier.profitShare}</div>
+                    <div className="text-[10px] uppercase tracking-wider" style={{ color: "var(--ag-muted)" }}>Payout Model</div>
+                    <div className="text-xs font-bold" style={{ color: "var(--ag-accent)" }}>{tier.payoutSplit}</div>
                   </div>
                 </div>
 
@@ -522,11 +530,19 @@ export default function PricingPanel() {
                 </ul>
 
                 <button
-                  onClick={() => setActiveView("pricing")}
+                  onClick={() => setCheckoutTier({
+                    id: tier.id,
+                    name: tier.name,
+                    price: tier.fee,
+                    period: " one-time",
+                    description: tier.description,
+                    features: tier.features,
+                    color: "#00d4aa",
+                  })}
                   className="w-full py-2 rounded-lg text-xs font-semibold border transition-all hover:opacity-90"
                   style={{ borderColor: "var(--ag-accent)", color: "var(--ag-accent)" }}
                 >
-                  Start Investing via Crypto
+                  Start Prop Evaluation
                 </button>
               </div>
             ))}

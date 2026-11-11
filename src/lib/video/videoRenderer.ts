@@ -437,8 +437,8 @@ function renderDepinMetrics(
   renderBackground(ctx, w, h);
   renderLogo(ctx, w, p, t);
 
-  drawText(ctx, "DEPIN MINING POOL", p, 140, PALETTE.accent, 44, "700");
-  drawText(ctx, "Compute-for-Access Network · Powered by $NUR", p, 176, PALETTE.textSub, 20, "400");
+  drawText(ctx, "NCC COMPUTE INFRASTRUCTURE", p, 140, PALETTE.accent, 44, "700");
+  drawText(ctx, "PSD2 Art. 3(k) Infrastructure Telemetry · Powered by NCC", p, 176, PALETTE.textSub, 20, "400");
 
   drawLine(ctx, p, 200, w - p, 200, PALETTE.border, 1);
 

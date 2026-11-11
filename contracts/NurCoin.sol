@@ -57,28 +57,10 @@ contract NurCoin is ERC20, ERC20Burnable, ERC20Permit, Ownable, ReentrancyGuard,
     /// @notice Per-user total compute rewards (user address → NUR wei)
     mapping(address => uint256) public userComputeEarnings;
 
-    /// @notice Fiat settlement requests (SEPA/SWIFT withdrawal queue)
-    struct FiatRequest {
-        address requester;
-        uint256 nurAmount;       // NUR to burn in exchange for fiat
-        uint256 eurCentsAmount;  // Requested EUR (cents)
-        string  ibanHash;        // keccak of IBAN — not stored plaintext
-        string  swiftCode;
-        uint64  requestedAt;
-        FiatStatus status;
-    }
-    enum FiatStatus { PENDING, APPROVED, PROCESSING, SETTLED, REJECTED }
-
-    FiatRequest[] public fiatRequests;
-    mapping(address => uint256[]) public userFiatRequests;
-
     // ─── Events ───────────────────────────────────────────────────────────────
     event TreasuryMint(address indexed to, uint256 amount, string reason);
     event ComputeRewardDistributed(bytes32 indexed deviceId, address indexed user, uint256 amount);
     event ComputePoolReleased(uint256 amount, uint256 totalReleased);
-    event FiatWithdrawalRequested(uint256 indexed requestId, address indexed requester, uint256 nurAmount, uint256 eurCents);
-    event FiatWithdrawalSettled(uint256 indexed requestId, address indexed requester, uint256 nurBurned);
-    event FiatWithdrawalRejected(uint256 indexed requestId, string reason);
     event DistributorGranted(address indexed distributor);
     event DistributorRevoked(address indexed distributor);
 
@@ -186,68 +168,6 @@ contract NurCoin is ERC20, ERC20Burnable, ERC20Permit, Ownable, ReentrancyGuard,
         }
     }
 
-    // ─── Fiat Settlement (SEPA/SWIFT Withdrawal) ──────────────────────────────
-
-    /// @notice User requests NUR → EUR fiat conversion (KYC required off-chain)
-    /// @param nurAmount     NUR wei to burn
-    /// @param eurCents      Requested EUR amount in cents (verified by backend)
-    /// @param ibanHash      keccak256(abi.encodePacked(iban, nonce)) — IBAN not stored plaintext
-    /// @param swiftCode     Bank SWIFT/BIC code
-    function requestFiatWithdrawal(
-        uint256 nurAmount,
-        uint256 eurCents,
-        string calldata ibanHash,
-        string calldata swiftCode
-    ) external nonReentrant whenNotPaused {
-        require(nurAmount > 0, "NUR: zero amount");
-        require(eurCents > 0, "NUR: zero eur");
-        require(bytes(ibanHash).length > 0, "NUR: empty iban hash");
-        require(balanceOf(msg.sender) >= nurAmount, "NUR: insufficient balance");
-
-        // Lock NUR by transferring to this contract during processing
-        _transfer(msg.sender, address(this), nurAmount);
-
-        uint256 requestId = fiatRequests.length;
-        fiatRequests.push(FiatRequest({
-            requester:     msg.sender,
-            nurAmount:     nurAmount,
-            eurCentsAmount: eurCents,
-            ibanHash:      ibanHash,
-            swiftCode:     swiftCode,
-            requestedAt:   uint64(block.timestamp),
-            status:        FiatStatus.PENDING
-        }));
-        userFiatRequests[msg.sender].push(requestId);
-
-        emit FiatWithdrawalRequested(requestId, msg.sender, nurAmount, eurCents);
-    }
-
-    /// @notice Sovereign backend confirms fiat was sent — burns the locked NUR
-    function settleFiatWithdrawal(uint256 requestId) external onlyOwner nonReentrant {
-        FiatRequest storage req = fiatRequests[requestId];
-        require(req.status == FiatStatus.PENDING || req.status == FiatStatus.PROCESSING, "NUR: invalid status");
-
-        req.status = FiatStatus.SETTLED;
-        _burn(address(this), req.nurAmount);
-
-        emit FiatWithdrawalSettled(requestId, req.requester, req.nurAmount);
-    }
-
-    /// @notice Sovereign backend rejects and returns locked NUR to user
-    function rejectFiatWithdrawal(uint256 requestId, string calldata reason) external onlyOwner nonReentrant {
-        FiatRequest storage req = fiatRequests[requestId];
-        require(req.status == FiatStatus.PENDING || req.status == FiatStatus.PROCESSING, "NUR: invalid status");
-
-        req.status = FiatStatus.REJECTED;
-        _transfer(address(this), req.requester, req.nurAmount);
-
-        emit FiatWithdrawalRejected(requestId, reason);
-    }
-
-    function updateFiatStatus(uint256 requestId, FiatStatus status) external onlyOwner {
-        fiatRequests[requestId].status = status;
-    }
-
     // ─── Treasury & Admin ─────────────────────────────────────────────────────
 
     /// @notice Emergency mint (only if supply allows). Used for liquidity bootstrapping.
@@ -266,18 +186,6 @@ contract NurCoin is ERC20, ERC20Burnable, ERC20Permit, Ownable, ReentrancyGuard,
 
     function computePoolRemaining() external view returns (uint256) {
         return balanceOf(computePoolWallet);
-    }
-
-    function fiatRequestCount() external view returns (uint256) {
-        return fiatRequests.length;
-    }
-
-    function getUserFiatRequests(address user) external view returns (uint256[] memory) {
-        return userFiatRequests[user];
-    }
-
-    function getFiatRequest(uint256 requestId) external view returns (FiatRequest memory) {
-        return fiatRequests[requestId];
     }
 
     // ─── Override: block transfers when paused ────────────────────────────────
