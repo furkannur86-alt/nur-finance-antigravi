@@ -150,11 +150,14 @@ def render_data_card(lang: str, market: dict, out_png: str, transparent_bg: bool
     draw = ImageDraw.Draw(img)
 
     font_path_candidates = [
+        "/usr/share/fonts/truetype/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/Arimo-Bold.ttf",
+        "/usr/share/fonts/truetype/Carlito-Bold.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
     ]
     font_file = next((p for p in font_path_candidates if os.path.exists(p)), None)
-    f_title = ImageFont.truetype(font_file, 52) if font_file else ImageFont.load_default()
+    f_title = ImageFont.truetype(font_file, 46) if font_file else ImageFont.load_default()
     f_sub = ImageFont.truetype(font_file, 32) if font_file else ImageFont.load_default()
     f_row = ImageFont.truetype(font_file, 42) if font_file else ImageFont.load_default()
     f_cta = ImageFont.truetype(font_file, 34) if font_file else ImageFont.load_default()
@@ -267,3 +270,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
