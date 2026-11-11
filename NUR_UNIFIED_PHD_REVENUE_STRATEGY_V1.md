@@ -821,6 +821,32 @@ Müşteri parası yönetimi ve kullanıcı bilgisayarında mining kesinlikle yap
 
 ---
 
+## BÖLÜM 11 — 10-HEYETLİ NİHAİ MİMARİ KARARLAR & KOD TEMİZLİK PROTOKOLÜ (FINAL SPEC LOCK)
+
+11 Kasım 2026 tarihli 10 bağımsız PhD/Principal AI Ajan İncelemesi sonucunda aşağıdaki **kesin mimari kararlar** alınmıştır:
+
+### 11.1. Kapitalist Fintech & Kurumsal Hiper-Monetizasyon Sütunları (§32 KWG Tam Uyumlu)
+1. **Prop-Firm Değerlendirme Meydan Okumaları (`src/lib/prop/challenge-engine.ts`):** Mevcut `PAPER_SIMULATOR`, `SmartOrderRouter.checkCircuitBreaker` ve `validatePreTradeRisk` altyapısı kullanılarak $179–$1,089 giriş ücretli FTMO/Topstep modeli simülasyon challenge'ları (Günlük Max %5 DD, Trailing %10 DD, %8 Kâr Hedefi, %80/20 kâr paylaşımı). Müşteri mevduatı toplanmaz.
+2. **Non-Custodial Copy-Trade & AI Strateji Aynası (`mirror-marketplace.ts`):** Kullanıcı kendi Alpaca/Binance/IBKR API anahtarını bağlar, risk çarpanını (`0.5x–5x`) seçer; NUR yalnızca aylık SaaS (€99–€299/ay) + High-Water Mark yazılım telif faturası keser.
+3. **Küresel Multi-Chain USDC/USDT Ödeme Hattı (`/api/billing/checkout` + `onchain.ts`):** Solana, Base, Arbitrum ve Tron üzerinde 12+ blok doğrulamalı kripto tahsilatı (`EUR/USD` anlık kur çevrimiyle).
+4. **Üçlü Yetki Alanı Ayrımı (Tricameral Corporate Separation):** Operating SaaS (`DE/IE GmbH`) • Quant IP Holding (`Zug, CH`) • Prop/Web3 Vakfı (`ADGM/Cayman`).
+5. **B2B Kurumsal Yatırım & Aile Ofisi White-Label:** $25K–$150K kurulum + $3.5K–$10K/ay FIX 4.4 / Air-Gapped lisanslama.
+
+### 11.2. Web3 `$NUR` vs. PSD2 Art. 3(k) `NCC` Ayrımı ve Kripto-Madencilik / §32 KWG Temizliği
+* **Zorunlu Kod Temizliği (Kırmızı Çizgi):**
+  - `src/components/pricing/PricingPanel.tsx`: "Managed Portfolios" sekmesi ve `"Start Investing via Crypto"` butonu (§32 KWG riski) tamamen kaldırılır.
+  - `src/app/agb/page.tsx`, `DownloadAppModal.tsx`, `clientMiningWorker.ts`, `electron/gpu-worker.ts`, `public/miners/*`: Arka planda gizli/şüpheli tarayıcı veya masaüstü coin madenciliği kalıntıları (cryptojacking §303a StGB riski) tamamen temizlenir.
+  - `contracts/NurCoin.sol` (`54,751,113 NUR`) & `/api/wallet/fiat-settlement`: Doğrudan şirket banka transferi (EMT/MiCA riski) yerine DEX/3. parti rampalara yönlendirilir; on-chain sözleşme `NurToken.sol` + `NurStakingVault.sol` (1.000 / 5.000 / 25.000 `$NUR` stake ile %20–%50 SaaS/API indirimi) + `NurComputePoolEscrow.sol` olarak ayrıştırılır.
+  - **Off-Chain NCC:** Yalnızca açık rızalı, 72°C termal & %40 batarya korumalı faydalı PoUW (`MONTE_CARLO_10K_SIM`, `MARKET_ORACLE_CONSENSUS`) ile kazanılır ve yalnız platform içi abonelik indiriminde (`10 NCC = €1`) kullanılır.
+
+### 11.3. Uzmanlaşmış 3 Yeni MD Şartnamesi & Viral Medya Entegrasyonu
+* **Jeofizik & Yeraltı Emtia Rezerv Küresi ([`NUR_SUBSURFACE_COMMODITIES_V1.md`](./NUR_SUBSURFACE_COMMODITIES_V1.md)):** Bouguer gravite (mGal), Aeromanyetik RTP, ASTER/Sentinel-2 SWIR alterasyonu, Sentinel-1 InSAR şev/baraj deformasyonu, JORC/NI 43-101/SPE-PRMS ve `HG=F`, `CL=F`, `GC=F`, `LIT`, `CCJ` canlı grafik bağlantısı.
+* **Finansal Siber Savunma Paketi ([`NUR_FINANCIAL_CYBER_DEFENSE_V1.md`](./NUR_FINANCIAL_CYBER_DEFENSE_V1.md)):** Bankalar/Borsalar (BGP RPKI, FIX 4.4/SWIFT IDS, kablo gecikme probu, DORA 2025 4s ihbar), Hedge Fonlar (ZK API Vault, Quant AI Prompt/DLP Firewall, Pre-8K dark-web uyarısı) ve UHNW Concierge ($3.5K–$25K/ay MDR Retainer).
+* **Egemen & Kurumsal 3D OSINT Paketi ([`NUR_SOVEREIGN_OSINT_SUITE_V1.md`](./NUR_SOVEREIGN_OSINT_SUITE_V1.md)):** Açık kaynak ADS-B/OpenSky hava izleme, CelesTrak SGP4 + Sentinel-1 SAR dark-ship, 6 boğaz AIS yoğunluğu ve 7-sütunlu Merkez Bankası CDS stres testini ($25K–$100K/yıl, Air-Gapped VPC seçeneğiyle) `NurEarth3DGlobe` içine bağlar.
+* **Viral Medya Çift-Döngü (`daily_shorts.py`):** *"Sabah Tezi (SHA-256 Audit Manifest) ➡️ Kapanış Faturası (Scorecard)"* akışı + Google Flow haber masaları + `/terminal/free?symbol=...&event=...` derin link dönüşüm hunisi.
+
+---
+
 *© 2026 NUR Finance — Birleşik PhD Panel Değerlendirmesi & Gelir Modeli Stratejisi v1.0*
 *5 Uzman Grubu: Finans Medya PhD + Quant PhD + Kapitalist Strateji + UX/Erişilebilirlik PhD + Regülasyon & Hukuk PhD*
 *Referans: NUR_CHART_PROFESSIONALIZATION_V1.md + NUR_DYNAMIC_3D_GEO_FINANCIAL_V1.md + NUR_FINANCE_MASTER.md v5.0*

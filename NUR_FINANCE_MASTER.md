@@ -32,6 +32,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 9. [BÖLÜM 9 — Siber Güvenlik, Küresel Regülasyon Kalkanı (BaFin/MiCA/SPK/AI Act) & 6 Çekirdek Patent (IP)](#bölüm-9)
 10. [BÖLÜM 10 — Donanım Topolojisi, 3 Katmanlı Veritabanı Mimarisi, DevOps & Operasyonel Komutlar](#bölüm-10)
 11. [BÖLÜM 11 — Dürüst Fazlı Uygulama Yol Haritası (`Phase 1` → `Phase 10`) & Dış Anahtarlar](#bölüm-11)
+12. [BÖLÜM 12 — Birleşik 10-Heyetli Final Anayasa Ekleri & Modüler Şartname Endeksi (`v6.0 Spec Lock`)](#bölüm-12)
 
 ---
 
@@ -376,7 +377,7 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 
 ### 11.1. 4 Çekirdek MVP Fazı (Öncelikli Lansman)
 
-#### Phase 1 — Çekirdek Platform, Web & Minimal HUD Terminal (Tamamlanma: %100 ✅)
+#### Phase 1 — Çekirdek Platform, Web & Minimal HUD Terminal (Tamamlanma: %85 [~])
 - [x] Next.js 16.3.3 App Router & Turbopack mimarisi
 - [x] Minimal TopBar + Floating Glass HUD mimarisi (%98 veri alanı — commit `112535d4`)
 - [x] Kanonik rotalar: `/`, `/terminal/free`, `/terminal/pro`, `/download`, `/tv`
@@ -384,6 +385,7 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 - [x] Supabase PostgreSQL RLS politikaları ve SSR istemcileri
 - [x] Pro (€49/ay) ve Professional (€199/ay) Stripe / LemonSqueezy / NCC ödeme akışı (`/api/billing/checkout`)
 - [x] WCAG 2.1 AA kontrast, klavye döngüsü (`Tab` / `⌘K` / `/`) ve ARIA erişilebilirlik standardı
+- [~] Bölüm 4.7 Profesyonel Canvas2D Chart Migrasyonu (`lightweight-charts@4.2.2`, `chart-indicators.ts`, `/api/market/ohlcv`, `NurChartEngine.ts`, `NurChart.tsx` çekirdeği kuruldu; `ChartsPanel.tsx` SVG değişimi sıradaki kodlama fazında tamamlanacak)
 
 #### Phase 2 — Kantitatif Finans & Risk Modelleri (Tamamlanma: %100 ✅)
 - [x] Saf matematik kütüphaneleri (`metrics.ts`, `functions.ts`)
@@ -401,12 +403,13 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 - [x] Alpaca Paper Trading tam entegrasyonu (Anlık sanal bakiye ve emir testi, `broker-gateway.test.ts` 6/6 passing)
 - [x] İki Kademeli Onay (Two-Stage Confirmation) kullanıcı arayüzü ve canlı FIX 4.4 tag akışı
 
-#### Phase 4 — NUR Earth 3D Küre & TV Backdrop (Tamamlanma: %100 ✅)
+#### Phase 4 — NUR Earth 3D Küre & Media Studio (Tamamlanma: %90 [~])
 - [x] MapLibre GL JS v6 3D Küre ve Esri 0.15m uydu kaplaması
 - [x] 6 Stratejik Deniz Boğazı (Hürmüz, Süveyş vb.) petrol akış HUD'ı
 - [x] Nükleer tesisler ve siber saldırı vektör katmanları
 - [x] SunCalc Solar Day/Night (Güneş Çizgisi) ve Dünya Borsaları Seans Nabzı (`solarTerminator.ts` + `solarTerminator.test.ts`)
-- [x] Canlı WebGL Canvas TV Backdrop reji entegrasyonu (`WebGLStudioBackdrop.tsx`, %99.97 bant genişliği tasarrufu)
+- [x] NUR Media Studio v2 (`/tv` EN+TR Shorts, Google Flow B-Roll, Mathematica 13.2 & arXiv digest — commit `3e02da67`)
+- [~] Bölüm 4.8 Dinamik 3D Geo-Financial Auto-Director, Sağ Chart Senkronizasyonu, Yeraltı Emtia Rezervleri & Egemen OSINT katmanları (`NUR_DYNAMIC_3D_GEO_FINANCIAL_V1.md`, `NUR_SUBSURFACE_COMMODITIES_V1.md`, `NUR_SOVEREIGN_OSINT_SUITE_V1.md`) sıradaki kodlama fazında bağlanacak
 
 ---
 
@@ -458,3 +461,20 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 ---
 
 *© 2026 NUR Finance Holding & Sovereign Trust (`nurfinans.com`). Tüm hakları, algoritmaları ve 6 çekirdek patent mimarisi saklıdır. Bu belge projenin tek ve kanonik hakikat kaynağıdır.*
+
+---
+
+<a id="bölüm-12"></a>
+## 🧩 BÖLÜM 12 — BİRLEŞİK 10-HEYETLİ FİNAL ANAYASA EKLERİ & MODÜLER ŞARTNAME ENDEKSİ (`v6.0 Spec Lock`)
+
+11 Kasım 2026 itibarıyla tüm ürün, quant, 3D jeofizik, egemen OSINT, finansal siber savunma, Web3 tokenomics, viral medya ve kapitalist gelir stratejisi kararları tek bir bütüncül çatı altında birleştirilmiştir. Ana çatı anayasa belgesi: **[`NUR_HOLISTIC_ARCHITECTURE_MASTER_V6.md`](./NUR_HOLISTIC_ARCHITECTURE_MASTER_V6.md)**.
+
+| Şartname Dosyası | Kapsam | Ana Bütünleşik Rol |
+|---|---|---|
+| [`NUR_HOLISTIC_ARCHITECTURE_MASTER_V6.md`](./NUR_HOLISTIC_ARCHITECTURE_MASTER_V6.md) | **Tekil Çatı Anayasa & Sprint 1–5** | Çift-sütun fiyat matrisi (EUR SaaS + USD Enterprise), 7-motorlu büyüme çarkı, çakışma çözümleri ve Claude çapraz kontrol soruları |
+| [`NUR_CHART_PROFESSIONALIZATION_V1.md`](./NUR_CHART_PROFESSIONALIZATION_V1.md) | **Bölüm 4.7 — Canvas2D Chart** | `lightweight-charts@4.2.2`, 25+ teknik gösterge, gerçek `$0` OHLCV akışı (`Yahoo v8`, `Binance Public`, `Frankfurter`) |
+| [`NUR_DYNAMIC_3D_GEO_FINANCIAL_V1.md`](./NUR_DYNAMIC_3D_GEO_FINANCIAL_V1.md) | **Bölüm 4.8a — Dinamik 3D Küre** | Üst `AssetCategory` şeridi, 5sn idle Auto-Director + uydu zoom, siber-borsa nedenselliği (`historicalCorrelation`), sağ `NurChart` |
+| [`NUR_SUBSURFACE_COMMODITIES_V1.md`](./NUR_SUBSURFACE_COMMODITIES_V1.md) | **Bölüm 4.8b — Jeofizik & Emtia Küresi** | Bouguer gravite, ASTER/Sentinel-2 SWIR alterasyon, InSAR şev stabilitesi, JORC/PRMS, sondaj karotu & `HG=F`/`CL=F`/`GC=F` |
+| [`NUR_SOVEREIGN_OSINT_SUITE_V1.md`](./NUR_SOVEREIGN_OSINT_SUITE_V1.md) | **Bölüm 4.8c — Egemen OSINT ($25K–$100K/yıl)** | OpenSky/ADS-B hava koridoru, CelesTrak SGP4 & SAR dark-ship, 6 boğaz AIS, 7-sütun Merkez Bankası CDS stres testi & Air-Gapped VPC |
+| [`NUR_FINANCIAL_CYBER_DEFENSE_V1.md`](./NUR_FINANCIAL_CYBER_DEFENSE_V1.md) | **Bölüm 9.5 — NUR-FCDS ($3.5K–$25K/ay)** | Banka BGP RPKI, FIX 4.4/SWIFT IDS, DORA 2025 4s/72s ihbar, Hedge Fon ZK API Vault + AI Firewall, UHNW Wallet Drainer Shield |
+| [`NUR_UNIFIED_PHD_REVENUE_STRATEGY_V1.md`](./NUR_UNIFIED_PHD_REVENUE_STRATEGY_V1.md) | **Bölüm 11 — Gelir, Hukuk & Medya** | 10 yasal kanal, Prop Challenge + Non-Custodial Mirror + USDC/USDT Checkout, Üçlü şirket ayrımı, `$NUR` vs PSD2 `NCC` & §32 KWG/Mining temizliği |
