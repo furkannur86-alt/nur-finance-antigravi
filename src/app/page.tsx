@@ -8,14 +8,153 @@ import VoiceQuantConcierge from "@/components/ai/VoiceQuantConcierge";
 import KeyboardShortcutsModal from "@/components/layout/KeyboardShortcutsModal";
 import EagleCrest from "@/components/ui/EagleCrest";
 import { cyberSound } from "@/lib/audio/sound-synth";
+import { useLocale } from "@/lib/i18n/useLocale";
+import type { Locale } from "@/lib/i18n/translations";
+
+const SOVEREIGN_LANGUAGES: Array<{ code: Locale; label: string; flag: string }> = [
+  { code: "en", label: "EN", flag: "🌍" },
+  { code: "tr", label: "TR", flag: "🇹🇷" },
+  { code: "de", label: "DE", flag: "🇩🇪" },
+  { code: "ar", label: "AR", flag: "🇦🇪" },
+  { code: "ja", label: "JA", flag: "🇯🇵" },
+  { code: "zh", label: "ZH", flag: "🇨🇳" },
+  { code: "es", label: "ES", flag: "🇪🇸" },
+];
+
+const LANDING_COPY: Record<
+  string,
+  {
+    subtitle: string;
+    badge: string;
+    heroTitle1: string;
+    heroTitle2: string;
+    heroDesc: string;
+    ctaEarth: string;
+    ctaFree: string;
+    ctaDownload: string;
+    heroFoot: string;
+    navFree: string;
+    navPro: string;
+    navBriefing: string;
+  }
+> = {
+  en: {
+    subtitle: "GLOBAL FINANCIAL INTELLIGENCE & QUANT TERMINAL",
+    badge: "Institutional Markets & Geopolitics • Browser & Desktop",
+    heroTitle1: "Global Financial Intelligence Terminal.",
+    heroTitle2: "Zero Setup. Instant Execution.",
+    heroDesc:
+      "Real-time equities, crypto, FX, and macro sovereign desks across 7 regions, backed by 4-agent adversarial AI research, 3D Earth chokepoint radar, and daily neural market briefings.",
+    ctaEarth: "🌍 Open NUR Earth 3D",
+    ctaFree: "🚀 Launch Free Terminal",
+    ctaDownload: "💻 Desktop App (.exe / .dmg)",
+    heroFoot: "No credit card required • Zero install needed • 1-click sovereign market data",
+    navFree: "Launch Free",
+    navPro: "Pro Terminal",
+    navBriefing: "Audio Briefings",
+  },
+  tr: {
+    subtitle: "KÜRESEL FİNANS İSTİHBARATI & QUANT TERMİNALİ",
+    badge: "Bloomberg & Reuters Kalitesinde Piyasalar • Tarayıcınızda ve Bilgisayarınızda",
+    heroTitle1: "Dünyanın En Güçlü Finans Terminali.",
+    heroTitle2: "Sıfır Kurulumla Anında Başlayın.",
+    heroDesc:
+      "7 egemen bölgede hisse, kripto, döviz ve makro masalar; 4-ajanlı yapay zeka münazara konseyi, 3D Dünya boğazlar radarı ve günlük sesli piyasa brifingleri tek ekranda.",
+    ctaEarth: "🌍 NUR Earth 3D Haritayı Aç",
+    ctaFree: "🚀 Ücretsiz Terminali Aç",
+    ctaDownload: "💻 Masaüstü Uygulaması (.exe / .dmg)",
+    heroFoot: "Kredi kartı gerekmez • İndirme zorunluluğu yoktur • 1 tıkla canlı borsa verisi",
+    navFree: "Ücretsiz Aç",
+    navPro: "Pro Terminal",
+    navBriefing: "Sesli Brifing",
+  },
+  de: {
+    subtitle: "GLOBALE FINANZINTELLIGENZ & QUANT-TERMINAL",
+    badge: "Institutionelle Märkte & Geopolitik • Browser & Desktop",
+    heroTitle1: "Globales Finanzintelligenz-Terminal.",
+    heroTitle2: "Sofort Startklar. Ohne Installation.",
+    heroDesc:
+      "DAX, globale Aktien, Krypto, Devisen und Makrodaten über 7 souveräne Regionen mit 4-Agenten-KI-Debatte, 3D-Geo-Radar und täglichen Audio-Briefings.",
+    ctaEarth: "🌍 NUR Earth 3D öffnen",
+    ctaFree: "🚀 Kostenlos starten",
+    ctaDownload: "💻 Desktop-App (.exe / .dmg)",
+    heroFoot: "Keine Kreditkarte erforderlich • Sofort im Browser • 1-Klick-Marktdaten",
+    navFree: "Kostenlos",
+    navPro: "Pro Terminal",
+    navBriefing: "Audio-Briefings",
+  },
+  ar: {
+    subtitle: "محطة الذكاء المالي العالمي والتحليل الكمي",
+    badge: "أسواق مؤسسية وجيوسياسية • المتصفح وسطح المكتب",
+    heroTitle1: "أقوى محطة للذكاء المالي العالمي.",
+    heroTitle2: "بدون تثبيت. انطلاق فوري.",
+    heroDesc:
+      "الأسهم والعملات والذهب والعملات الرقمية عبر 7 مكاتب سيادية مع مجلس ذكاء اصطناعي رباعي وموجزات صوتية يومية ورادار جغرافي ثلاثي الأبعاد.",
+    ctaEarth: "🌍 افتح خريطة NUR Earth 3D",
+    ctaFree: "🚀 افتح المحطة مجاناً",
+    ctaDownload: "💻 تطبيق سطح المكتب",
+    heroFoot: "بدون بطاقة ائتمان • تشغيل فوري • بيانات الأسواق بنقرة واحدة",
+    navFree: "نسخة مجانية",
+    navPro: "محطة برو",
+    navBriefing: "الموجز الصوتي",
+  },
+  ja: {
+    subtitle: "グローバル金融インテリジェンス＆クオンツ端末",
+    badge: "機関投資家向けマーケット＆地政学 • ブラウザ＆デスクトップ",
+    heroTitle1: "世界標準の金融インテリジェンス端末。",
+    heroTitle2: "インストール不要。即座に分析開始。",
+    heroDesc:
+      "日経・米国株・FX・暗号資産を7地域デスクで網羅。4エージェントAI投資委員会、3D地球レーダー、毎朝の音声マーケットブリーフィングを統合。",
+    ctaEarth: "🌍 NUR Earth 3D を開く",
+    ctaFree: "🚀 無料ターミナルを起動",
+    ctaDownload: "💻 デスクトップ版 (.exe / .dmg)",
+    heroFoot: "クレジットカード不要 • インストール不要 • ワンクリックでリアルタイム市場データ",
+    navFree: "無料版を起動",
+    navPro: "Pro 端末",
+    navBriefing: "音声ブリーフィング",
+  },
+  zh: {
+    subtitle: "全球金融情报与量化分析终端",
+    badge: "机构级市场与地缘雷达 • 浏览器与桌面端",
+    heroTitle1: "全球金融情报与量化终端。",
+    heroTitle2: "零配置，即刻启动。",
+    heroDesc:
+      "覆盖7大主权市场与全球资产，集成了4智能体对抗投研委员会、3D地球咽喉要道雷达与每日神经网络语音财经简报。",
+    ctaEarth: "🌍 打开 NUR Earth 3D",
+    ctaFree: "🚀 启动免费终端",
+    ctaDownload: "💻 桌面客户端 (.exe / .dmg)",
+    heroFoot: "无需信用卡 • 无需下载安装 • 一键接入全球实时行情",
+    navFree: "免费启动",
+    navPro: "专业终端",
+    navBriefing: "语音简报",
+  },
+  es: {
+    subtitle: "INTELIGENCIA FINANCIERA GLOBAL Y TERMINAL CUANTITATIVA",
+    badge: "Mercados Institucionales y Geopolítica • Web y Escritorio",
+    heroTitle1: "Terminal Global de Inteligencia Financiera.",
+    heroTitle2: "Cero Instalación. Ejecución Inmediata.",
+    heroDesc:
+      "Acciones globales, divisas, cripto y mesas soberanas en 7 regiones con comité de IA de 4 agentes, radar geopolítico 3D y resúmenes diarios por voz.",
+    ctaEarth: "🌍 Abrir NUR Earth 3D",
+    ctaFree: "🚀 Abrir Terminal Gratis",
+    ctaDownload: "💻 App de Escritorio (.exe / .dmg)",
+    heroFoot: "Sin tarjeta de crédito • Sin descargas • Datos en tiempo real en 1 clic",
+    navFree: "Abrir Gratis",
+    navPro: "Terminal Pro",
+    navBriefing: "Resúmenes Audio",
+  },
+};
 
 export default function LandingPage() {
+  const { locale, setLocale, isRTL } = useLocale();
+  const copy = LANDING_COPY[locale] || LANDING_COPY.en;
+
   const [activeTab, setActiveTab] = useState<"terminal" | "tv" | "ai" | "depin" | "earth3d">("earth3d");
-  const [activeMarketCategory, setActiveMarketCategory] = useState<"turkey" | "us" | "crypto" | "commodities">("turkey");
-  const [selectedStock, setSelectedStock] = useState<string>("THYAO");
-  const [aiQuery, setAiQuery] = useState<string>("Borsa İstanbul bugün neden yükseliyor?");
+  const [activeMarketCategory, setActiveMarketCategory] = useState<"turkey" | "us" | "crypto" | "commodities">("us");
+  const [selectedStock, setSelectedStock] = useState<string>("NVDA");
+  const [aiQuery, setAiQuery] = useState<string>("Why is global tech & sovereign capital rotating today?");
   const [aiAnswer, setAiAnswer] = useState<string>(
-    "BIST 100 endeksi, havacılık ve bankacılık hisseleri öncülüğünde %1.45 primli. TCMB'nin sıkı para politikası ve yabancı fon girişleri yükselişi destekliyor."
+    "US 10Y Treasury yields stabilizing alongside strong institutional AI compute flows continue supporting NASDAQ and global defense equities."
   );
 
   // VIP invitation validation state
@@ -50,20 +189,23 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-[#e8eaf0] font-sans selection:bg-[#00c896]/30 selection:text-[#00c896] relative overflow-x-hidden">
-      {/* 1. Üst Kompakt Yasal Uyum Satırı (Kullanıcıyı boğmayan, profesyonel tek satır) */}
+    <div
+      dir={isRTL ? "rtl" : "ltr"}
+      className="min-h-screen bg-[#07090e] text-[#e8eaf0] font-sans selection:bg-[#00c896]/30 selection:text-[#00c896] relative overflow-x-hidden"
+    >
+      {/* 1. Compact Compliance Line */}
       <ComplianceBanner compact={true} defaultDismissed={true} />
 
-      {/* 2. Gerçek Zamanlı Canlı Piyasa Şeridi (BIST 100, S&P 500, Kripto, Altın) */}
+      {/* 2. Real-time Market Ticker */}
       <Quantum2126Ticker />
 
-      {/* 3. Sağ Alttaki Sesli Asistan ve Kısayol Tuşları */}
+      {/* 3. Voice Concierge & Shortcuts */}
       <VoiceQuantConcierge />
       <KeyboardShortcutsModal />
 
-      {/* 4. Ana Kurumsal Gezinti Menüsü (Header) */}
+      {/* 4. Global Navigation Header */}
       <header className="sticky top-0 z-40 bg-[#07090e]/95 backdrop-blur-md border-b border-[#181d2a]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Logo & Slogan */}
           <Link href="/" className="flex items-center gap-3 shrink-0">
             <EagleCrest size={34} />
@@ -74,12 +216,12 @@ export default function LandingPage() {
                   TERMINAL
                 </span>
               </div>
-              <span className="text-[10px] tracking-wider text-[#7a8090]">KÜRESEL FİNANS & MEDYA PLATFORMU</span>
+              <span className="text-[10px] tracking-wider text-[#7a8090]">{copy.subtitle}</span>
             </div>
           </Link>
 
-          {/* Menü Linkleri */}
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#8e97a8]">
+          {/* Nav Links */}
+          <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold text-[#8e97a8]">
             <Link href="/terminal/pro?view=geopolitics" className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 font-bold transition-colors">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
@@ -87,58 +229,80 @@ export default function LandingPage() {
               </span>
               <span>🌍 NUR Earth 3D</span>
             </Link>
-            <a href="#nedir" className="hover:text-white transition-colors">NUR Nedir?</a>
-            <a href="#ozellikler" className="hover:text-white transition-colors">Özellikler</a>
-            <a href="#piyasalar" className="hover:text-white transition-colors">Canlı Piyasalar</a>
-            <a href="#canli-tv" className="hover:text-white transition-colors">7/24 Finans TV</a>
-            <a href="#fiyatlar" className="hover:text-white transition-colors">Fiyatlandırma</a>
-            <a href="#indir" className="hover:text-white transition-colors">Masaüstü İndir</a>
+            <Link href="/terminal/pro?view=briefing" className="hover:text-emerald-300 transition-colors">
+              🎙️ {copy.navBriefing}
+            </Link>
+            <a href="#piyasalar" className="hover:text-white transition-colors">Markets</a>
+            <a href="#fiyatlar" className="hover:text-white transition-colors">Pricing</a>
+            <a href="#indir" className="hover:text-white transition-colors">Desktop</a>
           </nav>
 
-          {/* Aksiyon Butonları */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* 7-Region Language Switcher + Action CTAs */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              className="hidden sm:flex items-center bg-[#0f131f] border border-white/10 rounded-lg p-0.5"
+              aria-label="Global Language Selector"
+            >
+              {SOVEREIGN_LANGUAGES.map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() => {
+                    cyberSound.playClick();
+                    setLocale(lang.code);
+                  }}
+                  className={`px-1.5 py-1 rounded text-[10px] font-mono font-bold transition-all ${
+                    locale === lang.code
+                      ? "bg-[#00c896] text-black"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              ))}
+            </div>
+
             <Link
               href="/terminal/free"
               onClick={() => cyberSound.playClick()}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#00c896] hover:bg-[#00b084] text-black shadow-md hover:scale-105 transition-all"
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#00c896] hover:bg-[#00b084] text-black shadow-md hover:scale-105 transition-all"
             >
-              Ücretsiz Terminali Aç
+              {copy.navFree}
             </Link>
 
             <Link
               href="/terminal/pro"
               onClick={() => cyberSound.playClick()}
-              className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141926] hover:bg-[#1e2538] text-[#00d4ff] border border-[#00d4ff]/30 transition-all hover:scale-105"
+              className="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141926] hover:bg-[#1e2538] text-[#00d4ff] border border-[#00d4ff]/30 transition-all hover:scale-105"
             >
-              <span>Pro Terminal (33 Panel)</span>
+              <span>{copy.navPro}</span>
             </Link>
           </div>
         </div>
       </header>
 
-      {/* 5. GÖZ ALICI VE İNSAN ODAKLI HERO BÖLÜMÜ */}
+      {/* 5. HERO SECTION (English-First + 7-Language Instant Localization) */}
       <section className="relative pt-16 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-center">
-        {/* Arkada yumuşak neon parıltı */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-to-tr from-[#00d4ff]/10 via-[#00c896]/10 to-[#f5a623]/5 blur-[120px] pointer-events-none" />
 
         <div className="max-w-4xl mx-auto space-y-6 relative z-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#10141e] border border-[#1e2538] text-xs font-medium text-[#00c896]">
             <span className="w-2 h-2 rounded-full bg-[#00c896] animate-pulse" />
-            <span>Bloomberg & Reuters Kalitesinde Piyasalar • Tarayıcınızda ve Bilgisayarınızda</span>
+            <span>{copy.badge}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-            Dünyanın En Güçlü Finans Terminali.{" "}
+            {copy.heroTitle1}{" "}
             <span className="bg-gradient-to-r from-[#00d4ff] via-[#00c896] to-[#f5a623] bg-clip-text text-transparent block mt-2">
-              Sıfır Kurulumla Anında Başlayın.
+              {copy.heroTitle2}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base lg:text-lg text-[#9aa2b1] max-w-2xl mx-auto leading-relaxed">
-            Hisse senetleri, kripto, döviz ve altın için gerçek zamanlı borsa grafikleri, yapay zeka destekli piyasa analisti ve kesintisiz canlı finans televizyonu. İster tarayıcınızdan tek tıkla açın, ister bilgisayarınıza masaüstü terminali olarak yükleyin.
+            {copy.heroDesc}
           </p>
 
-          {/* Üç Büyük ve Net Çağrı Butonu */}
+          {/* Primary CTAs */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
             <Link
               href="/terminal/pro?view=geopolitics"
@@ -149,7 +313,7 @@ export default function LandingPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
               </span>
-              <span>🌍 NUR Earth 3D Haritayı Aç</span>
+              <span>{copy.ctaEarth}</span>
             </Link>
 
             <Link
@@ -157,7 +321,7 @@ export default function LandingPage() {
               onClick={() => cyberSound.playClick()}
               className="w-full sm:w-auto px-7 py-3.5 rounded-xl text-base font-bold bg-[#00c896] hover:bg-[#00b084] text-black shadow-[0_0_25px_rgba(0,200,150,0.35)] hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
-              <span>🚀 Ücretsiz Terminali Aç</span>
+              <span>{copy.ctaFree}</span>
             </Link>
 
             <Link
@@ -165,13 +329,11 @@ export default function LandingPage() {
               onClick={() => cyberSound.playClick()}
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl text-base font-bold bg-[#141926] hover:bg-[#1e2436] text-white border border-[#2a344a] hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
-              <span>💻 Masaüstü Uygulaması (.exe / .dmg)</span>
+              <span>{copy.ctaDownload}</span>
             </Link>
           </div>
 
-          <p className="text-xs text-[#6b7280]">
-            Kredi kartı gerekmez • İndirme zorunluluğu yoktur • 1 tıkla canlı borsa verisi
-          </p>
+          <p className="text-xs text-[#6b7280]">{copy.heroFoot}</p>
         </div>
 
         {/* 6. İNTERAKTİF ÜRÜN ÖNİZLEMESİ (NE İŞE YARADIĞINI GÖZLE GÖRÜLEBİLİR KILAN VİTRİN) */}

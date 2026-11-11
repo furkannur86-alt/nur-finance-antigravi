@@ -1,17 +1,17 @@
 # Graph Report - nur-finance-antigravi  (2026-11-11)
 
 ## Corpus Check
-- 427 files · ~394,267 words
+- 430 files · ~396,057 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: .log 4, (none) 3, .bat 2)
 
 ## Summary
-- 2475 nodes · 4706 edges · 177 communities (144 shown, 33 thin omitted)
+- 2490 nodes · 4731 edges · 175 communities (141 shown, 34 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 33 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `62961ba7`
+- Built from commit: `5431db90`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,7 @@
 - functions.ts
 - FloatingWindowManager.tsx
 - heygen_integration.py
-- react
+- EagleCrest
 - portfolio-optimizer.ts
 - next
 - NurEarth3DGlobe.tsx
@@ -30,7 +30,7 @@
 - package.json
 - broadcast.ts
 - sec.ts
-- omni-engine.ts
+- vitest
 - isSupabaseAdminConfigured
 - with
 - 🏛️ NUR FINANCE (`nurfinans.com`) — SİVİL DÜNYADA İLK FİNANS İSTİHBARAT TERMİNALİ (FIT) & QUANT EKOSİSTEMİ ANA ANAYASASI (MASTER BIBLE v5.0)
@@ -60,9 +60,9 @@
 - translations.ts
 - hardhat.config.ts
 - FixTag
-- tv/page.tsx
-- analyze/route.ts
-- useMarketData.ts
+- WebGLStudioBackdrop.tsx
+- free/page.tsx
+- keyless-feeds.ts
 - nur-finance
 - broadcast_composer.py
 - alerts/route.ts
@@ -85,7 +85,7 @@
 - options-surface.ts
 - ClientPoCMiner
 - youtube-streamer.ts
-- market-data/route.ts
+- OptionsPanel.tsx
 - WebComputeEngine
 - nurfinanceantigravi
 - portrait_generator.py
@@ -105,7 +105,7 @@
 - sovereignWallet.ts
 - langfuse.ts
 - FixMsgType
-- briefing/route.ts
+- orbitalIntelligenceFeeds.ts
 - solarTerminator.ts
 - scripts
 - FundamentalsPanel.tsx
@@ -143,28 +143,26 @@
 - electron
 - HUDNotificationSystem.tsx
 - fleet-worker.js
-- SwarmTelemetryPanel.tsx
+- central-bank-rate-arb.ts
 - iasam-signals/route.ts
-- ingest/route.ts
+- vpin-darkpool-engine.ts
 - ibkr.ts
 - agb/page.tsx
 - deepEarthExplorationEngine.ts
 - institutionalIntelligenceEngine.ts
-- NurEarth3DGlobe
+- PricingPanel.tsx
 - nur-access-control-check.ts
 - watchdog.ps1
-- orbitalTextures.ts
+- maritime-ais.ts
 - orchestrator/route.ts
 - ComputeAndWalletDock.tsx
-- MarketBriefsPanel.tsx
+- LiveMetrics.tsx
 - pillars.test.ts
 - OANDAAdapter
-- AIToolsPanel.tsx
-- RiskAlertsPanel.tsx
+- BacktestPanel.tsx
 - execute/route.ts
 - screener/route.ts
 - impressum/page.tsx
-- Sidebar.tsx
 - widerruf/layout.tsx
 - datenschutz/page.tsx
 - widerruf/page.tsx
@@ -179,49 +177,49 @@
 - vercel.json
 
 ## God Nodes (most connected - your core abstractions)
-1. `next` - 86 edges
+1. `next` - 87 edges
 2. `react` - 73 edges
 3. `useIDEStore` - 66 edges
 4. `Home()` - 47 edges
-5. `vitest` - 35 edges
-6. `EagleCrest()` - 34 edges
+5. `vitest` - 36 edges
+6. `EagleCrest()` - 33 edges
 7. `FixTag` - 26 edges
 8. `isSupabaseAdminConfigured()` - 26 edges
 9. `FloatingWindowManager()` - 25 edges
 10. `GET()` - 23 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ProactiveSuggestion` --references--> `PanelView`  [EXTRACTED]
-  src/lib/terminal/omni-engine.ts → src/types/index.ts
-- `CanonicalCommandSpec` --references--> `PanelView`  [EXTRACTED]
-  src/lib/terminal/omni-engine.ts → src/types/index.ts
+- `DebateAgentArgument` --references--> `NurAiBrainId`  [EXTRACTED]
+  src/lib/ai/nur-ai-mesh.ts → src/lib/terminal/omni-engine.ts
 - `Module` --references--> `PanelView`  [EXTRACTED]
   src/components/layout/ModuleLauncher.tsx → src/types/index.ts
 - `WorkspaceGroup` --references--> `PanelView`  [EXTRACTED]
   src/components/layout/WorkspaceNavigation.tsx → src/types/index.ts
-- `BriefingData` --references--> `RegionId`  [EXTRACTED]
-  src/components/media/NurAudioBriefing.tsx → src/lib/market/regional-desks.ts
+- `GET()` --calls--> `fetchKeylessGlobalPulse()`  [EXTRACTED]
+  src/app/api/market/keyless/route.ts → src/lib/market/keyless-feeds.ts
+- `LandingPage()` --calls--> `EagleCrest()`  [EXTRACTED]
+  src/app/page.tsx → src/components/ui/EagleCrest.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (177 total, 33 thin omitted)
+## Communities (175 total, 34 thin omitted)
 
 ### Community 0 - "videoRenderer.ts"
 Cohesion: 0.06
 Nodes (53): GET(), POST(), BroadcastSession, createLiveBroadcast(), generateVideoMetadata(), getBroadcastStatus(), transitionBroadcast(), uploadVideo() (+45 more)
 
 ### Community 1 - "marketRecapRenderer.ts"
-Cohesion: 0.11
-Nodes (27): msedge-tts@^2.0.7, msedge-tts, buildFrames(), buildSceneSvg(), canvasAvailable(), COLORS, DEFAULT_RES, EncodeArgs (+19 more)
+Cohesion: 0.13
+Nodes (24): buildFrames(), buildSceneSvg(), canvasAvailable(), COLORS, DEFAULT_RES, EncodeArgs, encodeMp4(), execFileP (+16 more)
 
 ### Community 2 - "pro/page.tsx"
-Cohesion: 0.08
-Nodes (43): ActiveTab, FreeWebTerminal(), CodeEditor, FULLSCREEN_VIEWS, Home(), onMove(), onUp(), AIDebateRoomPanel() (+35 more)
+Cohesion: 0.07
+Nodes (41): lucide-react, react, CodeEditor, FULLSCREEN_VIEWS, Home(), onMove(), onUp(), AI_TOOLS (+33 more)
 
 ### Community 3 - "functions.ts"
 Cohesion: 0.13
-Nodes (34): GET(), BacktestResponse, ADX(), ATR(), bollingerBands(), calmarRatio(), EMA(), expectedShortfall() (+26 more)
+Nodes (35): GET(), BacktestResponse, ADX(), ATR(), bollingerBands(), calmarRatio(), EMA(), expectedShortfall() (+27 more)
 
 ### Community 4 - "FloatingWindowManager.tsx"
 Cohesion: 0.16
@@ -231,9 +229,9 @@ Nodes (24): AIQuantCopilot, AIToolsPanel, BacktestPanel, ChartsPanel, DashboardP
 Cohesion: 0.09
 Nodes (10): AvatarConfig, AvatarStyle, BackgroundType, _demo(), HeyGenClient, NURVideoProducer, VideoRequest, VideoResult (+2 more)
 
-### Community 6 - "react"
-Cohesion: 0.07
-Nodes (35): react, LandingPage(), Language, Message, VoiceQuantConciergeProps, CandleData, generateHistoricalCandles(), Instrument (+27 more)
+### Community 6 - "EagleCrest"
+Cohesion: 0.08
+Nodes (27): AIQuantCopilot(), PAIR_CANDIDATES, STRESS_SCENARIOS, WISH_DATA, AiWatermarkBadge(), AiWatermarkProps, BacktestPanel(), CandleData (+19 more)
 
 ### Community 7 - "portfolio-optimizer.ts"
 Cohesion: 0.25
@@ -244,8 +242,8 @@ Cohesion: 0.08
 Nodes (5): next, CheckoutRequest, POST(), dynamic, metadata
 
 ### Community 9 - "NurEarth3DGlobe.tsx"
-Cohesion: 0.08
-Nodes (31): CHOKEPOINTS, CommandIntelligenceLayer, GeoEntity, LIVE_FLIGHTS, LIVE_TANKERS, NUCLEAR_SITES, orbitalAudio, SensorMode (+23 more)
+Cohesion: 0.07
+Nodes (37): three@^0.186.0, three, CHOKEPOINTS, CommandIntelligenceLayer, createAtmosphericGlowMaterial(), GeoEntity, latLonToVec3(), LIVE_FLIGHTS (+29 more)
 
 ### Community 10 - "env-validate.mjs"
 Cohesion: 0.06
@@ -256,16 +254,16 @@ Cohesion: 0.07
 Nodes (38): devDependencies, concurrently@^10.0.5, electron-builder@^26.15.3, ethers@^6.13.0, mocha@^10.4.0, @openzeppelin/contracts@^5.6.1, tailwindcss@^4, @tailwindcss/postcss@^4 (+30 more)
 
 ### Community 12 - "broadcast.ts"
-Cohesion: 0.12
-Nodes (17): AudioPackage, audioPackages, BreakingNewsTemplate, breakingNewsTemplates, generateProductionTasks(), generateVideoTasks(), getBroadcastStats(), HairColor (+9 more)
+Cohesion: 0.08
+Nodes (29): BroadcastTab, CameraAngle, CHANNEL_TTS_LANG, CHANNEL_VIDEO_MAP, FEATURED_TICKERS, FeaturedTicker, HOST_PORTRAIT_MAP, WordBoundary (+21 more)
 
 ### Community 13 - "sec.ts"
 Cohesion: 0.11
 Nodes (30): dynamic, GET(), REVENUE_TAGS, acquireToken(), Bucket, bucket, cikFromTicker(), CompanyFact (+22 more)
 
-### Community 14 - "omni-engine.ts"
-Cohesion: 0.10
-Nodes (31): GET(), POST(), semanticCache, QUICK_SYMBOLS, CRISIS_EPOCHES, SUPPLY_SHOCK_SCENARIOS, Command, views (+23 more)
+### Community 14 - "vitest"
+Cohesion: 0.18
+Nodes (16): vitest, GET(), POST(), semanticCache, AiEnhancedDebateResult, computeForensicScorecard(), DebateAgentArgument, ForensicScorecard (+8 more)
 
 ### Community 15 - "isSupabaseAdminConfigured"
 Cohesion: 0.11
@@ -281,15 +279,15 @@ Nodes (46): 0.1. Stratejik Konumlandırma: "Ucuz Bloomberg" Tuzağını Kırmak,
 
 ### Community 18 - "useIDEStore.ts"
 Cohesion: 0.09
-Nodes (37): PAIR_CANDIDATES, STRESS_SCENARIOS, WISH_DATA, FloatingWindow(), FloatingWindowProps, OMSEMSPanel(), POPULAR_SYMBOLS, seededRandom() (+29 more)
+Nodes (40): Command, views, FloatingWindowProps, OMSEMSPanel(), POPULAR_SYMBOLS, seededRandom(), sampleFiles, CANONICAL_COMMANDS (+32 more)
 
 ### Community 19 - "tts_engine.py"
 Cohesion: 0.14
 Nodes (12): _chunk_text(), _fetch_tts_chunk(), _find_piper_model(), generate_speech(), generate_speech_auto(), generate_speech_espeak(), generate_speech_google(), generate_speech_piper() (+4 more)
 
 ### Community 20 - "ccxt-bridge.ts"
-Cohesion: 0.19
-Nodes (15): ccxt@^4.5.92, ccxt, compareQuotes(), fetchBalance(), fetchBtcTurkTicker(), fetchOHLCV(), fetchOrderBook(), fetchParibuTicker() (+7 more)
+Cohesion: 0.23
+Nodes (13): compareQuotes(), fetchBalance(), fetchBtcTurkTicker(), fetchOHLCV(), fetchOrderBook(), fetchParibuTicker(), fetchTicker(), fetchTrades() (+5 more)
 
 ### Community 21 - "nur_fleet_miner.py"
 Cohesion: 0.14
@@ -300,12 +298,12 @@ Cohesion: 0.10
 Nodes (35): dynamic, GET(), POST(), runSweep(), GET(), MiningNodeReport, POST(), GET() (+27 more)
 
 ### Community 23 - "eodhd.ts"
-Cohesion: 0.21
-Nodes (17): GET(), INDEX_YAHOO_MAP, MOCK_PRICES, mockQuote(), COMMODITIES, CRYPTO_PAIRS, eodhdBatch(), EODHDRaw (+9 more)
+Cohesion: 0.07
+Nodes (52): analyzeSentiment(), computeKurtosis(), computeRiskMetrics(), computeRSI(), computeSkewness(), computeValuation(), ema(), fetchPrices() (+44 more)
 
 ### Community 24 - "sovereign-v6-engines.test.ts"
-Cohesion: 0.14
-Nodes (26): GET(), CANONICAL_MAX_SUPPLY_NUR, CANONICAL_SINGLE_ORDER_CAP_USD, RegulatoryAuditReport, runAutonomousRegulatoryAudit(), calculateEpochNurReward(), computeDeterministicPoUWHash(), evaluateThermalAndBatterySafety() (+18 more)
+Cohesion: 0.17
+Nodes (22): GET(), CANONICAL_MAX_SUPPLY_NUR, CANONICAL_SINGLE_ORDER_CAP_USD, RegulatoryAuditReport, runAutonomousRegulatoryAudit(), calculateEpochNurReward(), computeDeterministicPoUWHash(), evaluateThermalAndBatterySafety() (+14 more)
 
 ### Community 25 - "orchestrator.mjs"
 Cohesion: 0.18
@@ -316,24 +314,24 @@ Cohesion: 0.16
 Nodes (9): animate_portrait(), animate_portrait_on_background(), _apply_blink(), _blink_factor(), _breathing_offset(), _generate_blink_schedule(), iter_animated_portrait(), stream_frames_to_pipe() (+1 more)
 
 ### Community 27 - "TopBar.tsx"
-Cohesion: 0.11
-Nodes (31): @supabase/supabase-js, AccountAuthModal(), AccountAuthModalProps, CATEGORY_COLORS, HISTORICAL_EPOCHS, STRATEGY_LIST, StrategyConfig, SYMBOLS (+23 more)
+Cohesion: 0.13
+Nodes (26): @supabase/supabase-js, AccountAuthModal(), AccountAuthModalProps, GROUP_ORDER, Module, ModuleLauncher(), MODULES, Props (+18 more)
 
 ### Community 28 - "nfs-content.ts"
 Cohesion: 0.17
 Nodes (19): GET(), withinDateRange(), alertToPost(), briefToPost(), GET(), POST(), researchToPost(), SocialPost (+11 more)
 
 ### Community 29 - "regional-desks.ts"
-Cohesion: 0.19
-Nodes (17): GET(), ExchangeInfo, MarketItem, StockItem, TabId, RegionalDeskPanel(), BriefingData, NurAudioBriefing() (+9 more)
+Cohesion: 0.18
+Nodes (21): briefingCache, BriefingCacheItem, GET(), synthesizeVoiceWithBoundaries(), GET(), RegionalDeskPanel(), BriefingData, NurAudioBriefing() (+13 more)
 
 ### Community 30 - "dependencies"
-Cohesion: 0.11
-Nodes (19): dependencies, lucide-react@^1.35.0, maplibre-gl@^6.17.0, next@16.3.3, prismjs@^1.30.0, protobufjs@^7.6.6, react@19.2.8, react-dom@19.2.8 (+11 more)
+Cohesion: 0.09
+Nodes (22): dependencies, ccxt@^4.5.92, lucide-react@^1.35.0, maplibre-gl@^6.17.0, next@16.3.3, prismjs@^1.30.0, protobufjs@^7.6.6, react@19.2.8 (+14 more)
 
 ### Community 31 - "DashboardPanel.tsx"
-Cohesion: 0.31
-Nodes (8): DashboardPanel(), MetricCard(), RiskGauge(), SectionHeader(), Spark(), LiveWatchList(), PortfolioChart(), MarketQuote
+Cohesion: 0.21
+Nodes (12): DashboardPanel(), MetricCard(), RiskGauge(), SectionHeader(), Spark(), LiveChart(), Props, LiveWatchList() (+4 more)
 
 ### Community 32 - "finnhub.ts"
 Cohesion: 0.15
@@ -368,12 +366,12 @@ Cohesion: 0.24
 Nodes (12): compose_video(), draw_breaking_banner(), draw_data_panel(), draw_lower_third(), draw_ticker(), draw_top_bar(), fonts(), generate_tts() (+4 more)
 
 ### Community 40 - "GeopoliticsPanel.tsx"
-Cohesion: 0.15
-Nodes (16): AssetImpact, AssetImpactRow(), ConflictEvent, ConflictSummary, EVENT_ICONS, EventRow(), GeopoliticsPanel(), Hotspot (+8 more)
+Cohesion: 0.19
+Nodes (14): AssetImpact, AssetImpactRow(), ConflictEvent, ConflictSummary, EVENT_ICONS, EventRow(), GeopoliticsPanel(), Hotspot (+6 more)
 
 ### Community 41 - "translations.ts"
-Cohesion: 0.15
-Nodes (14): ar, COUNTRY_TO_LOCALE, de, en, getTranslation(), Locale, LOCALE_NAMES, RTL_LOCALES (+6 more)
+Cohesion: 0.14
+Nodes (16): LANDING_COPY, SOVEREIGN_LANGUAGES, ar, COUNTRY_TO_LOCALE, de, en, getTranslation(), Locale (+8 more)
 
 ### Community 42 - "hardhat.config.ts"
 Cohesion: 0.12
@@ -383,17 +381,17 @@ Nodes (11): config, chai@^4.4.1, dotenv@^17.4.2, hardhat@^2.22.0, @nomicfoundati
 Cohesion: 0.08
 Nodes (25): FixTag, AvgPx, BeginString, BodyLength, CheckSum, ClOrdID, CumQty, ExecID (+17 more)
 
-### Community 44 - "tv/page.tsx"
-Cohesion: 0.10
-Nodes (19): BroadcastTab, CameraAngle, CHANNEL_TTS_LANG, CHANNEL_VIDEO_MAP, FEATURED_TICKERS, FeaturedTicker, HOST_PORTRAIT_MAP, NurTVPage() (+11 more)
+### Community 44 - "WebGLStudioBackdrop.tsx"
+Cohesion: 0.40
+Nodes (5): NurTVPage(), HUBS, latLonToVector3(), WebGLStudioBackdrop(), WebGLStudioBackdropProps
 
-### Community 45 - "analyze/route.ts"
-Cohesion: 0.25
-Nodes (15): analyzeSentiment(), computeKurtosis(), computeRiskMetrics(), computeRSI(), computeSkewness(), computeValuation(), ema(), fetchPrices() (+7 more)
+### Community 45 - "free/page.tsx"
+Cohesion: 0.12
+Nodes (21): LandingPage(), ActiveTab, FreeWebTerminal(), AIDebateRoomPanel(), QUICK_SYMBOLS, VoiceQuantConcierge(), ComplianceBanner(), CyberThreatRadarPanel() (+13 more)
 
-### Community 46 - "useMarketData.ts"
-Cohesion: 0.24
-Nodes (11): Props, MarketDataState, usePortfolioData(), fetchLiveData(), useWatchlistData(), WatchlistState, generatePortfolio(), generatePriceHistory() (+3 more)
+### Community 46 - "keyless-feeds.ts"
+Cohesion: 0.27
+Nodes (10): GET(), FALLBACK_CRYPTO, FALLBACK_FX, fetchKeylessCrypto(), fetchKeylessFx(), fetchKeylessGlobalPulse(), fetchStooqIndexClose(), KeylessCryptoQuote (+2 more)
 
 ### Community 47 - "nur-finance"
 Cohesion: 0.13
@@ -424,12 +422,12 @@ Cohesion: 0.12
 Nodes (15): ACTIVE_CONFLICT_THEATERS, AtmosphericEvent, ConflictUnitCluster, EnergyPipeline, GLOBAL_ATMOSPHERIC_EVENTS, GLOBAL_MILITARY_BASES, GLOBAL_STRATEGIC_CITIES, LatLon (+7 more)
 
 ### Community 54 - "ref_fs"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (8): filePath, input, input, desktopPath, execAsync, POST(), toFile(), renderToVideo()
 
 ### Community 55 - "@sentry/nextjs"
-Cohesion: 0.21
-Nodes (5): nextConfig, @sentry/nextjs@^11.11.0, @sentry/nextjs, onRequestError(), register()
+Cohesion: 0.23
+Nodes (4): nextConfig, @sentry/nextjs, onRequestError(), register()
 
 ### Community 56 - "fix-protocol.ts"
 Cohesion: 0.18
@@ -453,7 +451,7 @@ Nodes (11): POST(), VALID_NETWORKS, OnChainNetworkId, validateFormat(), verifyBi
 
 ### Community 61 - "globalConflictIntelligence.ts"
 Cohesion: 0.12
-Nodes (24): GoogleEarth3DMapLibre(), isExchangeOpenUtc(), MAJOR_WORLD_EXCHANGES, QUICK_3D_PRESETS, SelectedEarthTarget, WorldExchangeDef, AssetHedgeRecommendation, calculateGlobalGeopoliticalShock() (+16 more)
+Nodes (23): isExchangeOpenUtc(), MAJOR_WORLD_EXCHANGES, QUICK_3D_PRESETS, SelectedEarthTarget, WorldExchangeDef, AssetHedgeRecommendation, calculateGlobalGeopoliticalShock(), COMPREHENSIVE_MARITIME_CHOKEPOINTS (+15 more)
 
 ### Community 63 - "MacroRiskPanel.tsx"
 Cohesion: 0.23
@@ -479,9 +477,9 @@ Nodes (4): checkRegionalEnergyPolicy(), ClientPoCMiner, MinerConfig, MinerStatus
 Cohesion: 0.23
 Nodes (10): BroadcastSegment, buildFfmpegArgs(), fetchLiveData(), log(), main(), Quote, runSegment(), SEGMENTS (+2 more)
 
-### Community 69 - "market-data/route.ts"
-Cohesion: 0.36
-Nodes (8): DEFAULT_SYMBOLS, GET(), fetchEODHDQuotes(), fetchHistory(), fetchQuotes(), HistoricalBar, historyToChartData(), YFQuoteResult
+### Community 69 - "OptionsPanel.tsx"
+Cohesion: 0.39
+Nodes (8): BSCallPrice(), BSPutPrice(), computeGreeks(), normCDF(), normPDF(), STRATEGIES, Strategy, StrategyInfo
 
 ### Community 70 - "WebComputeEngine"
 Cohesion: 0.21
@@ -508,8 +506,8 @@ Cohesion: 0.18
 Nodes (11): build, appId, directories, linux, mac, productName, win, output (+3 more)
 
 ### Community 76 - "EconomicDataPanel.tsx"
-Cohesion: 0.14
-Nodes (13): chart.js@^4.5.1, react-chartjs-2@^5.3.1, chart.js, react-chartjs-2, LiveChart(), Props, PriceChart(), Props (+5 more)
+Cohesion: 0.18
+Nodes (8): chart.js@^4.5.1, react-chartjs-2@^5.3.1, chart.js, react-chartjs-2, CATEGORIES, CategoryData, EconomicDataPanel(), YieldPoint
 
 ### Community 77 - "fred.ts"
 Cohesion: 0.40
@@ -528,16 +526,16 @@ Cohesion: 0.26
 Nodes (8): assertBrowserCrypto(), decryptKey(), deriveKey(), encryptKey(), fromBase64(), loadKey(), storeKey(), toBase64()
 
 ### Community 81 - "broker-gateway.ts"
-Cohesion: 0.22
-Nodes (11): GET(), POST(), BrokerAccountSummary, executeUnifiedOrder(), getUnifiedAccountSummaries(), SupportedBroker, UnifiedOrderResult, PreTradeRiskContext (+3 more)
+Cohesion: 0.18
+Nodes (13): GET(), POST(), AlphaHyperparameters, getAlphaHyperparameters(), BrokerAccountSummary, executeUnifiedOrder(), getUnifiedAccountSummaries(), SupportedBroker (+5 more)
 
 ### Community 82 - "ComplianceBanner.tsx"
 Cohesion: 0.33
 Nodes (9): ComplianceBannerProps, DisclaimerLocale, DISCLAIMERS, enforceDisclaimer(), MANDATORY_DISCLAIMER_DE, MANDATORY_DISCLAIMER_EN, MANDATORY_DISCLAIMER_TR, pickDisclaimer() (+1 more)
 
 ### Community 83 - "SmartOrderRouter"
-Cohesion: 0.17
-Nodes (6): vitest, AlmgrenChrissParams, CircuitBreakerConfig, OrderSlice, SmartOrderRouter, smartOrderRouter
+Cohesion: 0.18
+Nodes (5): AlmgrenChrissParams, CircuitBreakerConfig, OrderSlice, SmartOrderRouter, smartOrderRouter
 
 ### Community 84 - "CockpitFrame.tsx"
 Cohesion: 0.29
@@ -559,9 +557,9 @@ Nodes (9): auth(), generation(), GenerationInput, host(), ingest(), score(), tra
 Cohesion: 0.25
 Nodes (8): FixMsgType, ExecutionReport, Heartbeat, NewOrderSingle, OrderCancelRequest, Reject, ResendRequest, TestRequest
 
-### Community 89 - "briefing/route.ts"
-Cohesion: 0.35
-Nodes (8): briefingCache, BriefingCacheItem, GET(), synthesizeVoiceWithBoundaries(), RegionId, BriefingScript, generateBriefingScript(), generateBriefingWithAiEnhancement()
+### Community 89 - "orbitalIntelligenceFeeds.ts"
+Cohesion: 0.29
+Nodes (6): ACTIVE_136_MILITARY_UNITS, ACTIVE_CYBER_ATTACK_ARCS, LIVE_CYBER_ATTACK_STREAM, LIVE_MILITARY_FLIGHT_TRACKS, LIVE_OSINT_DATABASE, TACTICAL_FRONTLINES
 
 ### Community 90 - "solarTerminator.ts"
 Cohesion: 0.67
@@ -572,8 +570,8 @@ Cohesion: 0.17
 Nodes (12): scripts, build, desktop, desktop:build, dev, graphify, graphify:html, graphify:query (+4 more)
 
 ### Community 92 - "FundamentalsPanel.tsx"
-Cohesion: 0.16
-Nodes (17): fmt(), FundamentalsData, FundamentalsPanel(), GaugeBar(), MetricCard(), MetricRow(), pct(), POPULAR (+9 more)
+Cohesion: 0.36
+Nodes (8): fmt(), FundamentalsData, FundamentalsPanel(), GaugeBar(), MetricCard(), MetricRow(), pct(), POPULAR
 
 ### Community 93 - "DownloadAppModal.tsx"
 Cohesion: 0.25
@@ -589,7 +587,7 @@ Nodes (5): BOSS_NUR_SPECIAL, BROADCAST_LANGUAGES, hdVoiceEngine, HighDefinitionV
 
 ### Community 96 - "api/backtest/route.ts"
 Cohesion: 0.11
-Nodes (41): GET(), BacktestPayload, dynamic, generateDummyCloses(), POST(), applyInstitutionalFrictions(), BacktestTrialStats, calculateDeflatedSharpe() (+33 more)
+Nodes (40): GET(), BacktestPayload, dynamic, generateDummyCloses(), POST(), applyInstitutionalFrictions(), BacktestTrialStats, calculateDeflatedSharpe() (+32 more)
 
 ### Community 97 - "coingecko.ts"
 Cohesion: 0.28
@@ -600,16 +598,16 @@ Cohesion: 0.22
 Nodes (4): FundamentalMetric, OpenBBMcpBridge, openBBMcpBridge, OpenBBQueryOptions
 
 ### Community 99 - "nelson-siegel-svensson.ts"
-Cohesion: 0.25
-Nodes (8): BondDurationConvexityInput, BondDurationConvexityResult, buildSovereignNssCurve(), computeBondDurationAndConvexity(), evaluateNssYieldAtTenor(), NssCurveTenorPoint, NssParameters, NssYieldCurveSummary
+Cohesion: 0.29
+Nodes (7): BondDurationConvexityInput, BondDurationConvexityResult, buildSovereignNssCurve(), evaluateNssYieldAtTenor(), NssCurveTenorPoint, NssParameters, NssYieldCurveSummary
 
 ### Community 100 - "PortfolioManager.tsx"
 Cohesion: 0.16
 Nodes (10): INSIGHTS, MiniSparkLine(), PortfolioIntelligenceBar(), PortfolioIntelligenceBarProps, PortfolioManager(), DataSourceBadge(), computeMarketMood(), MarketMood (+2 more)
 
 ### Community 101 - "ref_crypto"
-Cohesion: 0.29
-Nodes (3): BtcTurkAdapter, btcTurkAdapter, BtcTurkOrderRequest
+Cohesion: 0.15
+Nodes (6): activeJobs, dynamic, IngestPayload, BtcTurkAdapter, btcTurkAdapter, BtcTurkOrderRequest
 
 ### Community 103 - "ncc-engine.ts"
 Cohesion: 0.28
@@ -632,8 +630,8 @@ Cohesion: 0.22
 Nodes (15): GET(), fetchKAPDisclosures(), KAP_MOCK_DISCLOSURES, KAPDisclosure, EVDS_FALLBACK_RATES, EVDSObservation, EVDSSeries, fetchEurTryLatest() (+7 more)
 
 ### Community 108 - "tts/route.ts"
-Cohesion: 0.46
-Nodes (7): generateElevenLabsTTS(), GET(), NEURAL_VOICE_MAP, POST(), resolveVoiceKey(), synthesizeEdgeNeuralHD(), VoiceProfile
+Cohesion: 0.23
+Nodes (10): msedge-tts@^2.0.7, msedge-tts, generateElevenLabsTTS(), GET(), NEURAL_VOICE_MAP, POST(), resolveVoiceKey(), synthesizeEdgeNeuralHD() (+2 more)
 
 ### Community 109 - "FixTimeInForce"
 Cohesion: 0.50
@@ -707,17 +705,17 @@ Nodes (3): HUDNotificationSystem(), AudioAlertSynthesizer, evaluateAlertRule()
 Cohesion: 0.47
 Nodes (5): lastHashTime, lastReport, mineNonce(), miningLoop(), sha256Hex()
 
-### Community 127 - "SwarmTelemetryPanel.tsx"
+### Community 127 - "central-bank-rate-arb.ts"
 Cohesion: 0.33
-Nodes (4): lucide-react, SovereignV6TelemetryProps, SubagentStatus, SwarmTelemetry
+Nodes (6): CashAndCarryBasisInput, CashAndCarryBasisResult, CentralBankTaylorInput, CentralBankTaylorResult, computeCentralBankTaylorPath(), getGlobalCentralBankMatrix()
 
 ### Community 128 - "iasam-signals/route.ts"
 Cohesion: 0.40
 Nodes (5): classifyRegime(), dynamic, GET(), IasamSignal, Regime
 
-### Community 129 - "ingest/route.ts"
+### Community 129 - "vpin-darkpool-engine.ts"
 Cohesion: 0.33
-Nodes (3): activeJobs, dynamic, IngestPayload
+Nodes (6): computeVpinBulkVolumeToxicity(), DarkPoolPrintInput, DarkPoolReconstructionResult, normalCdf(), VolumeBucketInput, VpinCalculationResult
 
 ### Community 130 - "ibkr.ts"
 Cohesion: 0.22
@@ -735,37 +733,29 @@ Nodes (5): CommodityDomain, ExplorationDeposit, SCIENTIFIC_RESEARCH_AI_FEED, Sci
 Cohesion: 0.33
 Nodes (3): InstitutionalPillarType, SOVEREIGN_INSTITUTIONAL_DOSSIERS, SovereignStateDossier
 
-### Community 134 - "NurEarth3DGlobe"
-Cohesion: 0.25
-Nodes (7): createAtmosphericGlowMaterial(), latLonToVec3(), NurEarth3DGlobe(), calculateAtmosphericWeather(), SPACE_WEATHER_DATA, SpaceWeatherTelemetry, WeatherTelemetry
+### Community 134 - "PricingPanel.tsx"
+Cohesion: 0.40
+Nodes (4): managedTiers, PlatformTier, platformTiers, Tab
 
 ### Community 135 - "nur-access-control-check.ts"
 Cohesion: 0.60
 Nodes (4): evaluateTierEntitlement(), runAccessControlTests(), UserTenureRecord, verifyLiveApiRoute()
 
-### Community 138 - "orbitalTextures.ts"
-Cohesion: 0.29
-Nodes (6): three@^0.186.0, three, createOceanSSTTexture(), createTactical2DMapTexture(), createWeatherRadarTexture(), GlobeTacticalLayerMode
+### Community 138 - "maritime-ais.ts"
+Cohesion: 0.40
+Nodes (3): ChokepointRiskLevel, MaritimeChokepoint, STRATEGIC_CHOKEPOINTS
 
 ### Community 140 - "ComputeAndWalletDock.tsx"
-Cohesion: 0.38
-Nodes (4): connectWeb3Wallet(), EIP712_ORDER_DOMAIN, EIP712_ORDER_TYPES, WalletState
-
-### Community 141 - "MarketBriefsPanel.tsx"
-Cohesion: 0.40
-Nodes (3): CATEGORY_COLORS, MarketBriefsPanel(), SENTIMENT_ICON
+Cohesion: 0.36
+Nodes (5): ComputeAndWalletDock(), connectWeb3Wallet(), EIP712_ORDER_DOMAIN, EIP712_ORDER_TYPES, WalletState
 
 ### Community 142 - "pillars.test.ts"
 Cohesion: 0.27
 Nodes (5): GhostVault, NuclearWipeReport, analyzeTreasuryCashFlow(), TreasuryArbitrageRecommendation, TreasuryMessage
 
-### Community 144 - "AIToolsPanel.tsx"
-Cohesion: 0.50
-Nodes (4): AI_TOOLS, AIToolsPanel(), AnalysisResult, ResultDisplay()
-
-### Community 145 - "RiskAlertsPanel.tsx"
-Cohesion: 0.40
-Nodes (4): CATEGORY_ICON, SEVERITY_CONFIG, STRESS_PRESETS, StressPreset
+### Community 145 - "BacktestPanel.tsx"
+Cohesion: 0.11
+Nodes (17): Language, Message, VoiceQuantConciergeProps, CATEGORY_COLORS, HISTORICAL_EPOCHS, STRATEGY_LIST, StrategyConfig, SYMBOLS (+9 more)
 
 ### Community 146 - "execute/route.ts"
 Cohesion: 0.83
@@ -775,33 +765,29 @@ Nodes (3): POST(), simulateJS(), simulatePython()
 Cohesion: 0.67
 Nodes (3): GET(), getApiToken(), MOCK_SCREENER
 
-### Community 149 - "Sidebar.tsx"
-Cohesion: 0.83
-Nodes (3): FileIcon(), Sidebar(), TreeNode()
-
 ### Community 153 - "tatar-finans.ts"
 Cohesion: 0.50
 Nodes (3): convertSpeculativeToQuant(), EVConversionResult, SpeculativeBetInput
 
 ## Knowledge Gaps
 - **40 isolated node(s):** `Day`, `GTC`, `IOC`, `AvgPx`, `BeginString` (+35 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 985 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 992 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `iasam-signals/route.ts`, `ingest/route.ts`, `videoRenderer.ts`, `agb/page.tsx`, `functions.ts`, `pro/page.tsx`, `react`, `FloatingWindowManager.tsx`, `package.json`, `orchestrator/route.ts`, `sec.ts`, `omni-engine.ts`, `isSupabaseAdminConfigured`, `execute/route.ts`, `screener/route.ts`, `impressum/page.tsx`, `vault-sweep/route.ts`, `eodhd.ts`, `sovereign-v6-engines.test.ts`, `datenschutz/page.tsx`, `widerruf/layout.tsx`, `agb/layout.tsx`, `nfs-content.ts`, `swarm/route.ts`, `dependencies`, `regional-desks.ts`, `finnhub.ts`, `verify-invitation/route.ts`, `impressum/layout.tsx`, `TopBar.tsx`, `tv/page.tsx`, `analyze/route.ts`, `alerts/route.ts`, `pool-state.ts`, `marketaux.ts`, `ref_fs`, `@sentry/nextjs`, `acled.ts`, `broker/route.ts`, `onchain.ts`, `market-data/route.ts`, `google-flow-veo-pipeline.ts`, `fred.ts`, `broker-gateway.ts`, `ComplianceBanner.tsx`, `briefing/route.ts`, `api/backtest/route.ts`, `ncc-engine.ts`, `NuclearSeismicPanel.tsx`, `turkey/route.ts`, `tts/route.ts`, `cyber-threats/route.ts`, `rss/route.ts`, `fiat-settlement/route.ts`, `status/page.tsx`, `app/layout.tsx`, `widerruf/page.tsx`?**
-  _High betweenness centrality (0.348) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `iasam-signals/route.ts`, `videoRenderer.ts`, `pro/page.tsx`, `agb/page.tsx`, `functions.ts`, `FloatingWindowManager.tsx`, `EagleCrest`, `package.json`, `orchestrator/route.ts`, `sec.ts`, `vitest`, `isSupabaseAdminConfigured`, `broadcast.ts`, `execute/route.ts`, `screener/route.ts`, `impressum/page.tsx`, `vault-sweep/route.ts`, `eodhd.ts`, `sovereign-v6-engines.test.ts`, `datenschutz/page.tsx`, `widerruf/layout.tsx`, `agb/layout.tsx`, `nfs-content.ts`, `regional-desks.ts`, `dependencies`, `swarm/route.ts`, `finnhub.ts`, `verify-invitation/route.ts`, `impressum/layout.tsx`, `TopBar.tsx`, `translations.ts`, `free/page.tsx`, `keyless-feeds.ts`, `alerts/route.ts`, `pool-state.ts`, `marketaux.ts`, `ref_fs`, `@sentry/nextjs`, `acled.ts`, `broker/route.ts`, `onchain.ts`, `google-flow-veo-pipeline.ts`, `fred.ts`, `broker-gateway.ts`, `ComplianceBanner.tsx`, `api/backtest/route.ts`, `ref_crypto`, `ncc-engine.ts`, `NuclearSeismicPanel.tsx`, `turkey/route.ts`, `tts/route.ts`, `cyber-threats/route.ts`, `rss/route.ts`, `fiat-settlement/route.ts`, `status/page.tsx`, `app/layout.tsx`, `widerruf/page.tsx`?**
+  _High betweenness centrality (0.332) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Home()` (e.g. with `onMove()` and `onUp()`) actually correct?**
   _`Home()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Day`, `GTC`, `IOC` to the rest of the system?**
   _40 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `videoRenderer.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05803571428571429 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `SmartOrderRouter` to `videoRenderer.ts`, `portfolio-optimizer.ts`, `next`, `package.json`, `sec.ts`, `omni-engine.ts`, `pillars.test.ts`, `sovereign-v6-engines.test.ts`, `tatar-finans.ts`, `verify-invitation/route.ts`, `regional-desks.ts`, `ref_fs`, `fix-protocol.ts`, `onchain.ts`, `globalConflictIntelligence.ts`, `options-surface.ts`, `api-key-vault.ts`, `broker-gateway.ts`, `ComplianceBanner.tsx`, `openrouter.ts`, `briefing/route.ts`, `solarTerminator.ts`, `FundamentalsPanel.tsx`, `api/backtest/route.ts`, `ncc-engine.ts`, `turkey/route.ts`, `iasam-regime.ts`, `audit-logger.ts`?**
-  _High betweenness centrality (0.122) - this node is a cross-community bridge._
+- **Why does `vitest` connect `vitest` to `videoRenderer.ts`, `portfolio-optimizer.ts`, `next`, `package.json`, `sec.ts`, `pillars.test.ts`, `sovereign-v6-engines.test.ts`, `tatar-finans.ts`, `verify-invitation/route.ts`, `regional-desks.ts`, `keyless-feeds.ts`, `ref_fs`, `fix-protocol.ts`, `onchain.ts`, `globalConflictIntelligence.ts`, `options-surface.ts`, `api-key-vault.ts`, `broker-gateway.ts`, `ComplianceBanner.tsx`, `SmartOrderRouter`, `openrouter.ts`, `solarTerminator.ts`, `api/backtest/route.ts`, `ncc-engine.ts`, `turkey/route.ts`, `iasam-regime.ts`, `audit-logger.ts`?**
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **Should `marketRecapRenderer.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11330049261083744 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `pro/page.tsx`, `FloatingWindowManager.tsx`, `next`, `NurEarth3DGlobe.tsx`, `package.json`, `ComputeAndWalletDock.tsx`, `MarketBriefsPanel.tsx`, `omni-engine.ts`, `AIToolsPanel.tsx`, `RiskAlertsPanel.tsx`, `useIDEStore.ts`, `Sidebar.tsx`, `TopBar.tsx`, `nfs-content.ts`, `regional-desks.ts`, `dependencies`, `DashboardPanel.tsx`, `NURTerminalPanel.tsx`, `GeopoliticsPanel.tsx`, `translations.ts`, `tv/page.tsx`, `useMarketData.ts`, `@sentry/nextjs`, `globalConflictIntelligence.ts`, `MacroRiskPanel.tsx`, `EconomicDataPanel.tsx`, `ComplianceBanner.tsx`, `CockpitFrame.tsx`, `FundamentalsPanel.tsx`, `DownloadAppModal.tsx`, `ScreenerPanel.tsx`, `PortfolioManager.tsx`, `NuclearSeismicPanel.tsx`, `DataIngestPanel.tsx`, `PanelExpander.tsx`, `SwarmTelemetryPanel.tsx`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+  _Cohesion score 0.12923076923076923 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `pro/page.tsx` to `FloatingWindowManager.tsx`, `EagleCrest`, `PricingPanel.tsx`, `next`, `NurEarth3DGlobe.tsx`, `package.json`, `broadcast.ts`, `ComputeAndWalletDock.tsx`, `LiveMetrics.tsx`, `BacktestPanel.tsx`, `useIDEStore.ts`, `eodhd.ts`, `TopBar.tsx`, `nfs-content.ts`, `regional-desks.ts`, `dependencies`, `DashboardPanel.tsx`, `NURTerminalPanel.tsx`, `GeopoliticsPanel.tsx`, `translations.ts`, `WebGLStudioBackdrop.tsx`, `free/page.tsx`, `@sentry/nextjs`, `globalConflictIntelligence.ts`, `MacroRiskPanel.tsx`, `OptionsPanel.tsx`, `EconomicDataPanel.tsx`, `ComplianceBanner.tsx`, `CockpitFrame.tsx`, `FundamentalsPanel.tsx`, `DownloadAppModal.tsx`, `ScreenerPanel.tsx`, `PortfolioManager.tsx`, `NuclearSeismicPanel.tsx`, `DataIngestPanel.tsx`, `PanelExpander.tsx`?**
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._

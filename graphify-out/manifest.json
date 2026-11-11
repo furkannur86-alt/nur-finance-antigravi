@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1794307161.456647,
-    "seen": 1794317696.9407563,
-    "ast_hash": "bafda4ff20bcbfe6dfe6ce2e73e79b05",
+    "mtime": 1794400674.5406635,
+    "seen": 1794400940.601592,
+    "ast_hash": "458c58166fd674b718642f46ee6af6e5",
     "semantic_hash": ""
   },
   "src/app/robots.ts": {
@@ -2082,9 +2082,9 @@
     "semantic_hash": ""
   },
   "src/lib/terminal/omni-engine.ts": {
-    "mtime": 1794396223.7701674,
-    "seen": 1794397012.6839144,
-    "ast_hash": "a9cdfb68ec4853c4e75dba99e9a9edd8",
+    "mtime": 1794400470.5447755,
+    "seen": 1794400940.6817234,
+    "ast_hash": "33cea5f37cb027aa25cf41c68853832d",
     "semantic_hash": ""
   },
   "src/lib/trading/adapters/btcturk.ts": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "NUR_FINANCE_MASTER.md": {
-    "mtime": 1794394304.5459664,
-    "seen": 1794397012.7149847,
-    "ast_hash": "48dff80d09e449337bba51125856d01d",
+    "mtime": 1794400401.4872358,
+    "seen": 1794400940.699969,
+    "ast_hash": "8679216a6af3362c7afce0d63cb17a0b",
     "semantic_hash": ""
   },
   "public/characters_showcase.html": {
@@ -2949,6 +2949,24 @@
     "mtime": 1794330647.971586,
     "seen": 1794397012.6349466,
     "ast_hash": "3305820f73fddc7ac48f655612296b09",
+    "semantic_hash": ""
+  },
+  "src/app/api/market/keyless/route.ts": {
+    "mtime": 1794400928.0765133,
+    "seen": 1794400940.5915792,
+    "ast_hash": "5ce54fb15cc01c43a7346e00224cd084",
+    "semantic_hash": ""
+  },
+  "src/lib/market/keyless-feeds.test.ts": {
+    "mtime": 1794400928.6120043,
+    "seen": 1794400940.6656132,
+    "ast_hash": "12cd57c840fd8f2f1e6d01117a470867",
+    "semantic_hash": ""
+  },
+  "src/lib/market/keyless-feeds.ts": {
+    "mtime": 1794400930.7614663,
+    "seen": 1794400940.6656132,
+    "ast_hash": "6394b9e2398406ca63c3fef10a96d37b",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -428,7 +428,27 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
     description: "L2 derinlik merdiveni, Almgren-Chriss TWAP/VWAP dilimleyici, $100k Risk Guard ve IBKR/OANDA/BIST DMA.",
   },
 
-  // 7. TURKISH MARKET SOVEREIGN ALPHA
+  // 7. GLOBAL SOVEREIGN DESKS & AUDIO BRIEFINGS
+  {
+    code: "DESK",
+    aliases: ["REGION", "SOVEREIGN", "BOLGE", "MASA", "GLOBAL"],
+    category: "MACRO",
+    fKey: "F11",
+    title: "7 Global Multi-Region Sovereign Market Desks",
+    classicOrigin: "NUR Sovereign",
+    targetView: "sovereign-desk",
+    description: "EN, DE, JA, ZH, AR, ES ve TR dillerinde dual-focus Merkez Bankası, tahvil, borsa ve yerel kurum masaları.",
+  },
+  {
+    code: "BRIEFING",
+    aliases: ["AUDIO", "SESLI", "PODCAST", "OZET", "BULLETIN"],
+    category: "NUR_AI",
+    fKey: "F12",
+    title: "NUR Audio Briefing — 7-Region Neural Morning & Closing Desk",
+    classicOrigin: "NUR Sovereign",
+    targetView: "briefing",
+    description: "Perplexity/NotebookLM modeli 7 egemen bölgede 14 nöral sesli piyasa brifingi ve word-boundary senkron altyazı.",
+  },
   {
     code: "BIST",
     aliases: ["XU100", "KAP", "TAKAS", "MKK", "TCMB", "TEFAS", "VIOP", "EPDK", "TR"],

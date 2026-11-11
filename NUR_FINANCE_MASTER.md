@@ -28,7 +28,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 5. [BÖLÜM 5 — Dünya Brokerleri Bağlantı Ağı: Non-Custodial §32 KWG Broker Connection Bridge](#bölüm-5)
 6. [BÖLÜM 6 — DePIN "Compute-For-Access", NUR Compute Credits (NCC) & MiCA Uyumlu Parasal Mimari](#bölüm-6)
 7. [BÖLÜM 7 — Yapay Zeka Ajan Ordusu (Swarm), Kişisel Konuşan Concierge & Geliştirici Cephaneliği](#bölüm-7)
-8. [BÖLÜM 8 — NUR Media Network, NUR EARTH 3D Canlı WebGL TV Backdrop & Otonom Video Fabrikası](#bölüm-8)
+8. [BÖLÜM 8 — NUR Media — Bootstrap Customer Acquisition, Çift Makine Mimarisi & `quark19` İçerik Fabrikası](#bölüm-8)
 9. [BÖLÜM 9 — Siber Güvenlik, Küresel Regülasyon Kalkanı (BaFin/MiCA/SPK/AI Act) & 6 Çekirdek Patent (IP)](#bölüm-9)
 10. [BÖLÜM 10 — Donanım Topolojisi, 3 Katmanlı Veritabanı Mimarisi, DevOps & Operasyonel Komutlar](#bölüm-10)
 11. [BÖLÜM 11 — Dürüst Fazlı Uygulama Yol Haritası (`Phase 1` → `Phase 10`) & Dış Anahtarlar](#bölüm-11)
@@ -289,32 +289,30 @@ Kullanıcı tek tıkla veya klavye koduyla ihtiyacına uygun uzman modeli devrey
 ---
 
 <a id="bölüm-8"></a>
-## 📺 BÖLÜM 8 — NUR MEDIA NETWORK: SES ÖNCELİKLİ AI PİYASA BRİFİNGİ (PERPLEXITY MODELİ) & KADEMELİ AI TV MİMARİSİ
+## 📺 BÖLÜM 8 — NUR MEDIA — BOOTSTRAP CUSTOMER ACQUISITION & ÇİFT MAKİNE MİMARİSİ
 
-### 8.1. Piyasa Gerçeği & Saçmalık Filtresi (Reality-Check)
-Geleneksel fanteziler (15 canlı TV kanalı, 1.170 karakter, 1.125 doktoralı şehir eğitmeni, 4'lü küresel reji) elenmiş; küresel finans ve AI devlerinin kanıtlanmış büyüme modeli benimsenmiştir:
-* **Sektör Referansları:** **Perplexity Discover Daily**, **NotebookLM Audio Overview** ve **GNOMI Finance** — hepsi **SES ÖNCELİKLİ (Audio-First)** başlamıştır.
-* **Mevcut Çalışan Altyapı:**
-  1. `/api/ai/tts`: 13 dil, 26 nöral ses profili, `word boundary` desteği (`msedge-tts` — $0 maliyet, sıfır API anahtarı bağımlılığı; ElevenLabs Multilingual v2 opsiyonel).
-  2. `marketRecapRenderer.ts`: Canvas/SVG kare üretimi + ffmpeg H.264/AAC 1080p60 MP4 üretim pipeline'ı.
-  3. `GlobeView.tsx` / `WebGLStudioBackdrop.tsx`: %99.97 bant genişliği tasarruflu NUR Earth 3D Küre ve canlı Three.js TV stüdyo arka planı.
-  4. `/api/ai/briefing` & `briefing-generator.ts`: 7 Egemen Dil ve Bölgeye (TR, EN, DE, JA, ZH, AR, ES) anında adapte olan sabah/kapanış brifing sentezleyici.
+> **Tek Cümlelik Felsefe:** *"GPU'suz, bütçesiz, tek kişiyle başla — `quark19` üzerinde otomatik Shorts + Mathematica quant görselleri üret, YouTube/TikTok'tan takipçi kazan, `nurfinance.com`'a trafik çek, Pro kullanıcı dönüştür; gelirle isteğe bağlı GPU (`RunPod/Vast.ai` ~$3–10/ay) aç, SONRA canlı yayına geç."*
 
-### 8.2. Kademeli 3 Fazlı Medya Büyüme Stratejisi
-* **Faz 1 (Lansman — %100 Çalışır & $0 Ek Maliyet):**
-  * **"NUR Audio Briefing":** Sabah ve akşam tek tıkla çalışan kurumsal sesli piyasa brifingleri (`NurAudioBriefing.tsx`).
-  * **Çift Odaklı 7 Bölge Masası:** Kullanıcının diline ve yargı alanına göre (BIST/TCMB, S&P 500/Fed, DAX/EZB, Nikkei/BOJ, CSI/PBOC, Tadawul/SAMA, IBEX/CNMV).
-  * **2 Kurumsal Ses Profili:** 1 Kadın (ör. Elif / Aria), 1 Erkek (ör. Kaan / Christopher).
-  * **Word-Boundary Karaoke Altyazı:** Milisaniye hassasiyetinde konuşulan kelimeyi vurgulayan senkronize metin paneli.
-  * **Canlı Backdrop:** NUR Earth 3D Küre dönerken ses çalar; Bloomberg TV'nin $200M bütçeyle sunduğu haber deneyimi $0 maliyetle verilir.
-* **Faz 2 (Kısa Vade — 2–4 Hafta):**
-  * **"NUR TV Lite":** 1 kadın, 1 erkek yüksek çözünürlüklü minimalist kurumsal AI portresi (Flux/Midjourney).
-  * **Mikro CSS Animasyonu:** Konuşurken hafif nefes alma ve göz kırpma döngüsü.
-  * **"Spikere Soru Sor":** Kullanıcının terminal üzerinden sorduğu sorulara anında sesli ve metin yanıtı.
-* **Faz 3 (Orta/Uzun Vade — 3+ Ay, Opsiyonel):**
-  * **"NUR TV Pro (Video Avatarları)":**
-    * *Seçenek A (GPU / Ücretsiz):* MuseTalk 1.5 ile önceden render edilen günlük brifing MP4 videoları.
-    * *Seçenek B (API / Ücretli):* HeyGen API veya Synthesia ile doğrudan video akışı. Pro kullanıcı hacmine ve nakit akışına göre aktive edilir.
+### 8.1. Gerçekçi Bootstrap & Müşteri Edinme Mimarisi
+15 canlı kanal, 1.170 karakter veya hayali yerel GPU fantezileri tamamen elenmiştir. Medya hattı bir **müşteri edinme (customer acquisition)** motorudur:
+* **Varsayılan Küresel Kimlik:** İngilizce-öncelikli (`English-First`) küresel giriş + tek tık `EN / TR / DE / AR (RTL) / JA / ZH / ES` dil seçici.
+* **Canlı Prodüksiyon (`nurfinance.com`):** Vercel + Supabase + Cloudflare R2 (10 GB ücretsiz, `$0` egress) → **~$0–12/ay**.
+* **`quark19` (Üniversite 24/7 İçerik Fabrikası — User-Space & OPSEC):**
+  * Donanım: `i5-4590 (4C)`, `3.7 GiB RAM`, GPU yok, `1.5 TB` NFS (`/home/nur`), `openSUSE Leap 15.1` (`sudo`/`apt-get` yok → `nvm` Node 22 + statik `ffmpeg` + `pip3 --user` kurulur).
+  * **OPSEC Kuralı:** `quark19`'da **ASLA** `.env`, API anahtarı, alfa parametresi (`alpha-vault`), şirket kaynak kodu veya müşteri verisi tutulmaz. Yalnızca halka açık piyasa verilerinden video/MP4 ve **Mathematica 13.2** (`/mnt/soft/bin/wolfram` — Monte Carlo fan grafiği, Nelson-Siegel verim eğrisi, Kelly sınırı, korelasyon ısı haritası) görselleri üretilip doğrudan YouTube / Cloudflare R2'ye gönderilir. API anahtarları yalnızca çalışma anında RAM'den geçirilir.
+* **Geliştirme Makinesi (`Windows Laptop — i5-7200U / 7.87 GB RAM / Intel HD 620`):** %100 kodlama ve teste ayrılır; ağır video render yapmaz.
+
+### 8.2. Gelire Bağlı Kademeli 4 Fazlı Büyüme Modeli
+* **Faz 0 — Bootstrap ($0–5/ay, Şimdi):**
+  * **Kanallar:** 2 YouTube kanalı (`NUR Finance` EN + `NUR Finans` TR) + TikTok / LinkedIn çapraz paylaşım.
+  * **Üretim:** `quark19` 06:00 UTC `crontab` → Key'siz canlı veri (**Frankfurter, Binance Public, CoinCap, FRED, Stooq**) → OpenRouter script → `msedge-tts` / `piper-tts` (2 ses profili/dil, word-boundary senkron) → `Pillow` statik veri kartı + `ffmpeg` `1080×1920` Shorts & `1920×1080` MP4 (~4 video/gün) + haftalık Mathematica quant görselleri.
+  * **Terminal İçi Deneyim:** `/api/ai/briefing` + `NurAudioBriefing.tsx` üzerinden 7 Egemen Bölge × 2 ses profili (14 nöral ses) + `wordBoundaries` karaoke altyazı + NUR Earth 3D Küre backdrop.
+* **Faz 1 — İlk Gelir & Bulut GPU Avatar (10–20 Pro Kullanıcı, €490–980/ay):**
+  * Evde €600+ donanım bağlamak yerine **`RunPod` / `Vast.ai` On-Demand GPU** (`RTX 3090 24GB ~$0.20–0.22/saat`, günde 30 dk = **~$3–5/ay**) veya ikinci el tek `RTX 3060 12GB` (~€450–700) ile **MuseTalk** dudak senkronizasyonlu avatar videolarına geçiş + `NUR Finanzen` (DE) lansmanı.
+* **Faz 2 — Seans Dönüşümlü Canlı Yayın (50–100 Pro Kullanıcı, €2.450–4.900/ay):**
+  * Tek GPU üzerinde NVIDIA NVENC (Driver 550+ = **8 eşzamanlı encode akışı**) veya bulut GPU ile dünya borsa seanslarına göre dönüşümlü canlı yayın + Arapça (`نور المالية`) ve Japonca (`NURファイナンス`) kanalları.
+* **Faz 3 — Küresel 7 Dil Medya Ağı (200+ Pro Kullanıcı, €9.800+/ay):**
+  * İspanyolca (`NUR Finanzas`) + Çince (`光辉金融` / Bilibili) dahil 7 dilde tam otonom video & canlı stüdyo ağı.
 
 ---
 
@@ -401,7 +399,7 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 ### 11.2. İleri Seviye Fazlar (Faz 5 — 10)
 - **Phase 5 — DePIN NCC Kredi Sistemi (Tamamlanma: %100 ✅):** Merkezi veritabanı indirim kredisi (NCC); PSD2 Madde 3(k) Sınırlı Ağ İstisnası ile MiCA lisans muafiyeti; PoUW hesaplama ve abonelik düşüm API'si (`/api/depin/ncc`, `ncc-engine.test.ts` 5/5 passing).
 - **Phase 6 — AI Omni-Command & Generative UI (Tamamlanma: %100 ✅):** 25 Bloomberg kodu deterministik lexer (`<GO>` sonek ayrıştırma); `GEN <İSTEK>` güvenli sandbox ile anında çalışan Python/PineScript v6 ve reaktif UI widget sentezleyici (`omni-engine.test.ts` 7/7 passing).
-- **Phase 7 — NUR Media Network & Sesli Piyasa Brifingleri (Tamamlanma: %100 ✅):** Perplexity Discover Daily / NotebookLM modeli ses öncelikli günlük sabah & kapanış brifing motoru (`/api/ai/briefing`, `briefing-generator.ts`, `briefing-engine.test.ts` 15/15 passing); 7 egemen bölge x 2 ses profili (kadın/erkek); msedge-tts HD neural ses ($0 marjinal maliyet); word-boundary karaoke altyazı senkronu; NUR Earth 3D Globe ve WebGL Studio backdrop entegrasyonu (`NurAudioBriefing.tsx`).
+- **Phase 7 — NUR Media — Bootstrap Customer Acquisition & Çift Makine Hattı (Tamamlanma: %100 ✅):** Terminal içi 7 Bölge × 2 Ses = 14 nöral sesli brifing (`/api/ai/briefing`, `briefing-generator.ts`, `NurAudioBriefing.tsx`, `briefing-engine.test.ts` 15/15 passing); `quark19` user-space otonom Shorts fabrikası (`nvm` + statik `ffmpeg` + `edge-tts`/`Pillow` + Mathematica 13.2 quant görselleri); Faz 1 RunPod/Vast.ai On-Demand GPU seçeneği; Vercel + Supabase + Cloudflare R2 prodüksiyon hedefi (`~$0–12/ay`).
 - **Phase 8 — Observability & Sistem Sağlığı (Tamamlanma: %100 ✅):** `/api/system-health` telemetrisi ile 8 piyasa servisinin (Supabase, Alpaca, FRED, Finnhub, Marketaux, AlphaVantage, SEC EDGAR, Binance) anlık sağlık kontrolü (%100 yeşil).
 - **Phase 9 — Küresel Çoklu-Bölge Piyasa Masaları & Dil Uyumlu Veri Mimarisi (Global Multi-Region Sovereign Desks — Tamamlanma: %100 ✅):** 
   Terminal tek bir ülkeye bağımlı değildir; kullanıcının diline ve yargı alanına (jurisdiction) göre **Çift Odaklı (Dual-Focus: Global Makro + Yerel Egemen Piyasa)** veri masası devreye girer:

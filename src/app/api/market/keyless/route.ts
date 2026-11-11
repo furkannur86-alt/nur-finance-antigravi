@@ -1,0 +1,23 @@
+import { NextResponse } from "next/server";
+import { fetchKeylessGlobalPulse } from "@/lib/market/keyless-feeds";
+
+export async function GET() {
+  try {
+    const pulse = await fetchKeylessGlobalPulse();
+    return NextResponse.json({
+      status: "OK",
+      costUsd: 0,
+      providers: ["Frankfurter ECB FX", "Binance Public / CoinCap", "Stooq CSV"],
+      pulse,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error: "Keyless global pulse fetch failed",
+        detail: err instanceof Error ? err.message : "Unknown error",
+      },
+      { status: 500 }
+    );
+  }
+}
+
