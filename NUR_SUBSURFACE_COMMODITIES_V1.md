@@ -12,22 +12,17 @@ Emtia piyasaları (`HG=F`, `CL=F`, `BZ=F`, `GC=F`, `LIT`, `CCJ`, `MP`, `BHP`, `R
 
 ---
 
-## BÖLÜM 1 — JEOFİZİK, ÇOKLU SPEKTRAL UYDU & SONDAJ TELEMETRİ KATMANLARI
+## BÖLÜM 1 — LITE GERÇEKÇİ MİMARİ (TARAYICI BÜTÇESİNE UYGUN JEOFİZİK & UYDU)
 
-1. **Gravite Anomalisi (Bouguer $\Delta g_B$ in mGal & Full Tensor Gradiometry - FTG):**
-   - Pozitif anomaliler ($> +4.0\ \text{mGal}$): Masif IOCG bakır-altın breşleri (Olympic Dam $+17\ \text{mGal}$), karbonatit NTE kütleleri (Bayan Obo) ve mafik sülfit intrüzyonları.
-   - Negatif anomaliler ($< -6.0\ \text{mGal}$): Spodümen pegmatit intrüzyonları ve Santos Baseni pre-salt halit tuz örtüleri ($-18.5\ \text{mGal}$).
-2. **Aeromanyetik RTP (Reduced to Pole, nT) & Analitik Sinyal ($\text{AS}$):**
-   - Porfiri sokulum sınırları (Escondida Domeyko Fayı), manyetit/potasik alterasyon zonları ve BIF demir şapkaları.
-3. **Çoklu Spektral & Hiperspektal Uydu Alterasyonu (Sentinel-2 & ASTER):**
-   - *Lityum Pegmatit İndeksi:* $\text{ASTER (Band 5 + Band 7) / Band 6}$ ($2.20\ \mu\text{m}$ spodümen/lepidolit soğurması).
-   - *Porfiri Bakır Phyllic/Serisit Zonlaması:* Sentinel-2 $(\text{B11} \times \text{B12}) / \text{B8A}$.
-   - *Tuzla / Salar Evaporit Brine NDSI:* $(\text{B11} - \text{B12}) / (\text{B11} + \text{B12})$ (Atacama, Uyuni).
-4. **Sentinel-1 InSAR Açık Ocak Şev Stabilitesi & Atık Barajı İzleme ($mm/\text{yıl}$):**
-   - Escondida, Grasberg vb. dev açık ocaklarda $d > 15\ mm/\text{ay}$ şev hareketi veya atık baraj gerinim artışı yakalandığında anında arz kesintisi alarmı & emtia oynaklık sinyali üretilir.
-5. **3D Subsurface Sondaj Karotları & Rezerv Standartları:**
-   - **0m – -6.000m TVDSS Düşey Kesit:** Azimut, dip açısı, kesme tenörü (cutoff), karot tenör kesişimi (`240m @ 1.28% Cu`), rezervuar porozite/geçirgenlik (mD) ve akışkan kontakları (`GOC` / `OWC`).
-   - **Resmi Sınıflandırma:** Madencilikte **CRIRSCO / JORC 2012 / NI 43-101 / SEC S-K 1300** (*Measured / Indicated / Inferred* + *Proven / Probable*); petrol/gazda **SPE-PRMS** (*1P / 2P / 3P* + *API gravity* + *GOR*).
+> [!IMPORTANT]
+> **Donanım & Teknik Kısıt Düzeltmesi (Nihai Sentez Kurulu):** Sentinel-2 çoklu-bant ham uydu görüntüleri ve InSAR interferogramları **asla istemci/Next.js tarayıcısında işlenmez**. Tüm ağır jeofizik/uydu raster işlemleri **`quark19` Windows iş istasyonunda haftalık/gecelik batch** olarak üretilip statik PNG overlay + hafif **GeoJSON pin** olarak sunulur.
+
+1. **Gravite Anomalisi (Statik USGS GeoJSON Katmanı):** Bouguer $\Delta g_B$ değerleri (ör. Olympic Dam $+17\ \text{mGal}$, Santos pre-salt $-18.5\ \text{mGal}$) önceden işlenmiş statik GeoJSON poligon/pin özniteliği olarak yüklenir; tarayıcıda canlı hesaplama yapılmaz.
+2. **Çoklu Spektral Uydu Alterasyonu (Batch PNG Overlay):** `quark19` node'unda haftalık üretilen önceden işlenmiş Sentinel-2 SWIR / ASTER alterasyon ısı haritası (`.png` + bounding box), MapLibre uydu zoom'unda hafif overlay katmanı olarak bindirilir.
+3. **InSAR Şev Stabilitesi & Uyarı Özeti (Önceden İşlenmiş Metrik):** Canlı faz interferogramı yerine USGS/ESA tabanlı periyodik deformasyon özeti ($mm/\text{yıl}$ özniteliği) ve risk bayrağı gösterilir.
+4. **Sondaj Karotları & Rezerv Standartları (Hafif Metin/Tablo Kartı — 3D WebGL Karot Yok):**
+   - WebGL bütçesini (`Intel HD 620`) korumak için 3D yeraltı silindir render yerine net yapısal **karot bilgi kartı** (`Derinlik: 0–600m`, `Tenör: 1.28% Cu`, `JORC 2012 / NI 43-101 / SEC S-K 1300 / SPE-PRMS 1P-2P-3P`) gösterilir.
+5. **USGS MRDS Maden Lokasyonları + EIA & IEA Grafikleri (`$0` MVP):** Kürede **USGS MRDS GeoJSON pinleri** + sağ panelde **EIA petrol üretim trendi (`NurChart`)** ve **IEA kritik mineral arz/talep tablosu** doğrudan Sprint 5'te canlı açılır.
 
 ---
 

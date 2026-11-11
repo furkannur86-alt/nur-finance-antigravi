@@ -471,6 +471,8 @@ MapLibre GL JS v6 üzerinde WebGL context'inin çökmesini önleyen 3 akıllı k
 
 | Şartname Dosyası | Kapsam | Ana Bütünleşik Rol |
 |---|---|---|
+| [`NUR_EXECUTION_MASTER_V7.md`](./NUR_EXECUTION_MASTER_V7.md) | **Nihai İcra & Mühendislik Planı (`v7.0`)** | Claude Nihai Sentez Kurulu (`c5e52cb2`) + gerçekçi donanım/bütçe uyumlu Sprint 1A–5 uygulama anayasası |
+| [`NUR_FINAL_SYNTHESIS_BOARD_V1.md`](./NUR_FINAL_SYNTHESIS_BOARD_V1.md) | **7 AI Ajan Nihai Sentez Raporu** | 6 dosya silme + 15 dosya temizlik manifestosu, 10 yeni dikey sıralaması ve 4 çapraz kontrol kararı |
 | [`NUR_HOLISTIC_ARCHITECTURE_MASTER_V6.md`](./NUR_HOLISTIC_ARCHITECTURE_MASTER_V6.md) | **Tekil Çatı Anayasa & Sprint 1–5** | Çift-sütun fiyat matrisi (EUR SaaS + USD Enterprise), 7-motorlu büyüme çarkı, çakışma çözümleri ve Claude çapraz kontrol soruları |
 | [`NUR_CHART_PROFESSIONALIZATION_V1.md`](./NUR_CHART_PROFESSIONALIZATION_V1.md) | **Bölüm 4.7 — Canvas2D Chart** | `lightweight-charts@4.2.2`, 25+ teknik gösterge, gerçek `$0` OHLCV akışı (`Yahoo v8`, `Binance Public`, `Frankfurter`) |
 | [`NUR_DYNAMIC_3D_GEO_FINANCIAL_V1.md`](./NUR_DYNAMIC_3D_GEO_FINANCIAL_V1.md) | **Bölüm 4.8a — Dinamik 3D Küre** | Üst `AssetCategory` şeridi, 5sn idle Auto-Director + uydu zoom, siber-borsa nedenselliği (`historicalCorrelation`), sağ `NurChart` |

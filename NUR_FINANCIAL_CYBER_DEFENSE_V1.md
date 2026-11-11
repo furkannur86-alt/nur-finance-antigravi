@@ -8,7 +8,7 @@
 
 ## BÖLÜM 0 — YÖNETİCİ ÖZETİ & PAZAR KONUMLANDIRMA
 
-Finansal kurumlara saldırılar artık basit çevre ağ taramasından çıkmış; **BGP/RPKI rota kaçırma**, **FIX 4.4 / SWIFT mesaj manipülasyonu**, **denizaltı fiber kablo gecikme enjeksiyonu**, **Quant AI prompt injection (Shadow-AI)** ve **SEC Form 8-K öncesi Ransomware veri sızıntısı** boyutuna geçmiştir. Ayrıca AB **DORA 2025 (EU 2022/2554)** ve **BaFin BAIT** düzenlemeleri 4 saat içinde zorunlu olay bildirimi (ciro %2'ye varan ceza riski) dayatmaktadır.
+Finansal kurumlara saldırılar artık basit çevre ağ taramasından çıkmış; **BGP/RPKI rota kaçırma**, **FIX 4.4 / SWIFT mesaj manipülasyonu**, **kritik internet/kablo omurga kesintileri**, **Quant AI prompt injection (Shadow-AI)** ve **SEC Form 8-K öncesi Ransomware veri sızıntısı** boyutuna geçmiştir. Ayrıca AB **DORA 2025 (EU 2022/2554)** ve **BaFin BAIT** düzenlemeleri 4 saat içinde zorunlu olay bildirimi (ciro %2'ye varan ceza riski) dayatmaktadır.
 
 **NUR-FCDS**, halihazırda var olan Siber Radarı (`CYBER` / `F7 GTCRA`) ve `api-key-vault.ts` kriptografik temelini **yüksek marjlı kurumsal MDR / SOC SaaS ve Retainer ürününe** çevirir.
 
@@ -23,7 +23,7 @@ Finansal kurumlara saldırılar artık basit çevre ağ taramasından çıkmış
   - Tag 11 `ClOrdID` çarpışma / yetkisiz emir enjeksiyonu kontrolü,
   - `SenderCompID` / `TargetCompID` taklidi ve `>500 msg/s` mikro-patlama quote stuffing tespiti,
   - SWIFT MT103/MT202 & `pacs.008` mesai dışı / yeni BIC / $\mu + 3.5\sigma$ tutar sapması uyarıları.
-- **Denizaltı Kablo & Kolokasyon Gecikme-Kaçırma Tespiti:** LD4↔NY4, Süveyş↔Singapur hatlarında TWAMP $>1.8\text{ ms}$ açıklanamayan gecikme sıçraması alarmı.
+- **3. Parti Denizaltı Kablo Kesinti & Ağ Sağlık Veri Entegrasyonu:** Fiziksel prob gerektiren ölçüm yerine kamuya açık/partner **TeleGeography Submarine Cable Map**, **RIPE Atlas / Cloudflare Radar** kesinti beslemelerini finansal merkezlere (LD4, NY4, FR2) eşler.
 - **Otomatik DORA 2025 / BaFin BAIT Raporlama Motoru (`dora-compliance-engine.ts`):** ESA RTS kriterlerini (`>= 120 dk` kesinti, `>= €100K` kayıp, `>= 100K` veya `%10` müşteri) otomatik puanlayıp **4 saatlik İlk Bildirim / 72s Ara / 1 Ay Nihai Rapor** JSON/XBRL çıktısı üretir.
 
 ### 1.2. Hedge Fonlar, Prop Desks & Quant Şirketleri
@@ -31,12 +31,13 @@ Finansal kurumlara saldırılar artık basit çevre ağ taramasından çıkmış
 - **Quant Copilot Shadow-AI & Prompt-Injection Güvenlik Duvarı (`ai-copilot-firewall.ts`):**
   - *Gelen (Inbound):* SEC dosyaları, bilanço transkriptleri ve haber akışlarındaki gizli prompt injection ("ignore previous instructions") ve zero-width Unicode steganografi saldırılarını temizler.
   - *Giden (Outbound DLP):* Özel alfa formüllerinin, portföy ağırlıklarının ve API anahtarlarının (`sk-...`, `AKIA...`) model çıktısıyla sızmasını engeller.
-- **Dark-Web & Ransomware Pre-8K Erken Uyarı Beslemesi:** LockBit/Akira/Cl0p sızıntılarını SEC Form 8-K (Item 1.05) açıklanmadan **12–72 saat önce** tespit edip hisse/opsiyon risk modellemesine (`/api/cyber-threats`) aktarır.
+- **3. Parti Threat Intel & CISA KEV / Ransomware Beslemesi:** Yasal risk taşıyan doğrudan Tor taraması (StGB §202a/b/c) yerine kamuya açık **CISA KEV**, **abuse.ch** ve ticari/API threat intel (Recorded Future / Flare API — gelir geldikçe) üzerinden SEC Form 8-K (Item 1.05) olay korelasyonu sağlar.
 
-### 1.3. Yüksek Varlıklı Bireyler (UHNW) & Aile Ofisleri ("Concierge Security")
-- **Donanım Passkey (FIDO2 Level-3) & BEC/PE-VC Çağrı Simülasyonu:** Sahte sermaye çağrısı IBAN değişimi ve yönetici kimlik taklidi (BEC) tespiti.
-- **SIM-Swap Koruma & 48 Saatlik İşlem Kilidi:** Hat/ICCID değişiklik sinyali algılandığında non-custodial işlem imzalama modülünü kilitler.
-- **Web3 Wallet Drainer Firewall (`wallet-drainer-shield.ts`):** `eth_signTypedData_v4`, `Permit2`, `setApprovalForAll` çağrılarını imzadan önce bytecode & adres simülasyonuyla tarar; sahte Create2/zero-transfer adres zehirlenmesini engeller.
+### 1.3. Yüksek Varlıklı Bireyler (UHNW) & Perakende Kullanıcı Güvenliği ("Concierge + Retail Shield")
+- **Borsa Hesap Güvenlik Skoru (Free / Retail):** 2FA durumu, API key yaşı/yetki kontrolü (trade vs withdrawal flag), IP beyaz liste skoru.
+- **Phishing URL Tarayıcısı (Free / Retail):** Sahte Binance/Coinbase/Broker alan adı (typosquatting & homoglyph) kontrolü.
+- **Portföy Borsa İfşa Raporu:** "Hangi borsalarda API/varlığın bağlı, tek bir borsa kesintisinde maruz kalacağın yoğunlaşma riski ne?" analizi.
+- **Donanım Passkey (FIDO2 Level-3) & Web3 Wallet Drainer Firewall (`wallet-drainer-shield.ts`):** `eth_signTypedData_v4`, `Permit2`, `setApprovalForAll` çağrılarını imzadan önce simülasyonla tarar; sahte zero-transfer adres zehirlenmesini engeller.
 
 ---
 
@@ -60,7 +61,7 @@ Ve UI/API genişletmeleri:
 
 | Paket | Aylık Ücret (Yıllık Kontrat) | Hedef Müşteri | Çekirdek Kapsam & SLA |
 |---|---|---|---|
-| **Tier 1: Sentinel Desk** | **$3,500 / ay** | Aile Ofisleri, Butik Hedge Fonlar, UHNW | Pre-8K dark-web alarm, ZK API Vault, AI Copilot Firewall, Wallet Drainer Shield, 4s SLA |
-| **Tier 2: Institutional Cyber Vanguard** | **$9,500 / ay** | Orta Ölçekli Varlık Yöneticileri, Bölgesel Bankalar | Tier 1 + FIX 4.4 / SWIFT IDS + BGP RPKI ROV + Kablo gecikme probu + DORA ön analiz + 15dk SOC köprüsü |
-| **Tier 3: Sovereign Bank & Exchange Fortress** | **$25,000 / ay** | Tier-1 Bankalar, Takas/Borsalar, Egemen Fonlar | Tier 2 + Otomatik DORA/BaFin BAIT ihbar paketi, TWAMP kolokasyon probu, TIBER-EU TLPT test modülü, 5dk PhD CTI Lead SLA |
+| **Tier 1: Sentinel Desk** | **$3,500 / ay** | Aile Ofisleri, Butik Hedge Fonlar, UHNW | 3. parti threat intel feed, ZK API Vault, AI Copilot Firewall, Wallet Drainer Shield, 24s SLA |
+| **Tier 2: Institutional Cyber Vanguard** | **$9,500 / ay** | Orta Ölçekli Varlık Yöneticileri, Bölgesel Bankalar | Tier 1 + FIX 4.4 / SWIFT IDS + BGP RPKI ROV + TeleGeography kablo kesinti beslemesi + DORA ön analiz + best-effort SOC |
+| **Tier 3: Sovereign Bank & Exchange Fortress** | **$25,000 / ay** *(Gelir + ortaklık aşamasında)* | Tier-1 Bankalar, Takas/Borsalar, Egemen Fonlar | Tier 2 + Otomatik DORA/BaFin BAIT ihbar paketi, Recorded Future/Flare entegrasyonu, **24 saat PhD CTI Rapor SLA** + best-effort alerting |
 

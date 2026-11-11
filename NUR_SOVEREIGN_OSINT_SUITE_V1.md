@@ -8,7 +8,7 @@
 
 ## BÖLÜM 0 — KONUMLANDIRMA & YASAL ÇERÇEVE
 
-Bu paket, NUR Finance'in en üst düzey kurumsal katmanıdır (**$25,000 – $100,000 / yıl**). Tüm hava, deniz, yörünge, termal ve makro veriler **%100 yasal, doğrulanabilir kamuya açık istihbarat (OSINT — OpenSky/ADS-B, CelesTrak TLE, ITU AIS, ESA Sentinel-1 SAR, NASA FIRMS VIIRS, ACLED, merkez bankası/seçim modelleri)** ile çalışır ve askeri gizli ağlardan tamamen bağımsızdır. Kurumsal talep üzerine **Air-Gapped On-Premise VPC (Zero-Outbound Network)** olarak kurulabilir.
+Bu paket, NUR Finance'in kurumsal istihbarat katmanıdır (**Tier I: $25,000 / yıl** ilk lansman). Tüm hava, deniz, makro ve politika verileri **%100 yasal, doğrulanabilir kamuya açık/partner OSINT (OpenSky/ADS-B, GDELT ücretsiz olay akışı, ITU/MarineTraffic AIS, merkez bankası/seçim modelleri)** ile çalışır ve askeri gizli ağlardan tamamen bağımsızdır. Yörünge/SAR (`Tier II`) +6. ayda; Air-Gapped On-Premise VPC (`Tier III: $100,000 / yıl`) ise kurumsal gelir ve ortaklık sonrasında devreye alınır.
 
 ---
 
@@ -30,11 +30,11 @@ Bu paket, NUR Finance'in en üst düzey kurumsal katmanıdır (**$25,000 – $10
 
 ## BÖLÜM 2 — KURUMSAL PAKETLEME & DAĞITIM MODELLERİ
 
-| Katman | Yıllık Lisans | Kapsam |
+| Katman | Yıllık Lisans | Aşama & Kapsam |
 |---|---|---|
-| **Tier I: Defense Supply & Logistics** | **$25,000 / yıl** | ADS-B hava koridorları, AIS boğaz yoğunluğu, liman sıkışıklığı, kritik maden akış vektörleri, MapLibre 3D |
-| **Tier II: Bank, Policy & Sovereign Macro** | **$50,000 / yıl** | Tier I + 7-Sütun Sovereign Dosyalar, Merkez Bankası CDS & rezerv stres testi, seçim Monte Carlo simülatörü, çoklu varlık hedge beta |
-| **Tier III: Sovereign Flagship (Air-Gapped)** | **$100,000 / yıl** | Tier II + Sentinel-1 SAR dark-ship tespiti, CelesTrak offline SGP4 yayılımı, Zero-Outbound lokal PostGIS/SQLite air-gapped VPC |
+| **Tier I: Defense Supply & Logistics (İLK LANSMAN)** | **$25,000 / yıl** | **Sprint 5 MVP:** ADS-B hava koridorları, AIS boğaz yoğunluğu, liman sıkışıklığı, GDELT ($0) çatışma akışı, 7-Sütun Sovereign & CDS stres testi, MapLibre 3D |
+| **Tier II: Orbital & Macro Pro (+6 Ay)** | **$50,000 / yıl** | **Gelir Sonrası (+6 Ay):** Tier I + MarineTraffic ticari AIS API, CelesTrak SGP4 yörünge + VIIRS FIRMS termal batch uydu akışı, çoklu varlık hedge beta |
+| **Tier III: Sovereign Flagship (Gelir Sonrası / 1+ Yıl)** | **$100,000 / yıl** | **Gelecek Faz (En Az 1 Yıl Sonra):** Sentinel-1 SAR dark-ship işleme, kurumsal donanım + Zero-Outbound lokal PostGIS/SQLite air-gapped VPC |
 
 ---
 
