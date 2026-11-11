@@ -78,4 +78,36 @@ describe("Billing: 5-Tier Checkout Flow & NCC Payment", () => {
     expect(data.provider).toBe("ncc_credits");
     expect(data.creditsDeducted).toBe(490);
   });
+
+  it("rejects unknown tierId with 400", async () => {
+    const req = new NextRequest("http://localhost:3000/api/billing/checkout", {
+      method: "POST",
+      body: JSON.stringify({ tierId: "managed-portfolio-scam" }),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+  });
+
+  it("supports Prop Challenge one-time evaluation checkout ($179/$359/$579/$1089)", async () => {
+    const req = new NextRequest("http://localhost:3000/api/billing/checkout", {
+      method: "POST",
+      body: JSON.stringify({ tierId: "prop-50k", provider: "stripe", idempotencyKey: "prop-idem-1" }),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.amount).toBe(359);
+    expect(data.currency).toBe("USD");
+    expect(data.billingMode).toBe("ONE_TIME_EVALUATION");
+
+    // Replaying identical idempotency key returns cached result cleanly
+    const replayReq = new NextRequest("http://localhost:3000/api/billing/checkout", {
+      method: "POST",
+      body: JSON.stringify({ tierId: "prop-50k", provider: "stripe", idempotencyKey: "prop-idem-1" }),
+    });
+    const replayRes = await POST(replayReq);
+    const replayData = await replayRes.json();
+    expect(replayData.idempotentReplay).toBe(true);
+    expect(replayData.amount).toBe(359);
+  });
 });

@@ -118,6 +118,18 @@ export default function FreeWebTerminal() {
 
         {/* Action Buttons */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <Link
+            href="/tools"
+            className="hidden md:inline-flex px-2 py-0.5 rounded text-[11px] font-mono border bg-white/5 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15 transition-all"
+          >
+            🧮 Tools
+          </Link>
+          <Link
+            href="/cyber-defense"
+            className="hidden md:inline-flex px-2 py-0.5 rounded text-[11px] font-mono border bg-white/5 text-cyan-300 border-cyan-500/30 hover:bg-cyan-500/15 transition-all"
+          >
+            🛡️ Cyber
+          </Link>
           <button
             onClick={() => setDepinOpen(!depinOpen)}
             className={`px-2 py-0.5 rounded text-[11px] font-mono border transition-all ${

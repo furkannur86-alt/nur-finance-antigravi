@@ -235,6 +235,12 @@ export default function LandingPage() {
             <Link href="/terminal/pro?view=briefing" className="hover:text-emerald-300 transition-colors">
               🎙️ {copy.navBriefing}
             </Link>
+            <Link href="/tools" className="hover:text-emerald-300 transition-colors">
+              🧮 Free Tools
+            </Link>
+            <Link href="/cyber-defense" className="hover:text-cyan-300 transition-colors">
+              🛡️ Cyber Defense
+            </Link>
             <a href="#piyasalar" className="hover:text-white transition-colors">Markets</a>
             <a href="#fiyatlar" className="hover:text-white transition-colors">Pricing</a>
             <a href="#indir" className="hover:text-white transition-colors">Desktop</a>
