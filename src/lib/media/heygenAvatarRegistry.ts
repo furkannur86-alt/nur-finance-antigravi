@@ -278,3 +278,4 @@ export function getRegionalModerators(): HeyGenAvatarProfile[] {
     HEYGEN_AVATAR_REGISTRY["rania-al-sayed"],
   ];
 }
+

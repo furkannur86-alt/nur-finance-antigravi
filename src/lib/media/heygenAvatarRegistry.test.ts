@@ -55,3 +55,4 @@ describe("HeyGen Avatar & Character Registry", () => {
     expect(unknownAnchor.anchorName).toBe("Umay Nur");
   });
 });
+
