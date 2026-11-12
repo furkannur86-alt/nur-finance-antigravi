@@ -193,7 +193,228 @@ Bu BFS yayılımı kürede **dalga animasyonu** olarak görselleştirilir: olay 
 
 ---
 
-## BÖLÜM C — EVENT WAR-ROOM (Çoklu Ekran Olay Savaş Odası)
+## BÖLÜM B+ — KALICI KÜRE KATMANLARI (Her İki Kürede Daima Aktif)
+
+> Bu katmanlar hem Medya Küresinde hem Finans Küresinde **kalıcı olarak** görünür. Olay bazlı değildir, kürenin temel görsel kimliğidir.
+
+### B+.1 Fiziki Ülke Sınırları — Choropleth Harita
+
+Her ülke **kendine özgü renkle** diğerinden ayrılacak. Düz bir dünya haritası değil, her ülkenin fiziki varlığının hissedildiği renkli sınır katmanı:
+
+```
+Fiziki Ülke Katmanı (THREE.Group: countryBordersGroup):
+│
+├── Veri Kaynağı: Natural Earth GeoJSON (110m veya 50m çözünürlük, ücretsiz)
+├── Renklendirme Mantığı:
+│   ├── Her ülke benzersiz pastel/koyu ton (komşu ülkeler farklı renk — 4-renk teoremi)
+│   ├── Finans Küresinde: Renk tonu = Para birimi zonuna göre
+│   │   ├── Dolar zonu ülkeleri: Yeşil tonları
+│   │   ├── Euro zonu: Mavi tonları
+│   │   ├── Yuan zonu: Kırmızı tonları
+│   │   ├── Sterlin: Mor tonları
+│   │   ├── Yen: Turuncu tonları
+│   │   ├── TL: Turkuaz
+│   │   └── Diğer: Gri tonları
+│   └── Medya Küresinde: Renk tonu = Kıta bazlı (Avrupa=mavi, Asya=kırmızı, vb.)
+│
+├── Sınır Çizgisi: İnce parlak çizgi (glow effect) — ülke sınırları belirgin
+├── Hover Efekti: Ülke üzerine gelince hafif parlama + ülke adı tooltip
+├── Tıklama: CountryObject detay paneli açılır (Finans) veya o ülke haberleri (Medya)
+│
+└── THREE.js Implementasyon:
+    ├── GeoJSON → THREE.ShapeGeometry (her ülke ayrı mesh)
+    ├── MeshBasicMaterial + opacity: 0.3 (yarı saydam, küre altı görünsün)
+    ├── Sınırlar: THREE.LineSegments (EdgesGeometry)
+    └── GPU instancing ile 195 ülke performanslı render
+```
+
+### B+.2 Dünya Borsaları — Kalıcı Finansal Simge Pinleri
+
+Her ülkenin ana borsası küre üzerinde **kalıcı simge pini** olarak konumlandırılır:
+
+```
+Borsa Pinleri (THREE.Group: exchangePinsGroup):
+│
+├── 🇺🇸 ABD
+│   ├── 📍 NYSE — New York (40.7069°N, 74.0089°W) — 🗽 Liberty Bell ikonu
+│   ├── 📍 NASDAQ — New York (40.7569°N, 73.9861°W) — 💻 Tech ikonu
+│   └── 📍 CME — Chicago (41.8819°N, 87.6324°W) — 🌾 Emtia ikonu
+│
+├── 🇬🇧 İngiltere
+│   └── 📍 LSE — Londra (51.5144°N, 0.0987°W) — 🏛️ Royal Exchange ikonu
+│
+├── 🇩🇪 Almanya
+│   └── 📍 XETRA/Deutsche Börse — Frankfurt (50.1109°N, 8.6821°E) — 🦅 Kartal ikonu
+│
+├── 🇨🇭 İsviçre
+│   └── 📍 SIX — Zürich (47.3769°N, 8.5417°E) — ⛰️ Alpler ikonu
+│
+├── 🇦🇹 Avusturya
+│   └── 📍 Wiener Börse — Viyana (48.2082°N, 16.3738°E) — 🎵 Müzik ikonu
+│
+├── 🇫🇷 Fransa
+│   └── 📍 Euronext Paris (48.8698°N, 2.3412°E) — 🗼 Eyfel ikonu
+│
+├── 🇯🇵 Japonya
+│   └── 📍 TSE — Tokyo (35.6809°N, 139.7731°E) — ⛩️ Torii ikonu
+│
+├── 🇨🇳 Çin
+│   ├── 📍 SSE — Şanghay (31.2331°N, 121.4694°E) — 🐉 Ejderha ikonu
+│   └── 📍 SZSE — Shenzhen (22.5374°N, 114.0545°E) — 🏗️ Tech hub ikonu
+│
+├── 🇭🇰 Hong Kong
+│   └── 📍 HKEX (22.2832°N, 114.1588°E) — 🏮 Fener ikonu
+│
+├── 🇮🇳 Hindistan
+│   ├── 📍 NSE — Mumbai (18.9268°N, 72.8331°E) — 🕌 Taj ikonu
+│   └── 📍 BSE — Mumbai (18.9295°N, 72.8330°E) — 🐘 Fil ikonu
+│
+├── 🇹🇷 Türkiye
+│   └── 📍 Borsa İstanbul — İstanbul (41.0405°N, 28.9868°E) — 🌙 Hilal ikonu
+│
+├── 🇸🇦 Suudi Arabistan
+│   └── 📍 Tadawul — Riyad (24.7136°N, 46.6753°E) — 🛢️ Petrol ikonu
+│
+├── 🇧🇷 Brezilya
+│   └── 📍 B3 — São Paulo (23.5489°S, 46.6388°W) — ☕ Kahve ikonu
+│
+├── 🇰🇷 Güney Kore
+│   └── 📍 KRX — Seul (37.5221°N, 126.9264°E) — 📱 Chip ikonu
+│
+├── 🇦🇺 Avustralya
+│   └── 📍 ASX — Sidney (33.8688°S, 151.2093°E) — 🦘 Kanguru ikonu
+│
+├── 🇿🇦 Güney Afrika
+│   └── 📍 JSE — Johannesburg (26.2041°S, 28.0473°E) — 💎 Elmas ikonu
+│
+├── 🇲🇽 Meksika
+│   └── 📍 BMV — Mexico City (19.4326°N, 99.1332°W) — 🌮 Aztek ikonu
+│
+├── 🇸🇬 Singapur
+│   └── 📍 SGX (1.2821°N, 103.8483°E) — 🦁 Merlion ikonu
+│
+└── ... (G29 kapsamında genişler)
+
+Pin Görsel Spesifikasyonu:
+├── Boyut: Borsa piyasa değerine orantılı (NYSE büyük, Wiener Börse küçük)
+├── 3D sprite veya extruded ikon (THREE.Sprite + TextureLoader)
+├── Altında: Borsa kodu + anlık endeks değeri + %Δ (opsiyonel, zoom seviyesine göre)
+├── Pulsing: Borsa açıkken nabız atar, kapalıyken statik
+└── Tıklama: O borsanın endeks grafiği + işlem gören büyük şirketler paneli açılır
+```
+
+### B+.3 NUR Finance Sanal Ofis Lokasyonları — Yayın Stüdyoları
+
+Her dil kapasitemiz için o dilin ana finans merkezlerinde **NUR Finance sanal ofisi** konumlandırılır. Yayınlar "buradan veriliyor" gibi kürede zoom-in yapılır.
+
+```
+NUR Finance Sanal Ofis Ağı (THREE.Group: nurOfficesGroup):
+│
+├── 🇬🇧 İNGİLİZCE (EN) — 3 Ofis
+│   ├── 📡 NUR London Bureau — Canary Wharf / LSE bölgesi
+│   │   └── (51.5054°N, 0.0235°W) — Londra finans merkezi
+│   ├── 📡 NUR New York Bureau — Wall Street / NYSE bölgesi
+│   │   └── (40.7069°N, 74.0089°W) — ABD finans kalbi
+│   └── 📡 NUR Chicago Bureau — CME / CBOT bölgesi
+│       └── (41.8819°N, 87.6324°W) — Emtia merkezi
+│
+├── 🇩🇪 ALMANCA (DE) — 3 Ofis
+│   ├── 📡 NUR Frankfurt Büro — Bankenviertel / Deutsche Börse
+│   │   └── (50.1109°N, 8.6821°E) — Alman finans başkenti
+│   ├── 📡 NUR Zürich Büro — Paradeplatz / SIX bölgesi
+│   │   └── (47.3698°N, 8.5388°E) — İsviçre bankacılık merkezi
+│   └── 📡 NUR Wien Büro — Wiener Börse bölgesi
+│       └── (48.2082°N, 16.3738°E) — Avusturya finans
+│
+├── 🇹🇷 TÜRKÇE (TR) — 1 Ofis
+│   └── 📡 NUR İstanbul Merkez — Borsa İstanbul / Maslak
+│       └── (41.1087°N, 29.0197°E) — Türkiye finans merkezi
+│
+├── 🇨🇳 ÇİNCE (ZH) — 2 Ofis
+│   ├── 📡 NUR Shanghai Bureau — Lujiazui / SSE bölgesi
+│   │   └── (31.2400°N, 121.5000°E) — Çin finans merkezi
+│   └── 📡 NUR Hong Kong Bureau — Central / HKEX
+│       └── (22.2832°N, 114.1588°E) — Asya finans hub'ı
+│
+├── 🇯🇵 JAPONCA (JA) — 1 Ofis
+│   └── 📡 NUR Tokyo Bureau — Nihonbashi / TSE bölgesi
+│       └── (35.6809°N, 139.7731°E) — Japon finans merkezi
+│
+├── 🇮🇳 HİNTÇE (HI) — 1 Ofis
+│   └── 📡 NUR Mumbai Bureau — Dalal Street / NSE bölgesi
+│       └── (18.9268°N, 72.8331°E) — Hindistan finans merkezi
+│
+├── 🇸🇦 ARAPÇA (AR) — 2 Ofis
+│   ├── 📡 NUR Dubai Bureau — DIFC / DFM bölgesi
+│   │   └── (25.2100°N, 55.2783°E) — Körfez finans hub'ı
+│   └── 📡 NUR Riyadh Bureau — King Abdullah Financial District
+│       └── (24.7650°N, 46.6863°E) — Suudi finans merkezi
+│
+└── 🇪🇸 İSPANYOLCA (ES) — 3 Ofis
+    ├── 📡 NUR Madrid Bureau — Palacio de la Bolsa
+    │   └── (40.4168°N, 3.7038°W) — İspanya finans merkezi
+    ├── 📡 NUR São Paulo Bureau — B3 / Faria Lima
+    │   └── (23.5748°S, 46.6859°W) — Latin Amerika finans kalbi
+    └── 📡 NUR Mexico City Bureau — BMV / Paseo de la Reforma
+        └── (19.4284°N, 99.1677°W) — Meksika finans merkezi
+
+TOPLAM: 8 Dil × 17 Sanal Ofis
+
+Ofis Pin Görsel Spesifikasyonu:
+├── İkon: NUR Finance logosu (altın hilal + kalkan) — 3D extruded
+├── Boyut: Ana ofisler (İstanbul, NY, Londra) büyük; bölgesel ofisler orta
+├── Renk: Altın/amber glow — diğer pinlerden ayırt edici
+├── Pulse: 7/24 aktif nabız (yayın merkezleri hiç kapanmaz)
+├── Label: "NUR [Şehir] • [Dil Kodu]" (ör. "NUR Frankfurt • DE")
+├── Hover: Ofis detayı — dil, kapsam bölgesi, son yayın
+│
+├── YAYIN MODU (Broadcast Zoom):
+│   ├── Yayın başladığında küre o ofise flyTo + smooth zoom-in
+│   ├── Ofis pininin etrafında parlayan halka animasyonu
+│   ├── "CANLI YAYIN" (LIVE) rozeti pin üzerinde
+│   ├── Zoom seviyesi: Şehir seviyesine kadar iner
+│   └── Sunucu TTS başladığında ofisten dünyaya "dalga" yayılır
+│
+└── NUR TV Entegrasyonu:
+    ├── Video intro: Küre döner → ilgili ofise zoom → yayın başlar
+    ├── Multi-ofis geçişi: "Şimdi Londra büromuzdan..." → flyTo Londra
+    └── Stüdyo arka plan: Küre üzerinde o ofisin çevresi (şehir manzarası efekti)
+```
+
+### B+.4 Kültürel & Finansal Simge Detayları
+
+Her ülkenin küre üzerinde o kültürü/ekonomiyi temsil eden ikonik simgesi:
+
+```
+Kültürel Simge Katmanı (zoom seviyesine göre görünür):
+│
+├── 🇺🇸 ABD: 🗽 Özgürlük Heykeli (Wall St), 🦅 Kartal (federal), 💵 Dolar işareti
+├── 🇬🇧 İngiltere: 🏛️ Bank of England, 👑 Taç, 🎩 City of London
+├── 🇩🇪 Almanya: 🦅 Federal Kartal, 🏭 Sanayi (Ruhr), 🍺 Bavyera
+├── 🇨🇭 İsviçre: ⛰️ Alpler, 🏦 Banka kasası, ⌚ Saat
+├── 🇫🇷 Fransa: 🗼 Eyfel, 🍷 Şarap (tarım), ✈️ Airbus (Toulouse)
+├── 🇯🇵 Japonya: ⛩️ Torii, 🌸 Sakura, 🤖 Robot (teknoloji)
+├── 🇨🇳 Çin: 🐉 Ejderha, 🏗️ Şanghay silüeti, 🍵 Çay yolu
+├── 🇮🇳 Hindistan: 🕌 Taj Mahal, 🐘 Fil, 💻 Bangalore tech
+├── 🇹🇷 Türkiye: 🌙 Hilal, 🕌 Ayasofya, 🌉 Boğaz Köprüsü
+├── 🇸🇦 Suudi: 🛢️ Petrol kulesi, 🕋 Kabe, 🏜️ Çöl
+├── 🇧🇷 Brezilya: ☕ Kahve, ⚽ Futbol, 🌴 Amazon
+├── 🇰🇷 G.Kore: 📱 Samsung/SK Hynix, 🎶 K-pop, ☯️ Taegeuk
+├── 🇦🇺 Avustralya: 🦘 Kanguru, ⛏️ Madencilik, 🏖️ Opera House
+├── 🇿🇦 G.Afrika: 💎 Elmas, 🦁 Aslan, ⛏️ Altın madeni
+├── 🇲🇽 Meksika: 🌮 Aztek takvimi, 🛢️ Pemex, 🏭 Maquiladora
+├── 🇸🇬 Singapur: 🦁 Merlion, 🏙️ Marina Bay, 📦 Konteyner limanı
+└── ... (her ülke eklendikçe genişler)
+
+Görsel Kurallar:
+├── Simgeler sadece yeterli zoom seviyesinde görünür (cluttering önleme)
+├── Uzaktan: Yalnızca ülke rengi + borsa pini
+├── Orta zoom: Kültürel simgeler belirir
+├── Yakın zoom: Şirket/fabrika noktaları + detaylı etiketler
+└── Level of Detail (LOD): THREE.LOD ile 3 seviye
+```
+
+---
 
 ### C.1 Konsept
 
