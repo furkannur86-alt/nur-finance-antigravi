@@ -37,6 +37,13 @@ export interface MediaQaGateResult {
     provenancePassed: boolean;
     visualCircuitBreakerPassed: boolean;
   };
+  stages: {
+    sourceQuorum: boolean;
+    zeroLlmMath: boolean;
+    c2paSigned: boolean;
+    circuitBreakerOk: boolean;
+  };
+  blockingReasons: string[];
   mathMismatches: string[];
 }
 
@@ -121,6 +128,13 @@ export function evaluateMediaPipelineQa(input: MediaQaCheckInput): MediaQaGateRe
       provenancePassed,
       visualCircuitBreakerPassed,
     },
+    stages: {
+      sourceQuorum: sourceQuorumPassed,
+      zeroLlmMath: zeroLlmMathPassed,
+      c2paSigned: provenancePassed,
+      circuitBreakerOk: visualCircuitBreakerPassed,
+    },
+    blockingReasons: failedGates,
     mathMismatches: mathCheck.mismatches,
   };
 }

@@ -139,14 +139,10 @@ export async function POST(req: NextRequest) {
       const trades = parseNonNegInt(body.paperTradesCompleted, "paperTradesCompleted");
       const months = parseNonNegInt(body.prepaidTierMonths, "prepaidTierMonths", 0, 1200);
 
-      for (const check of [streak, reports, trades, months]) {
-        if (!check.ok) {
-          return NextResponse.json(
-            { success: false, message: check.message },
-            { status: 400 }
-          );
-        }
-      }
+      if (!streak.ok) return NextResponse.json({ success: false, message: streak.message }, { status: 400 });
+      if (!reports.ok) return NextResponse.json({ success: false, message: reports.message }, { status: 400 });
+      if (!trades.ok) return NextResponse.json({ success: false, message: trades.message }, { status: 400 });
+      if (!months.ok) return NextResponse.json({ success: false, message: months.message }, { status: 400 });
 
       const credits = calculateNccLoyaltyCredits({
         activeStreakDays: streak.value,

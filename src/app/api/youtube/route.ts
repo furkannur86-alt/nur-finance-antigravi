@@ -299,11 +299,13 @@ export async function POST(request: NextRequest) {
     const thumbRes = readOptionalBoundedString(thumbnailDataUrl, "thumbnailDataUrl", 4_000_000);
     const playRes = readOptionalBoundedString(playlistId, "playlistId", 64);
 
-    for (const check of [titleRes, descRes, symRes, headRes, catRes, thumbRes, playRes]) {
-      if (!check.ok) {
-        return NextResponse.json({ ok: false, error: check.error }, { status: 400 });
-      }
-    }
+    if (!titleRes.ok) return NextResponse.json({ ok: false, error: titleRes.error }, { status: 400 });
+    if (!descRes.ok) return NextResponse.json({ ok: false, error: descRes.error }, { status: 400 });
+    if (!symRes.ok) return NextResponse.json({ ok: false, error: symRes.error }, { status: 400 });
+    if (!headRes.ok) return NextResponse.json({ ok: false, error: headRes.error }, { status: 400 });
+    if (!catRes.ok) return NextResponse.json({ ok: false, error: catRes.error }, { status: 400 });
+    if (!thumbRes.ok) return NextResponse.json({ ok: false, error: thumbRes.error }, { status: 400 });
+    if (!playRes.ok) return NextResponse.json({ ok: false, error: playRes.error }, { status: 400 });
 
     let validatedTags: string[] | undefined;
     if (tags !== undefined) {

@@ -230,7 +230,7 @@ const CHOKEPOINTS: GeoEntity[] = SOVEREIGN_MARITIME_CHOKEPOINTS.map((cp, idx) =>
     Math.min(99, Math.round(cp.congestionIndex * 0.55 + cp.warRiskPremiumBps * 0.55))
   );
   const riskLevel: GeoEntity["riskLevel"] =
-    aisMatch?.currentRiskLevel === "CRITICAL_BLOCKADE_RISK" || riskScore >= 85
+    aisMatch?.currentRiskLevel === "BLOCKED" || riskScore >= 85
       ? "CRITICAL"
       : riskScore >= 65
         ? "ELEVATED"

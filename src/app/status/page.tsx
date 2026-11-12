@@ -123,6 +123,7 @@ export default async function StatusPage() {
           /api/system-health
         </a>
       </footer>
+      </div>
     </main>
   );
 }

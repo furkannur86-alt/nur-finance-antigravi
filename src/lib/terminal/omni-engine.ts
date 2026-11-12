@@ -578,7 +578,7 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
     category: "MACRO",
     fKey: "F8",
     title: "Global Macro Regime, US Treasury & Recession Radar",
-    classicOrigin: "Bloomberg ECO / FED",
+    classicOrigin: "Bloomberg",
     targetView: "economic-data",
     secondaryView: "macro-risk",
     description: "ABD/AB makro takvimi, tahvil getiri eğrisi, resesyon olasılıkları ve merkez bankası likidite rejimi.",
@@ -597,7 +597,7 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   {
     code: "TAX",
     aliases: ["STEUER", "FIFO", "ABGELTUNG", "VERGI"],
-    category: "PORTFOLIO",
+    category: "TRADE",
     fKey: "F4",
     title: "Portfolio FIFO/LIFO Math Calculator (§2 StBerG Neutral Tool)",
     classicOrigin: "NUR Sovereign",

@@ -340,10 +340,10 @@ export default function InternalMediaPipelineAdminPage() {
               </button>
               {qaResult && (
                 <span className="text-[10px] text-slate-400">
-                  Stages: Q={String(qaResult.stages.consensusQuorum)} • M=
-                  {String(qaResult.stages.numericParity)} • C2PA=
+                  Stages: Q={String(qaResult.stages.sourceQuorum)} • M=
+                  {String(qaResult.stages.zeroLlmMath)} • C2PA=
                   {String(qaResult.stages.c2paSigned)} • Vis=
-                  {String(qaResult.stages.visualCircuitBreaker)}
+                  {String(qaResult.stages.circuitBreakerOk)}
                 </span>
               )}
             </div>
