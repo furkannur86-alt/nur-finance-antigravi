@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "next.config.ts": {
-    "mtime": 1794447113.0840197,
-    "seen": 1794491988.418546,
-    "ast_hash": "f3471f443a788697979fb5e9e15135b9",
+    "mtime": 1794519635.6574183,
+    "seen": 1794519976.0089135,
+    "ast_hash": "103a6aa81fe44857340f581b32e7c8da",
     "semantic_hash": ""
   },
   "package.json": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "src/app/tv/page.tsx": {
-    "mtime": 1794413428.488261,
-    "seen": 1794413761.7329717,
-    "ast_hash": "72c0bbe17ef16dfd97c168dba71eca72",
+    "mtime": 1794519197.1807327,
+    "seen": 1794519976.0955803,
+    "ast_hash": "cb1a8f9fcde0dadc4ec67e0572e3f6f2",
     "semantic_hash": ""
   },
   "src/app/widerruf/layout.tsx": {
@@ -3579,6 +3579,72 @@
     "mtime": 1794498528.3748827,
     "seen": 1794502199.916844,
     "ast_hash": "cb2ce8f9c8d4336c8165fbd53add6c40",
+    "semantic_hash": ""
+  },
+  "src/components/tv/BroadcastStudioView.tsx": {
+    "mtime": 1794519193.459658,
+    "seen": 1794519976.1281648,
+    "ast_hash": "6ce3217a50290c7c00e4025badf10e2b",
+    "semantic_hash": ""
+  },
+  "src/lib/audio/broadcastThemeEngine.test.ts": {
+    "mtime": 1794518504.3531106,
+    "seen": 1794519976.1447427,
+    "ast_hash": "fbf4734fca7510465321a329ac5dbc24",
+    "semantic_hash": ""
+  },
+  "src/lib/audio/broadcastThemeEngine.ts": {
+    "mtime": 1794518499.0102398,
+    "seen": 1794519976.1447427,
+    "ast_hash": "2b2fe82a77b19896a64196decc7a88e7",
+    "semantic_hash": ""
+  },
+  "src/lib/audio/numberToSpokenWord.test.ts": {
+    "mtime": 1794518258.3867817,
+    "seen": 1794519976.1447427,
+    "ast_hash": "9a51c824dcc25deae64ef3643c6ff617",
+    "semantic_hash": ""
+  },
+  "src/lib/audio/numberToSpokenWord.ts": {
+    "mtime": 1794518250.4808786,
+    "seen": 1794519976.1447427,
+    "ast_hash": "8201405220d124e1307bf73f83643733",
+    "semantic_hash": ""
+  },
+  "src/lib/media/warRoomBriefingEnhancer.test.ts": {
+    "mtime": 1794518372.3007305,
+    "seen": 1794519976.1787956,
+    "ast_hash": "a41e05072fee1823f5147f2f4d3626f1",
+    "semantic_hash": ""
+  },
+  "src/lib/media/warRoomBriefingEnhancer.ts": {
+    "mtime": 1794518657.5594885,
+    "seen": 1794519976.1787956,
+    "ast_hash": "7c53bd2a09fb7ee869f75de9ef10ad47",
+    "semantic_hash": ""
+  },
+  "docs/MEDIA_ENGINE_HEYGEN_ELEVENLABS_PROPOSAL.md": {
+    "mtime": 1794516866.8272717,
+    "seen": 1794519976.2279766,
+    "ast_hash": "00c18c65387fbbb1aa50e51fe76a529d",
+    "semantic_hash": ""
+  },
+  "docs/NUR_BROADCAST_NETWORK_MASTER_SPEC.md": {
+    "mtime": 1794517799.7524111,
+    "seen": 1794519976.2279766,
+    "ast_hash": "11d8cecdd73d3620c309b73371a04a04",
+    "semantic_hash": ""
+  },
+  "docs/NUR_BROADCAST_POLICY.md": {
+    "mtime": 1794516796.747588,
+    "seen": 1794519976.2279766,
+    "ast_hash": "e50b46e87993392d77613a7ca0668309",
+    "semantic_hash": ""
+  },
+  "docs/NUR_MASTER_EXECUTION_ROADMAP.md": {
+    "mtime": 1794518209.276838,
+    "seen": 1794519976.2279766,
+    "ast_hash": "244ddd56a33b26cfbc30707c7b1a48d2",
     "semantic_hash": ""
   },
   "package-lock.json": {
