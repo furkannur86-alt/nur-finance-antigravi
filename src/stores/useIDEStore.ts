@@ -181,6 +181,7 @@ interface IDEState {
   verification: VIPVerificationStatus;
   soundMuted: boolean;
   focusedCoordinates: [number, number] | null;
+  activeArcId: string | null;
   expandedPanel: string | null;
 
   // Doctoral v5.0 Omni-Command & Multi-Brain State
@@ -217,6 +218,7 @@ interface IDEState {
   saveCustomWidget: (widget: GenerativeWidgetDSL) => void;
   setExpandedPanel: (panel: string | null) => void;
   setFocusedCoordinates: (coords: [number, number] | null) => void;
+  setTripleSyncTarget: (arcId: string, coords: [number, number], tickers: string[]) => void;
   openFile: (node: FileNode) => void;
   closeTab: (id: string) => void;
   setActiveTab: (id: string) => void;
@@ -274,6 +276,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   tickerVisible: false,
   soundMuted: false,
   focusedCoordinates: null,
+  activeArcId: null,
   breakingNewsTicker: "NUR TV GLOBAL: U.S. ISM Services PMI reaches 54.8; Quant Rotation active across Tech and Financials.",
   orders: INITIAL_ORDERS,
   positions: INITIAL_POSITIONS,
@@ -422,6 +425,21 @@ export const useIDEStore = create<IDEState>((set, get) => ({
 
   setExpandedPanel: (expandedPanel) => set({ expandedPanel }),
   setFocusedCoordinates: (focusedCoordinates) => set({ focusedCoordinates }),
+  setTripleSyncTarget: (arcId, coords, tickers) => {
+    set({
+      activeArcId: arcId,
+      focusedCoordinates: coords,
+      activeSymbol: tickers[0] || get().activeSymbol,
+      activeView: "geopolitics",
+    });
+    if (typeof window !== "undefined" && "BroadcastChannel" in window) {
+      try {
+        const bc = new BroadcastChannel("nur_terminal_sync_v5");
+        bc.postMessage({ type: "TRIPLE_SYNC", arcId, coords, tickers });
+        bc.close();
+      } catch {}
+    }
+  },
   toggleSoundMuted: () => set((s) => ({ soundMuted: !s.soundMuted })),
 
   openFile: (node) => {
