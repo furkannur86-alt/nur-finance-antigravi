@@ -28,17 +28,28 @@ Medya ve TV yayınları bağımsız bir eğlence kanalı değil, **NUR Terminali
 
 ## 3. KODLAMA YÜRÜTME SIRASI (UYGULAMA FAZLARI)
 
-### 🔹 FAZ 1: TERMİNAL SES VE DİJİTAL İKİZ KÖPRÜLERİ (P0 - HEMEN)
+### 🔹 FAZ 1: TERMİNAL SES VE DİJİTAL İKİZ KÖPRÜLERİ (TAMAMLANDI ✅)
 Terminalin kendi içinde konuşabilmesi ve veriyi sese dönüştürebilmesi için:
 1. **`src/lib/audio/numberToSpokenWord.ts`:**
-   - 8 dilde sayıları, kurları, yüzdeleri ve faiz baz puanlarını tam okunuş metnine dönüştüren fonksiyon.
-   - Örn: `BIST %1.4 düştü` ➔ `Borsa İstanbul yüzde bir nokta dört geriledi`.
+   - 8 dilde sayıları, kurları, yüzdeleri ve faiz baz puanlarını tam okunuş metnine dönüştüren fonksiyon. ✅
+   - 6/6 unit test yeşil.
 2. **`src/lib/media/warRoomBriefingEnhancer.ts`:**
-   - `propagateShockBFS()` çıktısını doğrudan 45 saniyelik brifing metninin Bölüm 3'üne (Digital Twin Simülasyonu) enjekte eden motor.
+   - `propagateShockBFS()` çıktısını doğrudan 45 saniyelik brifing metninin Bölüm 3'üne (Digital Twin Simülasyonu) enjekte eden motor. ✅
+   - 3/3 unit test yeşil.
 3. **`src/lib/audio/broadcastThemeEngine.ts`:**
-   - Web Audio API ile sıfır telifli 24/7 Lo-Fi Ambient ses sentezi + 3.5 saniyelik Sonar Ping jingle'ı + Auto-ducking (-22 dB).
+   - Web Audio API ile sıfır telifli 24/7 Lo-Fi Ambient ses sentezi + 3.5 saniyelik Sonar Ping jingle'ı + Auto-ducking (-22 dB). ✅
+   - 5/5 unit test yeşil.
+4. **`src/components/tv/BroadcastStudioView.tsx` & `/tv` Canlı Yayın Sayfası:**
+   - 16:9 Yatay TV düzeni, 3D Dünya Küresi, aktif stüdyo istasyonları, ses dalgalı 2.5D spiker HUD'ı, çift katmanlı video switcher ve canlı borsa ticker'ı tamamlandı ve `http://localhost:3000/tv` adresinde yayına alındı. ✅
 
-### 🔹 FAZ 2: TERMİNAL MODÜLER SÜRÜKLE-BIRAK UI & İKİLİ KÜRE (P1 - TERMİNAL UX)
+### 🔹 FAZ 2: KARAKTER AĞI & 13 BİREYSEL KANAL STRATEJİSİ (ONAYLANDI ✅)
+> Detaylar için bkz: [NUR_CHARACTER_NETWORK_STRATEGY.md](file:///c:/Users/Windows%2011/Desktop/nur-finance-antigravi/docs/NUR_CHARACTER_NETWORK_STRATEGY.md)
+1. **Umay Nur (Chief Anchor & Global Yüz):** NUR Finance'in TEK küresel yüzü. (@NURUmayNur)
+2. **Trading Desk Çekirdek Kadro (5 Kişi):** Umay Nur, Victoria Ashworth, Nadia Haddad, Maya Rivera, Katharina Vogt.
+3. **Bölgesel Moderatörler:** Defne Aras (TR), Serena Blake (US), Éloïse Dupont (FR), Misaki Tanaka (JA), Mingyu Li (ZH), Rania Al-Sayed (AR), Ananya Sen (HI), Lucia Fernandez (ES).
+4. **17 Sanal Stüdyo Güncellemesi:** `src/lib/geo/nurStudioLocations.ts` içerisindeki tüm stüdyo sunucuları bu resmi kadroyla senkronize edildi. ✅
+
+### 🔹 FAZ 3: TERMİNAL MODÜLER SÜRÜKLE-BIRAK UI & İKİLİ KÜRE (P1 - TERMİNAL UX)
 Terminali statik dashboard'dan Bloomberg seviyesine taşıyan katman:
 1. **`src/components/terminal/ModPanel.tsx` & `FloatingWindowManager.tsx` Entegrasyonu:**
    - Panelleri sürükleme (drag), boyutlandırma (resize), minimize, maximize, pop-out (ayrı pencere).

@@ -210,6 +210,21 @@ Canlı yayında (`/tv` sayfası veya OBS tarayıcı kaynağı), ambient 3D küre
 
 ---
 
+## 8.2. RESMİ KARAKTER AĞI & 13 BİREYSEL KANAL MİMARİSİ
+> Tam şartname ve prompt kütüphanesi için bkz: [NUR_CHARACTER_NETWORK_STRATEGY.md](file:///c:/Users/Windows%2011/Desktop/nur-finance-antigravi/docs/NUR_CHARACTER_NETWORK_STRATEGY.md)
+
+1. **Umay Nur (Chief Anchor & Global Yüz):** NUR Finance'in TEK küresel yüzüdür — başka hiçbir karakter "Umay" adını taşımaz. Krem/fildişi bespoke takım, zümrüt yeşili gözler (#00C853), İsviçre sarı altın saat. (@NURUmayNur)
+2. **Trading Desk Çekirdek Kadro (5 Kişi):**
+   - **Umay Nur:** Chief Anchor & EM/FX Stratejist
+   - **Victoria Ashworth:** Global Macro & Merkez Bankaları (@NURVictoria)
+   - **Nadia Haddad:** Enerji & Emtia Stratejist (@NURNadia)
+   - **Maya Rivera:** Teknoloji & Dijital Varlıklar Analisti (@NURMaya)
+   - **Katharina Vogt:** Avrupa Sabit Gelir & EZB Stratejist (@NURKatharina)
+3. **Bölgesel Moderatörler:** Defne Aras (TR - @NURDefne), Serena Blake (US - @NURSerena), Éloïse Dupont (FR - @NUREloïse), Misaki Tanaka (JA - @NURMisaki), Mingyu Li (ZH - @NURMingyu), Rania Al-Sayed (AR - @NURRania), Ananya Sen (HI), Lucia Fernandez (ES - @NURLucia).
+4. **Algoritma Baskını (Flood the Algorithm):** 07:00 UTC'de 15 ana kanal eşzamanlı video ➔ 07:15'te 13 bireysel kanal ➔ 07:30'da 28 Shorts. 30 dakikada 56 video dağıtımı.
+
+---
+
 ## 9. YENİLENMİŞ VE NETLEŞTİRİLMİŞ İMPLEMENTASYON FAZLARI
 
 ```

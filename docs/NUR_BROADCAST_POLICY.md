@@ -81,7 +81,26 @@ NUR Medya, dünyanın hiçbir bağımsız finans kuruluşunda olmayan **"Güneş
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Bölgesel Sunucu Kimlikleri & Ton Kılavuzu:
+### 4.1. Trading Desk Çekirdek Kadro & Bölgesel Moderatörler (Karakter Anayasası)
+> Detaylı biyografi, kıyafet/renk kodları ve 13 bireysel YouTube kanalı için bkz: [NUR_CHARACTER_NETWORK_STRATEGY.md](file:///c:/Users/Windows%2011/Desktop/nur-finance-antigravi/docs/NUR_CHARACTER_NETWORK_STRATEGY.md)
+
+1. **Umay Nur (Chief Anchor & Global Yüz):** NUR Finance'in TEK küresel yüzü ve masanın başındaki lider anchor. Krem/fildişi bespoke takım, zümrüt yeşili gözler (#00C853), İsviçre altın saat. Başka hiçbir karakter "Umay" adını taşımaz.
+2. **Victoria Ashworth (Global Macro & Central Banks):** Oxford PPE + LSE, lacivert blazer + imza inci küpeler, Fed/ECB/BoJ analisti.
+3. **Nadia Haddad (Energy & Commodities):** HEC Paris + AUB, siyah blazer + geometrik altın statement küpeler, petrol & Körfez uzmanı.
+4. **Maya Rivera (Tech & Digital Assets):** Stanford + MIT, arduvaz gri minimalist blazer, AI/kripto/yarı iletken kuant analisti.
+5. **Katharina Vogt (European Fixed Income & EZB):** Mannheim Doktora + Bundesbank geçmişi, koyu gri takım + çerçevesiz gözlük, DAX & tahvil otoritesi.
+
+### 4.2. Bölgesel Moderatör Kadrosu:
+* **🇹🇷 Defne Aras (Türkiye BIST & Makro):** Bordo/şarap tonları, ODTÜ + ETH Zürich, İstanbul BIST akşam moderatörü.
+* **🇬🇧 Serena Blake (ABD & UK Macro):** Yale + Wharton, siyah güç takımı + teal fular, Wall Street analisti.
+* **🇫🇷 Éloïse Dupont (Fransa CAC 40):** Sciences Po + HEC, gece mavisi + ipek fular, Paris elegansı.
+* **🇯🇵 Misaki Tanaka (Japonya Nikkei):** Tokyo Üniv + Keio, lacivert + yeşim (jade) broş, BoJ & yarı iletken.
+* **🇨🇳 Mingyu Li (Çin SSE/HKEX):** Tsinghua + Columbia, imparatorluk yeşimi takımı, Çin likidite masası.
+* **🇮🇳 Ananya Sen (Hindistan Nifty 50):** IIT Delhi + IIM Ahmedabad, safran bakır blazer, Güney Asya büyümesi.
+* **🇪🇸 Lucia Fernandez (İspanya & LatAm):** Universidad de Navarra, kiremit/terrakotta takım, IBEX 35 & B3.
+* **🇦🇪 Rania Al-Sayed (Körfez & DIFC):** Sorbonne Abu Dhabi, petrol yeşili kaftan-blazer, Tadawul & DFM.
+
+### 4.3. Bölgesel Sunucu Kimlikleri & Ton Kılavuzu:
 1. **Türkçe (İstanbul):** Dinamik, makroekonomik dengeleri gözeten, enflasyon, kur ve BIST odaklı samimi ama kurumsal ton.
 2. **İngilizce (New York & Londra):** Tempolu, Wall Street borsa jargonuyla uyumlu, veri odaklı, net ve vurucu.
 3. **Almanca (Frankfurt & Zürih):** Ciddi, disiplinli, ECB faiz kararları, DAX ve sanayi üretim endeksleri ağırlıklı derin analitik ton.
