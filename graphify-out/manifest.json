@@ -1212,9 +1212,9 @@
     "semantic_hash": ""
   },
   "src/components/geopolitics/GoogleEarth3DMapLibre.tsx": {
-    "mtime": 1794492665.8225648,
-    "seen": 1794493419.4616108,
-    "ast_hash": "145c55c5053c3aa5108b29924833b968",
+    "mtime": 1794500735.7895148,
+    "seen": 1794502199.8611343,
+    "ast_hash": "719a6a49b08baa1564cb69e26276be3d",
     "semantic_hash": ""
   },
   "src/components/geopolitics/NuclearSeismicPanel.tsx": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "src/components/geopolitics/NurEarth3DGlobe.tsx": {
-    "mtime": 1794489949.9325035,
-    "seen": 1794491988.4785252,
-    "ast_hash": "ac996ee22475a89c17c6f05d08a457a1",
+    "mtime": 1794500761.0023885,
+    "seen": 1794502199.8658447,
+    "ast_hash": "72a64726c4b5c4665b452e7506f0fc9c",
     "semantic_hash": ""
   },
   "src/components/ingest/DataIngestPanel.tsx": {
@@ -1638,9 +1638,9 @@
     "semantic_hash": ""
   },
   "src/lib/geo/countryBorders.ts": {
-    "mtime": 1793630629.3831046,
-    "seen": 1794299709.2886627,
-    "ast_hash": "96e5a261d056737e4381454e74292851",
+    "mtime": 1794498240.4833164,
+    "seen": 1794502199.900122,
+    "ast_hash": "f539de5b611cc8c3c68bdbfc9c3ff406",
     "semantic_hash": ""
   },
   "src/lib/geo/deepEarthExplorationEngine.ts": {
@@ -1650,9 +1650,9 @@
     "semantic_hash": ""
   },
   "src/lib/geo/globalBourseData.ts": {
-    "mtime": 1793630629.3861024,
-    "seen": 1794299709.2886627,
-    "ast_hash": "6381fd4c93a2368e60172d72f10979c2",
+    "mtime": 1794498427.4287133,
+    "seen": 1794502199.900122,
+    "ast_hash": "6e5283a7c99e33d013a0c236627c1e47",
     "semantic_hash": ""
   },
   "src/lib/geo/institutionalIntelligenceEngine.ts": {
@@ -3564,9 +3564,27 @@
     "semantic_hash": ""
   },
   "docs/UPDATE_PROPOSAL_GLOBE_AND_MODULAR_UI.md": {
-    "mtime": 1794495192.568298,
-    "seen": 1794496698.12687,
-    "ast_hash": "60a082e876e3471c5ea9369a8669167d",
+    "mtime": 1794498887.0470073,
+    "seen": 1794502200.0197537,
+    "ast_hash": "d976d5bc64c81705a4fee4384a00889e",
+    "semantic_hash": ""
+  },
+  "src/lib/geo/cinematicFlight.test.ts": {
+    "mtime": 1794499506.1641903,
+    "seen": 1794502199.900122,
+    "ast_hash": "9b76f58968a89e727a7435f7f3712997",
+    "semantic_hash": ""
+  },
+  "src/lib/geo/cinematicFlight.ts": {
+    "mtime": 1794499484.2304976,
+    "seen": 1794502199.900122,
+    "ast_hash": "167c6a1066a82251bafe8579d50b77ed",
+    "semantic_hash": ""
+  },
+  "src/lib/geo/nurStudioLocations.ts": {
+    "mtime": 1794498528.3748827,
+    "seen": 1794502199.916844,
+    "ast_hash": "cb2ce8f9c8d4336c8165fbd53add6c40",
     "semantic_hash": ""
   },
   "package-lock.json": {
