@@ -70,3 +70,4 @@ Terminali statik dashboard'dan Bloomberg seviyesine taşıyan katman:
 - Her fazda `npx vitest run` ile tüm testlerin (310+ test) yeşil kalması zorunludur.
 - `npx tsc --noEmit` sıfır TypeScript hatası verecektir.
 - API anahtarları olmasa dahi mock/fallback modunda tüm sistem çökmeksizin çalışacaktır.
+

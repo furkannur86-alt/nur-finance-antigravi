@@ -37,3 +37,4 @@ describe("BroadcastThemeEngine", () => {
     expect(broadcastThemeEngine.getState()).toBe("STOPPED");
   });
 });
+

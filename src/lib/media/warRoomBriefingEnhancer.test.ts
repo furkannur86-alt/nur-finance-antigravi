@@ -42,3 +42,4 @@ describe("warRoomBriefingEnhancer Engine", () => {
     expect(result.sections.outro).toContain("NUR Terminal");
   });
 });
+
