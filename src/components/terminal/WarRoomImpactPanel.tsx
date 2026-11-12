@@ -14,10 +14,12 @@ interface WarRoomImpactPanelProps {
 }
 
 const EVENT_PRESETS = [
-  { id: "strait_of_hormuz", label: "Strait of Hormuz", intensity: 85 },
-  { id: "suez_canal", label: "Suez / Bab el-Mandeb", intensity: 75 },
-  { id: "taiwan_strait", label: "Taiwan Strait Semis", intensity: 80 },
-  { id: "bosphorus_grain", label: "Black Sea / Bosphorus", intensity: 68 },
+  { id: "strait_of_hormuz", label: "Strait of Hormuz (Crude & LNG Shock)", intensity: 85 },
+  { id: "taiwan_strait", label: "Taiwan Strait (Silicon Shield & Semis Blockade)", intensity: 90 },
+  { id: "suez_canal", label: "Suez / Bab el-Mandeb (Red Sea & Container Choke)", intensity: 80 },
+  { id: "malacca_strait", label: "Malacca Strait (East Asia Energy & Nickel Choke)", intensity: 78 },
+  { id: "panama_canal", label: "Panama Canal (Trans-Pacific Ag & Lithium Corridor)", intensity: 68 },
+  { id: "bosphorus_grain", label: "Black Sea / Bosphorus (Grain & Metals Blockade)", intensity: 72 },
 ];
 
 export default function WarRoomImpactPanel({
@@ -33,7 +35,9 @@ export default function WarRoomImpactPanel({
   const [selectedEventId, setSelectedEventId] = useState(
     propEventId || activeGeoEvent?.id || activeArcId || "strait_of_hormuz",
   );
-  const [entityFilter, setEntityFilter] = useState<"ALL" | "SECTOR" | "STOCK" | "COUNTRY">("ALL");
+  const [entityFilter, setEntityFilter] = useState<
+    "ALL" | "SECTOR" | "STOCK" | "COUNTRY" | "FX" | "COMMODITY"
+  >("ALL");
 
   const activePreset =
     EVENT_PRESETS.find((e) => e.id === selectedEventId) ?? EVENT_PRESETS[0];
@@ -106,13 +110,13 @@ export default function WarRoomImpactPanel({
         </div>
       )}
 
-      <div className="flex items-center gap-1 px-3 py-1.5 border-b border-slate-800/80 bg-[#080d18]">
-        {(["ALL", "SECTOR", "STOCK", "COUNTRY"] as const).map((tab) => (
+      <div className="flex items-center gap-1 px-3 py-1.5 border-b border-slate-800/80 bg-[#080d18] overflow-x-auto">
+        {(["ALL", "SECTOR", "STOCK", "COUNTRY", "FX", "COMMODITY"] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setEntityFilter(tab)}
-            className={`px-2 py-0.5 rounded text-[10px] ${
+            className={`px-2 py-0.5 rounded text-[10px] whitespace-nowrap ${
               entityFilter === tab
                 ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
                 : "text-slate-400 hover:text-slate-200"
@@ -124,30 +128,44 @@ export default function WarRoomImpactPanel({
       </div>
 
       <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
-        {filtered.map((item) => (
-          <button
-            key={`${item.entityType}-${item.id}`}
-            type="button"
-            onClick={() => {
-              if (item.ticker) setActiveSymbol(item.ticker);
-            }}
-            className="w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-slate-800 bg-[#0b1220] hover:border-cyan-500/40 transition-colors"
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-                  {item.entityType}
-                </span>
-                <span className="font-bold text-white truncate">
-                  {item.ticker ? `${item.ticker} · ` : ""}
-                  {item.label}
-                </span>
-                <span className="text-[9px] text-slate-500">{item.countryIso3}</span>
+        {filtered.map((item) => {
+          const typeBadgeStyle =
+            item.entityType === "COMMODITY"
+              ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+              : item.entityType === "FX"
+                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                : item.entityType === "SECTOR"
+                  ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                  : item.entityType === "STOCK"
+                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
+                    : item.entityType === "COUNTRY"
+                      ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
+                      : "bg-slate-800 text-slate-300";
+
+          return (
+            <button
+              key={`${item.entityType}-${item.id}`}
+              type="button"
+              onClick={() => {
+                if (item.ticker) setActiveSymbol(item.ticker);
+              }}
+              className="w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-slate-800 bg-[#0b1220] hover:border-cyan-500/40 transition-colors"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-semibold ${typeBadgeStyle}`}>
+                    {item.entityType}
+                  </span>
+                  <span className="font-bold text-white truncate">
+                    {item.ticker ? `${item.ticker} · ` : ""}
+                    {item.label}
+                  </span>
+                  <span className="text-[9px] text-slate-500">{item.countryIso3}</span>
+                </div>
+                <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                  Hop {item.hopDepth} · {item.mechanism}
+                </div>
               </div>
-              <div className="text-[10px] text-slate-400 truncate mt-0.5">
-                Hop {item.hopDepth} · {item.mechanism}
-              </div>
-            </div>
 
             <div className="text-right shrink-0">
               <div
@@ -165,7 +183,8 @@ export default function WarRoomImpactPanel({
               </div>
             </div>
           </button>
-        ))}
+        );
+      })}
       </div>
 
       <div className="px-3 py-1.5 border-t border-slate-800 bg-[#05080f] text-[9px] text-slate-500">

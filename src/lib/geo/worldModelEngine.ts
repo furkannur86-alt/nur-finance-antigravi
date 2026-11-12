@@ -1,4 +1,4 @@
-import { createPhase1WorldSnapshot } from "./worldModelSeed";
+import { createG29WorldSnapshot, createPhase1WorldSnapshot } from "./worldModelSeed";
 import type {
   ShockImpactEntity,
   ShockPropagationResult,
@@ -188,6 +188,127 @@ export function propagateShockBFS(
     else headwinds.push(entry);
   }
 
+  // Hop 2: Foreign Exchange & Currency Zone Macro-Transmission
+  for (const zone of Object.values(snapshot.currencyZones)) {
+    let fxBeta = 0;
+    let rationale = "";
+
+    if (zone.currencyCode === "USD") {
+      fxBeta = 0.35;
+      rationale = "Global safe-haven reserve asset flight";
+    } else if (zone.currencyCode === "CHF") {
+      fxBeta = 0.40;
+      rationale = "Swiss Franc neutral safe-haven sovereign flow";
+    } else if (zone.currencyCode === "NOK" || zone.currencyCode === "SAR") {
+      fxBeta = chokepointId === "choke-hormuz" || chokepointId === "choke-suez" ? 0.38 : 0.05;
+      rationale = "Petro-currency terms-of-trade windfall";
+    } else if (zone.currencyCode === "TWD" && chokepointId === "choke-taiwan") {
+      fxBeta = -0.75;
+      rationale = "Cross-strait blockade capital flight pressure";
+    } else if (zone.currencyCode === "KRW") {
+      fxBeta = -0.42;
+      rationale = "Energy import cost inflation & trade balance drag";
+    } else if (zone.currencyCode === "TRY") {
+      fxBeta = -0.48;
+      rationale = "Energy import bill widening & FX reserve pressure";
+    } else if (zone.currencyCode === "JPY") {
+      fxBeta = -0.32;
+      rationale = "Resource import bill terms-of-trade deterioration";
+    } else if (zone.currencyCode === "EUR") {
+      fxBeta = -0.25;
+      rationale = "Energy-intensive industrial margin contraction";
+    }
+
+    if (fxBeta !== 0) {
+      const delta = +(fxBeta * (intensity / 100) * 3.2).toFixed(2);
+      const causalWeight = Math.round(clamp(Math.abs(fxBeta) * 100, 25, 95));
+      const entry: ShockImpactEntity = {
+        entityType: "FX",
+        id: zone.id,
+        label: `${zone.currencyCode} (${zone.anchorPair})`,
+        ticker: zone.anchorPair,
+        countryIso3: zone.memberCountryIso3s[0] || "GLOBAL",
+        causalWeight,
+        projectedDeltaPct: delta,
+        hopDepth: 2,
+        mechanism: rationale,
+      };
+      if (delta >= 0) tailwinds.push(entry);
+      else headwinds.push(entry);
+    }
+  }
+
+  // Hop 1: Strategic Commodities & Crypto Sovereign Flight
+  const COMMODITY_SHOCKS_CATALOG = [
+    {
+      symbol: "BRENT",
+      name: "Brent Crude Oil",
+      chokes: ["choke-hormuz", "choke-suez", "choke-bab-el-mandeb"],
+      beta: 1.15,
+      country: "GLOBAL",
+      mech: "Interdiction of maritime crude tanker corridor",
+    },
+    {
+      symbol: "TTF_GAS",
+      name: "Dutch TTF Natural Gas",
+      chokes: ["choke-hormuz", "choke-suez"],
+      beta: 1.05,
+      country: "NLD",
+      mech: "Qatari/Gulf LNG cargo rerouting around Cape of Good Hope",
+    },
+    {
+      symbol: "XAU/USD",
+      name: "Gold Spot Bullion",
+      chokes: ["choke-hormuz", "choke-taiwan", "choke-suez", "choke-malacca", "choke-bosphorus"],
+      beta: 0.65,
+      country: "CHE",
+      mech: "Global central bank & sovereign safe-haven bullion accumulation",
+    },
+    {
+      symbol: "BTC/USD",
+      name: "Bitcoin Sovereign Flight",
+      chokes: ["choke-hormuz", "choke-taiwan", "choke-malacca"],
+      beta: 0.85,
+      country: "USA",
+      mech: "Non-sovereign digital liquidity hedge against fiat debasement",
+    },
+    {
+      symbol: "LITHIUM",
+      name: "Battery-Grade Lithium Carbonate",
+      chokes: ["choke-malacca", "choke-panama"],
+      beta: 0.92,
+      country: "AUS",
+      mech: "Trans-Pacific EV battery supply-chain disruption",
+    },
+    {
+      symbol: "COPPER",
+      name: "COMEX Physical Copper",
+      chokes: ["choke-taiwan", "choke-malacca"],
+      beta: -0.45,
+      country: "GLOBAL",
+      mech: "Global manufacturing & electronic assembly deceleration",
+    },
+  ];
+
+  for (const item of COMMODITY_SHOCKS_CATALOG) {
+    if (!item.chokes.includes(chokepointId)) continue;
+    const delta = +(item.beta * (intensity / 100) * 4.2).toFixed(2);
+    const causalWeight = Math.round(clamp(Math.abs(item.beta) * 85, 30, 99));
+    const entry: ShockImpactEntity = {
+      entityType: "COMMODITY",
+      id: `COMMODITY:${item.symbol}`,
+      label: item.name,
+      ticker: item.symbol,
+      countryIso3: item.country,
+      causalWeight,
+      projectedDeltaPct: delta,
+      hopDepth: 1,
+      mechanism: item.mech,
+    };
+    if (delta >= 0) tailwinds.push(entry);
+    else headwinds.push(entry);
+  }
+
   tailwinds.sort((a, b) => b.causalWeight - a.causalWeight);
   headwinds.sort((a, b) => b.causalWeight - a.causalWeight);
   snapshot.capturedAtUnix = nowUnix;
@@ -254,5 +375,13 @@ export function getPhase1WorldSnapshot(): WorldModelSnapshot {
     cachedPhase1Snapshot = createPhase1WorldSnapshot();
   }
   return cachedPhase1Snapshot;
+}
+
+let cachedG29Snapshot: WorldModelSnapshot | null = null;
+export function getG29WorldSnapshot(): WorldModelSnapshot {
+  if (!cachedG29Snapshot) {
+    cachedG29Snapshot = createG29WorldSnapshot();
+  }
+  return cachedG29Snapshot;
 }
 

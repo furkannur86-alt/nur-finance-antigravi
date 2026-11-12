@@ -16,7 +16,12 @@ export type SupplyCommodity =
   | "LITHIUM"
   | "RARE_EARTH"
   | "GRAIN"
-  | "CAPITAL";
+  | "CAPITAL"
+  | "NICKEL"
+  | "PLATINUM"
+  | "COPPER"
+  | "GOLD"
+  | "BITCOIN";
 
 export type DisruptionStatus = "FLOWING" | "CONGESTED" | "REROUTED" | "SEVERED";
 
@@ -127,7 +132,7 @@ export interface TradeAgreementEdge {
 }
 
 export interface WorldModelSnapshot {
-  version: "v8.3-phase1";
+  version: "v8.3-phase1" | "v8.3-g29";
   capturedAtUnix: number;
   countries: Record<string, CountryObject>;
   sectors: Record<string, SectorObject>;
@@ -139,7 +144,7 @@ export interface WorldModelSnapshot {
 }
 
 export interface ShockImpactEntity {
-  entityType: "INDEX" | "SECTOR" | "STOCK" | "COUNTRY";
+  entityType: "INDEX" | "SECTOR" | "STOCK" | "COUNTRY" | "FX" | "COMMODITY";
   id: string;
   label: string;
   ticker?: string;
