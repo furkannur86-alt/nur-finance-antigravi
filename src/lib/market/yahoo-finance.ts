@@ -1,6 +1,6 @@
 import { ChartDataPoint, MarketQuote } from "@/types";
 
-const YF_BASE = "https://query1.finance.yahoo.com/v8/finance";
+const YF_BASE = "https://query2.finance.yahoo.com/v8/finance";
 
 interface YFQuoteResult {
   regularMarketPrice?: number;
@@ -26,7 +26,7 @@ export interface HistoricalBar {
 }
 
 export async function fetchQuotes(symbols: string[]): Promise<MarketQuote[]> {
-  const url = `${YF_BASE}/finance/quote?symbols=${symbols.join(",")}`;
+  const url = `${YF_BASE}/quote?symbols=${symbols.join(",")}`;
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0" },
@@ -57,7 +57,7 @@ export async function fetchHistory(
   range: string = "3mo",
   interval: string = "1d"
 ): Promise<HistoricalBar[]> {
-  const url = `${YF_BASE}/finance/chart/${symbol}?range=${range}&interval=${interval}`;
+  const url = `${YF_BASE}/chart/${symbol}?range=${range}&interval=${interval}`;
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0" },
