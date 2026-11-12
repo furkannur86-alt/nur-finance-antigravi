@@ -7,7 +7,6 @@ const nextConfig: NextConfig = {
   turbopack: {},
   async redirects() {
     return [
-      { source: "/tv", destination: "/media", permanent: true },
       { source: "/live-snapshot", destination: "/earth", permanent: true },
       { source: "/terminal/free", destination: "/terminal", permanent: true },
       { source: "/terminal/pro", destination: "/terminal", permanent: true },
