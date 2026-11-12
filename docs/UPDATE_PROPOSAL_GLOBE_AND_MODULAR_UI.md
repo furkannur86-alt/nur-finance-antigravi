@@ -788,6 +788,276 @@ TraderDensityScore = (activeViewers * 0.3) + (watchlistAttachments * 0.4) + (tra
 
 ---
 
+## BÖLÜM F+ — 3D KÜRE GEÇİŞ OPTİMİZASYONU (Kritik UX Sorunu)
+
+> **Mevcut Problem:** Haberden habere geçişlerde küre "piksel piksel teleport" yapıyor — bir noktadan diğerine anlık atlar, dünya üzerinde seyahat hissi vermiyor. Kullanıcı dünyayı uçarak gezdığını hissetmeli, ışınlanmayı değil.
+
+### F+.1 Teşhis — Mevcut Kodda 3 Kritik Sorun
+
+**Sorun 1: İki ayrı küre, iki ayrı kamera sistemi, senkronizasyon yok**
+
+Projede iki ayrı 3D küre bileşeni var ve ikisinin kamera geçiş mantığı tamamen farklı:
+
+- **`NurEarth3DGlobe.tsx`** (Three.js küresi): `targetCamRef` + frame-başına lerp
+  ```typescript
+  // Satır 1335 — exponential lerp, sabit hız faktörü
+  const camLerp = 1 - Math.exp(-1.8 * dt);
+  rot.yaw += (targetCamRef.current.yaw - rot.yaw) * camLerp;
+  ```
+  **Problem:** `1.8` hız faktörü mesafeden bağımsız. İstanbul → Londra (2.500 km) ile İstanbul → Tokyo (8.500 km) aynı sürede geçiyor. Kısa mesafe çok hızlı, uzun mesafe çok yavaş.
+
+- **`GoogleEarth3DMapLibre.tsx`** (MapLibre küresi): `mapRef.current.flyTo()`
+  ```typescript
+  // Satır 373 — MapLibre built-in flyTo, sabit 3800ms duration
+  mapRef.current.flyTo({
+    center: [t.lon, t.lat],
+    zoom: t.zoom,
+    pitch: t.pitch,
+    bearing: 20,
+    duration: 3800,
+    essential: true,
+  });
+  ```
+  **Problem:** 3800ms sabit süre. Yakın noktalar gereksiz yavaş, uzak noktalar çok hızlı geçiyor.
+
+**Sorun 2: Auto-Director 25 saniye sabit interval — akıllı kuyruk yok**
+
+```typescript
+// NurEarth3DGlobe.tsx satır 786-791
+const interval = setInterval(() => {
+  const nextHotspot = strategicHotspots[currentIndex % strategicHotspots.length];
+  currentIndex++;
+  flyToEntity(nextHotspot);  // Önceki geçiş bitmeden yeni geçiş tetiklenebilir!
+}, 25000);
+```
+
+**Problemler:**
+- Bir geçiş tamamlanmadan sonraki geçiş tetiklenebilir → kamera titrer
+- İlk haber her zaman nükleer/CRITICAL çünkü `strategicHotspots` filtresi sadece yüksek riskli olayları alıyor, sıralama akıllı değil
+- 25 saniye sabit — uzak geçişte yetersiz, yakın geçişte gereksiz uzun bekleme
+
+**Sorun 3: Uydu tile preloading yok**
+
+```typescript
+// NurEarth3DGlobe.tsx satır 720
+updateSatelliteTile(entity.lat, entity.lon, satelliteZoomLevel);
+```
+Uydu tile'ı geçiş başladıktan SONRA yükleniyor. Kamera hedefe vardığında tile henüz download olmamış olabilir → pikselleşmiş/boş görüntü.
+
+### F+.2 Çözüm — Sinematik Geçiş Motoru
+
+#### F+.2.1 Mesafeye Bağlı Adaptif Süre
+
+```typescript
+interface CinematicFlyConfig {
+  startCoords: [number, number];     // [lat, lon]
+  endCoords: [number, number];       // [lat, lon]
+  distanceKm: number;                // Haversine mesafe
+  duration: number;                  // Hesaplanmış süre (ms)
+  maxAltitude: number;               // Uçuş tavanı (uzak = daha yüksek)
+  easing: "easeInOutCubic";          // Doğal uçuş hissi
+  tilePreloadRadius: number;         // Hedef çevresinde önceden yüklenecek tile yarıçapı
+}
+
+function calculateFlightParams(from: [number, number], to: [number, number]): CinematicFlyConfig {
+  const distanceKm = haversineDistance(from, to);
+  
+  // Mesafeye bağlı adaptif süre:
+  // < 500 km:    2.000 ms (hızlı, yakın)
+  // 500-2000 km: 3.000 ms (orta)
+  // 2000-5000:   4.500 ms (uzun yolculuk hissi)
+  // 5000-10000:  6.000 ms (kıtalar arası)
+  // > 10000:     7.500 ms (dünya turu)
+  const duration = Math.min(7500, Math.max(2000, 2000 + distanceKm * 0.55));
+  
+  // Uzak uçuşlarda kamera yukarı çıkar (yay eğrisi), dünyanın küreselliğini gösterir
+  const maxAltitude = distanceKm > 3000 ? 3.5 : distanceKm > 1000 ? 2.8 : 2.2;
+  
+  return {
+    startCoords: from,
+    endCoords: to,
+    distanceKm,
+    duration,
+    maxAltitude,
+    easing: "easeInOutCubic",
+    tilePreloadRadius: distanceKm > 3000 ? 4 : 2,
+  };
+}
+```
+
+#### F+.2.2 Yay Eğrisi Uçuş Yolu (Arc Flight Path)
+
+Kamera düz çizgide değil, **yay eğrisi** üzerinde hareket edecek — tıpkı bir uçak gibi:
+
+```
+Yakın mesafe (İstanbul → Ankara):
+Kamera: ── hafif yukarı ──▷ hedef
+Yükseklik:    ╱‾‾╲
+             ╱    ╲
+        ────╱      ╲────
+
+Uzak mesafe (İstanbul → Tokyo):
+Kamera:           yüksek yay
+Yükseklik:       ╱‾‾‾‾‾‾‾╲
+                ╱          ╲
+           ────╱            ╲────
+Dünya eğrisi görünür, kıtalar aşılır
+```
+
+```typescript
+// Animate loop içinde (NurEarth3DGlobe.tsx satır ~1334)
+if (flightInProgress) {
+  const t = clamp01((now - flightStartTime) / flight.duration);
+  const eased = easeInOutCubic(t);
+  
+  // Yaw ve Pitch: spherical lerp (SLERP) — dünya yüzeyinde doğal geçiş
+  rot.yaw = slerp(flight.startYaw, flight.endYaw, eased);
+  rot.pitch = slerp(flight.startPitch, flight.endPitch, eased);
+  
+  // Zoom: Yay eğrisi — ortada yukarı çık, iniş/kalkış doğal
+  const arcHeight = Math.sin(eased * Math.PI) * flight.arcAmplitude;
+  curZoom = lerp(flight.startZoom, flight.endZoom, eased) - arcHeight;
+  
+  if (t >= 1.0) {
+    flightInProgress = false;
+    onFlightComplete(); // Kuyruktan sonraki uçuşu tetikle
+  }
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+```
+
+#### F+.2.3 Akıllı Uçuş Kuyruğu (Flight Queue)
+
+Auto-Director artık sabit interval değil, **kuyruk tabanlı** çalışacak:
+
+```typescript
+interface FlightQueue {
+  queue: QueuedFlight[];
+  currentFlight: ActiveFlight | null;
+  dwellTimeMs: number;  // Hedefe vardıktan sonra bekleme süresi (haber okuma)
+}
+
+interface QueuedFlight {
+  entity: GeoEntity;
+  priority: number;       // Yüksek priority = önce uç
+  scheduledAt: number;
+  preloadStarted: boolean; // Tile preload başladı mı?
+}
+
+// Auto-Director Akışı:
+// 1. Mevcut uçuş tamamlanır
+// 2. dwellTimeMs (varsayılan 8-15 sn) kadar hedefe bakar (haber okuma süresi)
+// 3. Bekleme süresinin SON 3 saniyesinde sonraki hedefin tile'larını preload et
+// 4. Bekleme bitince sonraki hedefe sinematik uçuş başlat
+// 5. Tekrar 1'e dön
+
+// İlk haber seçimi — artık hep nükleer değil:
+function selectInitialEntity(entities: GeoEntity[]): GeoEntity {
+  // En yüksek riskli olay DEĞİL — en "güncel" olay
+  // Sıralama: son 1 saatteki olaylar > son 6 saat > eski
+  // İçlerinde: OSINT_EVENT > CONFLICT > NUCLEAR > CHOKEPOINT
+  // Aynı puanlılardan rastgele seç (her açılışta farklı başla)
+  const scored = entities.map(e => ({
+    entity: e,
+    score: recencyScore(e) * 0.6 + diversityScore(e) * 0.4
+  }));
+  scored.sort((a, b) => b.score - a.score);
+  // Top-3'ten rastgele → her açılışta farklı giriş
+  const topN = scored.slice(0, 3);
+  return topN[Math.floor(Math.random() * topN.length)].entity;
+}
+```
+
+#### F+.2.4 Tile Preloading — Hedef Bölge Önceden Yüklensin
+
+```typescript
+// Sonraki hedefe uçuş başlamadan ÖNCE tile'ları preload et
+function preloadTargetTiles(lat: number, lon: number, zoomLevel: number, radius: number) {
+  // Hedef koordinatın çevresindeki tile URL'lerini hesapla
+  const tileCoords = calculateSurroundingTiles(lat, lon, zoomLevel, radius);
+  
+  // Image preload — browser cache'e al
+  for (const tc of tileCoords) {
+    const url = buildSatelliteTileUrl(tc.x, tc.y, tc.z);
+    const img = new Image();
+    img.src = url; // Browser otomatik cache'ler
+  }
+}
+
+// Preload zamanlaması:
+// - Auto-Director: Mevcut haberdeki bekleme süresinin son 3 saniyesinde
+// - Kullanıcı tıklaması: Hemen (tıklama anında preload başla, uçuş paralel)
+// - War-Room: WAR_ROOM_ENTER mesajıyla birlikte olay bölgesi tile'ları toplu preload
+```
+
+#### F+.2.5 GoogleEarth3DMapLibre.tsx Düzeltmesi
+
+MapLibre küresinde de sabit 3800ms yerine adaptif süre:
+
+```typescript
+// Eski (sabit süre):
+mapRef.current.flyTo({ center: [t.lon, t.lat], duration: 3800 });
+
+// Yeni (mesafeye bağlı):
+const prevCenter = mapRef.current.getCenter();
+const distKm = haversineDistance(
+  [prevCenter.lat, prevCenter.lng],
+  [t.lat, t.lon]
+);
+const duration = Math.min(7500, Math.max(2000, 2000 + distKm * 0.55));
+
+mapRef.current.flyTo({
+  center: [t.lon, t.lat],
+  zoom: t.zoom,
+  pitch: t.pitch,
+  bearing: t.bearing ?? 20,
+  duration,
+  essential: true,
+  // MapLibre'ın kendi curve parametresi — yay yüksekliğini kontrol eder
+  curve: distKm > 3000 ? 1.8 : 1.42,
+  // Easing fonksiyonu
+  easing: (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+});
+```
+
+### F+.3 Performans Bütçesi
+
+| Metrik | Hedef | Mevcut |
+|--------|-------|--------|
+| Geçiş sırasında FPS | ≥ 30 fps (i5-7200U'da) | Değişken, düşüşler oluyor |
+| Tile yükleme | Hedef bölge varışta hazır | Varıştan SONRA yükleniyor |
+| Geçiş süresi | 2-7.5 sn (mesafeye bağlı) | 3.8 sn sabit |
+| Geçiş hissi | Uçak gibi yay eğrisi | Düz çizgi teleport |
+| İlk haber | Güncelliğe göre, rastgele | Her zaman nükleer/CRITICAL |
+| Art arda geçiş | Kuyruk, önceki bitmeden sonraki başlamaz | Üst üste binebilir |
+
+### F+.4 Etkilenen Dosyalar
+
+1. **`src/components/geopolitics/NurEarth3DGlobe.tsx`**:
+   - `flyToEntity()` → `cinematicFlyTo()` ile değiştir
+   - `animate()` loop: exponential lerp → arc flight + easeInOutCubic
+   - `setInterval(25000)` → FlightQueue sistemi
+   - `selectInitialEntity()` fonksiyonu ekle (rastgele güncel seçim)
+   - Tile preload mekanizması ekle
+
+2. **`src/components/geopolitics/GoogleEarth3DMapLibre.tsx`**:
+   - `flyToTarget()`: sabit `duration: 3800` → `calculateFlightParams()` adaptif süre
+   - `curve` parametresi: mesafeye bağlı yay yüksekliği
+   - Easing fonksiyonu ekle
+
+3. **Yeni dosya: `src/lib/geo/cinematicFlight.ts`**:
+   - `haversineDistance()` — iki nokta arası km
+   - `calculateFlightParams()` — adaptif süre/yay hesaplama
+   - `FlightQueue` class — akıllı geçiş kuyruğu
+   - `preloadTargetTiles()` — önceden tile yükleme
+   - `easeInOutCubic()`, `slerp()` — easing/interpolasyon fonksiyonları
+   - `selectInitialEntity()` — akıllı ilk haber seçimi
+
+---
+
 ## BÖLÜM G — GÜVENLİK & UYUMLULUK
 
 - **Pop-out pencereler**: `noopener` + `BroadcastChannel` heartbeat. `window.opener` referansı ASLA kullanılmaz.
