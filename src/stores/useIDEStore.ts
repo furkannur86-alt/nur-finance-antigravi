@@ -181,7 +181,6 @@ interface IDEState {
   verification: VIPVerificationStatus;
   soundMuted: boolean;
   focusedCoordinates: [number, number] | null;
-  activeArcId: string | null;
   expandedPanel: string | null;
 
   // Doctoral v5.0 Omni-Command & Multi-Brain State
@@ -276,7 +275,6 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   tickerVisible: false,
   soundMuted: false,
   focusedCoordinates: null,
-  activeArcId: null,
   breakingNewsTicker: "NUR TV GLOBAL: U.S. ISM Services PMI reaches 54.8; Quant Rotation active across Tech and Financials.",
   orders: INITIAL_ORDERS,
   positions: INITIAL_POSITIONS,
