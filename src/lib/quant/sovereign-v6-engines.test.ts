@@ -10,14 +10,11 @@ import {
   computeTms29InflationAdjustedValuation,
 } from "./hawkes-almgren-tms29";
 import {
-  computeDeterministicPoUWHash,
-  verifyNodePoUWSubmission,
-  evaluateThermalAndBatterySafety,
-  calculateEpochNurReward,
-} from "../depin/pouw-verifier";
+  verifyNccRegulatoryCompliance,
+  calculateNccLoyaltyCredits,
+} from "../depin/ncc-engine";
 import {
   runAutonomousRegulatoryAudit,
-  CANONICAL_MAX_SUPPLY_NUR,
 } from "../compliance/regulatory-audit-sentinel";
 import {
   computeCentralBankTaylorPath,
@@ -42,7 +39,7 @@ import {
 } from "../geo/orbitalIntelligenceFeeds";
 import { STRATEGIC_CHOKEPOINTS } from "../geo/maritime-ais";
 
-describe("Phases 12-17 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, DePIN PoUW, Regulatory Sentinel & Taylor/Basis Arb", () => {
+describe("Phases 12-17 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, PSD2 Cloud Loyalty, Regulatory Sentinel & Taylor/Basis Arb", () => {
   it("Phase 12: enforces Google Flow 3-Ingredient consistency lock (including Umay Nur zero-decollete rule) and generates 12s live SEC/KAP unboxing shows", () => {
     const umayLock = buildGoogleFlowIngredientLock("host-umay-nur");
     expect(umayLock.anchorName).toBe("Umay Nur");
@@ -99,47 +96,39 @@ describe("Phases 12-17 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, DePIN P
     expect(tms29Clean.earningsQualityVerdict).toBe("GENUINE_OPERATING_CASH_ALPHA");
   });
 
-  it("Phase 14: verifies DePIN PoUW activation hashes and enforces 72C thermal and 40% battery safety guards", () => {
-    const basePayload = {
-      taskId: "task-llm-70b-001",
-      nodeAddress: "0x1234567890abcdef1234567890abcdef12345678",
-      taskType: "NUR_AI_LLM_INFERENCE" as const,
-      gflopsContributed: 420,
-      layerActivationVector: [0.1245, -0.8421, 1.4022, 0.0319],
-      outputDigest: "sha256:out-9981",
-    };
-    const proof = computeDeterministicPoUWHash(basePayload);
-    const ver = verifyNodePoUWSubmission({ ...basePayload, submittedProofHash: proof });
-    expect(ver.valid).toBe(true);
-    expect(ver.creditedGflops).toBe(420);
+  it("Phase 14: verifies PSD2 Art. 3(k) closed-loop cloud loyalty credits with zero client compute or mining", () => {
+    const compliance = verifyNccRegulatoryCompliance();
+    expect(compliance.compliant).toBe(true);
+    expect(compliance.micaExempt).toBe(true);
+    expect(compliance.prohibitionsEnforced.noClientComputeOrMining).toBe(true);
+    expect(compliance.prohibitionsEnforced.noFiatRedemption).toBe(true);
 
-    const hotCheck = evaluateThermalAndBatterySafety({
-      gpuTempCelsius: 74,
-      onBatteryPower: false,
-      batteryLevelPct: 100,
+    const credits = calculateNccLoyaltyCredits({
+      activeStreakDays: 7,
+      reportsReadCount: 10,
+      prepaidTierMonths: 1,
+      tier: "pro",
     });
-    expect(hotCheck.allowedToCompute).toBe(false);
-    expect(hotCheck.status).toBe("PAUSED_THERMAL_OR_BATTERY_GUARD");
-
-    const reward = calculateEpochNurReward({
-      epochPoolNur: 1000,
-      nodeGflops: 500,
-      nodeUptimeWeight: 1.0,
-      networkTotalWeightedGflops: 10_000,
-      pouwValid: true,
-    });
-    expect(reward).toBe(50);
+    expect(credits).toBeGreaterThan(0);
   });
 
-  it("Phase 15: validates BaFin §32 KWG, MiFID II, MiCA 54,751,113 NUR cap, EU AI Act Art. 50 C2PA 2.1, and SPK 7518 compliance", () => {
+  it("Phase 15: validates BaFin §32 KWG OPS guard, MiFID II, FINRA 2210 hygiene, EU AI Act Art. 50 C2PA 2.1, and SPK 7518 compliance", () => {
     const report = runAutonomousRegulatoryAudit({
       proposedOrderNotionalUsd: 45_000,
-      mintedSupplyNur: CANONICAL_MAX_SUPPLY_NUR,
       c2paManifestPresent: true,
       aiDisclaimerAttached: true,
+      finraCopyCompliant: true,
     });
     expect(report.allCompliant).toBe(true);
     expect(report.checks).toHaveLength(5);
+
+    const flagged = runAutonomousRegulatoryAudit({
+      proposedOrderNotionalUsd: 45_000,
+      c2paManifestPresent: true,
+      aiDisclaimerAttached: true,
+      promotionalText: "Guaranteed return 100x buy now signal",
+    });
+    expect(flagged.allCompliant).toBe(false);
   });
 
   it("Phase 17: computes Fed/TCMB/ECB/BoJ Inertial Taylor Rule policy divergence and VIOP/CME Cash-and-Carry Basis Arbitrage", () => {

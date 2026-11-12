@@ -46,7 +46,8 @@ body {
   background: var(--ag-bg);
   color: var(--ag-text);
   font-family: var(--font-sans), system-ui, sans-serif;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 ::selection { background: rgba(0,229,195,0.22); color:#fff; }
 

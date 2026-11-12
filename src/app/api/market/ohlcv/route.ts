@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sanitizeOhlcvBars, type OhlcvBar } from "@/lib/quant/chart-indicators";
+import { buildYahooChartUrl } from "@/lib/market/keyless-feeds";
 
 export type ChartInterval = "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
 
@@ -90,9 +91,7 @@ async function fetchBinanceKlines(pair: string, interval: ChartInterval, limit: 
 
 async function fetchYahooChart(yahooSymbol: string, interval: ChartInterval): Promise<OhlcvBar[]> {
   const cfg = YAHOO_INTERVAL_CONFIG[interval];
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
-    yahooSymbol,
-  )}?interval=${cfg.yfInterval}&range=${cfg.range}`;
+  const url = buildYahooChartUrl(yahooSymbol, cfg.range, cfg.yfInterval);
 
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" },

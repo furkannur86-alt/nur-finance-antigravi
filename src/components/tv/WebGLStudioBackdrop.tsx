@@ -125,7 +125,7 @@ export default function WebGLStudioBackdrop({
 
     // Animation Loop
     let animId = 0;
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
 
     const animate = () => {
       animId = requestAnimationFrame(animate);

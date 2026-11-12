@@ -12,12 +12,45 @@ import {
 } from "@/lib/tools/taxCalculatorEngine";
 import { simulateRetirementPlan } from "@/lib/tools/retirementPlannerEngine";
 
+const MONTE_CARLO_PATHS = 2000;
+
 const INITIAL_LOTS: TaxLotInput[] = [
   { id: "lot-1", symbol: "NVDA", assetClass: "EQUITY", costBasis: 12000, currentValue: 21500, holdingDays: 240 },
   { id: "lot-2", symbol: "BTC", assetClass: "CRYPTO", costBasis: 9000, currentValue: 14500, holdingDays: 430 },
   { id: "lot-3", symbol: "BAYN.DE", assetClass: "EQUITY", costBasis: 6500, currentValue: 4100, holdingDays: 190 },
   { id: "lot-4", symbol: "THYAO", assetClass: "EQUITY", costBasis: 8000, currentValue: 11200, holdingDays: 310, isDomesticExchange: true },
 ];
+
+function parseSafeNumber(raw: string, fallback = 0, min?: number, max?: number): number {
+  if (raw.trim() === "") return fallback;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) return fallback;
+  let value = parsed;
+  if (min !== undefined) value = Math.max(min, value);
+  if (max !== undefined) value = Math.min(max, value);
+  return value;
+}
+
+function escapeCsvCell(cell: string | number): string {
+  const str = String(cell);
+  const needsQuote = /[",\r\n]/.test(str);
+  const safe = typeof cell === "string" && /^[=+\t\r@]/.test(str) ? `'${str}` : str;
+  const escaped = safe.replace(/"/g, '""');
+  return needsQuote || safe !== str ? `"${escaped}"` : escaped;
+}
+
+function downloadCsvFile(filename: string, rows: Array<Array<string | number>>) {
+  const csvContent = rows.map((row) => row.map(escapeCsvCell).join(",")).join("\r\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 export default function FreeFinancialToolsPage() {
   const [activeTool, setActiveTool] = useState<"tax" | "retirement">("tax");
@@ -69,6 +102,7 @@ export default function FreeFinancialToolsPage() {
         expectedAnnualReturnPct: annualReturn,
         annualVolatilityPct: annualVol,
         annualInflationPct: inflation,
+        simulations: MONTE_CARLO_PATHS,
       }),
     [
       currentAge,
@@ -92,11 +126,66 @@ export default function FreeFinancialToolsPage() {
         id: `lot-${Date.now()}`,
         symbol: newSymbol.trim().toUpperCase(),
         assetClass: newClass,
-        costBasis: Math.max(0, Number(newCost) || 0),
-        currentValue: Math.max(0, Number(newValue) || 0),
-        holdingDays: Math.max(1, Number(newDays) || 1),
+        costBasis: Math.max(0, Number.isFinite(newCost) ? newCost : 0),
+        currentValue: Math.max(0, Number.isFinite(newValue) ? newValue : 0),
+        holdingDays: Math.max(1, Number.isFinite(newDays) ? newDays : 1),
       },
     ]);
+  };
+
+  const handleExportTaxCsv = () => {
+    const rows: Array<Array<string | number>> = [
+      ["NUR Finance Tax Optimizer Summary (Educational Only - Not Tax Advice)"],
+      ["Jurisdiction", taxReport.jurisdiction],
+      ["Total Realizable Gains", taxReport.totalRealizableGains],
+      ["Total Unrealized Losses", taxReport.totalUnrealizedLosses],
+      ["Exemptions Applied", taxReport.exemptionsApplied],
+      ["Estimated Tax Without Harvest", taxReport.estimatedTaxWithoutHarvest],
+      ["Estimated Tax With Harvest", taxReport.estimatedTaxWithHarvest],
+      ["Potential Tax Saved", taxReport.potentialTaxSaved],
+      ["Effective Tax Rate (%)", taxReport.effectiveTaxRatePct],
+      [],
+      ["Lots", "Asset Class", "Holding Days", "Cost Basis", "Current Value", "PnL"],
+      ...lots.map((l) => [
+        l.symbol,
+        l.assetClass,
+        l.holdingDays,
+        l.costBasis,
+        l.currentValue,
+        Number((l.currentValue - l.costBasis).toFixed(2)),
+      ]),
+    ];
+
+    if (taxReport.harvestCandidates.length > 0) {
+      rows.push([], ["Harvest Candidate", "Unrealized Loss", "Estimated Tax Savings", "Notice"]);
+      for (const c of taxReport.harvestCandidates) {
+        rows.push([c.symbol, c.unrealizedLoss, c.estimatedTaxSavings, c.washSaleWarning]);
+      }
+    }
+
+    downloadCsvFile(`nur-tax-summary-${taxReport.jurisdiction.toLowerCase()}.csv`, rows);
+  };
+
+  const handleExportRetirementCsv = () => {
+    const rows: Array<Array<string | number>> = [
+      ["NUR Finance Retirement Monte Carlo Simulation", `${MONTE_CARLO_PATHS} Paths`],
+      ["Current Age", currentAge],
+      ["Retirement Age", retirementAge],
+      ["Life Expectancy Age", lifeExpectancy],
+      ["Success Probability (%)", retirementReport.successProbabilityPct],
+      ["Ruin Probability (%)", retirementReport.ruinProbabilityPct],
+      ["Median Wealth At Retirement (P50)", retirementReport.medianWealthAtRetirement],
+      ["Median Ending Wealth (P50)", retirementReport.medianEndingWealth],
+      ["P10 Ending Wealth", retirementReport.p10EndingWealth],
+      ["P90 Ending Wealth", retirementReport.p90EndingWealth],
+      ["Trinity Status", retirementReport.trinityStatus],
+      ["Recommended Monthly Save For 90%", retirementReport.recommendedMonthlySaveFor90Pct],
+      [],
+      ["Age", "P10 Wealth", "P50 Wealth", "P90 Wealth"],
+      ...retirementReport.yearlyTrajectory.map((pt) => [pt.age, pt.p10, pt.p50, pt.p90]),
+    ];
+
+    downloadCsvFile("nur-retirement-monte-carlo.csv", rows);
   };
 
   return (
@@ -115,11 +204,8 @@ export default function FreeFinancialToolsPage() {
           <Link href="/cyber-defense" className="px-2.5 py-1 rounded border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/10">
             🛡️ Cyber Defense
           </Link>
-          <Link href="/terminal/free" className="px-3 py-1 rounded bg-[#00c896] text-black font-bold">
-            🚀 Ücretsiz Terminal
-          </Link>
-          <Link href="/terminal/pro" className="px-3 py-1 rounded border border-sky-400/40 text-sky-300 hidden sm:inline-flex">
-            Pro Terminal
+          <Link href="/terminal" className="px-3 py-1 rounded bg-[#00c896] text-black font-bold">
+            🚀 Terminal&apos;i Aç
           </Link>
         </div>
       </header>
@@ -188,7 +274,7 @@ export default function FreeFinancialToolsPage() {
                     min={0}
                     max={55}
                     value={marginalRate}
-                    onChange={(e) => setMarginalRate(Number(e.target.value))}
+                    onChange={(e) => setMarginalRate(parseSafeNumber(e.target.value, 0, 0, 55))}
                     className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
                   />
                 </label>
@@ -198,7 +284,7 @@ export default function FreeFinancialToolsPage() {
                     type="number"
                     min={0}
                     value={priorLoss}
-                    onChange={(e) => setPriorLoss(Number(e.target.value))}
+                    onChange={(e) => setPriorLoss(parseSafeNumber(e.target.value, 0, 0))}
                     className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
                   />
                 </label>
@@ -239,22 +325,25 @@ export default function FreeFinancialToolsPage() {
                 <div className="grid grid-cols-3 gap-2">
                   <input
                     type="number"
+                    min={0}
                     value={newCost}
-                    onChange={(e) => setNewCost(Number(e.target.value))}
+                    onChange={(e) => setNewCost(parseSafeNumber(e.target.value, 0, 0))}
                     placeholder="Maliyet"
                     className="px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
                   />
                   <input
                     type="number"
+                    min={0}
                     value={newValue}
-                    onChange={(e) => setNewValue(Number(e.target.value))}
+                    onChange={(e) => setNewValue(parseSafeNumber(e.target.value, 0, 0))}
                     placeholder="Güncel Değer"
                     className="px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
                   />
                   <input
                     type="number"
+                    min={1}
                     value={newDays}
-                    onChange={(e) => setNewDays(Number(e.target.value))}
+                    onChange={(e) => setNewDays(parseSafeNumber(e.target.value, 1, 1))}
                     placeholder="Gün"
                     className="px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
                   />
@@ -289,7 +378,16 @@ export default function FreeFinancialToolsPage() {
               </div>
 
               <div className="bg-[#0b101b] border border-white/10 rounded-xl p-4 space-y-2">
-                <div className="text-xs font-bold font-mono text-slate-300">POZİSYONLAR ({lots.length})</div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-bold font-mono text-slate-300">POZİSYONLAR ({lots.length})</div>
+                  <button
+                    type="button"
+                    onClick={handleExportTaxCsv}
+                    className="px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/40 text-[11px] font-mono font-bold text-cyan-200 hover:bg-cyan-500/25 cursor-pointer"
+                  >
+                    📥 CSV İndir (Tax Summary)
+                  </button>
+                </div>
                 <div className="divide-y divide-white/5 text-xs font-mono">
                   {lots.map((l) => {
                     const pnl = l.currentValue - l.costBasis;
@@ -342,7 +440,7 @@ export default function FreeFinancialToolsPage() {
                   <div key={i}>• {n}</div>
                 ))}
                 <div className="text-[10px] text-slate-500 pt-1">
-                  Uyarı: Eğitim ve senaryo modelleme amaçlıdır; bağlayıcı vergi danışmanlığı değildir.
+                  Uyarı (§2 StBerG): Eğitim ve senaryo modelleme amaçlıdır; bağlayıcı vergi danışmanlığı değildir.
                 </div>
               </div>
             </div>
@@ -350,45 +448,118 @@ export default function FreeFinancialToolsPage() {
         ) : (
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-5 bg-[#0b101b] border border-white/10 rounded-xl p-4 space-y-3 text-xs">
-              <h2 className="text-sm font-bold font-mono text-emerald-300">MONTE CARLO PARAMETRELERİ (600 SENARYO)</h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold font-mono text-emerald-300">MONTE CARLO PARAMETRELERİ</h2>
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono text-emerald-300 font-bold">
+                  2,000 Paths
+                </span>
+              </div>
               <div className="grid grid-cols-3 gap-2">
                 <label className="space-y-1">
                   <span className="text-slate-400 block">Şimdiki Yaş</span>
-                  <input type="number" value={currentAge} onChange={(e) => setCurrentAge(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono" />
+                  <input
+                    type="number"
+                    min={18}
+                    max={95}
+                    value={currentAge}
+                    onChange={(e) => setCurrentAge(parseSafeNumber(e.target.value, 18, 18, 95))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
+                  />
                 </label>
                 <label className="space-y-1">
                   <span className="text-slate-400 block">Emeklilik Yaşı</span>
-                  <input type="number" value={retirementAge} onChange={(e) => setRetirementAge(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono" />
+                  <input
+                    type="number"
+                    min={18}
+                    max={105}
+                    value={retirementAge}
+                    onChange={(e) => setRetirementAge(parseSafeNumber(e.target.value, currentAge, 18, 105))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
+                  />
                 </label>
                 <label className="space-y-1">
                   <span className="text-slate-400 block">Ömür Hedefi</span>
-                  <input type="number" value={lifeExpectancy} onChange={(e) => setLifeExpectancy(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono" />
+                  <input
+                    type="number"
+                    min={30}
+                    max={115}
+                    value={lifeExpectancy}
+                    onChange={(e) => setLifeExpectancy(parseSafeNumber(e.target.value, currentAge + 10, 30, 115))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
+                  />
                 </label>
               </div>
+              {retirementAge >= lifeExpectancy && (
+                <div className="p-2 rounded bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-300 font-mono">
+                  Emeklilik yaşı ömür hedefine eşit veya büyük; simülasyon birikim ufku sonu ({lifeExpectancy} yaş) medyanını raporlar.
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <label className="space-y-1">
                   <span className="text-slate-400 block">Mevcut Portföy (€/$)</span>
-                  <input type="number" value={currentPortfolio} onChange={(e) => setCurrentPortfolio(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono" />
+                  <input
+                    type="number"
+                    min={0}
+                    value={currentPortfolio}
+                    onChange={(e) => setCurrentPortfolio(parseSafeNumber(e.target.value, 0, 0))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
+                  />
                 </label>
                 <label className="space-y-1">
                   <span className="text-slate-400 block">Aylık Tasarruf</span>
-                  <input type="number" value={monthlySave} onChange={(e) => setMonthlySave(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono" />
+                  <input
+                    type="number"
+                    min={0}
+                    value={monthlySave}
+                    onChange={(e) => setMonthlySave(parseSafeNumber(e.target.value, 0, 0))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
+                  />
                 </label>
                 <label className="space-y-1">
                   <span className="text-slate-400 block">Emeklilik Aylık Harcama</span>
-                  <input type="number" value={monthlySpend} onChange={(e) => setMonthlySpend(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono" />
+                  <input
+                    type="number"
+                    min={0}
+                    value={monthlySpend}
+                    onChange={(e) => setMonthlySpend(parseSafeNumber(e.target.value, 0, 0))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
+                  />
                 </label>
                 <label className="space-y-1">
                   <span className="text-slate-400 block">Yıllık Beklenen Getiri (%)</span>
-                  <input type="number" step="0.1" value={annualReturn} onChange={(e) => setAnnualReturn(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono" />
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={-20}
+                    max={40}
+                    value={annualReturn}
+                    onChange={(e) => setAnnualReturn(parseSafeNumber(e.target.value, 0, -20, 40))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
+                  />
                 </label>
                 <label className="space-y-1">
                   <span className="text-slate-400 block">Yıllık Volatilite (%)</span>
-                  <input type="number" step="0.5" value={annualVol} onChange={(e) => setAnnualVol(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono" />
+                  <input
+                    type="number"
+                    step="0.5"
+                    min={1}
+                    max={80}
+                    value={annualVol}
+                    onChange={(e) => setAnnualVol(parseSafeNumber(e.target.value, 1, 1, 80))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
+                  />
                 </label>
                 <label className="space-y-1">
                   <span className="text-slate-400 block">Yıllık Enflasyon (%)</span>
-                  <input type="number" step="0.1" value={inflation} onChange={(e) => setInflation(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono" />
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={-5}
+                    max={50}
+                    value={inflation}
+                    onChange={(e) => setInflation(parseSafeNumber(e.target.value, 0, -5, 50))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono"
+                  />
                 </label>
               </div>
             </div>
@@ -416,9 +587,15 @@ export default function FreeFinancialToolsPage() {
               </div>
 
               <div className="bg-[#0b101b] border border-white/10 rounded-xl p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="font-bold text-slate-300">REEL SERVET YÖRÜNGESİ (ENFLASYONDAN ARINDIRILMIŞ)</span>
-                  <span className="text-slate-400">P90 / P50 / P10</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                  <span className="font-bold text-slate-300">REEL SERVET YÖRÜNGESİ (2,000 PATHS • P90 / P50 / P10)</span>
+                  <button
+                    type="button"
+                    onClick={handleExportRetirementCsv}
+                    className="px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-400/40 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+                  >
+                    📥 CSV İndir (Simulation)
+                  </button>
                 </div>
                 <div className="space-y-1.5 font-mono text-[11px] max-h-64 overflow-y-auto pr-1">
                   {retirementReport.yearlyTrajectory
@@ -454,3 +631,4 @@ export default function FreeFinancialToolsPage() {
     </div>
   );
 }
+

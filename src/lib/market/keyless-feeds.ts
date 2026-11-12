@@ -10,6 +10,8 @@
  *  - Yahoo Finance Chart v8 + Stooq CSV fallback (S&P 500, DAX 40, BIST 100, Nikkei 225)
  */
 
+import type { MarketQuote } from "@/types";
+
 export interface KeylessFxSnapshot {
   source: "frankfurter-ecb";
   base: string;
@@ -195,27 +197,75 @@ export async function fetchStooqIndexClose(
   }
 }
 
+const YAHOO_CHART_BASE = "https://query1.finance.yahoo.com/v8/finance/chart";
+
+/**
+ * Construct a well-formed Yahoo Finance v8 Chart URL with explicit `/` separator
+ * and URL-encoded ticker symbol so special chars (`^GSPC`, `GC=F`, `XU100.IS`) never break.
+ */
+export function buildYahooChartUrl(
+  symbol: string,
+  range = "2d",
+  interval = "1d"
+): string {
+  const cleanSymbol = symbol.trim();
+  if (!cleanSymbol) {
+    throw new Error("Yahoo Finance symbol must not be empty");
+  }
+  const url = new URL(`${YAHOO_CHART_BASE}/${encodeURIComponent(cleanSymbol)}`);
+  url.searchParams.set("range", range);
+  url.searchParams.set("interval", interval);
+  return url.toString();
+}
+
+export interface KeylessHistoricalBar {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+interface YahooChartResponse {
+  chart?: {
+    result?: Array<{
+      meta?: {
+        symbol?: string;
+        shortName?: string;
+        regularMarketPrice?: number;
+        chartPreviousClose?: number;
+        previousClose?: number;
+        regularMarketDayHigh?: number;
+        regularMarketDayLow?: number;
+        regularMarketVolume?: number;
+      };
+      timestamp?: number[];
+      indicators?: {
+        quote?: Array<{
+          open?: Array<number | null>;
+          high?: Array<number | null>;
+          low?: Array<number | null>;
+          close?: Array<number | null>;
+          volume?: Array<number | null>;
+        }>;
+      };
+    }>;
+  };
+}
+
 export async function fetchKeylessIndexQuote(
   yahooTicker: string,
   stooqTicker: string,
   name: string
 ): Promise<{ symbol: string; name: string; close: number; changePct: number; date: string; live: boolean }> {
   try {
-    const res = await fetch(
-      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooTicker)}?range=2d&interval=1d`,
-      {
-        headers: { "User-Agent": "Mozilla/5.0 NURFinanceTerminal/1.0" },
-        signal: AbortSignal.timeout(4000),
-      }
-    );
+    const res = await fetch(buildYahooChartUrl(yahooTicker, "2d", "1d"), {
+      headers: { "User-Agent": "Mozilla/5.0 NURFinanceTerminal/1.0" },
+      signal: AbortSignal.timeout(4000),
+    });
     if (res.ok) {
-      const payload = (await res.json()) as {
-        chart?: {
-          result?: Array<{
-            meta?: { regularMarketPrice?: number; chartPreviousClose?: number; previousClose?: number };
-          }>;
-        };
-      };
+      const payload = (await res.json()) as YahooChartResponse;
       const meta = payload.chart?.result?.[0]?.meta;
       const price = Number(meta?.regularMarketPrice || 0);
       const prev = Number(meta?.chartPreviousClose || meta?.previousClose || 0);
@@ -237,6 +287,93 @@ export async function fetchKeylessIndexQuote(
 
   const stooq = await fetchStooqIndexClose(stooqTicker, name);
   return { ...stooq, changePct: 0 };
+}
+
+/**
+ * Fetch spot quotes for multiple symbols via Yahoo Finance Chart v8 (keyless).
+ * Avoids the broken `/v8/finance/finance/quote` endpoint while returning full `MarketQuote` objects.
+ */
+export async function fetchKeylessYahooQuotes(symbols: string[]): Promise<MarketQuote[]> {
+  const cleanSymbols = symbols.map((s) => s.trim()).filter(Boolean);
+  if (cleanSymbols.length === 0) return [];
+
+  const settled = await Promise.allSettled(
+    cleanSymbols.map(async (symbol): Promise<MarketQuote | null> => {
+      const res = await fetch(buildYahooChartUrl(symbol, "2d", "1d"), {
+        headers: { "User-Agent": "Mozilla/5.0 NURFinanceTerminal/1.0" },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!res.ok) return null;
+      const payload = (await res.json()) as YahooChartResponse;
+      const result = payload.chart?.result?.[0];
+      const meta = result?.meta;
+      const price = Number(meta?.regularMarketPrice || 0);
+      if (!Number.isFinite(price) || price <= 0) return null;
+
+      const prevClose = Number(meta?.chartPreviousClose || meta?.previousClose || price);
+      const change = Number((price - prevClose).toFixed(4));
+      const changePercent = prevClose > 0 ? Number(((change / prevClose) * 100).toFixed(2)) : 0;
+      const quoteSeries = result?.indicators?.quote?.[0];
+      const lastIdx = (quoteSeries?.close?.length ?? 0) - 1;
+
+      return {
+        symbol,
+        name: meta?.shortName || symbol,
+        price,
+        change,
+        changePercent,
+        previousClose: prevClose,
+        open: Number((lastIdx >= 0 ? quoteSeries?.open?.[lastIdx] : undefined) ?? prevClose),
+        dayHigh: Number(meta?.regularMarketDayHigh ?? (lastIdx >= 0 ? quoteSeries?.high?.[lastIdx] : undefined) ?? price),
+        dayLow: Number(meta?.regularMarketDayLow ?? (lastIdx >= 0 ? quoteSeries?.low?.[lastIdx] : undefined) ?? price),
+        volume: Number(meta?.regularMarketVolume ?? (lastIdx >= 0 ? quoteSeries?.volume?.[lastIdx] : undefined) ?? 0),
+      };
+    })
+  );
+
+  return settled
+    .filter((r): r is PromiseFulfilledResult<MarketQuote | null> => r.status === "fulfilled")
+    .map((r) => r.value)
+    .filter((q): q is MarketQuote => q !== null);
+}
+
+/**
+ * Fetch daily/intraday OHLCV history via Yahoo Finance Chart v8 (keyless).
+ */
+export async function fetchKeylessYahooHistory(
+  symbol: string,
+  range = "3mo",
+  interval = "1d"
+): Promise<KeylessHistoricalBar[]> {
+  if (!symbol.trim()) return [];
+  try {
+    const res = await fetch(buildYahooChartUrl(symbol, range, interval), {
+      headers: { "User-Agent": "Mozilla/5.0 NURFinanceTerminal/1.0" },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!res.ok) return [];
+    const payload = (await res.json()) as YahooChartResponse;
+    const result = payload.chart?.result?.[0];
+    const timestamps = result?.timestamp ?? [];
+    const quote = result?.indicators?.quote?.[0] ?? {};
+    const bars: KeylessHistoricalBar[] = [];
+    for (let i = 0; i < timestamps.length; i++) {
+      const ts = timestamps[i];
+      const close = quote.close?.[i];
+      if (!Number.isFinite(ts) || close == null || !Number.isFinite(close)) continue;
+      bars.push({
+        date: new Date(ts * 1000).toISOString().split("T")[0],
+        open: Number(quote.open?.[i] ?? close),
+        high: Number(quote.high?.[i] ?? close),
+        low: Number(quote.low?.[i] ?? close),
+        close: Number(close),
+        volume: Number(quote.volume?.[i] ?? 0),
+      });
+    }
+    return bars;
+  } catch {
+    return [];
+  }
 }
 
 export async function fetchWorldBankMacro(): Promise<KeylessMacroIndicator[]> {

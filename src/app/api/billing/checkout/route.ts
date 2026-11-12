@@ -1,188 +1,412 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
-
-export type CheckoutTierId =
-  | "free"
-  | "pro"
-  | "professional"
-  | "institutional"
-  | "sovereign"
-  | "prop-25k"
-  | "prop-50k"
-  | "prop-100k"
-  | "prop-200k";
+import { createServerClient } from "@supabase/ssr";
+import {
+  BillingInterval,
+  PRICING_ZONES,
+  PricingZoneId,
+  TIER_CATALOG,
+  TierId,
+  getSelfServeCheckoutAmount,
+  resolveTierId,
+} from "@/lib/config/tierCatalog";
+import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
+import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/db/supabase";
 
 export interface CheckoutRequest {
-  tierId: CheckoutTierId | string;
-  provider?: "stripe" | "lemonsqueezy" | "ncc_credits";
+  tierId: TierId | string;
+  interval?: BillingInterval;
+  zoneId?: PricingZoneId;
+  provider?: "stripe" | "lemonsqueezy" | "ncc_credits" | string;
   customerEmail?: string;
   inviteToken?: string;
   idempotencyKey?: string;
+  isFounding?: boolean;
 }
 
-interface TierSpec {
-  amount: number;
-  currency: "EUR" | "USD";
-  name: string;
-  mode: "subscription" | "payment";
-  nccCost: number;
+interface CachedCheckoutOutcome {
+  status: number;
+  payload: Record<string, unknown>;
 }
 
-const PAID_TIER_CATALOG: Record<string, TierSpec> = {
-  pro: { amount: 49, currency: "EUR", name: "NUR Finance Pro Terminal", mode: "subscription", nccCost: 490 },
-  professional: { amount: 199, currency: "EUR", name: "NUR Finance Professional Quant", mode: "subscription", nccCost: 1990 },
-  institutional: { amount: 499, currency: "EUR", name: "NUR Finance Institutional Desk", mode: "subscription", nccCost: 4990 },
-  "prop-25k": { amount: 179, currency: "USD", name: "NUR Prop Evaluation — $25K Account", mode: "payment", nccCost: 1790 },
-  "prop-50k": { amount: 359, currency: "USD", name: "NUR Prop Evaluation — $50K Account", mode: "payment", nccCost: 3590 },
-  "prop-100k": { amount: 579, currency: "USD", name: "NUR Prop Evaluation — $100K Account", mode: "payment", nccCost: 5790 },
-  "prop-200k": { amount: 1089, currency: "USD", name: "NUR Prop Evaluation — $200K Account", mode: "payment", nccCost: 10890 },
-};
+const MAX_IDEMPOTENCY_ENTRIES = 200;
+const IDEMPOTENCY_CACHE = new Map<string, CachedCheckoutOutcome>();
 
-const IDEMPOTENCY_CACHE = new Map<string, { status: number; payload: Record<string, unknown> }>();
+/**
+ * Reads authenticated Supabase user from SSR cookies if a session is present.
+ * Never throws when called unauthenticated or outside a Next.js cookie context (e.g., tests).
+ */
+async function getAuthenticatedUser(
+  req: NextRequest
+): Promise<{ id: string; email?: string } | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return null;
 
-function storeIdempotentResponse(
+  try {
+    let cookieList: Array<{ name: string; value: string }> = [];
+    try {
+      const cookieStore = await cookies();
+      cookieList = cookieStore.getAll();
+    } catch {
+      cookieList = req.cookies.getAll();
+    }
+
+    const supabase = createServerClient(url, anonKey, {
+      cookies: {
+        getAll() {
+          return cookieList;
+        },
+        setAll() {
+          // Read-only session resolution inside checkout POST.
+        },
+      },
+    });
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return user ? { id: user.id, email: user.email ?? undefined } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Postgres / Supabase Idempotency Lookup with bounded in-memory LRU fallback.
+ */
+async function lookupIdempotencyRecord(key: string): Promise<CachedCheckoutOutcome | null> {
+  const mem = IDEMPOTENCY_CACHE.get(key);
+  if (mem) return mem;
+
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const admin = getSupabaseAdmin();
+      const { data } = await admin
+        .from("checkout_idempotency")
+        .select("status, payload, expires_at")
+        .eq("key", key)
+        .maybeSingle();
+
+      if (data && typeof data.status === "number" && data.payload) {
+        const notExpired =
+          !data.expires_at || new Date(data.expires_at as string).getTime() > Date.now();
+        if (notExpired) {
+          const outcome: CachedCheckoutOutcome = {
+            status: data.status,
+            payload: data.payload as Record<string, unknown>,
+          };
+          IDEMPOTENCY_CACHE.set(key, outcome);
+          return outcome;
+        }
+      }
+    } catch {
+      // Non-fatal: fall back to in-memory idempotency cache.
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Persists deterministic checkout outcomes into bounded in-memory Map
+ * and Supabase `checkout_idempotency` when service-role credentials are configured.
+ */
+async function persistIdempotencyRecord(
   key: string | undefined,
   status: number,
   payload: Record<string, unknown>,
-): NextResponse {
-  if (key) {
-    if (IDEMPOTENCY_CACHE.size > 200) {
+  userId?: string
+): Promise<NextResponse> {
+  if (key && status < 500) {
+    if (IDEMPOTENCY_CACHE.size >= MAX_IDEMPOTENCY_ENTRIES) {
       const oldest = IDEMPOTENCY_CACHE.keys().next().value;
       if (oldest) IDEMPOTENCY_CACHE.delete(oldest);
     }
     IDEMPOTENCY_CACHE.set(key, { status, payload });
+
+    if (isSupabaseAdminConfigured()) {
+      try {
+        const admin = getSupabaseAdmin();
+        await admin.from("checkout_idempotency").upsert({
+          key,
+          status,
+          payload,
+          user_id: userId ?? null,
+          expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        });
+      } catch {
+        // Non-fatal: in-memory cache already holds the outcome.
+      }
+    }
   }
   return NextResponse.json(payload, { status });
 }
 
+/**
+ * Constant-time HMAC-SHA256 verification for Sovereign Tier B2B invite tokens.
+ * Expected format: `<payload>.<64-char-hex-hmac-sha256>`.
+ * Fails closed whenever `SOVEREIGN_INVITE_SECRET` is unset or token mismatches.
+ */
+function verifySovereignInviteToken(token: string | undefined): boolean {
+  const secret = process.env.SOVEREIGN_INVITE_SECRET;
+  if (!secret || !token || typeof token !== "string") {
+    return false;
+  }
+
+  const dotIdx = token.lastIndexOf(".");
+  if (dotIdx <= 0 || dotIdx === token.length - 1) {
+    return false;
+  }
+
+  const payload = token.slice(0, dotIdx);
+  const providedHex = token.slice(dotIdx + 1);
+  if (!/^[0-9a-f]{64}$/i.test(providedHex)) {
+    return false;
+  }
+
+  const expectedDigest = createHmac("sha256", secret).update(payload).digest();
+  const providedDigest = Buffer.from(providedHex, "hex");
+  if (expectedDigest.length !== providedDigest.length) {
+    return false;
+  }
+
+  return timingSafeEqual(expectedDigest, providedDigest);
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const body: CheckoutRequest = await req.json();
-    const { tierId, provider = "stripe", customerEmail, inviteToken, idempotencyKey } = body;
+    const body = (await req.json()) as CheckoutRequest;
+    const {
+      tierId,
+      interval = "month",
+      zoneId = "zone2_eea_eur",
+      provider = "stripe",
+      customerEmail,
+      inviteToken,
+      idempotencyKey,
+      isFounding,
+    } = body;
+
     const headerKey = req.headers.get("idempotency-key") || undefined;
     const resolvedKey = idempotencyKey || headerKey;
 
-    if (resolvedKey && IDEMPOTENCY_CACHE.has(resolvedKey)) {
-      const cached = IDEMPOTENCY_CACHE.get(resolvedKey)!;
-      return NextResponse.json({ ...cached.payload, idempotentReplay: true }, { status: cached.status });
+    if (resolvedKey) {
+      const cached = await lookupIdempotencyRecord(resolvedKey);
+      if (cached) {
+        return NextResponse.json({ ...cached.payload, idempotentReplay: true }, { status: cached.status });
+      }
     }
 
-    if (!tierId) {
+    if (!tierId || typeof tierId !== "string") {
       return NextResponse.json({ success: false, message: "Missing tierId" }, { status: 400 });
     }
 
-    // Tier 1: Free Explorer
-    if (tierId === "free") {
-      return storeIdempotentResponse(resolvedKey, 200, {
-        success: true,
-        tierId: "free",
-        mode: "INSTANT_ACTIVATION",
-        redirectUrl: "/terminal/pro",
-        message: "Free Tier aktif edildi. Hoş geldiniz!",
-      });
+    if (provider !== "stripe" && provider !== "ncc_credits") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Unsupported checkout provider: ${provider}. ${LEGAL_ENTITY.billingModelStatement}`,
+        },
+        { status: 400 }
+      );
     }
 
-    // Tier 5: Sovereign (Tier B & R) requires cryptographic invite token
-    if (tierId === "sovereign") {
-      if (!inviteToken) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Sovereign Tier B & R katılımı için geçerli bir HMAC-SHA256 davet jetonu zorunludur.",
-            requiresInvite: true,
-          },
-          { status: 403 }
-        );
-      }
-      return storeIdempotentResponse(resolvedKey, 200, {
-        success: true,
-        tierId: "sovereign",
-        redirectUrl: "/terminal/pro?tier=sovereign",
-        message: "Sovereign Trust daveti başarıyla doğrulandı.",
-      });
-    }
-
-    const targetTier = PAID_TIER_CATALOG[tierId];
-    if (!targetTier) {
+    const resolvedTier = resolveTierId(tierId);
+    if (!resolvedTier) {
       return NextResponse.json(
         { success: false, message: `Unsupported tierId: ${tierId}` },
         { status: 400 }
       );
     }
 
-    // NCC Credits Payment (MiCA Art. 2(4) Closed-Loop Credits)
-    if (provider === "ncc_credits") {
-      return storeIdempotentResponse(resolvedKey, 200, {
-        success: true,
-        tierId,
-        provider: "ncc_credits",
-        creditsDeducted: targetTier.nccCost,
-        redirectUrl: `/terminal/pro?tier=${tierId}&paid=ncc`,
-        message: `${targetTier.nccCost} NCC başarıyla düşüldü. ${tierId.toUpperCase()} erişiminiz aktif edildi.`,
-      });
+    if (interval !== "month" && interval !== "year") {
+      return NextResponse.json(
+        { success: false, message: `Unsupported billing interval: ${String(interval)}` },
+        { status: 400 }
+      );
     }
 
-    // Production Stripe Checkout REST session when STRIPE_SECRET_KEY is configured
-    const stripeKey = process.env.STRIPE_SECRET_KEY;
-    if (stripeKey && provider === "stripe") {
-      const origin = req.nextUrl?.origin || "https://nurfinans.com";
-      const form = new URLSearchParams();
-      form.set("mode", targetTier.mode);
-      form.set("success_url", `${origin}/terminal/pro?tier=${encodeURIComponent(tierId)}&status=success`);
-      form.set("cancel_url", `${origin}/terminal/pro?view=pricing&status=cancelled`);
-      form.set("line_items[0][quantity]", "1");
-      form.set("line_items[0][price_data][currency]", targetTier.currency.toLowerCase());
-      form.set("line_items[0][price_data][unit_amount]", String(Math.round(targetTier.amount * 100)));
-      form.set("line_items[0][price_data][product_data][name]", targetTier.name);
-      if (targetTier.mode === "subscription") {
-        form.set("line_items[0][price_data][recurring][interval]", "month");
-      }
-      if (customerEmail) {
-        form.set("customer_email", customerEmail);
-      }
-      form.set("metadata[tierId]", tierId);
+    if (!(zoneId in PRICING_ZONES)) {
+      return NextResponse.json(
+        { success: false, message: `Unsupported pricing zoneId: ${String(zoneId)}` },
+        { status: 400 }
+      );
+    }
 
-      const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${stripeKey}`,
-          "Content-Type": "application/x-www-form-urlencoded",
-          ...(resolvedKey ? { "Idempotency-Key": resolvedKey } : {}),
+    const authUser = await getAuthenticatedUser(req);
+
+    // Tier 1: Free Observer Explorer (€0)
+    if (resolvedTier === "observer") {
+      return persistIdempotencyRecord(
+        resolvedKey,
+        200,
+        {
+          success: true,
+          tierId: "observer",
+          mode: "INSTANT_ACTIVATION",
+          redirectUrl: "/terminal",
+          message: "Observer tier activated.",
         },
-        body: form.toString(),
-      });
+        authUser?.id
+      );
+    }
 
-      const stripeData = await stripeRes.json();
-      if (!stripeRes.ok) {
+    // Tier 6: Sovereign Contracted B2B requires verified HMAC-SHA256 invite token
+    if (resolvedTier === "sovereign") {
+      if (!verifySovereignInviteToken(inviteToken)) {
         return NextResponse.json(
-          { success: false, message: stripeData?.error?.message || "Stripe Checkout initialization failed" },
-          { status: 502 }
+          {
+            success: false,
+            code: "SOVEREIGN_HMAC_INVALID",
+            message: "Valid HMAC-SHA256 Sovereign invite token is required.",
+            requiresInvite: true,
+          },
+          { status: 403 }
         );
       }
 
-      return storeIdempotentResponse(resolvedKey, 200, {
-        success: true,
-        tierId,
-        provider: "stripe",
-        sessionId: stripeData.id,
-        checkoutUrl: stripeData.url,
-        amount: targetTier.amount,
-        currency: targetTier.currency,
-        billingMode: targetTier.mode === "payment" ? "ONE_TIME_EVALUATION" : "RECURRING_SAAS",
-        message: `${targetTier.name} Stripe ödeme oturumu oluşturuldu.`,
-      });
+      return persistIdempotencyRecord(
+        resolvedKey,
+        200,
+        {
+          success: true,
+          tierId: "sovereign",
+          mode: "CONTRACTED_INVITE",
+          redirectUrl: "/terminal?tier=sovereign",
+          message: "Sovereign B2B invite signature verified.",
+        },
+        authUser?.id
+      );
     }
 
-    return storeIdempotentResponse(resolvedKey, 200, {
-      success: true,
-      tierId,
-      provider,
-      amount: targetTier.amount,
-      amountEur: targetTier.currency === "EUR" ? targetTier.amount : undefined,
-      currency: targetTier.currency,
-      billingMode: targetTier.mode === "payment" ? "ONE_TIME_EVALUATION" : "RECURRING_SAAS",
-      checkoutUrl: `/terminal/pro?tier=${tierId}&status=success`,
-      message: `${targetTier.name} için güvenli ödeme oturumu oluşturuldu (${targetTier.amount} ${targetTier.currency}${targetTier.mode === "subscription" ? "/ay" : " tek seferlik"}).`,
+    // Closed-loop NCC credits require verified authenticated user context + Supabase ledger check
+    if (provider === "ncc_credits") {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "NCC_LEDGER_AUTH_REQUIRED",
+          message:
+            "NCC credit checkout requires an authenticated session and verified closed-loop Supabase NCC ledger balance.",
+        },
+        { status: 403 }
+      );
+    }
+
+    const quote = getSelfServeCheckoutAmount(resolvedTier, interval, zoneId, isFounding);
+    if (!quote) {
+      return NextResponse.json(
+        { success: false, message: `Self-serve checkout unavailable for tier: ${resolvedTier}` },
+        { status: 400 }
+      );
+    }
+
+    const tierMeta = TIER_CATALOG[resolvedTier];
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
+
+    // Never grant a free €0 paid-tier redirect when STRIPE_SECRET_KEY is absent
+    if (!stripeKey) {
+      const allowTestMock =
+        process.env.NODE_ENV === "test" && process.env.NUR_CHECKOUT_TEST_MOCK === "true";
+
+      if (!allowTestMock) {
+        return NextResponse.json(
+          {
+            success: false,
+            checkoutUnavailable: true,
+            tierId: resolvedTier,
+            provider: "stripe",
+            message: "Stripe checkout is unavailable on this environment (STRIPE_SECRET_KEY not configured).",
+          },
+          { status: 503 }
+        );
+      }
+
+      return persistIdempotencyRecord(
+        resolvedKey,
+        200,
+        {
+          success: true,
+          testMock: true,
+          tierId: resolvedTier,
+          provider: "stripe",
+          interval,
+          zoneId,
+          amount: quote.unitAmountCents / 100,
+          unitAmountCents: quote.unitAmountCents,
+          currency: quote.currency.toUpperCase(),
+          billingMode: "RECURRING_SAAS",
+          checkoutUrl: `/terminal?tier=${resolvedTier}&mock=1`,
+          message: `[TEST MOCK] ${tierMeta.name} checkout prepared.`,
+        },
+        authUser?.id
+      );
+    }
+
+    const origin = req.nextUrl?.origin || LEGAL_ENTITY.canonicalOrigin;
+    const effectiveEmail = customerEmail?.trim() || authUser?.email;
+    const form = new URLSearchParams();
+    form.set("mode", quote.mode);
+    form.set("success_url", `${origin}/terminal?tier=${encodeURIComponent(resolvedTier)}&status=success`);
+    form.set("cancel_url", `${origin}/terminal?view=pricing&status=cancelled`);
+    form.set("line_items[0][quantity]", "1");
+    form.set("line_items[0][price_data][currency]", quote.currency);
+    form.set("line_items[0][price_data][unit_amount]", String(quote.unitAmountCents));
+    form.set("line_items[0][price_data][product_data][name]", `NUR Finance — ${tierMeta.name}`);
+    form.set("line_items[0][price_data][recurring][interval]", interval);
+    if (effectiveEmail) {
+      form.set("customer_email", effectiveEmail);
+    }
+    form.set("metadata[tierId]", resolvedTier);
+    form.set("metadata[interval]", interval);
+    form.set("metadata[zoneId]", zoneId);
+    form.set("subscription_data[metadata][tierId]", resolvedTier);
+    form.set("subscription_data[metadata][interval]", interval);
+    form.set("subscription_data[metadata][zoneId]", zoneId);
+    if (authUser?.id) {
+      form.set("client_reference_id", authUser.id);
+      form.set("metadata[userId]", authUser.id);
+      form.set("subscription_data[metadata][userId]", authUser.id);
+    }
+
+    const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${stripeKey}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        ...(resolvedKey ? { "Idempotency-Key": resolvedKey } : {}),
+      },
+      body: form.toString(),
     });
+
+    const stripeData = await stripeRes.json();
+    if (!stripeRes.ok) {
+      return NextResponse.json(
+        { success: false, message: stripeData?.error?.message || "Stripe Checkout initialization failed" },
+        { status: 502 }
+      );
+    }
+
+    return persistIdempotencyRecord(
+      resolvedKey,
+      200,
+      {
+        success: true,
+        tierId: resolvedTier,
+        provider: "stripe",
+        interval,
+        zoneId,
+        sessionId: stripeData.id,
+        checkoutUrl: stripeData.url,
+        amount: quote.unitAmountCents / 100,
+        unitAmountCents: quote.unitAmountCents,
+        currency: quote.currency.toUpperCase(),
+        billingMode: "RECURRING_SAAS",
+        message: `${tierMeta.name} Stripe checkout session created.`,
+      },
+      authUser?.id
+    );
   } catch (err) {
     return NextResponse.json(
       { success: false, message: (err as Error).message },

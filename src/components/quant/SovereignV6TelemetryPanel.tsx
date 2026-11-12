@@ -28,7 +28,7 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
     | "CBANK_ARB"
     | "VPIN_DARKPOOL"
     | "NSS_CONVEXITY"
-    | "DEPIN_POUW"
+    | "CLOUD_LOYALTY"
     | "REG_AUDIT"
   >("HAWKES_ALMGREN");
 
@@ -55,7 +55,7 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
     return (
       <div className="bg-[#0B0F17] border border-slate-800 rounded p-3 text-xs text-slate-400 flex items-center gap-2">
         <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-400" />
-        <span>Sovereign v6.5 Kuantum Mikroyapı, TMS 29, VPIN, NSS Getiri Eğrisi ve DePIN PoUW yükleniyor...</span>
+        <span>Sovereign v6.5 Kuantum Mikroyapı, TMS 29, VPIN, NSS Getiri Eğrisi ve Çoklu-Yargı Uyum Denetimi yükleniyor...</span>
       </div>
     );
   }
@@ -65,7 +65,7 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
   const hawkes = data.phase13_quantMicrostructure?.hawkes;
   const almgren = data.phase13_quantMicrostructure?.almgrenChriss;
   const tms29 = data.phase13_quantMicrostructure?.tms29;
-  const depin = data.phase14_depinPoUW;
+  const loyalty = data.phase14_cloudLoyalty;
   const audit = data.phase15_regulatoryAudit;
   const macro = data.phase17_macroTaylorAndBasisArb;
   const vpinData = data.phase19_vpinAndDarkPool;
@@ -91,7 +91,7 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
             { id: "CBANK_ARB", label: "Taylor & Basis Arb", icon: Landmark },
             { id: "VPIN_DARKPOOL", label: "VPIN & Dark Pool", icon: Eye },
             { id: "NSS_CONVEXITY", label: "NSS Eğri & DV01", icon: LineChart },
-            { id: "DEPIN_POUW", label: "DePIN PoUW", icon: Cpu },
+            { id: "CLOUD_LOYALTY", label: "NCC Sadakat", icon: Cpu },
             { id: "REG_AUDIT", label: "2026 Regülasyon", icon: ShieldCheck },
           ].map((t) => {
             const Icon = t.icon;
@@ -375,31 +375,31 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
         </div>
       )}
 
-      {/* Tab 6: DePIN PoUW SHA-256 Verifier */}
-      {activeTab === "DEPIN_POUW" && depin && (
+      {/* Tab 6: Closed-Loop Cloud Loyalty Compliance (PSD2 Art. 3(k)) */}
+      {activeTab === "CLOUD_LOYALTY" && loyalty && (
         <div className="bg-slate-900/70 border border-slate-800 rounded p-2.5 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-purple-400">
-              DePIN PROOF-OF-USEFUL-WORK (PoUW) DETERMİNİSTİK SHA-256 AKTİVASYON DOĞRULAYICI
+            <span className="font-bold text-emerald-400">
+              NCC KAPALI DEVRE BULUT SADAKAT KREDİLERİ (PSD2 ART. 3(k) — SIFIR MADENCİLİK)
             </span>
             <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">
-              {depin.hardwareSafety?.status} ({depin.verification?.creditedGflops} GFLOPS)
+              {loyalty.compliance?.compliant ? "PSD2_COMPLIANT" : "REVIEW"}
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px]">
             <div className="bg-slate-950 p-2 rounded border border-slate-800">
-              <div className="text-slate-400">PoUW SHA-256 Kanıt Özeti</div>
-              <div className="text-purple-300 font-mono truncate">{depin.verification?.expectedProofHash}</div>
+              <div className="text-slate-400">Hukuki Dayanak</div>
+              <div className="text-cyan-300 font-mono truncate">{loyalty.compliance?.legalBasis}</div>
             </div>
             <div className="bg-slate-950 p-2 rounded border border-slate-800">
-              <div className="text-slate-400">Termal &amp; Batarya Koruması (72°C / %40)</div>
+              <div className="text-slate-400">İstemci Compute / Madencilik (§303a StGB)</div>
               <div className="text-emerald-300 font-bold">
-                İzin: {depin.hardwareSafety?.allowedToCompute ? "AKTİF (GÜVENLİ)" : "DURAKLATILDI"}
+                {loyalty.clientComputeEnabled ? "AKTİF" : "KALICI OLARAK KAPALI"}
               </div>
             </div>
             <div className="bg-slate-950 p-2 rounded border border-slate-800">
-              <div className="text-slate-400">Epoch Başına Tahmini $NUR Ödülü</div>
-              <div className="text-amber-300 font-bold text-sm">{depin.epochReward} $NUR</div>
+              <div className="text-slate-400">Transfer &amp; Nakit Çıkışı</div>
+              <div className="text-amber-300 font-bold">YASAKLI (Yalnızca Abonelik İndirimi)</div>
             </div>
           </div>
         </div>
@@ -419,9 +419,9 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
           </div>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2 text-[10px]">
             {audit.checks?.map((c: any) => (
-              <div key={c.framework} className="bg-slate-950 p-2 rounded border border-slate-800 space-y-0.5">
-                <div className="font-bold text-slate-200">{c.framework}</div>
-                <div className="text-emerald-400 font-bold">{c.compliant ? "PASS" : "BLOCKED"}</div>
+              <div key={c.id ?? c.framework} className="bg-slate-950 p-2 rounded border border-slate-800 space-y-0.5">
+                <div className="font-bold text-slate-200">{c.regulation ?? c.framework}</div>
+                <div className="text-emerald-400 font-bold">{(c.passed ?? c.compliant) ? "PASS" : "BLOCKED"}</div>
                 <div className="text-slate-400 text-[9px] leading-tight">{c.detail}</div>
               </div>
             ))}

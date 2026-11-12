@@ -16,7 +16,7 @@ export async function GET() {
       report = fs.readFileSync(reportPath, "utf-8");
     }
 
-    let stats = {
+    const stats = {
       nodes: 2328,
       edges: 4281,
       communities: 177,

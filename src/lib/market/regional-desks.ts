@@ -12,7 +12,14 @@
  *  5. 🇦🇪/🇸🇦 AR — GCC & Middle East (CBUAE / SAMA / Tadawul / DFM / Sukuk)
  *  6. 🇪🇸/🇲🇽 ES — Iberia & Latin America (CNMV / IBEX 35 / Banxico / BMV)
  *  7. 🇹🇷 TR — Türkiye & BIST (TCMB EVDS / SPK KAP / BIST 100 / TEFAS)
+ *
+ * Geo-Pricing Compliance (Reg. (EU) 2018/302):
+ * Linguistic market desks (`RegionId`) are decoupled from Stripe billing zones
+ * (`PricingZoneId`) via `resolvePricingZone()` so EU/EEA states share uniform EUR
+ * pricing while non-EU jurisdictions (CH, LatAm, GCC, non-GCC MENA, IN) route cleanly.
  */
+
+import type { PricingZoneId } from "@/lib/config/tierCatalog";
 
 export type RegionId = "en" | "de" | "ja" | "zh" | "ar" | "es" | "tr";
 
@@ -514,8 +521,9 @@ export function listAvailableRegionalDesks(): Array<{
 }
 
 /**
- * Detects appropriate regional market desk from browser locale, header, or user setting.
+ * Detects appropriate linguistic regional market desk from browser locale, header, or user setting.
  * Defaults to "en" (Global Core) when undetermined.
+ * Note: For Stripe billing & EU Geo-Blocking Reg. (EU) 2018/302 pricing zones, use `resolvePricingZone()`.
  */
 export function detectUserRegion(localeStr?: string): RegionId {
   if (!localeStr) return "en";
@@ -530,7 +538,15 @@ export function detectUserRegion(localeStr?: string): RegionId {
   if (normalized.startsWith("zh") || normalized.includes("-cn") || normalized.includes("-hk") || normalized.includes("-tw")) {
     return "zh";
   }
-  if (normalized.startsWith("ar") || normalized.includes("-ae") || normalized.includes("-sa") || normalized.includes("-qa")) {
+  if (
+    normalized.startsWith("ar") ||
+    normalized.includes("-ae") ||
+    normalized.includes("-sa") ||
+    normalized.includes("-qa") ||
+    normalized.includes("-kw") ||
+    normalized.includes("-eg") ||
+    normalized.includes("-ma")
+  ) {
     return "ar";
   }
   if (normalized.startsWith("es") || normalized.includes("-es") || normalized.includes("-mx") || normalized.includes("-co") || normalized.includes("-ar")) {
@@ -541,5 +557,119 @@ export function detectUserRegion(localeStr?: string): RegionId {
   }
 
   return "en";
+}
+
+/**
+ * India (IN / Hindi) desk alignment matching `src/lib/media/omnichannelCatalog.ts` (`region: "IN"`, `language: "HI"`).
+ * Mapped to `zone5_mass_ppp` for localized PPP pricing without altering the 7 core `REGIONAL_DESKS` keys.
+ */
+export const INDIA_DESK_ALIGNMENT = {
+  omnichannelRegion: "IN",
+  languageCode: "HI",
+  countryCode: "in",
+  pricingZone: "zone5_mass_ppp" as PricingZoneId,
+  localAssets: ["Nifty 50", "Sensex", "USD/INR", "RELIANCE"] as const,
+  regulator: "SEBI",
+} as const;
+
+const EEA_EU_COUNTRIES = new Set([
+  "at", "be", "bg", "hr", "cy", "cz", "dk", "ee", "fi", "fr",
+  "de", "gr", "hu", "ie", "it", "lv", "lt", "lu", "mt", "nl",
+  "pl", "pt", "ro", "sk", "si", "es", "se",
+  // EEA EFTA states covered by Reg. (EU) 2018/302
+  "no", "is", "li",
+]);
+
+const NON_EU_PREMIUM_COUNTRIES = new Set(["ch"]);
+
+const SOVEREIGN_USD_COUNTRIES = new Set([
+  // Gulf GCC (USD-pegged / Tier-1 sovereign)
+  "ae", "sa", "qa", "kw", "bh", "om",
+  // Developed non-EEA core
+  "us", "usa", "gb", "uk", "ca", "au", "nz", "sg", "jp", "kr", "il", "hk", "tw",
+]);
+
+const EMERGING_TIER1_COUNTRIES = new Set([
+  // Non-EU LatAm
+  "mx", "br", "co", "ar", "cl", "pe", "uy", "ec", "pa", "cr", "do",
+  // Türkiye & Mainland China
+  "tr", "cn",
+]);
+
+const MASS_PPP_COUNTRIES = new Set([
+  // India & South Asia (matches omnichannelCatalog.ts IN / HI)
+  "in", "pk", "bd", "lk", "np",
+  // Non-GCC MENA
+  "eg", "ma", "tn", "dz", "jo", "lb", "iq",
+  // Other mass PPP jurisdictions
+  "id", "ph", "vn", "ng", "ke", "za",
+]);
+
+const VALID_PRICING_ZONES = new Set<PricingZoneId>([
+  "zone1_sovereign_usd",
+  "zone2_eea_eur",
+  "zone3_non_eu_premium",
+  "zone4_emerging_tier1",
+  "zone5_mass_ppp",
+]);
+
+function mapCountryToPricingZone(country: string): PricingZoneId | null {
+  if (EEA_EU_COUNTRIES.has(country)) return "zone2_eea_eur";
+  if (NON_EU_PREMIUM_COUNTRIES.has(country)) return "zone3_non_eu_premium";
+  if (SOVEREIGN_USD_COUNTRIES.has(country)) return "zone1_sovereign_usd";
+  if (EMERGING_TIER1_COUNTRIES.has(country)) return "zone4_emerging_tier1";
+  if (MASS_PPP_COUNTRIES.has(country)) return "zone5_mass_ppp";
+  return null;
+}
+
+/**
+ * Resolves the Reg. (EU) 2018/302-compliant `PricingZoneId` from an ISO country code,
+ * desk split alias (`es-eu`, `latam`, `gcc`, `mena`), or BCP-47 / `Accept-Language` locale.
+ *
+ * Key splits enforced:
+ * - Spain (`es-eu`, `es-ES`, `es`) -> `zone2_eea_eur` vs LatAm (`latam`, `mx`, `br`, `co`, `ar`) -> `zone4_emerging_tier1`
+ * - Germany/Austria (`de`, `at`) -> `zone2_eea_eur` vs Switzerland (`ch`, `de-CH`) -> `zone3_non_eu_premium`
+ * - Gulf GCC (`ae`, `sa`, `qa`, `kw`, `gcc`) -> `zone1_sovereign_usd` vs non-GCC MENA (`eg`, `ma`, `mena`) -> `zone5_mass_ppp`
+ * - India (`in`, `hi`, `hi-IN`, `en-IN`) -> `zone5_mass_ppp`
+ */
+export function resolvePricingZone(regionOrCountry?: string): PricingZoneId {
+  if (!regionOrCountry) return "zone2_eea_eur";
+
+  const primary = regionOrCountry.trim().toLowerCase().split(",")[0]?.split(";")[0]?.trim() ?? "";
+  if (!primary) return "zone2_eea_eur";
+
+  if (VALID_PRICING_ZONES.has(primary as PricingZoneId)) {
+    return primary as PricingZoneId;
+  }
+
+  // Explicit regional split aliases
+  if (primary === "es-eu" || primary === "eu" || primary === "eea") return "zone2_eea_eur";
+  if (primary === "latam" || primary === "es-419") return "zone4_emerging_tier1";
+  if (primary === "gcc") return "zone1_sovereign_usd";
+  if (primary === "mena") return "zone5_mass_ppp";
+
+  const normalizedTag = primary.replace(/_/g, "-");
+  const parts = normalizedTag.split("-").filter(Boolean);
+
+  // Country subtag takes precedence over language subtag (e.g., de-CH -> ch, es-MX -> mx, ar-EG -> eg, en-IN -> in)
+  if (parts.length >= 2) {
+    const countrySubtag = parts[parts.length - 1];
+    const byCountrySubtag = mapCountryToPricingZone(countrySubtag);
+    if (byCountrySubtag) return byCountrySubtag;
+  }
+
+  // Single token: check country sets first (handles mx, br, co, ar, ch, de, at, ae, sa, qa, kw, eg, ma, in, tr, etc.)
+  const token = parts[0] ?? "";
+  const byToken = mapCountryToPricingZone(token);
+  if (byToken) return byToken;
+
+  // Bare language fallback when token is a language code (e.g. "hi", "en", "ja", "zh", "el")
+  if (token === "hi") return "zone5_mass_ppp";
+  if (token === "en" || token === "ja") return "zone1_sovereign_usd";
+  if (token === "zh") return "zone4_emerging_tier1";
+  if (token === "el") return "zone2_eea_eur";
+
+  // Safe EU Geo-Blocking Reg. (EU) 2018/302 default: uniform EEA EUR schedule (no unauthorized PPP leakage)
+  return "zone2_eea_eur";
 }
 

@@ -16,6 +16,7 @@ import {
   sanitizeOhlcvBars,
   type OhlcvBar,
 } from "@/lib/quant/chart-indicators";
+import { computeIndicatorsBatch, disposeIndicatorWorker } from "@/lib/quant/indicator-worker";
 
 export type ChartMode = "CANDLE" | "LINE" | "AREA";
 
@@ -48,6 +49,8 @@ export interface ChartSummarySnapshot {
  * Replaces legacy SVG DOM bars with GPU-composited Canvas2D + real technical series.
  */
 export class NurChartEngine {
+  private static activeEngines = 0;
+
   private chart: IChartApi | null = null;
   private candleSeries: ISeriesApi<"Candlestick"> | null = null;
   private lineSeries: ISeriesApi<"Line"> | null = null;
@@ -65,11 +68,16 @@ export class NurChartEngine {
   private lastBars: OhlcvBar[] = [];
   private lastMode: ChartMode = "CANDLE";
   private lastMarkers: ChartEventMarker[] = [];
+  private hasFittedContent = false;
+  private isMounted = false;
 
   mount(container: HTMLElement, mode: ChartMode = "CANDLE"): void {
     this.unmount();
     this.container = container;
     this.lastMode = mode;
+    this.hasFittedContent = false;
+    this.isMounted = true;
+    NurChartEngine.activeEngines += 1;
 
     const width = Math.max(240, container.clientWidth || 640);
     const height = Math.max(180, container.clientHeight || 360);
@@ -212,18 +220,23 @@ export class NurChartEngine {
     this.lastMode = mode;
   }
 
+  resetViewport(): void {
+    this.hasFittedContent = false;
+  }
+
   setMode(mode: ChartMode, indicators: ChartIndicatorConfig): ChartSummarySnapshot | null {
     if (!this.chart) return null;
     if (mode !== this.lastMode) {
       this.createMainSeries(mode);
     }
-    return this.setData(this.lastBars, indicators, this.lastMarkers);
+    return this.setData(this.lastBars, indicators, this.lastMarkers, { fitContent: false });
   }
 
   setData(
     rawBars: OhlcvBar[],
     indicators: ChartIndicatorConfig,
     markers: ChartEventMarker[] = [],
+    options?: { fitContent?: boolean },
   ): ChartSummarySnapshot {
     const bars = sanitizeOhlcvBars(rawBars);
     this.lastBars = bars;
@@ -301,7 +314,11 @@ export class NurChartEngine {
     this.bbLowerSeries?.setData(bb.map((p) => ({ time: toTime(p.time), value: p.lower })));
     this.rsiSeries?.setData(rsi.map((p) => ({ time: toTime(p.time), value: p.value })));
 
-    this.chart?.timeScale().fitContent();
+    const shouldFit = options?.fitContent ?? !this.hasFittedContent;
+    if (shouldFit && bars.length > 0) {
+      this.chart?.timeScale().fitContent();
+      this.hasFittedContent = true;
+    }
 
     // Always compute latest real RSI/EMA stats for telemetry header even if overlay series hidden
     const trueRsi = calculateRSI(bars, 14);
@@ -315,6 +332,93 @@ export class NurChartEngine {
       latestEMA20: trueEma20[trueEma20.length - 1]?.value ?? null,
       latestEMA50: trueEma50[trueEma50.length - 1]?.value ?? null,
       latestVWAP: trueVwap[trueVwap.length - 1]?.value ?? null,
+      barCount: bars.length,
+    };
+  }
+
+  /**
+   * Offloads heavy indicator calculations (EMA20, EMA50, VWAP, RSI14, Bollinger)
+   * onto the dedicated `src/workers/indicator.worker.ts` Web Worker in browser sessions while
+   * keeping main-thread rendering buttery smooth.
+   */
+  async setDataWithWorker(
+    rawBars: OhlcvBar[],
+    indicators: ChartIndicatorConfig,
+    markers: ChartEventMarker[] = [],
+    options?: { fitContent?: boolean },
+  ): Promise<ChartSummarySnapshot> {
+    const bars = sanitizeOhlcvBars(rawBars);
+    if (bars.length < 2) {
+      return this.setData(bars, indicators, markers, options);
+    }
+
+    // Update primary OHLCV, markers, and volume immediately via setData shell
+    // with overlays temporarily omitted, then stream worker-computed series.
+    this.setData(
+      bars,
+      { ...indicators, showEMA20: false, showEMA50: false, showBollinger: false, showVWAP: false, showRSI: false },
+      markers,
+      { fitContent: false },
+    );
+
+    const highs = bars.map((b) => b.high);
+    const lows = bars.map((b) => b.low);
+    const closes = bars.map((b) => b.close);
+    const volumes = bars.map((b) => b.volume);
+
+    const workerResults = await computeIndicatorsBatch([
+      { key: "ema20", fn: "EMA", args: [closes, 20] },
+      { key: "ema50", fn: "EMA", args: [closes, 50] },
+      { key: "rsi", fn: "RSI", args: [closes, 14] },
+      { key: "vwap", fn: "VWAP", args: [highs, lows, closes, volumes] },
+      { key: "bb", fn: "bollingerBands", args: [closes, 20, 2] },
+    ]);
+
+    const toTime = (t: number): UTCTimestamp => t as UTCTimestamp;
+    const mapSeries = (
+      vals: unknown,
+      decimals: number = 6,
+    ): Array<{ time: UTCTimestamp; value: number }> => {
+      if (!Array.isArray(vals)) return [];
+      const out: Array<{ time: UTCTimestamp; value: number }> = [];
+      const limit = Math.min(vals.length, bars.length);
+      for (let i = 0; i < limit; i++) {
+        const v = vals[i];
+        if (typeof v === "number" && Number.isFinite(v)) {
+          out.push({ time: toTime(bars[i].time), value: Number(v.toFixed(decimals)) });
+        }
+      }
+      return out;
+    };
+
+    const ema20Pts = mapSeries(workerResults.ema20, 6);
+    const ema50Pts = mapSeries(workerResults.ema50, 6);
+    const vwapPts = mapSeries(workerResults.vwap, 6);
+    const rsiPts = mapSeries(workerResults.rsi, 2);
+
+    const bbObj = workerResults.bb as { upper?: number[]; lower?: number[] } | undefined;
+    const bbUpperPts = mapSeries(bbObj?.upper, 6);
+    const bbLowerPts = mapSeries(bbObj?.lower, 6);
+
+    this.ema20Series?.setData(indicators.showEMA20 ? ema20Pts : []);
+    this.ema50Series?.setData(indicators.showEMA50 ? ema50Pts : []);
+    this.vwapSeries?.setData(indicators.showVWAP ? vwapPts : []);
+    this.bbUpperSeries?.setData(indicators.showBollinger ? bbUpperPts : []);
+    this.bbLowerSeries?.setData(indicators.showBollinger ? bbLowerPts : []);
+    this.rsiSeries?.setData(indicators.showRSI ? rsiPts : []);
+
+    const shouldFit = options?.fitContent ?? !this.hasFittedContent;
+    if (shouldFit && bars.length > 0) {
+      this.chart?.timeScale().fitContent();
+      this.hasFittedContent = true;
+    }
+
+    return {
+      latestClose: bars[bars.length - 1]?.close ?? 0,
+      latestRSI: rsiPts[rsiPts.length - 1]?.value ?? null,
+      latestEMA20: ema20Pts[ema20Pts.length - 1]?.value ?? null,
+      latestEMA50: ema50Pts[ema50Pts.length - 1]?.value ?? null,
+      latestVWAP: vwapPts[vwapPts.length - 1]?.value ?? null,
       barCount: bars.length,
     };
   }
@@ -343,6 +447,14 @@ export class NurChartEngine {
     this.bbLowerSeries = null;
     this.rsiSeries = null;
     this.container = null;
+    this.hasFittedContent = false;
+    if (this.isMounted) {
+      this.isMounted = false;
+      NurChartEngine.activeEngines = Math.max(0, NurChartEngine.activeEngines - 1);
+      if (NurChartEngine.activeEngines === 0) {
+        disposeIndicatorWorker();
+      }
+    }
   }
 }
 

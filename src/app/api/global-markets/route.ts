@@ -5,6 +5,7 @@ import {
   MAJOR_INDICES, COMMODITIES, CRYPTO_PAIRS, FOREX_PAIRS,
 } from "@/lib/market/eodhd";
 import { fetchQuotes } from "@/lib/market/yahoo-finance";
+import { fetchKeylessYahooQuotes } from "@/lib/market/keyless-feeds";
 
 const INDEX_YAHOO_MAP: Record<string, string> = {
   "GSPC.INDX": "^GSPC", "DJI.INDX": "^DJI", "IXIC.INDX": "^IXIC",
@@ -60,7 +61,10 @@ export async function GET(request: NextRequest) {
         source = "yahoo";
         const yahooSymbols = filtered.map((idx) => INDEX_YAHOO_MAP[idx.symbol]).filter(Boolean);
         if (yahooSymbols.length > 0) {
-          const yQuotes = await fetchQuotes(yahooSymbols as string[]);
+          let yQuotes = await fetchQuotes(yahooSymbols as string[]);
+          if (yQuotes.length === 0) {
+            yQuotes = await fetchKeylessYahooQuotes(yahooSymbols as string[]);
+          }
           if (yQuotes.length > 0) {
             const data = filtered.map((idx) => {
               const ySymbol = INDEX_YAHOO_MAP[idx.symbol];
@@ -123,7 +127,10 @@ export async function GET(request: NextRequest) {
       let source = "eodhd";
 
       if (quotes.length === 0) {
-        const yQuotes = await fetchQuotes(CRYPTO_PAIRS);
+        let yQuotes = await fetchQuotes(CRYPTO_PAIRS);
+        if (yQuotes.length === 0) {
+          yQuotes = await fetchKeylessYahooQuotes(CRYPTO_PAIRS);
+        }
         if (yQuotes.length > 0) {
           source = "yahoo";
           const data = CRYPTO_PAIRS.map((pair) => {
@@ -150,7 +157,10 @@ export async function GET(request: NextRequest) {
       const s = exchange ? `${symbol}.${exchange}` : symbol;
       const quote = await fetchEODHDRealtime(s);
       if (!quote) {
-        const yQuotes = await fetchQuotes([symbol]);
+        let yQuotes = await fetchQuotes([symbol]);
+        if (yQuotes.length === 0) {
+          yQuotes = await fetchKeylessYahooQuotes([symbol]);
+        }
         if (yQuotes.length > 0) return NextResponse.json({ source: "yahoo", data: yQuotes[0] });
         return NextResponse.json({ source: "mock", data: mockQuote(s) });
       }

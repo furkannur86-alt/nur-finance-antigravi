@@ -60,6 +60,13 @@ import { SOVEREIGN_EXPLORATION_DEPOSITS } from "@/lib/geo/deepEarthExplorationEn
 import { SOVEREIGN_INSTITUTIONAL_DOSSIERS } from "@/lib/geo/institutionalIntelligenceEngine";
 import type { GeoFinancialSignal } from "@/lib/geo/geoFinancialBridge";
 import { GLOBAL_BOURSES, GlobalBourse, GEOFINANCIAL_COMMODITY_SHOCKS } from "@/lib/geo/globalBourseData";
+import { STRATEGIC_CHOKEPOINTS } from "@/lib/geo/maritime-ais";
+import {
+  SOVEREIGN_MARITIME_CHOKEPOINTS,
+  COMMODITY_RESERVE_DEPOSITS,
+  MINERAL_COLOR_MAP,
+  buildSubsurfaceGeoJson,
+} from "@/lib/verticals/sprint4Verticals";
 
 export type SensorMode = "TRUE_COLOR" | "FLIR_THERMAL" | "CYBER_NIGHT" | "DEFCON_WAR_ROOM";
 export type ViewportMode = "3D_GLOBE" | "GOOGLE_EARTH_3D" | "2D_TACTICAL_MAP" | "STARSHIP_BRIDGE";
@@ -200,57 +207,50 @@ const LIVE_TANKERS: GeoEntity[] = [
   },
 ];
 
-const CHOKEPOINTS: GeoEntity[] = [
-  {
-    id: "chk-1",
+const parseHexColorNumber = (hex: string): number =>
+  parseInt(hex.replace("#", ""), 16);
+
+const resolveMineralHexNumber = (mineralOrDomain: string): number => {
+  const key = mineralOrDomain.toUpperCase();
+  if (key.includes("COPPER") || key.includes("CU")) return parseHexColorNumber(MINERAL_COLOR_MAP.COPPER);
+  if (key.includes("COBALT") || key.includes("CO") || key.includes("DEEP_SEA")) return parseHexColorNumber(MINERAL_COLOR_MAP.COBALT);
+  if (key.includes("RARE") || key.includes("NTE") || key.includes("REE") || key.includes("NDPR")) return parseHexColorNumber(MINERAL_COLOR_MAP.RARE_EARTHS);
+  if (key.includes("OIL") || key.includes("LNG") || key.includes("PETROLEUM") || key.includes("GAS")) return parseHexColorNumber(MINERAL_COLOR_MAP.OIL_LNG);
+  if (key.includes("LITHIUM") || key.includes("LI") || key.includes("BATTERY")) return parseHexColorNumber(MINERAL_COLOR_MAP.LITHIUM);
+  return parseHexColorNumber(MINERAL_COLOR_MAP.GOLD);
+};
+
+// All 6 Sovereign Maritime Chokepoints from sprint4Verticals enriched with AIS risk telemetry
+const CHOKEPOINTS: GeoEntity[] = SOVEREIGN_MARITIME_CHOKEPOINTS.map((cp, idx) => {
+  const aisMatch = STRATEGIC_CHOKEPOINTS.find(
+    (s) => s.id === cp.id || (cp.id === "turkish-straits" && s.id === "bosphorus")
+  );
+  const riskScore = Math.max(
+    55,
+    Math.min(99, Math.round(cp.congestionIndex * 0.55 + cp.warRiskPremiumBps * 0.55))
+  );
+  const riskLevel: GeoEntity["riskLevel"] =
+    aisMatch?.currentRiskLevel === "CRITICAL_BLOCKADE_RISK" || riskScore >= 85
+      ? "CRITICAL"
+      : riskScore >= 65
+        ? "ELEVATED"
+        : "STABLE";
+  return {
+    id: `choke-${cp.id}`,
     type: "CHOKEPOINT",
-    name: "Strait of Hormuz",
-    code: "CHOKE-01 • PERSIAN GULF",
-    lat: 26.56,
-    lon: 56.25,
-    riskScore: 95,
-    riskLevel: "CRITICAL",
-    details: "21% of global petroleum consumption transit (21M bpd). Strategic naval choke corridor.",
-    correlatedAssets: ["BRENT", "WTI", "LNG"],
-  },
-  {
-    id: "chk-2",
-    type: "CHOKEPOINT",
-    name: "Bab el-Mandeb & Suez Corridor",
-    code: "CHOKE-02 • RED SEA",
-    lat: 12.58,
-    lon: 43.33,
-    riskScore: 98,
-    riskLevel: "CRITICAL",
-    details: "12% of global trade and 30% of global container traffic transit gateway.",
-    correlatedAssets: ["BDI (Baltic Dry)", "MAERSK", "CL=F"],
-  },
-  {
-    id: "chk-3",
-    type: "CHOKEPOINT",
-    name: "Turkish Straits (Bosphorus & Dardanelles)",
-    code: "CHOKE-03 • TURKEY",
-    lat: 41.12,
-    lon: 29.07,
-    riskScore: 60,
-    riskLevel: "ELEVATED",
-    details: "Black Sea - Mediterranean maritime choke point under Montreux Convention sovereign jurisdiction.",
-    correlatedAssets: ["BIST100", "WHEAT=F", "TRY=X"],
-    countryCode: "TUR",
-  },
-  {
-    id: "chk-4",
-    type: "CHOKEPOINT",
-    name: "Strait of Malacca",
-    code: "CHOKE-04 • INDO-PACIFIC",
-    lat: 1.43,
-    lon: 102.89,
-    riskScore: 70,
-    riskLevel: "ELEVATED",
-    details: "World's busiest maritime transit route. 80% of China's crude oil imports transit.",
-    correlatedAssets: ["BDI", "HSTECH", "SING_PORT"],
-  },
-];
+    name: cp.name,
+    code: `CHOKE-0${idx + 1} • WAR RISK: ${cp.warRiskPremiumBps}bps`,
+    lat: cp.lat,
+    lon: cp.lon,
+    riskScore,
+    riskLevel,
+    details: aisMatch
+      ? `${aisMatch.dailyCrudeThroughputMbpd}M bpd (${aisMatch.pctGlobalSeaborneOil}% seaborne) | Tankers: ${aisMatch.activeTankerCount} | ${aisMatch.lastIncidentReport}`
+      : `Congestion Index: ${cp.congestionIndex}/100 | War-Risk Spread: ${cp.warRiskPremiumBps} bps | Sovereign maritime chokepoint telemetry.`,
+    correlatedAssets: cp.proxyAssets,
+    countryCode: cp.id === "turkish-straits" ? "TUR" : undefined,
+  };
+});
 
 const LIVE_FLIGHTS: GeoEntity[] = [
   {
@@ -336,10 +336,17 @@ export default function NurEarth3DGlobe() {
   const [selectedCountryCode, setSelectedCountryCode] = useState<string>("TUR");
   const [selectedWeather, setSelectedWeather] = useState<WeatherTelemetry | null>(null);
   const [satTileUrl, setSatTileUrl] = useState<string | null>(null);
+  const [isSatTileLoading, setIsSatTileLoading] = useState<boolean>(false);
   const [issTelemetry, setIssTelemetry] = useState<ISSTelemetry | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
+  const autoRotateRef = useRef(autoRotate);
+  useEffect(() => {
+    autoRotateRef.current = autoRotate;
+  }, [autoRotate]);
   const [zoom, setZoom] = useState(1.0);
-  const [globeRotation, setGlobeRotation] = useState({ yaw: 0, pitch: 0.2 });
+  const rotationRef = useRef({ yaw: 0, pitch: 0.2 });
+  const zoomRef = useRef(1.0);
+  const dragStartPos = useRef({ x: 0, y: 0 });
   const [showPlanetaryDefense, setShowPlanetaryDefense] = useState(false);
   const [showSpaceWeather, setShowSpaceWeather] = useState(false);
   const [showSacredTrinity, setShowSacredTrinity] = useState(false);
@@ -370,6 +377,30 @@ export default function NurEarth3DGlobe() {
     minerals: true,    // Layer 15: Critical Minerals & Rare Earths
     osint: true,       // Layer 16: OSINT & SIGINT Feeds
   });
+  const activeLayersRef = useRef(activeLayers);
+  useEffect(() => {
+    activeLayersRef.current = activeLayers;
+    const refs = threeRef.current;
+    if (!refs) return;
+    refs.bordersGroup.visible = activeLayers.borders;
+    refs.conflictsGroup.visible = activeLayers.conflicts;
+    refs.frontlinesGroup.visible = activeLayers.conflicts;
+    refs.issGroup.visible = activeLayers.iss;
+    refs.clouds.visible = activeLayers.weather;
+    refs.cloudsOuter.visible = activeLayers.weather || activeLayers.wind;
+    refs.militaryGroup.visible = activeLayers.military;
+    refs.defenseDomesGroup.visible = activeLayers.military;
+    refs.cablesGroup.visible = activeLayers.cables;
+    refs.seismicGroup.visible = activeLayers.seismic;
+    refs.pipelinesGroup.visible = activeLayers.energy;
+    refs.nuclearGroup.visible = activeLayers.nuclear;
+    refs.maritimeGroup.visible = activeLayers.maritime;
+    refs.movingPlanesGroup.visible = activeLayers.maritime;
+    refs.satellitesGroup.visible = activeLayers.satellites;
+    refs.apophisGroup.visible = activeLayers.apophis;
+    refs.mineralsGroup.visible = activeLayers.minerals;
+    refs.osintGroup.visible = activeLayers.osint;
+  }, [activeLayers]);
 
   const isDragging = useRef(false);
   const lastMousePos = useRef({ x: 0, y: 0 });
@@ -491,6 +522,21 @@ export default function NurEarth3DGlobe() {
     });
 
     // Critical Minerals & Global Exploration Concessions (€27,000/Mo Tier)
+    COMMODITY_RESERVE_DEPOSITS.forEach((dep) => {
+      list.push({
+        id: `subsurface-${dep.id}`,
+        type: "MINERAL",
+        name: `💎 ${dep.siteName} (${dep.mineral})`,
+        code: `AGENCY: ${dep.sourceAgency} • COLOR: ${dep.colorHex}`,
+        lat: dep.lat,
+        lon: dep.lon,
+        riskScore: dep.mineral === "OIL_LNG" || dep.mineral === "RARE_EARTHS" ? 88 : 72,
+        riskLevel: dep.mineral === "OIL_LNG" || dep.mineral === "RARE_EARTHS" ? "HIGH" : "STABLE",
+        details: `Subsurface Deposit (${dep.country}) | Mineral: ${dep.mineral} | Source: ${dep.sourceAgency}`,
+        correlatedAssets: dep.proxyTickers,
+      });
+    });
+
     STRATEGIC_MINERAL_RESERVES.forEach((m) => {
       list.push({
         id: m.id,
@@ -638,10 +684,11 @@ export default function NurEarth3DGlobe() {
       const x = Math.floor(((defaultTarget.lon + 180) / 360) * n);
       const y = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
       setSatTileUrl(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/13/${y}/${x}`);
+      setIsSatTileLoading(true);
     }
     const timer = setInterval(() => {
       setActiveOSINTTickerIndex((prev) => (prev + 1) % Math.max(1, LIVE_OSINT_DATABASE.length));
-    }, 6000);
+    }, 22000);
     return () => clearInterval(timer);
   }, [selectedEntity]);
 
@@ -654,6 +701,7 @@ export default function NurEarth3DGlobe() {
       ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n
     );
     const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoomLevel}/${y}/${x}`;
+    setIsSatTileLoading(true);
     setSatTileUrl(url);
   }, []);
 
@@ -740,7 +788,7 @@ export default function NurEarth3DGlobe() {
       const nextHotspot = strategicHotspots[currentIndex % strategicHotspots.length];
       currentIndex++;
       flyToEntity(nextHotspot);
-    }, 12000);
+    }, 25000);
 
     return () => clearInterval(interval);
   }, [autonomousScannerActive, allInteractiveEntities, flyToEntity]);
@@ -1024,11 +1072,42 @@ export default function NurEarth3DGlobe() {
       clickableList.push(mesh);
     });
 
-    // Critical Mineral Deposits & Global Exploration Concessions (€27,000/Mo Tier)
+    // Subsurface GeoJSON Deposits (6 Canonical Mineral Colors from MINERAL_COLOR_MAP)
+    const subsurfaceGeo = buildSubsurfaceGeoJson();
+    subsurfaceGeo.features.forEach((feat) => {
+      const [lon, lat] = feat.geometry.coordinates;
+      const pos = latLonToVec3(lat, lon, 1.008);
+      const hexColor = parseHexColorNumber(feat.properties.colorHex);
+      const geo = new THREE.OctahedronGeometry(0.017);
+      const mat = new THREE.MeshBasicMaterial({ color: hexColor });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(pos);
+      mesh.userData = {
+        entityId: `subsurface-${feat.id}`,
+        isClickable: true,
+        type: "MINERAL",
+      };
+      mineralsGroup.add(mesh);
+      clickableList.push(mesh);
+
+      const haloGeo = new THREE.RingGeometry(0.02, 0.029, 20);
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: hexColor,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.72,
+      });
+      const halo = new THREE.Mesh(haloGeo, haloMat);
+      halo.position.copy(pos);
+      halo.lookAt(0, 0, 0);
+      mineralsGroup.add(halo);
+    });
+
+    // Critical Mineral Deposits & Global Exploration Concessions
     STRATEGIC_MINERAL_RESERVES.forEach((min) => {
       const pos = latLonToVec3(min.lat, min.lon, 1.005);
       const minGeo = new THREE.DodecahedronGeometry(0.013);
-      const minMat = new THREE.MeshBasicMaterial({ color: 0xffd700 });
+      const minMat = new THREE.MeshBasicMaterial({ color: resolveMineralHexNumber(min.element) });
       const mesh = new THREE.Mesh(minGeo, minMat);
       mesh.position.copy(pos);
       mesh.userData = { entityId: min.id, isClickable: true, type: "MINERAL" };
@@ -1039,11 +1118,7 @@ export default function NurEarth3DGlobe() {
     // Deep Earth Petro-Hydrocarbons & Mega-Mining Concessions
     SOVEREIGN_EXPLORATION_DEPOSITS.forEach((dep) => {
       const pos = latLonToVec3(dep.coordinates[0], dep.coordinates[1], 1.007);
-      const isOil = dep.domain === "PETROLEUM_GAS";
-      const isBattery = dep.domain === "CRITICAL_BATTERY" || dep.domain === "DEEP_SEA_CCZ";
-      const isNuclear = dep.domain === "STRATEGIC_NUCLEAR_DEFENSE";
-
-      const colorHex = isOil ? 0xff4422 : isBattery ? 0x00e5ff : isNuclear ? 0x00ff66 : 0xffbb00;
+      const colorHex = resolveMineralHexNumber(`${dep.domain} ${dep.commodityType}`);
 
       // 3D Diamond Concession Beacon
       const beaconGeo = new THREE.OctahedronGeometry(0.016);
@@ -1217,84 +1292,111 @@ export default function NurEarth3DGlobe() {
       osintGroup,
     };
 
-    // Animation Loop
-    let currentYaw = 0;
-    let currentPitch = 0.2;
-    let currentZoom = 1.0;
+    const initialLayers = activeLayersRef.current;
+    bordersGroup.visible = initialLayers.borders;
+    conflictsGroup.visible = initialLayers.conflicts;
+    frontlinesGroup.visible = initialLayers.conflicts;
+    issGroup.visible = initialLayers.iss;
+    clouds.visible = initialLayers.weather;
+    cloudsOuter.visible = initialLayers.weather || initialLayers.wind;
+    militaryGroup.visible = initialLayers.military;
+    defenseDomesGroup.visible = initialLayers.military;
+    cablesGroup.visible = initialLayers.cables;
+    seismicGroup.visible = initialLayers.seismic;
+    pipelinesGroup.visible = initialLayers.energy;
+    nuclearGroup.visible = initialLayers.nuclear;
+    maritimeGroup.visible = initialLayers.maritime;
+    movingPlanesGroup.visible = initialLayers.maritime;
+    satellitesGroup.visible = initialLayers.satellites;
+    apophisGroup.visible = initialLayers.apophis;
+    mineralsGroup.visible = initialLayers.minerals;
+    osintGroup.visible = initialLayers.osint;
+
+    // Animation Loop (Delta-time normalized; reads/mutates refs with zero 60fps React setState spam)
+    let radarPhase = 0;
+    let lastFrameTime = typeof performance !== "undefined" ? performance.now() : Date.now();
+    let isDisposed = false;
 
     const animate = () => {
+      if (isDisposed || (typeof document !== "undefined" && document.visibilityState === "hidden")) {
+        animFrameRef.current = 0;
+        return;
+      }
       animFrameRef.current = requestAnimationFrame(animate);
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
       if (pauseThreeRenderRef.current) return;
 
+      const rot = rotationRef.current;
+      let curZoom = zoomRef.current;
+
       if (targetCamRef.current) {
-        currentYaw += (targetCamRef.current.yaw - currentYaw) * 0.06;
-        currentPitch += (targetCamRef.current.pitch - currentPitch) * 0.06;
-        currentZoom += (targetCamRef.current.zoom - currentZoom) * 0.06;
+        const camLerp = 1 - Math.exp(-1.8 * dt);
+        rot.yaw += (targetCamRef.current.yaw - rot.yaw) * camLerp;
+        rot.pitch += (targetCamRef.current.pitch - rot.pitch) * camLerp;
+        curZoom += (targetCamRef.current.zoom - curZoom) * camLerp;
+        zoomRef.current = curZoom;
 
         if (
-          Math.abs(targetCamRef.current.yaw - currentYaw) < 0.001 &&
-          Math.abs(targetCamRef.current.pitch - currentPitch) < 0.001 &&
-          Math.abs(targetCamRef.current.zoom - currentZoom) < 0.001
+          Math.abs(targetCamRef.current.yaw - rot.yaw) < 0.001 &&
+          Math.abs(targetCamRef.current.pitch - rot.pitch) < 0.001 &&
+          Math.abs(targetCamRef.current.zoom - curZoom) < 0.001
         ) {
           targetCamRef.current = null;
+          setZoom(Number(curZoom.toFixed(2)));
         }
-      } else if (autoRotate) {
-        currentYaw += 0.0015;
+      } else if (autoRotateRef.current && !isDragging.current) {
+        // Calm, deliberate ~0.014 rad/sec (~6.5x slower at 60Hz, ~13x slower on 120Hz)
+        rot.yaw += 0.014 * dt;
       }
 
-      setGlobeRotation({ yaw: currentYaw, pitch: currentPitch });
-      setZoom(currentZoom);
+      radarPhase += 0.25 * dt;
 
       // Update dynamic 2D radar scan sweep on the 3D spherical texture
-      tactical2D.updateRadar(currentYaw * 3);
+      tactical2D.updateRadar(radarPhase);
 
-      // Rotate Earth & Atmosphere
-      earth.rotation.y = currentYaw;
-      earth.rotation.x = currentPitch;
+      const surfaceGroups = [
+        earth,
+        atmosphereMesh,
+        bordersGroup,
+        militaryGroup,
+        defenseDomesGroup,
+        cablesGroup,
+        pipelinesGroup,
+        seismicGroup,
+        conflictsGroup,
+        frontlinesGroup,
+        nuclearGroup,
+        maritimeGroup,
+        movingPlanesGroup,
+        issGroup,
+        apophisGroup,
+        mineralsGroup,
+        osintGroup,
+      ];
+      surfaceGroups.forEach((grp) => {
+        grp.rotation.y = rot.yaw;
+        grp.rotation.x = rot.pitch;
+      });
 
-      atmosphereMesh.rotation.y = currentYaw;
-      atmosphereMesh.rotation.x = currentPitch;
+      clouds.rotation.y = rot.yaw * 1.05;
+      clouds.rotation.x = rot.pitch;
+      cloudsOuter.rotation.y = rot.yaw * 1.08;
+      cloudsOuter.rotation.x = rot.pitch;
 
-      clouds.rotation.y = currentYaw * 1.05;
-      clouds.rotation.x = currentPitch;
-
-      bordersGroup.rotation.y = currentYaw;
-      bordersGroup.rotation.x = currentPitch;
-
-      conflictsGroup.rotation.y = currentYaw;
-      conflictsGroup.rotation.x = currentPitch;
-
-      nuclearGroup.rotation.y = currentYaw;
-      nuclearGroup.rotation.x = currentPitch;
-
-      mineralsGroup.rotation.y = currentYaw;
-      mineralsGroup.rotation.x = currentPitch;
-
-      pipelinesGroup.rotation.y = currentYaw;
-      pipelinesGroup.rotation.x = currentPitch;
-
-      cablesGroup.rotation.y = currentYaw;
-      cablesGroup.rotation.x = currentPitch;
-
-      frontlinesGroup.rotation.y = currentYaw;
-      frontlinesGroup.rotation.x = currentPitch;
-
-      maritimeGroup.rotation.y = currentYaw;
-      maritimeGroup.rotation.x = currentPitch;
-
-      satellitesGroup.rotation.y = currentYaw * 1.25;
-      satellitesGroup.rotation.x = currentPitch;
-
-      osintGroup.rotation.y = currentYaw;
-      osintGroup.rotation.x = currentPitch;
+      satellitesGroup.rotation.y = rot.yaw * 1.25;
+      satellitesGroup.rotation.x = rot.pitch;
 
       // Camera distance by zoom
-      camera.position.z = 3.2 / currentZoom;
+      camera.position.z = 3.2 / curZoom;
 
       renderer.render(scene, camera);
     };
 
-    animate();
+    if (typeof document === "undefined" || document.visibilityState !== "hidden") {
+      animate();
+    }
 
     const handleResize = () => {
       if (!mount) return;
@@ -1305,22 +1407,67 @@ export default function NurEarth3DGlobe() {
       renderer.setSize(w, h);
     };
 
+    const handleVisibilityChange = () => {
+      if (isDisposed) return;
+      if (document.visibilityState === "hidden") {
+        if (animFrameRef.current) {
+          cancelAnimationFrame(animFrameRef.current);
+          animFrameRef.current = 0;
+        }
+      } else if (!animFrameRef.current) {
+        animate();
+      }
+    };
+
     window.addEventListener("resize", handleResize);
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
 
     return () => {
+      isDisposed = true;
       window.removeEventListener("resize", handleResize);
-      cancelAnimationFrame(animFrameRef.current);
-      if (mount && renderer.domElement) {
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+      }
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current);
+        animFrameRef.current = 0;
+      }
+      if (mount && renderer.domElement && renderer.domElement.parentNode === mount) {
         mount.removeChild(renderer.domElement);
       }
+      scene.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (mesh.geometry && typeof mesh.geometry.dispose === "function") {
+          mesh.geometry.dispose();
+        }
+        const material = (mesh as { material?: THREE.Material | THREE.Material[] }).material;
+        if (!material) return;
+        const disposeMaterial = (mat: THREE.Material) => {
+          const textured = mat as THREE.MeshStandardMaterial;
+          textured.map?.dispose();
+          textured.emissiveMap?.dispose();
+          textured.bumpMap?.dispose();
+          textured.roughnessMap?.dispose();
+          mat.dispose();
+        };
+        if (Array.isArray(material)) {
+          material.forEach(disposeMaterial);
+        } else {
+          disposeMaterial(material);
+        }
+      });
+      tactical2D?.texture?.dispose();
       renderer.dispose();
     };
-  }, [viewportMode, autoRotate]);
+  }, [viewportMode]);
 
-  // Handle Drag / Pan on 3D Globe
+  // Handle Drag / Pan / Click-Raycast on 3D Globe
   const handleMouseDown = (e: React.MouseEvent) => {
     isDragging.current = true;
     lastMousePos.current = { x: e.clientX, y: e.clientY };
+    dragStartPos.current = { x: e.clientX, y: e.clientY };
     setAutoRotate(false);
     setAutopilotPaused(true);
   };
@@ -1333,21 +1480,54 @@ export default function NurEarth3DGlobe() {
 
     if (targetCamRef.current) targetCamRef.current = null;
 
-    setGlobeRotation((prev) => ({
-      yaw: prev.yaw + dx * 0.005,
-      pitch: Math.max(-1.2, Math.min(1.2, prev.pitch + dy * 0.005)),
-    }));
+    rotationRef.current = {
+      yaw: rotationRef.current.yaw + dx * 0.005,
+      pitch: Math.max(-1.2, Math.min(1.2, rotationRef.current.pitch + dy * 0.005)),
+    };
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = (e: React.MouseEvent) => {
+    const wasDragging = isDragging.current;
     isDragging.current = false;
+    if (!wasDragging) return;
+
+    const dragDist = Math.hypot(
+      e.clientX - dragStartPos.current.x,
+      e.clientY - dragStartPos.current.y
+    );
+    if (dragDist >= 6 || !threeRef.current || !mountRef.current) return;
+
+    const rect = mountRef.current.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(pointer, threeRef.current.camera);
+    const visibleTargets = clickableObjects.current.filter((obj) => {
+      let cur: THREE.Object3D | null = obj;
+      while (cur) {
+        if (!cur.visible) return false;
+        cur = cur.parent;
+      }
+      return true;
+    });
+    const hits = raycaster.intersectObjects(visibleTargets, false);
+    const entityId = hits[0]?.object?.userData?.entityId as string | undefined;
+    if (entityId) {
+      const targetEntity = allInteractiveEntities.find((ent) => ent.id === entityId);
+      if (targetEntity) flyToEntity(targetEntity);
+    }
   };
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
     setAutopilotPaused(true);
+    if (targetCamRef.current) targetCamRef.current = null;
     const delta = -e.deltaY * 0.0015;
-    setZoom((z) => Math.max(0.7, Math.min(5.5, z + delta)));
+    const nextZoom = Math.max(0.7, Math.min(5.5, zoomRef.current + delta));
+    zoomRef.current = nextZoom;
+    setZoom(Number(nextZoom.toFixed(2)));
   };
 
   const handleSensorModeChange = (mode: SensorMode) => {
@@ -1543,7 +1723,7 @@ export default function NurEarth3DGlobe() {
             { id: "osint", label: "🔴 Live OSINT/SIGINT", count: LIVE_OSINT_DATABASE.length + LIVE_MILITARY_FLIGHT_TRACKS.length, active: activeLayers.osint },
             { id: "conflicts", label: "⚔️ 136 Units (ORBAT)", count: 136, active: activeLayers.conflicts },
             { id: "weather", label: "🌩️ Weather Radar", count: "dBZ", active: activeLayers.weather },
-            { id: "minerals", label: "💎 Lithium & REE", count: STRATEGIC_MINERAL_RESERVES.length, active: activeLayers.minerals },
+            { id: "minerals", label: "💎 Lithium & REE", count: COMMODITY_RESERVE_DEPOSITS.length + STRATEGIC_MINERAL_RESERVES.length, active: activeLayers.minerals },
             { id: "oceanSST", label: "🌡️ Ocean SST Heat", count: "Temp", active: activeLayers.oceanSST },
             { id: "borders", label: "🗺️ UN Borders", count: 195, active: activeLayers.borders },
             { id: "military", label: "🏗️ Military Bases", count: GLOBAL_MILITARY_BASES.length, active: activeLayers.military },
@@ -1555,7 +1735,7 @@ export default function NurEarth3DGlobe() {
             { id: "seismic", label: "🌋 Tectonic Faults", count: TECTONIC_BOUNDARIES.length, active: activeLayers.seismic },
             { id: "energy", label: "🛢️ Oil & Gas Pipelines", count: STRATEGIC_PIPELINES.length, active: activeLayers.energy },
             { id: "nuclear", label: "☢️ Nuclear Facilities", count: NUCLEAR_SITES.length, active: activeLayers.nuclear },
-            { id: "maritime", label: "🚢 Tankers & Flights", count: LIVE_TANKERS.length + LIVE_FLIGHTS.length, active: activeLayers.maritime },
+            { id: "maritime", label: "🚢 Tankers & Chokepoints", count: CHOKEPOINTS.length + LIVE_TANKERS.length + LIVE_FLIGHTS.length, active: activeLayers.maritime },
           ].map((layer) => (
             <button
               key={layer.id}
@@ -1600,6 +1780,9 @@ export default function NurEarth3DGlobe() {
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
+          onMouseLeave={() => {
+            isDragging.current = false;
+          }}
           onWheel={handleWheel}
         >
           <div ref={mountRef} className="w-full h-full" />
@@ -1839,7 +2022,7 @@ export default function NurEarth3DGlobe() {
                     SOVEREIGN ORBITAL RECONNAISSANCE &amp; MULTI-SPECTRAL SATELLITE CONSTELLATION
                   </div>
                   <h2 className="text-base font-bold font-serif text-white mt-0.5">
-                    Live LEO/SSO Optical (0.15m GSD), C/X-Band SAR Radar &amp; NASA VIIRS Thermal Fleet
+                    Live ESA Sentinel-2 Optical (10m GSD), Sentinel-1 SAR Radar &amp; NASA VIIRS Thermal Fleet
                   </h2>
                 </div>
               </div>
@@ -1923,7 +2106,7 @@ export default function NurEarth3DGlobe() {
                 <span className="font-bold text-cyan-300 uppercase">📡 MULTI-SPECTRAL SATELLITE FEED</span>
                 <div className="flex gap-1">
                   <span className="text-[8px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
-                    {satSpectralMode === "OPTICAL_RGB" ? "0.15m OPTICAL" : satSpectralMode === "SAR_RADAR" ? "5m C-BAND SAR" : "375m VIIRS IR"}
+                    {satSpectralMode === "OPTICAL_RGB" ? "10m SENTINEL-2" : satSpectralMode === "SAR_RADAR" ? "5m C-BAND SAR" : "375m VIIRS IR"}
                   </span>
                   <span className="text-[8px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">
                     ZOOM: {satelliteZoomLevel}x
@@ -1953,12 +2136,16 @@ export default function NurEarth3DGlobe() {
               </div>
 
               {satTileUrl ? (
-                <div className="relative h-32 rounded-lg overflow-hidden border border-white/20 group">
+                <div className="relative h-32 rounded-lg overflow-hidden border border-white/20 group bg-slate-900">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={satTileUrl}
                     alt="Satellite Recon"
-                    className="w-full h-full object-cover transition-all"
+                    onLoad={() => setIsSatTileLoading(false)}
+                    onError={() => setIsSatTileLoading(false)}
+                    className={`w-full h-full object-cover transition-opacity duration-500 ${
+                      isSatTileLoading ? "opacity-40" : "opacity-100"
+                    }`}
                     style={{
                       filter:
                         satSpectralMode === "SAR_RADAR"
@@ -1968,6 +2155,11 @@ export default function NurEarth3DGlobe() {
                           : "none",
                     }}
                   />
+                  {isSatTileLoading && (
+                    <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 border border-cyan-400/40 text-[8px] text-cyan-300 font-mono">
+                      Uydu görüntüsü yükleniyor...
+                    </div>
+                  )}
                   {/* Optical Reticle Crosshairs */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <div className="w-12 h-12 border border-cyan-400/80 rounded-full flex items-center justify-center">

@@ -1,119 +1,68 @@
 "use client";
 
 import { useState } from "react";
-import { useIDEStore } from "@/stores/useIDEStore";
-import { VerificationProductTier } from "@/types";
+import Link from "next/link";
 import EagleCrest from "@/components/ui/EagleCrest";
+import { useIDEStore } from "@/stores/useIDEStore";
+import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
+import { TIER_CATALOG, type TierId } from "@/lib/config/tierCatalog";
+
+type EnterpriseOnboardingTier = Extract<TierId, "institutional" | "enterprise_team" | "sovereign">;
 
 export default function VerificationPanel() {
-  const { verification, updateVerification, addNotification, setActiveView } = useIDEStore();
+  const { addNotification, setActiveView } = useIDEStore();
 
-  const [selectedTier, setSelectedTier] = useState<VerificationProductTier>(verification.tier || "NUR_FINANCE_R");
-  const [reutersMonths, setReutersMonths] = useState(verification.reutersUsageMonths || 12);
-  const [bloombergMonths, setBloombergMonths] = useState(verification.bloombergUsageMonths || 12);
-  const [inviteCode, setInviteCode] = useState(verification.invitationCode || "");
-  const [emailInput, setEmailInput] = useState("");
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [uploadFileName, setUploadFileName] = useState<string | null>(null);
+  const [selectedTier, setSelectedTier] = useState<EnterpriseOnboardingTier>("sovereign");
+  const [organizationName, setOrganizationName] = useState("");
+  const [corporateEmail, setCorporateEmail] = useState("");
+  const [accessCode, setAccessCode] = useState("");
+  const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
-  const [fullName, setFullName] = useState("");
+  const b2bTiers: EnterpriseOnboardingTier[] = ["institutional", "enterprise_team", "sovereign"];
 
-  const isReutersEligible = reutersMonths >= 12;
-  const isBloombergHistoryEligible = bloombergMonths >= 12;
-
-  const handleVerifySubmission = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !uploadFileName) {
+    if (!organizationName.trim() || !corporateEmail.includes("@")) {
       addNotification({
-        title: "Missing Information",
-        message: "Full name and proof of usage document (invoice/statement) are required to submit an application.",
+        title: "Missing B2B Details",
+        message: "Organization name and a valid corporate email address are required.",
         severity: "WARNING",
         category: "COMPLIANCE",
       });
       return;
     }
 
-    setIsVerifying(true);
-
+    setIsSubmitting(true);
     try {
-      if (selectedTier === "NUR_FINANCE_R") {
-        if (!isReutersEligible) {
-          updateVerification({ tier: "NUR_FINANCE_R", reutersUsageMonths: reutersMonths, overallStatus: "REJECTED" });
-          addNotification({
-            title: "Verification Denied: NUR Finance R",
-            message: "Application requires minimum 12 months of verifiable Reuters usage history.",
-            severity: "CRITICAL",
-            category: "COMPLIANCE",
-          });
-          return;
-        }
-
-        // Hard requirement (history length) passed automatically; the attestation
-        // document itself still needs human review before full access is granted.
-        updateVerification({
-          tier: "NUR_FINANCE_R",
-          reutersUsageMonths: reutersMonths,
-          documentUploaded: true,
-          overallStatus: "UNDER_REVIEW",
-        });
-
-        addNotification({
-          title: "Application Under Review: NUR Finance R",
-          message: "1-year Reuters usage history prerequisite satisfied. Our team will review your attestation document within 24–48 hours and issue final approval.",
-          severity: "INFO",
-          category: "COMPLIANCE",
-        });
-      } else {
-        // NUR Finance B
-        if (!isBloombergHistoryEligible) {
-          updateVerification({ tier: "NUR_FINANCE_B", bloombergUsageMonths: bloombergMonths, overallStatus: "REJECTED" });
-          addNotification({
-            title: "Verification Denied: NUR Finance B",
-            message: "Prerequisite 1 failed: Minimum 12 months of Bloomberg history is required.",
-            severity: "CRITICAL",
-            category: "COMPLIANCE",
-          });
-          return;
-        }
-
-        const inviteRes = await fetch("/api/verify-invitation", {
+      if (accessCode.trim()) {
+        const res = await fetch("/api/verify-invitation", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code: inviteCode }),
+          body: JSON.stringify({ code: accessCode.trim() }),
         });
-        const inviteResult = await inviteRes.json();
-
-        if (!inviteResult.valid) {
-          updateVerification({ tier: "NUR_FINANCE_B", bloombergUsageMonths: bloombergMonths, overallStatus: "REJECTED" });
+        const result = await res.json();
+        if (!result.valid) {
           addNotification({
-            title: "Verification Denied: NUR Finance B",
-            message: inviteResult.detail || "Prerequisite 2 failed: Valid VIP handpicked invitation code required.",
-            severity: "CRITICAL",
+            title: "Enterprise Reference Check",
+            message: result.detail || "Provided B2B reference code could not be verified; request routed for manual review.",
+            severity: "INFO",
             category: "COMPLIANCE",
           });
-          return;
         }
-
-        updateVerification({
-          tier: "NUR_FINANCE_B",
-          bloombergUsageMonths: Math.max(bloombergMonths, 12),
-          invitationCode: inviteCode,
-          invitationVerified: true,
-          emailConfirmed: true,
-          documentUploaded: true,
-          overallStatus: "VERIFIED",
-        });
-
-        addNotification({
-          title: "VIP Access Activated: NUR Finance B",
-          message: "Invitation code verified. Bloomberg-tier terminal is now active.",
-          severity: "SUCCESS",
-          category: "COMPLIANCE",
-        });
-        setActiveView("terminal");
       }
+
+      const refId = `NUR-B2B-${Date.now().toString(36).toUpperCase()}`;
+      setSubmittedRef(refId);
+      addNotification({
+        title: "Enterprise Onboarding Request Logged",
+        message: `Reference ${refId} recorded for ${TIER_CATALOG[selectedTier].name}. Stripe B2B invoicing details will be coordinated via ${LEGAL_ENTITY.complianceEmail}.`,
+        severity: "SUCCESS",
+        category: "COMPLIANCE",
+      });
     } finally {
-      setIsVerifying(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -128,243 +77,166 @@ export default function VerificationPanel() {
           <EagleCrest size={32} />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-[var(--ag-accent)]">NUR Finance B & R VIP Verification Portal</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-amber-500/20 text-amber-400">
-                STRICT COMPLIANCE GATEWAY
+              <span className="text-sm font-bold text-[var(--ag-accent)]">
+                Enterprise &amp; Sovereign B2B Onboarding Desk
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-emerald-500/15 text-emerald-300">
+                §32 KWG NON-CUSTODIAL SAAS
               </span>
             </div>
             <p className="text-[11px] text-[var(--ag-muted)]">
-              Enforcing Institutional Bloomberg / Reuters Usage History & Handpicked Leadership Invitations
+              Stripe EUR/USD B2B Invoicing, Sovereign OSINT Tier I–III &amp; NUR-FCDS Cyber Defense Retainers
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-mono">
-          <span className="text-[var(--ag-muted)]">Status:</span>
-          <span
-            className={`px-2 py-0.5 rounded font-bold ${
-              verification.overallStatus === "VERIFIED"
-                ? "bg-emerald-500/20 text-emerald-400"
-                : verification.overallStatus === "REJECTED"
-                ? "bg-red-500/20 text-red-400"
-                : verification.overallStatus === "UNDER_REVIEW"
-                ? "bg-amber-500/20 text-amber-400"
-                : "bg-slate-500/20 text-slate-400"
-            }`}
-          >
-            {verification.overallStatus}
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => setActiveView("pricing")}
+          className="px-3 py-1.5 rounded text-xs font-mono border border-slate-700 hover:border-emerald-400 text-slate-200 transition-colors"
+        >
+          View Self-Serve Plans &rarr;
+        </button>
       </div>
 
-      {/* Main Form Content */}
+      {/* Main Content */}
       <div className="flex-1 overflow-y-auto p-6">
         <div className="max-w-3xl mx-auto flex flex-col gap-6">
-          {/* Product Tier Selection Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* NUR Finance R */}
-            <div
-              onClick={() => setSelectedTier("NUR_FINANCE_R")}
-              className={`p-5 rounded-lg border cursor-pointer transition-all ${
-                selectedTier === "NUR_FINANCE_R"
-                  ? "bg-[rgba(0,212,170,0.1)] border-[var(--ag-accent)] shadow-lg shadow-[rgba(0,212,170,0.1)]"
-                  : "bg-black/30 border-[var(--ag-border)] opacity-75 hover:opacity-100"
-              }`}
-            >
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-sm font-bold text-white">NUR Finance R</span>
-                <span className="text-xs font-mono text-[var(--ag-accent)]">&sim;&euro;100K / yr</span>
-              </div>
-              <p className="text-xs text-[var(--ag-muted)] mb-3">
-                Reuters-tier institutional terminal. Surpasses Reuters Eikon.
-              </p>
-              <div className="text-[11px] font-mono text-emerald-400">
-                &bull; Prerequisite: Minimum 1 year active Reuters usage history.
-              </div>
-              <div className="text-[10px] text-[var(--ag-muted)] mt-1">
-                No invitation required. Open to all certified Reuters operators.
-              </div>
-            </div>
+          {/* B2B Tier Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {b2bTiers.map((tierId) => {
+              const tier = TIER_CATALOG[tierId];
+              const isSelected = selectedTier === tierId;
+              const priceLabel =
+                tier.id === "sovereign"
+                  ? "$25K – €100K/yr"
+                  : `€${tier.monthlyEur?.toLocaleString("en-US")}/mo`;
 
-            {/* NUR Finance B */}
-            <div
-              onClick={() => setSelectedTier("NUR_FINANCE_B")}
-              className={`p-5 rounded-lg border cursor-pointer transition-all ${
-                selectedTier === "NUR_FINANCE_B"
-                  ? "bg-[rgba(99,102,241,0.12)] border-[var(--ag-accent2)] shadow-lg shadow-[rgba(99,102,241,0.15)]"
-                  : "bg-black/30 border-[var(--ag-border)] opacity-75 hover:opacity-100"
-              }`}
-            >
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-sm font-bold text-white">NUR Finance B</span>
-                <span className="text-xs font-mono text-[var(--ag-accent2)]">&sim;&euro;100K / yr</span>
-              </div>
-              <p className="text-xs text-[var(--ag-muted)] mb-3">
-                Bloomberg-tier flagship terminal. Surpasses Bloomberg Terminal.
-              </p>
-              <div className="text-[11px] font-mono text-indigo-300">
-                &bull; Prerequisite 1: Minimum 1 year active Bloomberg usage.
-              </div>
-              <div className="text-[11px] font-mono text-amber-300 mt-0.5">
-                &bull; Prerequisite 2: Handpicked VIP leadership invitation code.
-              </div>
-            </div>
+              return (
+                <button
+                  key={tier.id}
+                  type="button"
+                  onClick={() => setSelectedTier(tierId)}
+                  className={`text-left p-4 rounded-xl border transition-all ${
+                    isSelected
+                      ? "bg-emerald-950/20 border-emerald-400 shadow-lg"
+                      : "bg-black/30 border-[var(--ag-border)] opacity-80 hover:opacity-100"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-xs font-bold text-white">{tier.name}</span>
+                    <span className="text-[11px] font-mono text-emerald-400">{priceLabel}</span>
+                  </div>
+                  <p className="text-[11px] text-[var(--ag-muted)] leading-relaxed">{tier.tagline}</p>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Verification Form */}
-          <form onSubmit={handleVerifySubmission} className="p-5 rounded-lg border bg-black/40 space-y-4" style={{ borderColor: "var(--ag-border)" }}>
+          {/* B2B Request Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="p-5 rounded-xl border bg-black/40 space-y-4"
+            style={{ borderColor: "var(--ag-border)" }}
+          >
             <h3 className="text-sm font-bold text-white">
-              Verification Dossier: {selectedTier === "NUR_FINANCE_R" ? "Reuters-Tier" : "Bloomberg-Tier (VIP)"}
+              B2B Compliance &amp; Procurement Request: {TIER_CATALOG[selectedTier].name}
             </h3>
 
-            {/* Full Name */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-[11px] font-semibold text-[var(--ag-muted)] uppercase block mb-1">
+                  Organization / Legal Entity
+                </label>
+                <input
+                  type="text"
+                  value={organizationName}
+                  onChange={(e) => setOrganizationName(e.target.value)}
+                  placeholder="e.g. Alpine Asset Analytics GmbH"
+                  required
+                  className="w-full p-2.5 rounded text-xs bg-black/50 border text-white focus:outline-none focus:border-[var(--ag-accent)]"
+                  style={{ borderColor: "var(--ag-border)" }}
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-semibold text-[var(--ag-muted)] uppercase block mb-1">
+                  Corporate Email
+                </label>
+                <input
+                  type="email"
+                  value={corporateEmail}
+                  onChange={(e) => setCorporateEmail(e.target.value)}
+                  placeholder="procurement@firm.com"
+                  required
+                  className="w-full p-2.5 rounded text-xs bg-black/50 border text-white focus:outline-none focus:border-[var(--ag-accent)]"
+                  style={{ borderColor: "var(--ag-border)" }}
+                />
+              </div>
+            </div>
+
             <div>
-              <label className="text-[11px] font-semibold text-[var(--ag-muted)] uppercase block mb-1">Full Name</label>
+              <label className="text-[11px] font-semibold text-[var(--ag-muted)] uppercase block mb-1">
+                Optional B2B Proposal / Reference Code
+              </label>
               <input
                 type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Full legal name for compliance record"
-                required
-                className="w-full p-2 rounded text-xs bg-black/50 border text-white font-mono focus:outline-none focus:border-[var(--ag-accent)]"
+                value={accessCode}
+                onChange={(e) => setAccessCode(e.target.value)}
+                placeholder="Optional enterprise quote reference"
+                className="w-full p-2.5 rounded text-xs bg-black/50 border text-white font-mono focus:outline-none focus:border-[var(--ag-accent)]"
                 style={{ borderColor: "var(--ag-border)" }}
               />
             </div>
 
-            {/* Usage History Slider */}
             <div>
-              <div className="flex justify-between items-center text-xs mb-1">
-                <label className="text-[var(--ag-muted)] font-semibold uppercase">
-                  {selectedTier === "NUR_FINANCE_R" ? "Reuters Active Usage History" : "Bloomberg Active Usage History"}
-                </label>
-                <span className="font-mono text-white font-bold">
-                  {selectedTier === "NUR_FINANCE_R" ? reutersMonths : bloombergMonths} Months
-                  {(selectedTier === "NUR_FINANCE_R" ? reutersMonths : bloombergMonths) >= 12 && (
-                    <span className="text-[var(--ag-success)] ml-2">(&ge; 1 Year OK)</span>
-                  )}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={60}
-                value={selectedTier === "NUR_FINANCE_R" ? reutersMonths : bloombergMonths}
-                onChange={(e) =>
-                  selectedTier === "NUR_FINANCE_R"
-                    ? setReutersMonths(parseInt(e.target.value))
-                    : setBloombergMonths(parseInt(e.target.value))
-                }
-                className="w-full accent-[var(--ag-accent)] cursor-pointer"
+              <label className="text-[11px] font-semibold text-[var(--ag-muted)] uppercase block mb-1">
+                Deployment &amp; BYOK Feed Requirements
+              </label>
+              <textarea
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Specify seat count, air-gapped Docker / Ollama deployment needs, or client-supplied commercial market data feeds (BYOK)."
+                className="w-full p-2.5 rounded text-xs bg-black/50 border text-white focus:outline-none focus:border-[var(--ag-accent)]"
+                style={{ borderColor: "var(--ag-border)" }}
               />
             </div>
 
-            {/* If NUR Finance B: Invitation Code & Email Handshake */}
-            {selectedTier === "NUR_FINANCE_B" && (
-              <div className="p-4 rounded border bg-indigo-950/20 border-indigo-500/30 space-y-3">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-bold text-indigo-300 uppercase block">
-                      VIP Invitation Code (Issued by NFS Leadership)
-                    </label>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-400/20">
-                      Handpicked Verification Required
-                    </span>
-                  </div>
-                  <input
-                    type="text"
-                    value={inviteCode}
-                    onChange={(e) => setInviteCode(e.target.value)}
-                    placeholder="e.g. NUR-VIP-2026 or Leadership Token"
-                    className="w-full p-2 rounded text-xs bg-black/50 border text-white font-mono focus:outline-none focus:border-indigo-400"
-                    style={{ borderColor: "var(--ag-border)" }}
-                  />
-                  <span className="text-[10px] text-[var(--ag-muted)] mt-1 block">
-                    Code is issued exclusively to hand-selected invitees by NUR Finance leadership and verified server-side.
-                  </span>
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-bold text-indigo-300 uppercase block mb-1">
-                    Confirmed Invitee Corporate Email
-                  </label>
-                  <input
-                    type="email"
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="operator@institution.com"
-                    className="w-full p-2 rounded text-xs bg-black/50 border text-white font-mono focus:outline-none focus:border-indigo-400"
-                    style={{ borderColor: "var(--ag-border)" }}
-                  />
-                </div>
+            {submittedRef && (
+              <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300">
+                Request logged under reference <strong>{submittedRef}</strong>. Our compliance desk (
+                <code>{LEGAL_ENTITY.complianceEmail}</code>) responds within 1 business day.
               </div>
             )}
 
-            {/* Document Proof Upload Simulator */}
-            <div>
-              <label className="text-[11px] font-semibold text-[var(--ag-muted)] uppercase block mb-1">
-                Proof of Usage Attestation (Invoice / Statement PDF) — Required
-              </label>
-              <div className="flex items-center gap-3">
-                <label className="px-3 py-1.5 rounded bg-white/5 border border-[var(--ag-border)] hover:border-[var(--ag-accent)] text-xs text-[var(--ag-text)] cursor-pointer transition-colors">
-                  Choose Attestation File...
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => setUploadFileName(e.target.files?.[0]?.name || null)}
-                  />
-                </label>
-                <span className="text-xs text-[var(--ag-muted)] font-mono">
-                  {uploadFileName || "No file selected — required for submission"}
-                </span>
-              </div>
-            </div>
-
-            {/* Submit Button */}
             <button
               type="submit"
-              disabled={isVerifying}
-              className="w-full py-3 rounded text-xs font-bold uppercase tracking-wider bg-[var(--ag-accent)] hover:bg-[var(--ag-accent)]/80 text-black transition-all shadow-lg shadow-[rgba(0,212,170,0.2)] disabled:opacity-40"
+              disabled={isSubmitting}
+              className="w-full py-3 rounded-lg text-xs font-bold uppercase tracking-wider bg-[var(--ag-accent)] hover:opacity-90 text-black transition-all disabled:opacity-40"
             >
-              {isVerifying ? "VERIFYING CREDENTIALS & INVITES..." : `AUTHENTICATE FOR ${selectedTier.replace("_", " ")}`}
+              {isSubmitting ? "Submitting B2B Request..." : "Submit B2B Onboarding Request"}
             </button>
           </form>
 
-          {/* Anonymous Web3 Settlement & Wallet Academy Bridge */}
-          <div className="p-4 rounded-lg border bg-emerald-950/20 border-emerald-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="text-xs font-bold text-emerald-400 flex items-center gap-2">
-                <span>&#128274; Digital Wallet Settlement &amp; Client Academy</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono">
-                  KYC/AML COMPLIANT
-                </span>
-              </div>
-              <p className="text-[11px] text-[var(--ag-muted)]">
-                On-chain verified multi-chain settlement via USDT/USDC (Ethereum, Polygon, Arbitrum, TRON, BTC) — with identity attestation and step-by-step wallet setup guide.
-              </p>
+          {/* Stripe & Regulatory Clarity */}
+          <div className="p-4 rounded-lg border bg-slate-950/60 border-slate-800 text-xs leading-relaxed space-y-2">
+            <div className="font-bold text-slate-200 uppercase">
+              Billing &amp; Statutory Boundaries ({LEGAL_ENTITY.brandName})
             </div>
-            <button
-              type="button"
-              onClick={() => setActiveView("pricing")}
-              className="px-4 py-2 rounded text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-black shrink-0 transition-colors"
-            >
-              Open Web3 Wallet Gateway &rarr;
-            </button>
-          </div>
-
-          {/* Transition Policy Alert */}
-          <div className="p-4 rounded-lg border bg-amber-950/20 border-amber-500/30 text-xs leading-relaxed space-y-2">
-            <div className="font-bold text-amber-400 uppercase flex items-center gap-1.5">
-              <span>&#9888; Critical Transition Rules & Safeguards</span>
+            <p className="text-[var(--ag-muted)]">{LEGAL_ENTITY.billingModelStatement}</p>
+            <p className="text-[var(--ag-muted)]">{LEGAL_ENTITY.tradingSandboxNotice}</p>
+            <div className="flex flex-wrap gap-4 pt-1 text-[11px] font-mono text-emerald-400">
+              <Link href={LEGAL_ENTITY.legalRoutes.impressum} className="hover:underline">
+                Impressum (§5 DDG)
+              </Link>
+              <Link href={LEGAL_ENTITY.legalRoutes.terms} className="hover:underline">
+                AGB / Terms
+              </Link>
+              <Link href={LEGAL_ENTITY.legalRoutes.cancel} className="hover:underline text-amber-300">
+                Verträge hier kündigen (§312k BGB)
+              </Link>
             </div>
-            <p className="text-[var(--ag-muted)]">
-              <strong>NUR Finance B &rarr; NUR Finance R:</strong> Free transition at any time without penalty.
-            </p>
-            <p className="text-[var(--ag-muted)]">
-              <strong>NUR Finance R &rarr; NUR Finance B:</strong> User must purchase a Bloomberg subscription, use Bloomberg for 1 full year while keeping NUR Finance R active, and obtain handpicked invitation confirmation.
-            </p>
-            <p className="text-red-400 font-semibold">
-              WARNING: If the user cancels BOTH Bloomberg AND NUR Finance R during this transition process, they permanently lose access to NUR Finance R as well. No reinstatement.
-            </p>
           </div>
         </div>
       </div>

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
 
 export const metadata: Metadata = {
-  title: "Zero-PII Privacy Policy — Nur Finance",
-  description: "NUR Finance cryptographic Zero-PII privacy standard. No personal data collection, multi-chain settlement only.",
+  title: `Datenschutzerklärung / GDPR Privacy — ${LEGAL_ENTITY.brandName}`,
+  description: `GDPR / DSGVO privacy policy and data protection notice for ${LEGAL_ENTITY.brandName} (${LEGAL_ENTITY.canonicalOrigin}).`,
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

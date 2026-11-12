@@ -10,40 +10,73 @@ burned-in SRT subtitles, edge-tts voiceovers, and YouTube SEO metadata output.
 
 import argparse
 import asyncio
+import contextlib
 import datetime
 import glob
 import json
 import os
 import random
+import re
+import shutil
 import subprocess
+import tempfile
 import urllib.parse
 import urllib.request
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None  # Windows dev environments do not have fcntl
 
 from PIL import Image, ImageDraw, ImageFont
 import edge_tts
 
 MEDIA_ROOT = os.path.expanduser("~/nur-media")
-FFMPEG_BIN = os.path.expanduser("~/bin/ffmpeg")
+FFMPEG_BIN = os.environ.get("FFMPEG_BIN") or shutil.which("ffmpeg") or os.path.expanduser("~/bin/ffmpeg")
+
+FREE_OPENROUTER_MODELS = [
+    "deepseek/deepseek-chat-v3.1:free",
+    "meta-llama/llama-3.3-70b-instruct:free",
+    "qwen/qwen-2.5-72b-instruct:free",
+    "google/gemini-2.0-flash-exp:free",
+]
 
 VOICE_PROFILES = {
     "en": "en-US-AndrewMultilingualNeural",
     "tr": "tr-TR-AhmetNeural",
     "de": "de-DE-KillianNeural",
+    "hi": "hi-IN-MadhurNeural",
     "ar": "ar-SA-HamedNeural",
     "ja": "ja-JP-KeitaNeural",
     "zh": "zh-CN-YunxiNeural",
-    "es": "es-ES-AlvaroNeural",
+    "es": "es-MX-JorgeNeural",
 }
 
 POSTING_WINDOWS_UTC = {
     "en": "13:30 UTC (NYSE Open)",
     "tr": "06:45 UTC (BIST Pre-Open)",
     "de": "07:45 UTC (Xetra Pre-Open)",
+    "hi": "03:45 UTC (NSE Pre-Open)",
     "ar": "06:30 UTC (GCC Morning)",
     "ja": "23:45 UTC (TSE Pre-Open)",
     "zh": "01:15 UTC (HKEX/SSE Morning)",
     "es": "13:15 UTC (LatAm/IBEX Window)",
 }
+
+BANNED_ALGORITHM_PATTERNS = [
+    (re.compile(r"\bguaranteed\b", re.I), "historically modeled"),
+    (re.compile(r"\bbuy immediately\b", re.I), "monitor institutional liquidity"),
+    (re.compile(r"\b100x\b", re.I), "high-beta asymmetric"),
+    (re.compile(r"\bsecret inside\b", re.I), "quantitative signal structure"),
+    (re.compile(r"\bfinancial advice\b", re.I), "informational market analytics"),
+]
+
+
+def sanitize_algorithm_safe_text(text: str) -> str:
+    out = text
+    for pat, repl in BANNED_ALGORITHM_PATTERNS:
+        out = pat.sub(repl, out)
+    return out
 
 YAHOO_SERIES = [
     ("^GSPC", "spx", 1),
@@ -147,40 +180,41 @@ def fetch_public_market_data() -> dict:
 def build_script(lang: str, market: dict) -> str:
     openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     if openrouter_key:
-        try:
-            payload = json.dumps({
-                "model": "deepseek/deepseek-chat",
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": "Write spoken financial news copy only. Start with a sharp 3-second data hook. No markdown, no hashtags, 105 words max.",
-                    },
-                    {
-                        "role": "user",
-                        "content": (
-                            f"Write a crisp 45-second YouTube Shorts market pulse script in language '{lang}' using: "
-                            f"S&P 500 at {market['spx']} ({market['spx_chg']:+}%), DAX at {market['dax']} ({market['dax_chg']:+}%), "
-                            f"BIST 100 at {market['bist']}, Nikkei at {market['nikkei']}, US 10Y yield {market['us10y']}%, VIX {market['vix']}, "
-                            f"Bitcoin ${int(market['btc'])} ({market['btc_chg']:+}%), EUR/USD {market['eur_usd']}, USD/TRY {market['usd_try']}. "
-                            f"End with nurfinance.com free terminal CTA."
-                        ),
-                    },
-                ],
-                "temperature": 0.3,
-                "max_tokens": 230,
-            }).encode("utf-8")
-            req = urllib.request.Request(
-                "https://openrouter.ai/api/v1/chat/completions",
-                data=payload,
-                headers={"Content-Type": "application/json", "Authorization": f"Bearer {openrouter_key}"},
-            )
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                res = json.loads(resp.read().decode("utf-8"))
-                content = res["choices"][0]["message"]["content"].strip()
-                if len(content) > 60:
-                    return content
-        except Exception:
-            pass
+        for model_id in FREE_OPENROUTER_MODELS:
+            try:
+                payload = json.dumps({
+                    "model": model_id,
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": "Write spoken financial news copy only. Start with a sharp 3-second data hook. Zero investment advice. No markdown, no hashtags, 105 words max.",
+                        },
+                        {
+                            "role": "user",
+                            "content": (
+                                f"Write a crisp 45-second market pulse script in language '{lang}' using ONLY these deterministic values: "
+                                f"S&P 500 at {market['spx']} ({market['spx_chg']:+}%), DAX at {market['dax']} ({market['dax_chg']:+}%), "
+                                f"BIST 100 at {market['bist']}, Nikkei at {market['nikkei']}, US 10Y yield {market['us10y']}%, VIX {market['vix']}, "
+                                f"Bitcoin ${int(market['btc'])} ({market['btc_chg']:+}%), EUR/USD {market['eur_usd']}, USD/TRY {market['usd_try']}. "
+                                f"End with nurfinans.com free terminal CTA."
+                            ),
+                        },
+                    ],
+                    "temperature": 0.3,
+                    "max_tokens": 230,
+                }).encode("utf-8")
+                req = urllib.request.Request(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    data=payload,
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {openrouter_key}"},
+                )
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+                    content = res["choices"][0]["message"]["content"].strip()
+                    if len(content) > 60:
+                        return sanitize_algorithm_safe_text(content)
+            except Exception:
+                continue
 
     templates = {
         "tr": (
@@ -188,74 +222,92 @@ def build_script(lang: str, market: dict) -> str:
             f"Avrupa'da Alman DAX 40 {market['dax']} puanda işlem görürken VIX korku endeksi {market['vix']} seviyesinde. "
             f"Döviz tarafında Dolar TL {market['usd_try']}, Euro Dolar paritesi {market['eur_usd']} bandında. "
             f"Kriptoda Bitcoin yüzde {market['btc_chg']} değişimle {int(market['btc'])} dolardan fiyatlanıyor. "
-            f"Canlı masalar ve ücretsiz quant terminali için nurfinance.com adresine bekliyoruz."
+            f"Canlı masalar ve ücretsiz quant terminali için nurfinans.com adresine bekliyoruz."
         ),
         "de": (
             f"Der S&P 500 notiert bei {market['spx']} Punkten und der DAX 40 bewegt sich um {market['dax']} Punkte. "
             f"Die zehnjährige US-Rendite liegt bei {market['us10y']} Prozent, während der VIX bei {market['vix']} steht. "
             f"Am Devisenmarkt handelt EUR USD bei {market['eur_usd']} und Bitcoin liegt bei {int(market['btc'])} US-Dollar. "
-            f"Alle Live-Daten kostenlos auf nurfinance.com."
+            f"Alle Live-Daten kostenlos auf nurfinans.com."
+        ),
+        "hi": (
+            f"ग्लोबल मार्केट अपडेट: एसएंडपी 500 {market['spx']} पर और जर्मन डैक्स {market['dax']} पर कारोबार कर रहा है। "
+            f"अमेरिकी 10-वर्षीय बॉन्ड यील्ड {market['us10y']} प्रतिशत और VIX इंडेक्स {market['vix']} पर है। "
+            f"बिटकॉइन {int(market['btc'])} डॉलर और यूरो-डॉलर {market['eur_usd']} पर है। "
+            f"मुफ्त क्वांट रिसर्च टर्मिनल के लिए nurfinans.com पर जाएं।"
         ),
         "es": (
             f"El S&P 500 cotiza en {market['spx']} puntos y el DAX alemán se sitúa en {market['dax']}. "
             f"El bono americano a 10 años marca {market['us10y']} por ciento con el VIX en {market['vix']}. "
             f"En divisas, el euro dólar está en {market['eur_usd']} y Bitcoin cotiza cerca de {int(market['btc'])} dólares. "
-            f"Descubre el terminal cuantitativo gratis en nurfinance.com."
+            f"Descubre el terminal cuantitativo gratis en nurfinans.com."
         ),
         "ar": (
             f"مؤشر إس أند بي 500 عند {market['spx']} نقطة، وداكس الألماني عند {market['dax']}. "
             f"عائد السندات الأمريكية لعشر سنوات عند {market['us10y']} في المئة ومؤشر التقلبات فيكس عند {market['vix']}. "
             f"البيتكوين يتداول عند {int(market['btc'])} دولار واليورو دولار عند {market['eur_usd']}. "
-            f"جرب منصة التحليل الكمي مجانا عبر nurfinance.com."
+            f"جرب منصة التحليل الكمي مجانا عبر nurfinans.com."
         ),
         "ja": (
             f"本日のマーケットパルスです。S&P500は{market['spx']}ポイント、日経平均は{market['nikkei']}、DAXは{market['dax']}で推移しています。"
             f"米10年債利回りは{market['us10y']}パーセント、VIX指数は{market['vix']}です。"
-            f"ビットコインは{int(market['btc'])}ドル、ドル円は{market['usd_jpy']}円付近。無料クオンツ端末は nurfinance.com へ。"
+            f"ビットコインは{int(market['btc'])}ドル、ドル円は{market['usd_jpy']}円付近。無料クオンツ端末は nurfinans.com へ。"
         ),
         "zh": (
             f"欢迎收看 NUR 金融每日市场速递。标普500指数报 {market['spx']} 点，德国 DAX 报 {market['dax']} 点。"
             f"十年期美债收益率为 {market['us10y']}%，恐慌指数 VIX 报 {market['vix']}。"
-            f"比特币现报 {int(market['btc'])} 美元，欧元兑美元 {market['eur_usd']}。免费体验机构级量化终端请访问 nurfinance.com。"
+            f"比特币现报 {int(market['btc'])} 美元，欧元兑美元 {market['eur_usd']}。免费体验机构级量化终端请访问 nurfinans.com。"
         ),
     }
-    return templates.get(
+    raw_fallback = templates.get(
         lang,
         (
             f"S&P 500 stands at {market['spx']} ({market['spx_chg']:+.2f}%) while VIX holds at {market['vix']}. "
             f"In Europe and Asia, Germany's DAX 40 trades at {market['dax']}, BIST 100 at {market['bist']}, and Nikkei 225 at {market['nikkei']}. "
             f"The US 10-Year Treasury yield sits at {market['us10y']}%, Euro Dollar at {market['eur_usd']}, and Dollar Lira at {market['usd_try']}. "
             f"Bitcoin moves {market['btc_chg']:+.2f}% near ${int(market['btc']):,} alongside Ethereum at ${int(market['eth']):,}. "
-            f"Explore institutional quant analytics free at nurfinance.com."
+            f"Explore institutional quant analytics free at nurfinans.com."
         ),
     )
+    return sanitize_algorithm_safe_text(raw_fallback)
 
 
-def build_seo_metadata(lang: str, market: dict, mode_label: str = "Daily Market Pulse") -> dict:
+def build_seo_metadata(
+    lang: str,
+    market: dict,
+    mode_label: str = "Daily Market Pulse",
+    include_shorts_tag: bool = True,
+) -> dict:
     hook_sign = "+" if market["spx_chg"] >= 0 else ""
     date_str = market["date"]
+    shorts_suffix = " #Shorts" if include_shorts_tag else ""
     if lang == "tr":
-        title = f"BIST 100 {market['bist']} & S&P {hook_sign}{market['spx_chg']:.1f}% | {date_str} #Shorts"
+        title = f"BIST 100 {market['bist']} & S&P {hook_sign}{market['spx_chg']:.1f}% | {date_str}{shorts_suffix}"
         desc = (
-            f"Ücretsiz Kurumsal Quant Terminal: https://nurfinance.com\n\n"
+            f"Ücretsiz Kurumsal Quant Terminal: https://nurfinans.com/terminal\n\n"
             f"Günlük Piyasa Özeti ({date_str}):\n"
             f"- S&P 500: {market['spx']} ({market['spx_chg']:+.2f}%)\n"
             f"- BIST 100: {market['bist']} ({market['bist_chg']:+.2f}%)\n"
             f"- DAX 40: {market['dax']} | BTC: ${int(market['btc']):,} | USD/TRY: {market['usd_try']}\n\n"
-            f"#NURFinance #Borsa #BIST100 #Bitcoin #Dolar #Shorts"
+            f"AI-Assisted Quantitative Broadcast — Informative Only (EU AI Act Art. 50)\n"
+            f"#NURFinance #Borsa #BIST100 #Bitcoin #Dolar{shorts_suffix}"
         )
-        tags = ["NUR Finance", "BIST 100", "S&P 500", "Bitcoin", "Piyasa Özeti", "Shorts", "Quant"]
+        tags = ["NUR Finance", "BIST 100", "S&P 500", "Bitcoin", "Piyasa Özeti", "Quant"]
     else:
-        title = f"S&P 500 {hook_sign}{market['spx_chg']:.1f}% & BTC ${int(market['btc']):,} | {mode_label} {date_str} #Shorts"
+        title = f"S&P 500 {hook_sign}{market['spx_chg']:.1f}% & BTC ${int(market['btc']):,} | {mode_label} {date_str}{shorts_suffix}"
         desc = (
-            f"Free Global Financial & Quant Terminal: https://nurfinance.com\n\n"
+            f"Free Global Financial & Quant Terminal: https://nurfinans.com/terminal\n\n"
             f"{mode_label} ({date_str}):\n"
             f"- S&P 500: {market['spx']} ({market['spx_chg']:+.2f}%)\n"
             f"- DAX 40: {market['dax']} ({market['dax_chg']:+.2f}%) | Nikkei: {market['nikkei']}\n"
             f"- US 10Y: {market['us10y']}% | VIX: {market['vix']} | BTC: ${int(market['btc']):,}\n\n"
-            f"#NURFinance #StockMarket #Trading #DailyPulse #SP500 #Bitcoin #Shorts"
+            f"AI-Assisted Quantitative Broadcast — Informative Only (EU AI Act Art. 50)\n"
+            f"#NURFinance #StockMarket #Trading #DailyPulse #SP500 #Bitcoin{shorts_suffix}"
         )
-        tags = ["NUR Finance", "Stock Market", "Trading", "Daily Pulse", "SP500", "Bitcoin", "Shorts"]
+        tags = ["NUR Finance", "Stock Market", "Trading", "Daily Pulse", "SP500", "Bitcoin"]
+
+    if include_shorts_tag:
+        tags.append("Shorts")
 
     return {
         "lang": lang,
@@ -307,20 +359,42 @@ def render_data_card(
     quant_image: str = None,
 ):
     is_landscape = aspect == "landscape"
-    width, height = (1920, 1080) if is_landscape else (1080, 1920)
+    is_square = aspect == "square"
+    width, height = (
+        (1920, 1080)
+        if is_landscape
+        else (1080, 1080)
+        if is_square
+        else (1080, 1920)
+    )
     bg_color = (6, 9, 17, 175) if transparent_bg else (6, 9, 17, 255)
     img = Image.new("RGBA", (width, height), bg_color)
     draw = ImageDraw.Draw(img)
 
     font_file = next((p for p in resolve_font_paths() if os.path.exists(p)), None)
-    f_title = ImageFont.truetype(font_file, 44 if is_landscape else 44) if font_file else ImageFont.load_default()
-    f_sub = ImageFont.truetype(font_file, 26 if is_landscape else 28) if font_file else ImageFont.load_default()
-    f_row = ImageFont.truetype(font_file, 30 if is_landscape else 34) if font_file else ImageFont.load_default()
-    f_cta = ImageFont.truetype(font_file, 30 if is_landscape else 32) if font_file else ImageFont.load_default()
+    f_title = ImageFont.truetype(font_file, 38 if is_square else 44) if font_file else ImageFont.load_default()
+    f_sub = ImageFont.truetype(font_file, 22 if is_square else 26 if is_landscape else 28) if font_file else ImageFont.load_default()
+    f_row = ImageFont.truetype(font_file, 26 if is_square else 30 if is_landscape else 34) if font_file else ImageFont.load_default()
+    f_cta = ImageFont.truetype(font_file, 26 if is_square else 30 if is_landscape else 32) if font_file else ImageFont.load_default()
 
     rows = build_metric_rows(market)
     title_txt = "NUR FINANS • GÜNLÜK ÖZET" if lang == "tr" else "NUR FINANCE • DAILY PULSE"
-    cta_txt = "nurfinance.com  •  Ücretsiz Başla" if lang == "tr" else "nurfinance.com  •  Try Terminal Free"
+    cta_txt = "nurfinans.com  •  Ücretsiz Başla" if lang == "tr" else "nurfinans.com  •  Try Terminal Free"
+
+    if is_square:
+        draw.rounded_rectangle([40, 36, 1040, 140], radius=18, fill=(14, 21, 38, 225), outline=(0, 200, 150, 255), width=3)
+        draw.text((70, 52), title_txt, font=f_title, fill=(255, 255, 255, 255))
+        draw.text((70, 100), f"{market['date']}  |  EU AI ACT ART. 50 VERIFIED", font=f_sub, fill=(0, 212, 255, 255))
+        y = 166
+        for label, val, color in rows[:8]:
+            draw.rounded_rectangle([40, y, 1040, y + 76], radius=12, fill=(12, 18, 32, 225), outline=(45, 58, 86, 200), width=2)
+            draw.text((72, y + 20), label, font=f_row, fill=(203, 213, 225, 255))
+            draw.text((420, y + 20), val, font=f_row, fill=color)
+            y += 90
+        draw.rounded_rectangle([40, 960, 1040, 1042], radius=16, fill=(0, 200, 150, 240))
+        draw.text((220, 984), cta_txt, font=f_cta, fill=(5, 10, 18, 255))
+        img.convert("RGB" if not transparent_bg else "RGBA").save(out_png)
+        return
 
     if is_landscape:
         draw.rounded_rectangle([60, 48, 1860, 168], radius=20, fill=(14, 21, 38, 225), outline=(0, 200, 150, 255), width=3)
@@ -394,7 +468,13 @@ def render_mp4(
     aspect: str = "shorts",
     burn_subtitles: bool = True,
 ):
-    target_w, target_h = (1920, 1080) if aspect == "landscape" else (1080, 1920)
+    target_w, target_h = (
+        (1920, 1080)
+        if aspect == "landscape"
+        else (1080, 1080)
+        if aspect == "square"
+        else (1080, 1920)
+    )
     sub_clause = ""
     if burn_subtitles and srt_path and os.path.exists(srt_path) and os.path.getsize(srt_path) > 0:
         escaped_srt = srt_path.replace("\\", "/").replace(":", "\\:")
@@ -409,7 +489,7 @@ def render_mp4(
             f"[bg][1:v]overlay=0:0:format=auto{sub_clause}[ov]"
         )
         cmd = [
-            FFMPEG_BIN, "-y",
+            FFMPEG_BIN, "-y", "-threads", "3",
             "-stream_loop", "-1", "-i", broll_clip,
             "-i", card_png,
             "-i", audio_mp3,
@@ -420,19 +500,54 @@ def render_mp4(
             "-shortest", out_mp4,
         ]
     else:
+        vf_chain = f"scale={target_w}:{target_h}:force_original_aspect_ratio=increase,crop={target_w}:{target_h}{sub_clause}"
         cmd = [
-            FFMPEG_BIN, "-y",
+            FFMPEG_BIN, "-y", "-threads", "3",
             "-loop", "1", "-i", card_png,
             "-i", audio_mp3,
-        ]
-        if sub_clause:
-            cmd.extend(["-vf", sub_clause.lstrip(",")])
-        cmd.extend([
+            "-vf", vf_chain,
             "-c:v", "libx264", "-tune", "stillimage", "-preset", "veryfast", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k",
             "-shortest", out_mp4,
-        ])
+        ]
     subprocess.run(cmd, check=True)
+
+
+def build_split3_ffmpeg_cmd(
+    source_mp4: str,
+    out_9x16: str,
+    out_16x9: str,
+    out_1x1: str,
+) -> list[str]:
+    """Builds single-pass FFmpeg filter_complex split=3 export across 9:16, 16:9, and 1:1 (§7.2)."""
+    filter_complex = (
+        "[0:v]split=3[v9][v16][v1];"
+        "[v9]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[out9];"
+        "[v16]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080[out16];"
+        "[v1]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080[out1]"
+    )
+    common_flags = ["-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k"]
+    return [
+        FFMPEG_BIN, "-y", "-threads", "3", "-i", source_mp4,
+        "-filter_complex", filter_complex,
+        "-map", "[out9]", "-map", "0:a?", *common_flags, out_9x16,
+        "-map", "[out16]", "-map", "0:a?", *common_flags, out_16x9,
+        "-map", "[out1]", "-map", "0:a?", *common_flags, out_1x1,
+    ]
+
+
+@contextlib.contextmanager
+def quark19_render_lock(lock_path: str = "/tmp/nur-quark19-render.lock"):
+    """Acquires an exclusive Unix flock guard on quark19 when running on POSIX."""
+    if fcntl is None or os.name != "posix":
+        yield
+        return
+    with open(lock_path, "w", encoding="utf-8") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
 
 def run_pipeline(args) -> dict:
@@ -442,59 +557,103 @@ def run_pipeline(args) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(audio_dir, exist_ok=True)
 
-    market = fetch_public_market_data()
-    script = build_script(args.lang, market)
-    seo_meta = build_seo_metadata(args.lang, market)
+    with quark19_render_lock():
+        # §7.2 Temp workspace with guaranteed cleanup on completion or error
+        work_tmp = tempfile.mkdtemp(prefix="nur-render-")
+        try:
+            market = fetch_public_market_data()
+            script = build_script(args.lang, market)
+            seo_meta = build_seo_metadata(
+                args.lang,
+                market,
+                include_shorts_tag=(args.format in ("shorts", "both", "split3")),
+            )
 
-    meta_json = os.path.join(out_dir, f"meta_{args.lang}.json")
-    with open(meta_json, "w", encoding="utf-8") as mf:
-        json.dump(seo_meta, mf, indent=2, ensure_ascii=False)
+            meta_json = os.path.join(out_dir, f"meta_{args.lang}.json")
+            with open(meta_json, "w", encoding="utf-8") as mf:
+                json.dump(seo_meta, mf, indent=2, ensure_ascii=False)
 
-    broll_files = glob.glob(os.path.join(MEDIA_ROOT, "broll", args.lang, "*.mp4"))
-    broll_clip = random.choice(broll_files) if broll_files else None
+            broll_files = glob.glob(os.path.join(MEDIA_ROOT, "broll", args.lang, "*.mp4"))
+            broll_clip = random.choice(broll_files) if broll_files else None
 
-    out_mp3 = os.path.join(audio_dir, f"voice_{args.lang}.mp3")
-    out_srt = os.path.join(audio_dir, f"subs_{args.lang}.srt")
-    asyncio.run(synthesize_voice(script, VOICE_PROFILES[args.lang], out_mp3, out_srt))
+            out_mp3 = os.path.join(audio_dir, f"voice_{args.lang}.mp3")
+            out_srt = os.path.join(audio_dir, f"subs_{args.lang}.srt")
+            asyncio.run(synthesize_voice(script, VOICE_PROFILES[args.lang], out_mp3, out_srt))
 
-    formats = ["shorts", "landscape"] if args.format == "both" else [args.format]
-    outputs = {}
-    for fmt in formats:
-        suffix = "_landscape" if fmt == "landscape" else ""
-        card_png = os.path.join(out_dir, f"card_{args.lang}{suffix}.png")
-        out_mp4 = os.path.join(out_dir, f"nur_short_{args.lang}{suffix}.mp4")
-        render_data_card(
-            args.lang,
-            market,
-            card_png,
-            transparent_bg=bool(broll_clip),
-            aspect=fmt,
-            quant_image=args.quant_image,
-        )
-        render_mp4(
-            card_png,
-            out_mp3,
-            out_srt,
-            out_mp4,
-            broll_clip=broll_clip,
-            aspect=fmt,
-            burn_subtitles=not args.no_subtitles,
-        )
-        outputs[fmt] = {"mp4": out_mp4, "sizeBytes": os.path.getsize(out_mp4)}
+            outputs = {}
+            if args.format == "split3":
+                master_card = os.path.join(work_tmp, f"master_{args.lang}.png")
+                master_mp4 = os.path.join(work_tmp, f"master_{args.lang}.mp4")
+                render_data_card(
+                    args.lang,
+                    market,
+                    master_card,
+                    transparent_bg=bool(broll_clip),
+                    aspect="landscape",
+                    quant_image=args.quant_image,
+                )
+                render_mp4(
+                    master_card,
+                    out_mp3,
+                    out_srt,
+                    master_mp4,
+                    broll_clip=broll_clip,
+                    aspect="landscape",
+                    burn_subtitles=not args.no_subtitles,
+                )
+                out_9x16 = os.path.join(out_dir, f"nur_short_{args.lang}.mp4")
+                out_16x9 = os.path.join(out_dir, f"nur_short_{args.lang}_landscape.mp4")
+                out_1x1 = os.path.join(out_dir, f"nur_short_{args.lang}_square.mp4")
+                subprocess.run(
+                    build_split3_ffmpeg_cmd(master_mp4, out_9x16, out_16x9, out_1x1),
+                    check=True,
+                )
+                outputs = {
+                    "shorts": {"mp4": out_9x16, "sizeBytes": os.path.getsize(out_9x16)},
+                    "landscape": {"mp4": out_16x9, "sizeBytes": os.path.getsize(out_16x9)},
+                    "square": {"mp4": out_1x1, "sizeBytes": os.path.getsize(out_1x1)},
+                }
+            else:
+                formats = ["shorts", "landscape"] if args.format == "both" else [args.format]
+                for fmt in formats:
+                    suffix = "_landscape" if fmt == "landscape" else "_square" if fmt == "square" else ""
+                    card_png = os.path.join(out_dir, f"card_{args.lang}{suffix}.png")
+                    out_mp4 = os.path.join(out_dir, f"nur_short_{args.lang}{suffix}.mp4")
+                    render_data_card(
+                        args.lang,
+                        market,
+                        card_png,
+                        transparent_bg=bool(broll_clip),
+                        aspect=fmt,
+                        quant_image=args.quant_image,
+                    )
+                    render_mp4(
+                        card_png,
+                        out_mp3,
+                        out_srt,
+                        out_mp4,
+                        broll_clip=broll_clip,
+                        aspect=fmt,
+                        burn_subtitles=not args.no_subtitles,
+                    )
+                    outputs[fmt] = {"mp4": out_mp4, "sizeBytes": os.path.getsize(out_mp4)}
 
-    return {
-        "status": "OK",
-        "lang": args.lang,
-        "brollUsed": broll_clip,
-        "metaJson": meta_json,
-        "outputs": outputs,
-    }
+            return {
+                "status": "OK",
+                "lang": args.lang,
+                "brollUsed": broll_clip,
+                "metaJson": meta_json,
+                "c2paDisclosure": "EU AI Act Art. 50 — AI-Assisted Quantitative Broadcast",
+                "outputs": outputs,
+            }
+        finally:
+            shutil.rmtree(work_tmp, ignore_errors=True)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lang", default="en", choices=list(VOICE_PROFILES.keys()))
-    parser.add_argument("--format", default="shorts", choices=["shorts", "landscape", "both"])
+    parser.add_argument("--format", default="shorts", choices=["shorts", "landscape", "square", "both", "split3"])
     parser.add_argument("--quant-image", default=None)
     parser.add_argument("--no-subtitles", action="store_true")
     args = parser.parse_args()

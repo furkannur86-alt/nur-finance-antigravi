@@ -84,6 +84,7 @@ export function calculateTaxOptimization(input: TaxOptimizerInput): TaxOptimizer
   const jurisdictionNotes: string[] = [];
   let gains = 0;
   let losses = 0;
+  let deductibleLosses = 0;
   let weightedTaxWithoutHarvest = 0;
   const harvestCandidates: TaxHarvestCandidate[] = [];
 
@@ -97,14 +98,15 @@ export function calculateTaxOptimization(input: TaxOptimizerInput): TaxOptimizer
     } else if (pnl < 0) {
       const lossAbs = Math.abs(pnl);
       losses += lossAbs;
-      // Only suggest harvesting if the loss bucket has positive tax offset value
-      if (rate > 0 || input.jurisdiction === "DE" || input.jurisdiction === "US") {
-        const marginalOffsetRate = rate > 0 ? rate : 0.26375;
+      // Only suggest harvesting if the loss lot actually sits in a taxable bucket (rate > 0).
+      // E.g. DE private crypto held > 365 days (§23 EStG, rate === 0) is tax-exempt & non-deductible.
+      if (rate > 0) {
+        deductibleLosses += lossAbs;
         harvestCandidates.push({
           lotId: lot.id,
           symbol: lot.symbol,
           unrealizedLoss: Number(lossAbs.toFixed(2)),
-          estimatedTaxSavings: Number((lossAbs * marginalOffsetRate).toFixed(2)),
+          estimatedTaxSavings: Number((lossAbs * rate).toFixed(2)),
           washSaleWarning:
             input.jurisdiction === "US"
               ? "US IRS 30-günlü wash-sale kuralına dikkat edin (benzer varlığı ±30 gün içinde geri almayın)."
@@ -131,7 +133,7 @@ export function calculateTaxOptimization(input: TaxOptimizerInput): TaxOptimizer
   const grossAfterExemption = Math.max(0, gains - sparerAllowance - priorLoss);
   const taxWithoutHarvest = Number((grossAfterExemption * effectiveAvgRate).toFixed(2));
 
-  const postHarvestBase = Math.max(0, grossAfterExemption - losses);
+  const postHarvestBase = Math.max(0, grossAfterExemption - deductibleLosses);
   const taxWithHarvest = Number((postHarvestBase * effectiveAvgRate).toFixed(2));
   const saved = Number(Math.max(0, taxWithoutHarvest - taxWithHarvest).toFixed(2));
 
@@ -166,3 +168,4 @@ export function calculateTaxOptimization(input: TaxOptimizerInput): TaxOptimizer
     jurisdictionNotes,
   };
 }
+

@@ -13,10 +13,36 @@ import os
 import sys
 
 
-def build_upload_body(meta: dict, privacy: str = "private") -> dict:
-    title = str(meta.get("title", "NUR Finance Daily Pulse #Shorts"))[:100]
-    description = str(meta.get("description", "Free Quant Terminal: https://nurfinance.com"))
-    tags = [str(t) for t in meta.get("tags", ["NURFinance", "Shorts"])][:15]
+def infer_video_aspect(video_path: str, explicit_aspect: str = "auto") -> str:
+    if explicit_aspect in ("9:16", "16:9", "1:1"):
+        return explicit_aspect
+    lower = os.path.basename(video_path).lower()
+    if "_landscape" in lower or "16x9" in lower:
+        return "16:9"
+    if "_square" in lower or "1x1" in lower:
+        return "1:1"
+    return "9:16"
+
+
+def build_watch_url(video_id: str | None, aspect: str) -> str:
+    if aspect == "9:16":
+        return f"https://www.youtube.com/shorts/{video_id}"
+    return f"https://www.youtube.com/watch?v={video_id}"
+
+
+def build_upload_body(meta: dict, privacy: str = "private", aspect: str = "9:16") -> dict:
+    default_title = "NUR Finance Daily Pulse #Shorts" if aspect == "9:16" else "NUR Finance Daily Market Briefing"
+    title = str(meta.get("title", default_title))
+    if aspect != "9:16":
+        title = title.replace(" #Shorts", "").replace("#Shorts", "").strip()
+    title = title[:100]
+
+    description = str(meta.get("description", "Free Quant Terminal: https://nurfinans.com/terminal"))
+    tags = [str(t) for t in meta.get("tags", ["NURFinance", "MarketPulse"])]
+    if aspect != "9:16":
+        tags = [t for t in tags if t.lower() != "shorts"]
+    tags = tags[:15]
+
     return {
         "snippet": {
             "title": title,
@@ -32,22 +58,29 @@ def build_upload_body(meta: dict, privacy: str = "private") -> dict:
     }
 
 
-def validate_upload_bundle(video_path: str, meta_path: str, privacy: str = "private") -> dict:
+def validate_upload_bundle(
+    video_path: str,
+    meta_path: str,
+    privacy: str = "private",
+    aspect: str = "auto",
+) -> dict:
     if not os.path.exists(video_path):
         raise FileNotFoundError(f"Video not found: {video_path}")
     if not os.path.exists(meta_path):
         raise FileNotFoundError(f"Metadata JSON not found: {meta_path}")
+    resolved_aspect = infer_video_aspect(video_path, explicit_aspect=aspect)
     with open(meta_path, "r", encoding="utf-8") as mf:
         meta = json.load(mf)
-    body = build_upload_body(meta, privacy=privacy)
+    body = build_upload_body(meta, privacy=privacy, aspect=resolved_aspect)
     return {
         "videoPath": video_path,
+        "aspect": resolved_aspect,
         "videoSizeBytes": os.path.getsize(video_path),
         "body": body,
     }
 
 
-def publish_to_youtube(video_path: str, body: dict, lang: str) -> dict:
+def publish_to_youtube(video_path: str, body: dict, lang: str, aspect: str = "9:16") -> dict:
     token_env = f"YOUTUBE_OAUTH_JSON_{lang.upper()}"
     raw_oauth = os.environ.get(token_env) or os.environ.get("YOUTUBE_OAUTH_JSON", "")
     if not raw_oauth.strip():
@@ -65,10 +98,12 @@ def publish_to_youtube(video_path: str, body: dict, lang: str) -> dict:
     media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
     response = request.execute()
+    video_id = response.get("id")
     return {
         "status": "UPLOADED",
-        "videoId": response.get("id"),
-        "watchUrl": f"https://www.youtube.com/shorts/{response.get('id')}",
+        "aspect": aspect,
+        "videoId": video_id,
+        "watchUrl": build_watch_url(video_id, aspect),
     }
 
 
@@ -77,16 +112,17 @@ def main():
     parser.add_argument("--video", required=True)
     parser.add_argument("--meta", required=True)
     parser.add_argument("--lang", default="en")
+    parser.add_argument("--aspect", default="auto", choices=["auto", "9:16", "16:9", "1:1"])
     parser.add_argument("--privacy", default="unlisted", choices=["public", "unlisted", "private"])
     parser.add_argument("--publish", action="store_true", help="Actually upload via YouTube Data API v3; defaults to dry-run.")
     args = parser.parse_args()
 
-    bundle = validate_upload_bundle(args.video, args.meta, privacy=args.privacy)
+    bundle = validate_upload_bundle(args.video, args.meta, privacy=args.privacy, aspect=args.aspect)
     if not args.publish:
         print(json.dumps({"status": "DRY_RUN_OK", **bundle}, indent=2, ensure_ascii=False))
         return
 
-    res = publish_to_youtube(args.video, bundle["body"], lang=args.lang)
+    res = publish_to_youtube(args.video, bundle["body"], lang=args.lang, aspect=bundle["aspect"])
     print(json.dumps(res, indent=2, ensure_ascii=False))
 
 
@@ -96,4 +132,3 @@ if __name__ == "__main__":
     except Exception as exc:
         print(json.dumps({"status": "ERROR", "error": str(exc)}), file=sys.stderr)
         sys.exit(1)
-

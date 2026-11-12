@@ -10,11 +10,13 @@ import { ORBITAL_SATELLITE_FLEET } from "@/lib/geo/orbitalIntelligenceFeeds";
 import {
   buildGeoFinancialSignals,
   filterGeoSignalsByCategory,
+  findGeoSignalByArcOrId,
   getNextAutoDirectorSignal,
   normalizeSignalTicker,
   type AssetCategory,
   type GeoFinancialSignal,
 } from "@/lib/geo/geoFinancialBridge";
+import { resolveStoryArc } from "@/lib/media/storyArcStore";
 import { useIDEStore } from "@/stores/useIDEStore";
 
 interface ConflictEvent {
@@ -306,6 +308,7 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
     setAutopilotPaused,
     activeGeoEvent,
     setActiveGeoEvent,
+    activeArcId,
     setPauseThreeRender,
     activeSymbol,
     setActiveSymbol,
@@ -315,6 +318,7 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"google-earth-3d" | "earth-3d" | "sar-radar" | "overview" | "events" | "assets">("google-earth-3d");
   const [sarFilter, setSarFilter] = useState<"OPTICAL" | "SAR" | "THERMAL">("SAR");
+  const [autoDirectorIntervalSec, setAutoDirectorIntervalSec] = useState<15 | 25 | 45>(25);
 
   const geoSignals = useMemo(() => buildGeoFinancialSignals(), []);
   const filteredSignals = useMemo(
@@ -322,21 +326,49 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
     [geoSignals, globeAssetFilter]
   );
 
+  // Triple-Sync Bridge: resolve ?arc= story arc IDs cleanly to geo coordinates + signal ticker
+  useEffect(() => {
+    if (!activeArcId) return;
+    const arcRecord = resolveStoryArc(activeArcId);
+    const matchedSignal = findGeoSignalByArcOrId(
+      geoSignals,
+      activeArcId,
+      arcRecord?.signalId
+    );
+    if (matchedSignal) {
+      setAutopilotPaused(true);
+      setActiveGeoEvent(matchedSignal);
+      setActiveSymbol(normalizeSignalTicker(matchedSignal.primaryTicker));
+      setFocusedCoordinates([matchedSignal.lat, matchedSignal.lon]);
+    } else if (arcRecord) {
+      setAutopilotPaused(true);
+      setActiveSymbol(normalizeSignalTicker(arcRecord.primaryTicker));
+      setFocusedCoordinates([arcRecord.lat, arcRecord.lon]);
+    }
+  }, [
+    activeArcId,
+    geoSignals,
+    setActiveGeoEvent,
+    setActiveSymbol,
+    setAutopilotPaused,
+    setFocusedCoordinates,
+  ]);
+
   // Sync Three.js pause state with MapLibre 3D view (Intel HD 620 WebGL safety)
   useEffect(() => {
     setPauseThreeRender(activeTab === "google-earth-3d");
     return () => setPauseThreeRender(false);
   }, [activeTab, setPauseThreeRender]);
 
-  // Select top filtered signal when category filter changes
+  // Select top filtered signal when category filter changes (unless deep-linked ?arc= is active)
   useEffect(() => {
-    if (filteredSignals.length === 0) return;
+    if (activeArcId || filteredSignals.length === 0) return;
     if (!activeGeoEvent || (globeAssetFilter !== "ALL" && activeGeoEvent.assetCategory !== globeAssetFilter)) {
       setActiveGeoEvent(filteredSignals[0]);
     }
-  }, [filteredSignals, globeAssetFilter, activeGeoEvent, setActiveGeoEvent]);
+  }, [activeArcId, filteredSignals, globeAssetFilter, activeGeoEvent, setActiveGeoEvent]);
 
-  // Autonomous 5-second Geo-Financial Auto-Director
+  // Autonomous Geo-Financial Auto-Director (calm dwell interval so visuals & news settle cleanly)
   useEffect(() => {
     if (autopilotPaused || (activeTab !== "google-earth-3d" && activeTab !== "earth-3d")) return;
     const timer = setInterval(() => {
@@ -345,9 +377,9 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
         activeGeoEvent?.id ?? null
       );
       if (next) setActiveGeoEvent(next);
-    }, 5000);
+    }, autoDirectorIntervalSec * 1000);
     return () => clearInterval(timer);
-  }, [autopilotPaused, activeTab, filteredSignals, activeGeoEvent, setActiveGeoEvent]);
+  }, [autopilotPaused, activeTab, filteredSignals, activeGeoEvent, setActiveGeoEvent, autoDirectorIntervalSec]);
 
   const currentSignal: GeoFinancialSignal | null = activeGeoEvent ?? filteredSignals[0] ?? null;
   const chartSymbol = currentSignal
@@ -505,7 +537,7 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
             );
           })}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setAutopilotPaused(!autopilotPaused)}
@@ -515,11 +547,28 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
                 : "bg-amber-500/15 border-amber-400/50 text-amber-300"
             }`}
           >
-            {!autopilotPaused ? "🎬 AUTO-DIRECTOR ON (5s)" : "⏸ AUTO-DIRECTOR DURAKLATILDI"}
+            {!autopilotPaused ? `🎬 AUTO-DIRECTOR ON (${autoDirectorIntervalSec}s)` : "⏸ AUTO-DIRECTOR DURAKLATILDI"}
           </button>
+          <div className="flex items-center rounded border border-slate-800 bg-slate-900/70 overflow-hidden">
+            {([15, 25, 45] as const).map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                onClick={() => setAutoDirectorIntervalSec(sec)}
+                title={`Olay geçiş süresini ${sec} saniye yap`}
+                className={`px-1.5 py-0.5 text-[9px] font-bold transition ${
+                  autoDirectorIntervalSec === sec
+                    ? "bg-cyan-500/25 text-cyan-200"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {sec}s
+              </button>
+            ))}
+          </div>
           {tier === "FREE" && (
             <Link
-              href="/terminal/pro"
+              href="/terminal"
               className="px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-300 font-bold hover:bg-amber-500/20"
             >
               PRO: Full SAR &amp; Sovereign
@@ -583,7 +632,20 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
             <div className="hidden md:flex h-full overflow-hidden">
               <div className="flex-1 min-w-0 h-full">
                 {activeTab === "google-earth-3d" ? (
-                  <GoogleEarth3DMapLibre />
+                  <GoogleEarth3DMapLibre
+                    focusTarget={
+                      currentSignal
+                        ? {
+                            lat: currentSignal.lat,
+                            lon: currentSignal.lon,
+                            zoom: 7.5,
+                            pitch: 55,
+                            title: currentSignal.title,
+                            ticker: chartSymbol,
+                          }
+                        : null
+                    }
+                  />
                 ) : (
                   <NurEarth3DGlobe />
                 )}
@@ -704,12 +766,12 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
                   📡 SENTINEL-1 SAR RADAR, NASA FIRMS TERMAL &amp; 6 STRATEJİK BOĞAZ AIS KOMUTA GÜVERTESİ
                 </div>
                 <div className="text-[11px] text-slate-400">
-                  Bulut/Gece Delici C/X-Band Sentetik Açıklıklı Radar (SAR), 0.15m Optik Uydu Karoları ve Canlı VLCC Tanker Akışı
+                  Bulut/Gece Delici Sentinel-1 SAR Radar, 10m ESA Sentinel-2 Optik Uydu Karoları ve Canlı VLCC Tanker Akışı
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
                 {[
-                  { id: "OPTICAL", label: "👁️ 0.15m OPTİK RGB" },
+                  { id: "OPTICAL", label: "👁️ 10m OPTİK RGB" },
                   { id: "SAR", label: "📡 SENTINEL-1 SAR RADAR" },
                   { id: "THERMAL", label: "🔥 NASA FIRMS TERMAL IR" },
                 ].map((m) => (

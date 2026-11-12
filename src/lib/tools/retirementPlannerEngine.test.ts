@@ -46,3 +46,4 @@ describe("NUR Retirement Monte Carlo Planner (#5)", () => {
     expect(res.recommendedMonthlySaveFor90Pct).toBeGreaterThan(200);
   });
 });
+

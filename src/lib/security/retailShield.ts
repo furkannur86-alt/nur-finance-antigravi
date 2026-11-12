@@ -169,7 +169,18 @@ export function scanPhishingUrl(rawUrl: string): PhishingScanResult {
     };
   }
 
-  // Typosquatting & brand-in-subdomain detection
+  // Typosquatting & brand-in-subdomain detection across all non-TLD domain labels
+  const rawLabels = host.split(".").filter(Boolean);
+  const inspectableLabels = rawLabels.length > 1 ? rawLabels.slice(0, -1) : rawLabels;
+  const candidateTokens = new Set<string>();
+  for (const label of inspectableLabels) {
+    if (label.length >= 4) candidateTokens.add(label);
+    for (const part of label.split(/[-_]/)) {
+      if (part.length >= 4) candidateTokens.add(part);
+    }
+  }
+  const tokenList = Array.from(candidateTokens);
+
   let matchedOfficialBrand: string | undefined;
   for (const official of PROTECTED_FINANCIAL_DOMAINS) {
     const brandSlug = official.split(".")[0];
@@ -180,14 +191,11 @@ export function scanPhishingUrl(rawUrl: string): PhishingScanResult {
         findings.push(`'${brandSlug}' marka adını resmi olmayan alan adında barındırıyor (${official} taklidi).`);
         break;
       }
-      const labelTokens = host
-        .split(".")[0]
-        .split(/[-_]/)
-        .filter((tok) => tok.length >= 4);
-      const minDist = labelTokens.reduce(
-        (best, tok) => Math.min(best, levenshtein(tok, brandSlug)),
-        levenshtein(host.split(".")[0], brandSlug)
-      );
+      let minDist = Infinity;
+      for (const tok of tokenList) {
+        const dist = levenshtein(tok, brandSlug);
+        if (dist < minDist) minDist = dist;
+      }
       if (minDist > 0 && minDist <= 2) {
         riskScore += 50;
         matchedOfficialBrand = official;

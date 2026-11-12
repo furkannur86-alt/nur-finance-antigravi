@@ -4,6 +4,8 @@ import { useState } from "react";
 import { WISHFrameworkScore, PairTradeCandidate } from "@/types";
 import EagleCrest from "@/components/ui/EagleCrest";
 import AiWatermarkBadge from "@/components/ai/AiWatermarkBadge";
+import { serializeFixNewOrderSingle } from "@/lib/trading/fix-protocol";
+import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
 
 const WISH_DATA: WISHFrameworkScore = {
   worldview: {
@@ -119,7 +121,7 @@ export default function AIQuantCopilot() {
     setQueryInput("");
     setIsAnalyzing(true);
 
-    // Natural Language Order Parsing
+    // Natural Language OPS Paper Sandbox Ticket Preview (non-custodial §32 KWG — no live broker routing)
     // e.g. "buy 10 NVDA", "sell 2.5 BTC", "long 100 AAPL", "short 50 TSLA"
     const orderMatch = q.match(/^(buy|sell|long|short)\s+(\d+(?:\.\d+)?)\s+([A-Za-z0-9\/-]+)/i);
 
@@ -128,14 +130,23 @@ export default function AIQuantCopilot() {
       const qty = parseFloat(orderMatch[2]);
       const rawSymbol = orderMatch[3].toUpperCase();
       const side = (action === "BUY" || action === "LONG") ? "BUY" : "SELL";
-      const broker = rawSymbol.includes("BTC") || rawSymbol.includes("ETH") ? "BINANCE" : "ALPACA";
+      const fixPreview = serializeFixNewOrderSingle({
+        order: {
+          broker: "PAPER_SIMULATOR",
+          symbol: rawSymbol,
+          side,
+          type: "MARKET",
+          quantity: qty,
+        },
+      });
 
       try {
         const res = await fetch("/api/trading/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            broker,
+            broker: "PAPER_SIMULATOR",
+            executionMode: "PAPER_SANDBOX",
             symbol: rawSymbol,
             side,
             type: "MARKET",
@@ -146,15 +157,15 @@ export default function AIQuantCopilot() {
 
         let responseText = "";
         if (orderRes.success) {
-          responseText = `⚡ **[OMS EXECUTION CONFIRMATION]**\n- **Order ID:** \`${orderRes.orderId}\`\n- **Route/Broker:** ${orderRes.broker} (DMA Gate)\n- **Action:** **${orderRes.side} ${orderRes.executedQuantity} ${orderRes.symbol}**\n- **Execution Fill:** $${orderRes.executedPrice.toLocaleString()} USD\n- **Status:** **${orderRes.status}**\n- **Est. Commission:** $${orderRes.feeEstimated.toFixed(2)}\n- **Compliance:** PASS (BaFin / MiFID II Pre-Trade Risk Guard)`;
+          responseText = `🧪 **[OPS PAPER_SIMULATOR PREVIEW — §32 KWG]**\n- **Ticket ID:** \`${orderRes.orderId}\`\n- **Sandbox Engine:** ${orderRes.broker || "PAPER_SIMULATOR"} (Paper Sandbox Only — No Live Routing)\n- **Simulated Action:** **${orderRes.side} ${orderRes.executedQuantity} ${orderRes.symbol}**\n- **Reference Price:** $${Number(orderRes.executedPrice).toLocaleString()} USD\n- **Status:** **${orderRes.status}**\n- **Est. Paper Fee:** $${Number(orderRes.feeEstimated ?? 0).toFixed(2)}\n- **FIX 4.4 Ticket Preview:** \`${fixPreview.displayFix}\`\n- **Compliance:** ${LEGAL_ENTITY.tradingSandboxNotice}`;
         } else {
-          responseText = `🛑 **[OMS ORDER REJECTED BY RISK GUARD]**\n- **Reason:** ${orderRes.message}\n- **Symbol:** ${rawSymbol} | **Qty:** ${qty}`;
+          responseText = `🛑 **[OPS PAPER_SIMULATOR PRE-TRADE RISK CHECK]**\n- **Reason:** ${orderRes.message}\n- **Symbol:** ${rawSymbol} | **Qty:** ${qty}\n- **FIX 4.4 Preview:** \`${fixPreview.displayFix}\``;
         }
         setChatMessages([...newMsgs, { role: "assistant", text: responseText }]);
       } catch (err) {
         setChatMessages([
           ...newMsgs,
-          { role: "assistant", text: `⚠️ **OMS Communication Error:** ${(err as Error).message}` },
+          { role: "assistant", text: `⚠️ **OPS Sandbox Communication Error:** ${(err as Error).message}` },
         ]);
       } finally {
         setIsAnalyzing(false);

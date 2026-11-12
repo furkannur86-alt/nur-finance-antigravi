@@ -1,4 +1,5 @@
 export function SMA(data: number[], period: number): number[] {
+  if (!Array.isArray(data) || data.length === 0 || period <= 0) return [];
   const result: number[] = [];
   for (let i = 0; i < data.length; i++) {
     if (i < period - 1) {
@@ -12,41 +13,61 @@ export function SMA(data: number[], period: number): number[] {
 }
 
 export function EMA(data: number[], period: number): number[] {
+  if (!Array.isArray(data) || data.length === 0 || period <= 0) return [];
+  const n = data.length;
+  const result: number[] = new Array(n).fill(NaN);
+  const firstValid = data.findIndex((v) => Number.isFinite(v));
+  if (firstValid === -1 || n - firstValid < period) return result;
+
   const k = 2 / (period + 1);
-  const result: number[] = [data[0]];
-  for (let i = 1; i < data.length; i++) {
-    result.push(data[i] * k + result[i - 1] * (1 - k));
+  let seedSum = 0;
+  for (let i = firstValid; i < firstValid + period; i++) {
+    if (!Number.isFinite(data[i])) return result;
+    seedSum += data[i];
+  }
+  let ema = seedSum / period;
+  result[firstValid + period - 1] = ema;
+
+  for (let i = firstValid + period; i < n; i++) {
+    if (!Number.isFinite(data[i])) break;
+    ema = data[i] * k + ema * (1 - k);
+    result[i] = ema;
   }
   return result;
 }
 
 export function RSI(data: number[], period = 14): number[] {
-  const changes: number[] = [];
-  for (let i = 1; i < data.length; i++) {
-    changes.push(data[i] - data[i - 1]);
+  if (!Array.isArray(data) || data.length === 0 || period <= 0) return [];
+  const n = data.length;
+  const result: number[] = new Array(n).fill(NaN);
+  if (n <= period) return result;
+
+  let gainSum = 0;
+  let lossSum = 0;
+  for (let i = 1; i <= period; i++) {
+    const diff = data[i] - data[i - 1];
+    if (diff >= 0) gainSum += diff;
+    else lossSum += Math.abs(diff);
   }
 
-  const result: number[] = [NaN];
-  let avgGain = 0;
-  let avgLoss = 0;
+  let avgGain = gainSum / period;
+  let avgLoss = lossSum / period;
 
-  for (let i = 0; i < period; i++) {
-    if (changes[i] > 0) avgGain += changes[i];
-    else avgLoss += Math.abs(changes[i]);
-  }
-  avgGain /= period;
-  avgLoss /= period;
+  const calcRsiVal = (g: number, l: number): number => {
+    if (l === 0) return g === 0 ? 50 : 100;
+    const rs = g / l;
+    return 100 - 100 / (1 + rs);
+  };
 
-  for (let i = period; i < changes.length; i++) {
-    if (i === period) {
-      const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
-      result.push(100 - 100 / (1 + rs));
-    }
-    const change = changes[i];
-    avgGain = (avgGain * (period - 1) + (change > 0 ? change : 0)) / period;
-    avgLoss = (avgLoss * (period - 1) + (change < 0 ? Math.abs(change) : 0)) / period;
-    const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
-    result.push(100 - 100 / (1 + rs));
+  result[period] = calcRsiVal(avgGain, avgLoss);
+
+  for (let i = period + 1; i < n; i++) {
+    const diff = data[i] - data[i - 1];
+    const gain = diff > 0 ? diff : 0;
+    const loss = diff < 0 ? Math.abs(diff) : 0;
+    avgGain = (avgGain * (period - 1) + gain) / period;
+    avgLoss = (avgLoss * (period - 1) + loss) / period;
+    result[i] = calcRsiVal(avgGain, avgLoss);
   }
 
   return result;
@@ -71,6 +92,9 @@ export function bollingerBands(
   period = 20,
   stdDevMultiplier = 2
 ): { upper: number[]; middle: number[]; lower: number[]; bandwidth: number[]; percentB: number[] } {
+  if (!Array.isArray(data) || data.length === 0 || period <= 0) {
+    return { upper: [], middle: [], lower: [], bandwidth: [], percentB: [] };
+  }
   const middle = SMA(data, period);
   const upper: number[] = [];
   const lower: number[] = [];
@@ -91,7 +115,7 @@ export function bollingerBands(
       const l = mean - stdDevMultiplier * stdDev;
       upper.push(u);
       lower.push(l);
-      bandwidth.push(((u - l) / mean) * 100);
+      bandwidth.push(mean !== 0 ? ((u - l) / mean) * 100 : 0);
       percentB.push(u !== l ? (data[i] - l) / (u - l) : 0.5);
     }
   }
@@ -99,8 +123,10 @@ export function bollingerBands(
 }
 
 export function ATR(highs: number[], lows: number[], closes: number[], period = 14): number[] {
+  const n = Math.min(highs.length, lows.length, closes.length);
+  if (n === 0 || period <= 0) return [];
   const trueRanges: number[] = [highs[0] - lows[0]];
-  for (let i = 1; i < highs.length; i++) {
+  for (let i = 1; i < n; i++) {
     trueRanges.push(Math.max(
       highs[i] - lows[i],
       Math.abs(highs[i] - closes[i - 1]),
@@ -171,18 +197,22 @@ export function ADX(highs: number[], lows: number[], closes: number[], period = 
 }
 
 export function OBV(closes: number[], volumes: number[]): number[] {
+  if (!Array.isArray(closes) || closes.length === 0) return [];
   const result: number[] = [0];
   for (let i = 1; i < closes.length; i++) {
-    if (closes[i] > closes[i - 1]) result.push(result[i - 1] + volumes[i]);
-    else if (closes[i] < closes[i - 1]) result.push(result[i - 1] - volumes[i]);
+    const vol = volumes[i] ?? 0;
+    if (closes[i] > closes[i - 1]) result.push(result[i - 1] + vol);
+    else if (closes[i] < closes[i - 1]) result.push(result[i - 1] - vol);
     else result.push(result[i - 1]);
   }
   return result;
 }
 
 export function williamsR(highs: number[], lows: number[], closes: number[], period = 14): number[] {
+  const n = Math.min(highs.length, lows.length, closes.length);
+  if (n === 0 || period <= 0) return [];
   const result: number[] = [];
-  for (let i = 0; i < closes.length; i++) {
+  for (let i = 0; i < n; i++) {
     if (i < period - 1) {
       result.push(NaN);
     } else {
@@ -195,14 +225,17 @@ export function williamsR(highs: number[], lows: number[], closes: number[], per
 }
 
 export function VWAP(highs: number[], lows: number[], closes: number[], volumes: number[]): number[] {
+  const n = Math.min(highs.length, lows.length, closes.length);
+  if (n === 0) return [];
   const result: number[] = [];
   let cumVolPrice = 0;
   let cumVol = 0;
-  for (let i = 0; i < closes.length; i++) {
+  for (let i = 0; i < n; i++) {
     const typicalPrice = (highs[i] + lows[i] + closes[i]) / 3;
-    cumVolPrice += typicalPrice * volumes[i];
-    cumVol += volumes[i];
-    result.push(cumVol > 0 ? cumVolPrice / cumVol : closes[i]);
+    const vol = Math.max(0, volumes[i] ?? 0);
+    cumVolPrice += typicalPrice * vol;
+    cumVol += vol;
+    result.push(cumVol > 0 ? cumVolPrice / cumVol : typicalPrice);
   }
   return result;
 }
@@ -311,17 +344,19 @@ export function expectedShortfall(rets: number[], confidence = 0.95): number {
 }
 
 export function maxDrawdown(equity: number[]): number {
+  if (!Array.isArray(equity) || equity.length === 0) return 0;
   let peak = equity[0];
   let maxDD = 0;
   for (const val of equity) {
     if (val > peak) peak = val;
-    const dd = (peak - val) / peak;
+    const dd = peak > 0 ? (peak - val) / peak : 0;
     if (dd > maxDD) maxDD = dd;
   }
   return maxDD;
 }
 
 export function maxDrawdownDuration(equity: number[]): number {
+  if (!Array.isArray(equity) || equity.length < 2) return 0;
   let peak = equity[0];
   let peakIdx = 0;
   let maxDuration = 0;
@@ -388,13 +423,17 @@ export function correlation(a: number[], b: number[]): number {
 export function heikinAshi(opens: number[], highs: number[], lows: number[], closes: number[]): {
   haOpen: number[]; haHigh: number[]; haLow: number[]; haClose: number[];
 } {
-  const haClose = closes.map((c, i) => (opens[i] + highs[i] + lows[i] + c) / 4);
+  const n = Math.min(opens.length, highs.length, lows.length, closes.length);
+  if (n === 0) {
+    return { haOpen: [], haHigh: [], haLow: [], haClose: [] };
+  }
+  const haClose = closes.slice(0, n).map((c, i) => (opens[i] + highs[i] + lows[i] + c) / 4);
   const haOpen: number[] = [opens[0]];
-  for (let i = 1; i < opens.length; i++) {
+  for (let i = 1; i < n; i++) {
     haOpen.push((haOpen[i - 1] + haClose[i - 1]) / 2);
   }
-  const haHigh = highs.map((h, i) => Math.max(h, haOpen[i], haClose[i]));
-  const haLow = lows.map((l, i) => Math.min(l, haOpen[i], haClose[i]));
+  const haHigh = highs.slice(0, n).map((h, i) => Math.max(h, haOpen[i], haClose[i]));
+  const haLow = lows.slice(0, n).map((l, i) => Math.min(l, haOpen[i], haClose[i]));
   return { haOpen, haHigh, haLow, haClose };
 }
 

@@ -28,7 +28,7 @@ export interface CustomerVideoItem {
   publishedDate: string;
   durationLabel: string;
   featuredAssets: string[];
-  formatLabel: "9:16 Kısa Video" | "16:9 Detaylı Yayın";
+  formatLabel: "9:16 Short" | "16:9 Broadcast";
   reportSlug: string;
   primaryTicker: string;
   videoPreviewSrc?: string;
@@ -109,12 +109,12 @@ export const REGIONAL_DISTRIBUTION_MATRIX: RegionalDistributionSpec[] = [
   {
     region: "LATAM",
     language: "ES",
-    marketName: "Latin Amerika & İspanya",
+    marketName: "Latin Amerika",
     flag: "🇲🇽",
-    localAssets: ["IBEX 35", "Bovespa", "USD/MXN", "Lityum & Bakır"],
+    localAssets: ["Bovespa", "IPC Mexico", "USD/MXN", "Cobre & Litio"],
     platforms: ["YouTube ES", "TikTok LatAm", "Instagram Reels"],
     aspectFormats: ["9:16", "16:9"],
-    voiceProfileInternal: "es-ES-AlvaroNeural",
+    voiceProfileInternal: "es-MX-JorgeNeural",
   },
 ];
 
@@ -129,7 +129,7 @@ export const CUSTOMER_VIDEO_GALLERY: CustomerVideoItem[] = [
     publishedDate: "2026-11-11",
     durationLabel: "01:12",
     featuredAssets: ["S&P 500", "NVDA", "BTC/USD", "EUR/USD"],
-    formatLabel: "9:16 Kısa Video",
+    formatLabel: "9:16 Short",
     reportSlug: "/reports?market=US",
     primaryTicker: "NVDA",
     videoPreviewSrc: "/videos/broadcasts/nur-usa.mp4",
@@ -145,7 +145,7 @@ export const CUSTOMER_VIDEO_GALLERY: CustomerVideoItem[] = [
     publishedDate: "2026-11-11",
     durationLabel: "01:18",
     featuredAssets: ["BIST 100", "THYAO", "ASELS", "XAU/USD"],
-    formatLabel: "9:16 Kısa Video",
+    formatLabel: "9:16 Short",
     reportSlug: "/reports?market=TR",
     primaryTicker: "THYAO",
     videoPreviewSrc: "/videos/broadcasts/nur-turkey.mp4",
@@ -161,7 +161,7 @@ export const CUSTOMER_VIDEO_GALLERY: CustomerVideoItem[] = [
     publishedDate: "2026-11-11",
     durationLabel: "03:45",
     featuredAssets: ["DAX 40", "SAP", "EUR/USD"],
-    formatLabel: "16:9 Detaylı Yayın",
+    formatLabel: "16:9 Broadcast",
     reportSlug: "/reports?market=DE",
     primaryTicker: "DAX",
     videoPreviewSrc: "/videos/broadcasts/nur-deutsch.mp4",
@@ -172,14 +172,14 @@ export const CUSTOMER_VIDEO_GALLERY: CustomerVideoItem[] = [
     region: "CN",
     language: "ZH",
     topic: "MARKET_SUMMARY",
-    title: "中国市场每日快报：沪深300、半导体供应链与离岸人民币动态",
-    summary: "CSI 300, Shanghai Composite, Hang Seng tech leadership and CNH liquidity flow summary.",
+    title: "中国市场每日快报：沪深300、工业铜需求与离岸人民币动态",
+    summary: "CSI 300, Shanghai Composite, industrial copper grid expansion and CNH liquidity flow summary.",
     publishedDate: "2026-11-11",
     durationLabel: "01:08",
-    featuredAssets: ["CSI 300", "SSE", "USD/CNY"],
-    formatLabel: "9:16 Kısa Video",
+    featuredAssets: ["CSI 300", "COPPER", "USD/CNY"],
+    formatLabel: "9:16 Short",
     reportSlug: "/reports?market=CN",
-    primaryTicker: "TSM",
+    primaryTicker: "COPPER",
     distributionChannels: ["Douyin", "Bilibili", "WeChat Channels"],
   },
   {
@@ -188,13 +188,13 @@ export const CUSTOMER_VIDEO_GALLERY: CustomerVideoItem[] = [
     language: "HI",
     topic: "MARKET_SUMMARY",
     title: "निफ्टी 50 और सेंसेक्स डेली रिपोर्ट: बैंकिंग, आईटी और रुपया अपडेट",
-    summary: "Nifty 50, Sensex momentum leaders, IT export sensitivity, and USD/INR macro summary.",
+    summary: "Nifty 50, Sensex DII SIP flows, IT export sensitivity, and USD/INR macro summary.",
     publishedDate: "2026-11-11",
     durationLabel: "01:15",
     featuredAssets: ["Nifty 50", "Sensex", "USD/INR"],
-    formatLabel: "9:16 Kısa Video",
+    formatLabel: "9:16 Short",
     reportSlug: "/reports?market=IN",
-    primaryTicker: "SPX",
+    primaryTicker: "USD/INR",
     distributionChannels: ["YouTube IN", "ShareChat", "Moj", "Josh"],
   },
   {
@@ -207,7 +207,7 @@ export const CUSTOMER_VIDEO_GALLERY: CustomerVideoItem[] = [
     publishedDate: "2026-11-11",
     durationLabel: "02:30",
     featuredAssets: ["Nikkei 225", "USD/JPY", "10Y JGB"],
-    formatLabel: "16:9 Detaylı Yayın",
+    formatLabel: "16:9 Broadcast",
     reportSlug: "/reports?market=JP",
     primaryTicker: "USD/JPY",
     distributionChannels: ["YouTube JP", "LINE VOOM", "TikTok JP"],
@@ -218,11 +218,11 @@ export const CUSTOMER_VIDEO_GALLERY: CustomerVideoItem[] = [
     language: "AR",
     topic: "RESEARCH",
     title: "تقرير الأسواق الخليجية والنفط: تداول، برنت، ومخاطر الممرات البحرية",
-    summary: "GCC equity flows, Brent crude chokepoint premium, and sovereign energy demand outlook.",
+    summary: "GCC equity flows (Sun–Thu window), Brent crude underwriting spread, and gold reserve dynamics.",
     publishedDate: "2026-11-11",
     durationLabel: "01:25",
     featuredAssets: ["Tadawul", "BRENT", "XAU/USD"],
-    formatLabel: "9:16 Kısa Video",
+    formatLabel: "9:16 Short",
     reportSlug: "/reports?market=MENA",
     primaryTicker: "BRENT",
     distributionChannels: ["Snapchat Spotlight", "TikTok MENA", "YouTube AR"],
@@ -237,7 +237,7 @@ export const CUSTOMER_VIDEO_GALLERY: CustomerVideoItem[] = [
     publishedDate: "2026-11-11",
     durationLabel: "02:05",
     featuredAssets: ["Bovespa", "COPPER", "LITHIUM", "USD/MXN"],
-    formatLabel: "16:9 Detaylı Yayın",
+    formatLabel: "16:9 Broadcast",
     reportSlug: "/reports?market=LATAM",
     primaryTicker: "COPPER",
     distributionChannels: ["YouTube ES", "TikTok", "Instagram Reels"],
@@ -255,3 +255,4 @@ export function filterCustomerVideos(
     return langOk && topicOk;
   });
 }
+

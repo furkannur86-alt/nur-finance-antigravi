@@ -3,23 +3,48 @@
 import Link from "next/link";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { useEffect, useState } from "react";
+import type { PanelView } from "@/types";
 
-const viewLabels: Record<string, string> = {
-  editor: "EDITOR", dashboard: "DASHBOARD", portfolio: "PORTFOLIO",
-  charts: "CHARTS", backtest: "BACKTEST", terminal: "TERMINAL",
-  news: "MARKET BRIEFS", alerts: "ALERTS", research: "RESEARCH",
-  "global-markets": "GLOBAL MARKETS", "economic-data": "MACRO DATA",
-  "data-ingest": "DATA INGEST", geopolitics: "GEOPOLITICS", fundamentals: "FUNDAMENTALS",
-  screener: "SCREENER", "news-feed": "LIVE NEWS",
-  pricing: "PLANS", options: "OPTIONS", "ai-tools": "QUANT MODELS",
-  "macro-risk": "MACRO RISK", "oms-ems": "ORDER PREPARATION (OPS)", "quant-copilot": "QUANT COPILOT",
+const viewLabels: Record<PanelView, string> = {
+  editor: "EDITOR",
+  dashboard: "DASHBOARD",
+  portfolio: "PORTFOLIO",
+  charts: "CHARTS",
+  backtest: "BACKTEST",
+  terminal: "TERMINAL",
+  news: "MARKET BRIEFS",
+  alerts: "ALERTS",
+  research: "RESEARCH",
+  "global-markets": "GLOBAL MARKETS",
+  "economic-data": "MACRO DATA",
+  "data-ingest": "DATA INGEST",
+  geopolitics: "GEOPOLITICS",
+  fundamentals: "FUNDAMENTALS",
+  screener: "SCREENER",
+  "news-feed": "LIVE NEWS",
+  pricing: "PLANS",
+  options: "OPTIONS",
+  "ai-tools": "QUANT MODELS",
+  "macro-risk": "MACRO RISK",
+  "oms-ems": "ORDER PREPARATION (OPS)",
+  "quant-copilot": "QUANT COPILOT",
+  swarm: "AI SWARM",
+  "cyber-radar": "CYBER RADAR",
+  "nuclear-radar": "NUCLEAR / CTBTO",
+  "ai-debate": "4-AGENT DEBATE",
+  "gen-ui": "GENERATIVE UI",
+  "forensic-quant": "FORENSIC & SPLC",
+  "sovereign-v6": "SOVEREIGN v6.5",
+  briefing: "AUDIO BRIEFING",
+  "sovereign-desk": "SOVEREIGN DESKS",
+  graphify: "GRAPHIFY AST",
 };
 
 const legalLinks = [
   { href: "/impressum", label: "Impressum" },
-  { href: "/datenschutz", label: "Datenschutz" },
+  { href: "/legal/privacy", label: "Privacy" },
   { href: "/agb", label: "AGB" },
-  { href: "/widerruf", label: "Widerruf" },
+  { href: "/legal/disclaimer", label: "Disclaimer" },
 ];
 
 export default function StatusBar() {
@@ -61,7 +86,7 @@ export default function StatusBar() {
 
         <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
 
-        <span style={{ color: "rgba(0,212,170,0.6)" }}>NUR FINANCE v5.0 (FIT)</span>
+        <span style={{ color: "rgba(0,212,170,0.6)" }}>NUR FINANCE v8.1</span>
 
         <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
 

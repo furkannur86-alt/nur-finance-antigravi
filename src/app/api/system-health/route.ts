@@ -88,7 +88,7 @@ async function probeBinance(signal: AbortSignal): Promise<string | null> {
 
 async function probeAlpaca(signal: AbortSignal): Promise<string | null> {
   const key = process.env.ALPACA_API_KEY;
-  if (!key) return "Alpaca Paper Sandbox Mode (Simulated DMA)";
+  if (!key) return "OPS Paper Sandbox Mode (Non-Custodial; Alpaca Key Unset)";
   const r = await fetch("https://paper-api.alpaca.markets/v2/clock", {
     headers: {
       "APCA-API-KEY-ID": key,

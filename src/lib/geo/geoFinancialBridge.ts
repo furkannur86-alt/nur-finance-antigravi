@@ -28,10 +28,37 @@ export interface GeoFinancialSignal {
   lat: number;
   lon: number;
   severity: number; // 0 - 100
+  volShock: number; // 0 - 100
+  recencyScore: number; // 0 - 100
+  priorityScore: number; // 0.45 * Risk + 0.30 * VolShock + 0.25 * Recency
   causalMechanism: string;
   historicalCorrelation: HistoricalCorrelation;
   satelliteMode: "OPTICAL_RGB" | "SAR_RADAR" | "THERMAL_FIRMS";
   timestampSec: number;
+}
+
+/**
+ * Canonical §10.1 PriorityScore = 0.45 * Risk + 0.30 * VolShock + 0.25 * Recency.
+ */
+export function computeGeoPriorityScore(
+  risk: number,
+  volShock: number,
+  recency: number,
+): number {
+  const clamp = (v: number) => Math.max(0, Math.min(100, Number.isFinite(v) ? v : 0));
+  return +(0.45 * clamp(risk) + 0.30 * clamp(volShock) + 0.25 * clamp(recency)).toFixed(2);
+}
+
+function computeRecencyScore(timestampSec: number, baseTimestampSec: number): number {
+  const ageSec = Math.max(0, baseTimestampSec - timestampSec);
+  return Math.max(0, Math.min(100, Math.round(100 * Math.exp(-ageSec / 21600))));
+}
+
+function parseExpectedMoveShock(expectedMoveStr?: string): number {
+  if (!expectedMoveStr) return 60;
+  const match = expectedMoveStr.match(/([0-9]+(?:\.[0-9]+)?)/);
+  const pct = match ? parseFloat(match[1]) : 2.5;
+  return Math.max(25, Math.min(100, Math.round(45 + pct * 8)));
 }
 
 const NOW_UNIX_FALLBACK = Math.floor(Date.now() / 1000) - 3600 * 4;
@@ -88,6 +115,18 @@ function inferHistoricalCorrelation(expectedMoveStr: string): HistoricalCorrelat
 export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FALLBACK): GeoFinancialSignal[] {
   const signals: GeoFinancialSignal[] = [];
 
+  const pushScoredSignal = (
+    raw: Omit<GeoFinancialSignal, "recencyScore" | "priorityScore">,
+  ) => {
+    const recencyScore = computeRecencyScore(raw.timestampSec, baseTimestampSec);
+    const priorityScore = computeGeoPriorityScore(raw.severity, raw.volShock, recencyScore);
+    signals.push({
+      ...raw,
+      recencyScore,
+      priorityScore,
+    });
+  };
+
   // 1. OSINT / SIGINT / Chokepoints
   LIVE_OSINT_DATABASE.forEach((item, idx) => {
     const firstAsset = item.financialImpact?.correlatedAssets?.[0];
@@ -96,7 +135,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
       normalizeSignalTicker(a.ticker),
     );
     const cat = classifyCategoryFromTicker(primary);
-    signals.push({
+    pushScoredSignal({
       id: `geo-${item.id}`,
       title: item.headline,
       source: item.source,
@@ -108,6 +147,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
       lat: item.location.lat,
       lon: item.location.lon,
       severity: item.financialImpact?.immediateRiskLevel === "SEVERE" ? 94 : 84,
+      volShock: parseExpectedMoveShock(firstAsset?.expectedMove),
       causalMechanism: item.details,
       historicalCorrelation: inferHistoricalCorrelation(firstAsset?.expectedMove || ""),
       satelliteMode: item.category === "NASA_FIRMS_THERMAL" ? "THERMAL_FIRMS" : "SAR_RADAR",
@@ -122,7 +162,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
     const isFra = arc.targetCity.toLowerCase().includes("frankfurt");
     const primary = isTaiwan ? "TSM" : isFra ? "DAX" : isNy ? "NVDA" : "MSFT";
     const related = isTaiwan ? ["TSM", "NVDA", "ASML"] : isFra ? ["DAX", "EUR/USD"] : ["NVDA", "SPX", "BTC/USD"];
-    signals.push({
+    pushScoredSignal({
       id: `cyber-${arc.id}`,
       title: `Siber Risk: ${arc.aptActor} → ${arc.targetCity}`,
       source: `CISA / BGP Monitor (${arc.cveIdentifier})`,
@@ -133,6 +173,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
       lat: arc.targetCoords[0],
       lon: arc.targetCoords[1],
       severity: arc.severity === "EXTREME" ? 95 : 85,
+      volShock: arc.severity === "EXTREME" ? 90 : 72,
       causalMechanism: `${arc.attackVector}: ${arc.liveDescription}`,
       historicalCorrelation: "VOLATILE",
       satelliteMode: "OPTICAL_RGB",
@@ -140,13 +181,13 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
     });
   });
 
-  // 3. Strategic Subsurface Commodities & Mineral Concessions
-  SOVEREIGN_EXPLORATION_DEPOSITS.slice(0, 4).forEach((dep, idx) => {
+  // 3. Strategic Subsurface Commodities & Mineral Concessions (Full catalog, zero artificial truncation)
+  SOVEREIGN_EXPLORATION_DEPOSITS.forEach((dep, idx) => {
     const isLi = dep.domain === "CRITICAL_BATTERY";
     const isOil = dep.domain === "PETROLEUM_GAS";
     const isNuc = dep.domain === "STRATEGIC_NUCLEAR_DEFENSE";
     const primary = isLi ? "LITHIUM" : isOil ? "BRENT" : isNuc ? "URANIUM" : "COPPER";
-    signals.push({
+    pushScoredSignal({
       id: `subsurface-${dep.id}`,
       title: `Jeofizik Rezerv: ${dep.name} (${dep.country})`,
       source: `USGS / ${dep.geologicalModel}`,
@@ -157,6 +198,10 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
       lat: dep.coordinates[0],
       lon: dep.coordinates[1],
       severity: Math.min(96, dep.drillingReadinessScore),
+      volShock:
+        dep.licenseStatus === "STRATEGIC_DISPUTE"
+          ? 86
+          : Math.max(40, Math.min(95, Math.round(dep.commercialMetrics.irrPercent * 1.4))),
       causalMechanism: `${dep.provenReserves} | Tenör: ${dep.grade} | ${dep.geophysicalAnomaly}`,
       historicalCorrelation: dep.licenseStatus === "STRATEGIC_DISPUTE" ? "TYPICALLY_UP" : "VOLATILE",
       satelliteMode: "OPTICAL_RGB",
@@ -164,10 +209,17 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
     });
   });
 
-  // 4. Strategic Mineral Reserves (Copper/Lithium/Cobalt)
-  STRATEGIC_MINERAL_RESERVES.slice(0, 2).forEach((min, idx) => {
-    const primary = min.element === "LITHIUM" ? "LITHIUM" : "COPPER";
-    signals.push({
+  // 4. Strategic Mineral Reserves (Full catalog, zero artificial truncation)
+  STRATEGIC_MINERAL_RESERVES.forEach((min, idx) => {
+    const primary =
+      min.element === "LITHIUM"
+        ? "LITHIUM"
+        : min.element === "URANIUM"
+          ? "URANIUM"
+          : min.element === "GOLD"
+            ? "XAU/USD"
+            : "COPPER";
+    pushScoredSignal({
       id: `mineral-${min.id}`,
       title: `Kritik Maden Koridoru: ${min.name} (%${min.globalSharePct} Küresel Pay)`,
       source: "USGS MRDS & IEA Critical Minerals",
@@ -178,6 +230,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
       lat: min.lat,
       lon: min.lon,
       severity: min.geopoliticalRisk === "HIGH_CONFLICT" ? 90 : 78,
+      volShock: Math.max(45, Math.min(100, Math.round(40 + min.globalSharePct * 0.8))),
       causalMechanism: min.details,
       historicalCorrelation: "TYPICALLY_UP",
       satelliteMode: "OPTICAL_RGB",
@@ -195,6 +248,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
     related: string[];
     detail: string;
     severity: number;
+    volShock: number;
   }> = [
     {
       id: "crypto-zug-miCA",
@@ -205,6 +259,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
       related: ["BTC/USD", "ETH/USD", "SOL/USD"],
       detail: "Kurumsal spot ETF net girişleri ve MiCA regülasyon uyumlu stablecoin takas hacmi artışı.",
       severity: 82,
+      volShock: 78,
     },
     {
       id: "crypto-sg-apac",
@@ -215,10 +270,11 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
       related: ["ETH/USD", "BTC/USD", "SOL/USD"],
       detail: "Asya seansında Binance/CME açık pozisyon fonlama oranı farkları ve kurumsal L1 akışı.",
       severity: 79,
+      volShock: 74,
     },
   ];
   cryptoHubs.forEach((hub, idx) => {
-    signals.push({
+    pushScoredSignal({
       id: hub.id,
       title: hub.title,
       source: "Binance Public Klines & MiCA Monitor",
@@ -229,6 +285,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
       lat: hub.lat,
       lon: hub.lon,
       severity: hub.severity,
+      volShock: hub.volShock,
       causalMechanism: hub.detail,
       historicalCorrelation: "VOLATILE",
       satelliteMode: "OPTICAL_RGB",
@@ -236,12 +293,20 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
     });
   });
 
-  // 6. Central Bank / FX & Global Bourse Signals (ECB Frankfurt, Fed NY, CBRT Istanbul)
-  GLOBAL_BOURSES.slice(0, 4).forEach((b, idx) => {
+  // 6. Central Bank / FX & Global Bourse Signals (All global bourses incl. Frankfurt ECB & Istanbul CBRT)
+  GLOBAL_BOURSES.forEach((b, idx) => {
     const isFra = b.id.includes("fra");
     const isIst = b.city.toLowerCase().includes("istanbul") || b.country.toLowerCase().includes("turk");
-    const fxTicker = isFra ? "EUR/USD" : isIst ? "USD/TRY" : b.currency === "GBP" ? "EUR/USD" : "US10Y";
-    signals.push({
+    const fxTicker = isFra
+      ? "EUR/USD"
+      : isIst
+        ? "USD/TRY"
+        : b.currency === "GBP"
+          ? "EUR/USD"
+          : b.currency === "JPY"
+            ? "USD/JPY"
+            : "US10Y";
+    pushScoredSignal({
       id: `fx-bourse-${b.id}`,
       title: `${b.centralBank} Politika & ${b.shortCode} Likidite Radarı`,
       source: `ECB / Central Bank Stress Monitor`,
@@ -252,6 +317,10 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
       lat: b.lat,
       lon: b.lng,
       severity: b.geopoliticalRiskSensitivity === "EXTREME" ? 89 : 76,
+      volShock: Math.max(
+        40,
+        Math.min(100, Math.round(45 + Math.abs(b.change24h) * 20 + (b.geopoliticalRiskSensitivity === "EXTREME" ? 20 : 5))),
+      ),
       causalMechanism: `Politika Faizi: %${b.policyRatePercent} | 10Y Tahvil: %${b.yield10YPercent} | Sektörler: ${b.keySectors.slice(0, 2).join(", ")}`,
       historicalCorrelation: b.change24h >= 0 ? "TYPICALLY_UP" : "VOLATILE",
       satelliteMode: "OPTICAL_RGB",
@@ -259,19 +328,24 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
     });
   });
 
-  // 7. Maritime Chokepoints -> Energy/Freight Equity Signals
-  STRATEGIC_CHOKEPOINTS.slice(0, 2).forEach((chk, idx) => {
-    signals.push({
+  // 7. All 6 Maritime Chokepoints -> Energy/Freight Equity Signals
+  STRATEGIC_CHOKEPOINTS.forEach((chk, idx) => {
+    const isTaiwan = chk.id === "taiwan-strait";
+    pushScoredSignal({
       id: `choke-${chk.id}`,
       title: `${chk.name}: ${chk.dailyCrudeThroughputMbpd}M varil/gün Enerji Darboğazı`,
       source: "Maritime AIS & JWC War-Risk Feed",
       assetCategory: "COMMODITIES",
       primaryTicker: "BRENT",
-      relatedTickers: ["BRENT", "WTI", "XAU/USD"],
+      relatedTickers: isTaiwan ? ["BRENT", "TSM", "NVDA"] : ["BRENT", "WTI", "XAU/USD"],
       affectedBourse: "ICE Futures Europe / Tanker Freight",
       lat: chk.lat,
       lon: chk.lng,
-      severity: chk.currentRiskLevel === "HIGH_ALERT" ? 93 : 80,
+      severity: chk.currentRiskLevel === "HIGH_ALERT" ? 93 : chk.currentRiskLevel === "ELEVATED_RISK" ? 85 : 74,
+      volShock: Math.max(
+        40,
+        Math.min(100, Math.round(45 + chk.insuranceWarRiskPremiumPct * 35 + chk.pctGlobalSeaborneOil * 0.8)),
+      ),
       causalMechanism: `${chk.lastIncidentReport} (Savaş sigorta primi: +%${chk.insuranceWarRiskPremiumPct})`,
       historicalCorrelation: "TYPICALLY_UP",
       satelliteMode: "SAR_RADAR",
@@ -279,7 +353,28 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
     });
   });
 
-  return signals.sort((a, b) => b.severity - a.severity);
+  return signals.sort((a, b) => b.priorityScore - a.priorityScore || b.severity - a.severity);
+}
+
+export function findGeoSignalByArcOrId(
+  signals: GeoFinancialSignal[],
+  arcOrSignalId: string,
+  fallbackSignalId?: string,
+): GeoFinancialSignal | null {
+  const norm = arcOrSignalId.trim().toLowerCase();
+  if (!norm) return null;
+  if (fallbackSignalId) {
+    const byFallback = signals.find(
+      (s) => s.id.toLowerCase() === fallbackSignalId.toLowerCase(),
+    );
+    if (byFallback) return byFallback;
+  }
+  return (
+    signals.find((s) => s.id.toLowerCase() === norm) ??
+    signals.find((s) => s.title.toLowerCase().includes(norm)) ??
+    signals.find((s) => s.causalMechanism.toLowerCase().includes(norm)) ??
+    null
+  );
 }
 
 export function filterGeoSignalsByCategory(
@@ -300,3 +395,4 @@ export function getNextAutoDirectorSignal(
   if (idx === -1) return signals[0];
   return signals[(idx + 1) % signals.length];
 }
+

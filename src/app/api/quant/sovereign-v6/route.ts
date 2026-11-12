@@ -5,14 +5,10 @@ import {
   computeTms29InflationAdjustedValuation,
 } from "@/lib/quant/hawkes-almgren-tms29";
 import {
-  computeDeterministicPoUWHash,
-  verifyNodePoUWSubmission,
-  evaluateThermalAndBatterySafety,
-  calculateEpochNurReward,
-} from "@/lib/depin/pouw-verifier";
+  verifyNccRegulatoryCompliance,
+} from "@/lib/depin/ncc-engine";
 import {
   runAutonomousRegulatoryAudit,
-  CANONICAL_MAX_SUPPLY_NUR,
 } from "@/lib/compliance/regulatory-audit-sentinel";
 import { generateInstantFilingUnboxingShow } from "@/lib/media/google-flow-veo-pipeline";
 import {
@@ -56,40 +52,14 @@ export async function GET(request: NextRequest) {
     monetaryNetPositionGainTryM: 14_500,
   });
 
-  const basePoUWPayload = {
-    taskId: `task-llm-70b-${symbol}`,
-    nodeAddress: "0x71C9482910482910482910482910482910482910",
-    taskType: "NUR_AI_LLM_INFERENCE" as const,
-    gflopsContributed: 840,
-    layerActivationVector: [0.1245, -0.8421, 1.4022, 0.0319],
-    outputDigest: `sha256:out-${symbol}`,
-  };
-  const proofHash = computeDeterministicPoUWHash(basePoUWPayload);
-  const verifiedPoUW = verifyNodePoUWSubmission({
-    ...basePoUWPayload,
-    submittedProofHash: proofHash,
-  });
-
-  const hardwareSafety = evaluateThermalAndBatterySafety({
-    gpuTempCelsius: 61,
-    onBatteryPower: false,
-    batteryLevelPct: 96,
-  });
-
-  const epochReward = calculateEpochNurReward({
-    epochPoolNur: 50_000,
-    nodeGflops: 840,
-    nodeUptimeWeight: 0.996,
-    networkTotalWeightedGflops: 125_000,
-    pouwValid: verifiedPoUW.valid,
-  });
+  const nccCompliance = verifyNccRegulatoryCompliance();
 
   const unboxingShow = generateInstantFilingUnboxingShow(symbol);
   const regulatoryAudit = runAutonomousRegulatoryAudit({
     proposedOrderNotionalUsd: 45_000,
-    mintedSupplyNur: CANONICAL_MAX_SUPPLY_NUR,
     c2paManifestPresent: Boolean(unboxingShow.c2paManifestId),
     aiDisclaimerAttached: true,
+    finraCopyCompliant: true,
   });
 
   const centralBanks = getGlobalCentralBankMatrix();
@@ -162,10 +132,11 @@ export async function GET(request: NextRequest) {
       almgrenChriss,
       tms29,
     },
-    phase14_depinPoUW: {
-      verification: verifiedPoUW,
-      hardwareSafety,
-      epochReward,
+    phase14_cloudLoyalty: {
+      model: "PSD2_ART_3K_CLOSED_LOOP",
+      compliance: nccCompliance,
+      clientComputeEnabled: false,
+      tokenMintingEnabled: false,
     },
     phase15_regulatoryAudit: regulatoryAudit,
     phase17_macroTaylorAndBasisArb: {

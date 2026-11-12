@@ -48,3 +48,4 @@ describe("NUR Cyber Defense Hybrid — Retail Security Shield", () => {
     expect(audit.warnings.length).toBeGreaterThanOrEqual(2);
   });
 });
+

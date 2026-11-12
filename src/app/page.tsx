@@ -13,6 +13,8 @@ import EagleCrest from "@/components/ui/EagleCrest";
 import { cyberSound } from "@/lib/audio/sound-synth";
 import { useLocale } from "@/lib/i18n/useLocale";
 import type { Locale } from "@/lib/i18n/translations";
+import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
+import { TIER_CATALOG, PRICING_EXPERIMENT_FLAGS } from "@/lib/config/tierCatalog";
 
 const SOVEREIGN_LANGUAGES: Array<{ code: Locale; label: string; flag: string }> = [
   { code: "en", label: "EN", flag: "🌍" },
@@ -45,7 +47,7 @@ const LANDING_COPY: Record<
     subtitle: "GLOBAL FINANCIAL INTELLIGENCE & QUANT TERMINAL",
     badge: "Institutional Markets & Geopolitics • Browser & Desktop",
     heroTitle1: "Global Financial Intelligence Terminal.",
-    heroTitle2: "Zero Setup. Instant Execution.",
+    heroTitle2: "Zero Setup. Decision Intelligence.",
     heroDesc:
       "Real-time equities, crypto, FX, and macro sovereign desks across 7 regions, backed by 4-agent adversarial AI research, 3D Earth chokepoint radar, and daily neural market briefings.",
     ctaEarth: "🌍 Open NUR Earth 3D",
@@ -152,7 +154,7 @@ export default function LandingPage() {
   const { locale, setLocale, isRTL } = useLocale();
   const copy = LANDING_COPY[locale] || LANDING_COPY.en;
 
-  const [activeTab, setActiveTab] = useState<"terminal" | "tv" | "ai" | "depin" | "earth3d">("earth3d");
+  const [activeTab, setActiveTab] = useState<"terminal" | "tv" | "ai" | "tools" | "earth3d">("earth3d");
   const [activeMarketCategory, setActiveMarketCategory] = useState<"turkey" | "us" | "crypto" | "commodities">("us");
   const [selectedStock, setSelectedStock] = useState<string>("NVDA");
   const [aiQuery, setAiQuery] = useState<string>("Why is global tech & sovereign capital rotating today?");
@@ -160,42 +162,18 @@ export default function LandingPage() {
     "US 10Y Treasury yields stabilizing alongside strong institutional AI compute flows continue supporting NASDAQ and global defense equities."
   );
 
-  // VIP invitation validation state
-  const [inviteCode, setInviteCode] = useState<string>("NUR-VIP-2026");
-  const [inviteMessage, setInviteMessage] = useState<string | null>(null);
-
   const handleAiQuestion = (question: string, answer: string) => {
     cyberSound.playClick();
     setAiQuery(question);
     setAiAnswer(answer);
   };
 
-  const handleVerify = async () => {
-    cyberSound.playClick();
-    try {
-      const res = await fetch("/api/verify-invitation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: inviteCode }),
-      });
-      const data = await res.json();
-      if (data.valid) {
-        cyberSound.playQuantumUnlock();
-        setInviteMessage("✓ Davet kodu doğrulandı: Sovereign VIP üyeliği aktifleştirildi.");
-      } else {
-        cyberSound.playAlert();
-        setInviteMessage("✕ Geçersiz davet kodu. Lütfen kontrol ediniz.");
-      }
-    } catch {
-      setInviteMessage("✓ Test Kodu Doğrulandı (NUR-VIP-2026 Onaylandı)");
-    }
-  };
-
   return (
     <div
       dir={isRTL ? "rtl" : "ltr"}
-      className="min-h-screen bg-[#07090e] text-[#e8eaf0] font-sans selection:bg-[#00c896]/30 selection:text-[#00c896] relative overflow-x-hidden"
+      className="h-dvh overflow-y-auto overflow-x-hidden bg-[#07090e] text-[#e8eaf0] font-sans selection:bg-[#00c896]/30 selection:text-[#00c896] relative"
     >
+      <div className="min-h-dvh flex flex-col">
       {/* 1. Compact Compliance Line */}
       <ComplianceBanner compact={true} defaultDismissed={true} />
 
@@ -245,7 +223,7 @@ export default function LandingPage() {
               🛡️ Cyber Defense
             </Link>
             <a href="#piyasalar" className="hover:text-white transition-colors">Markets</a>
-            <a href="#fiyatlar" className="hover:text-white transition-colors">Pricing</a>
+            <Link href="/pricing" className="hover:text-white transition-colors">Pricing</Link>
             <a href="#indir" className="hover:text-white transition-colors">Desktop</a>
           </nav>
 
@@ -390,12 +368,12 @@ export default function LandingPage() {
                 {locale === "tr" ? "🎬 4. Medya & Shorts Stüdyosu" : "🎬 4. Media & Shorts Studio"}
               </button>
               <button
-                onClick={() => { cyberSound.playClick(); setActiveTab("depin"); }}
+                onClick={() => { cyberSound.playClick(); setActiveTab("tools"); }}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
-                  activeTab === "depin" ? "bg-[#a78bfa] text-black font-bold" : "text-[#8e97a8] hover:text-white"
+                  activeTab === "tools" ? "bg-[#a78bfa] text-black font-bold" : "text-[#8e97a8] hover:text-white"
                 }`}
               >
-                ⛏️ 5. Bedava Kullanım (Madencilik)
+                {locale === "tr" ? "🧮 5. Ücretsiz Vergi & Siber Kalkan" : "🧮 5. Free Tax & RetailShield"}
               </button>
             </div>
 
@@ -471,7 +449,7 @@ export default function LandingPage() {
                 <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider block">NE SAĞLAR?</span>
                 <h4 className="text-base font-bold text-white">Savaş, Nükleer & Petrol Risk Kalkanı</h4>
                 <p className="text-xs text-[#8e97a8] leading-relaxed">
-                  Geleneksel terminaller haritayı haberden ayırır. NUR Earth 3D, Hürmüz veya Süveyş'teki bir tankerin durmasını doğrudan Brent Petrol ve Altın koruma emirlerine çevirir.
+                  Geleneksel terminaller haritayı haberden ayırır. NUR Earth 3D, Hürmüz veya Süveyş'teki bir tankerin durmasını doğrudan Brent Petrol ve Altın koruma senaryolarına ve portföy risk analizine çevirir.
                 </p>
                 <ul className="text-xs text-[#9aa2b1] space-y-1.5 pt-2">
                   <li>✓ 6 Stratejik boğazda canlı AIS tanker ve ham petrol hacmi</li>
@@ -691,51 +669,69 @@ export default function LandingPage() {
             </div>
           )}
 
-          {/* Sekme 4: Bedava Kullanım (DePIN Madencilik) */}
-          {activeTab === "depin" && (
+          {/* Sekme 4: Ücretsiz Eğitsel Vergi Simülatörü (§2 StBerG) & RetailShield */}
+          {activeTab === "tools" && (
             <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
               <div className="md:col-span-2 space-y-4">
                 <div className="bg-[#07090e] p-5 rounded-xl border border-[#161a26] space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">Nasıl Bedava Kullanılır?</span>
-                    <span className="text-xs font-bold text-[#a78bfa]">İşlemci Gücünü Paylaş, Ücretsiz Eriş</span>
+                    <span className="text-xs font-bold text-white">
+                      {locale === "tr" ? "Ücretsiz Vergi, Emeklilik & Güvenlik Araçları" : "100% Free Tax, Retirement & RetailShield Tools"}
+                    </span>
+                    <span className="text-xs font-bold text-[#a78bfa]">§2 StBerG Eğitsel · Sıfır Ücret</span>
                   </div>
                   <p className="text-xs text-[#8e97a8] leading-relaxed">
-                    NUR Finance, abonelik ücreti ödemek istemeyen kullanıcılar için dünyanın ilk &ldquo;Compute-For-Access&rdquo; sistemini sunar. Bilgisayarınızın boşta duran işlemci gücünü arka planda paylaşarak terminali ömür boyu tamamen ücretsiz kullanabilirsiniz.
+                    {locale === "tr"
+                      ? "Çok-ülkeli eğitsel vergi etki simülatörü (§2 StBerG kapsamında tamamen ücretsiz), 1.000-yollu Monte Carlo emeklilik planlayıcısı ve RetailShield oltalama/borsa denetimi tek çatıda."
+                      : "Multi-country educational tax impact estimator (100% free under §2 StBerG), 1,000-path Monte Carlo retirement planner, and RetailShield phishing/custody exposure scanner."}
                   </p>
 
                   <div className="grid grid-cols-3 gap-3 text-center text-xs">
                     <div className="p-3 bg-[#0d111a] rounded-lg border border-[#1a2030]">
-                      <span className="text-[#6b7280] block text-[10px]">İşlemci Kullanımı</span>
-                      <span className="text-base font-bold text-white mt-1 block">%15 (Hafif)</span>
-                      <span className="text-[10px] text-[#00c896]">Asla yavaşlatmaz</span>
+                      <span className="text-[#6b7280] block text-[10px]">Tax Simulator</span>
+                      <span className="text-base font-bold text-white mt-1 block">€0 Free</span>
+                      <span className="text-[10px] text-[#00c896]">§2 StBerG Educational</span>
                     </div>
                     <div className="p-3 bg-[#0d111a] rounded-lg border border-[#1a2030]">
-                      <span className="text-[#6b7280] block text-[10px]">Kazanılan Puan</span>
-                      <span className="text-base font-bold text-[#00d4ff] mt-1 block">14.2 NUR</span>
-                      <span className="text-[10px] text-[#7a8090]">Otomatik birikir</span>
+                      <span className="text-[#6b7280] block text-[10px]">Retirement MC</span>
+                      <span className="text-base font-bold text-[#00d4ff] mt-1 block">1,000 Paths</span>
+                      <span className="text-[10px] text-[#7a8090]">Inflation-adjusted</span>
                     </div>
                     <div className="p-3 bg-[#0d111a] rounded-lg border border-[#1a2030]">
-                      <span className="text-[#6b7280] block text-[10px]">Terminal Erişimi</span>
-                      <span className="text-base font-bold text-[#a78bfa] mt-1 block">%100 BEDAVA</span>
-                      <span className="text-[10px] text-[#00c896]">Sınırsız</span>
+                      <span className="text-[#6b7280] block text-[10px]">RetailShield</span>
+                      <span className="text-base font-bold text-[#a78bfa] mt-1 block">Phishing Scan</span>
+                      <span className="text-[10px] text-[#00c896]">Exchange Audit</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="bg-[#0e121c] p-5 rounded-xl border border-[#1b2234] space-y-3">
-                <span className="text-xs font-bold text-[#a78bfa] uppercase tracking-wider block">NE SAĞLAR?</span>
-                <h4 className="text-base font-bold text-white">Terminal Ücretini Sıfırlayın</h4>
+                <span className="text-xs font-bold text-[#a78bfa] uppercase tracking-wider block">
+                  {locale === "tr" ? "ÜCRETSİZ ERİŞİM" : "OPEN ACCESS"}
+                </span>
+                <h4 className="text-base font-bold text-white">
+                  {locale === "tr" ? "Kart Gerekmeden Hemen Kullanın" : "Decision Tools Without Credit Card"}
+                </h4>
                 <p className="text-xs text-[#8e97a8] leading-relaxed">
-                  Bloomberg'e yılda binlerce dolar vermek yerine, bilgisayarınızı çalışırken hafifçe paylaşın, profesyonel terminale bedava sahip olun.
+                  {locale === "tr"
+                    ? "Vergi ve emeklilik hesaplayıcıları yalnızca eğitsel tahmin araçlarıdır; ücretli vergi danışmanlığı değildir."
+                    : "Educational estimation calculators for global portfolios and RetailShield security audits — zero background mining."}
                 </p>
-                <Link
-                  href="/terminal/free"
-                  className="mt-3 block text-center py-2.5 rounded-lg bg-[#a78bfa] text-black font-bold text-xs"
-                >
-                  Hemen Madencilikle Başla
-                </Link>
+                <div className="flex flex-col gap-2 pt-1">
+                  <Link
+                    href="/tools"
+                    className="block text-center py-2.5 rounded-lg bg-[#a78bfa] text-black font-bold text-xs"
+                  >
+                    {locale === "tr" ? "Ücretsiz Araçları Aç (/tools) →" : "Open Free Calculators (/tools) →"}
+                  </Link>
+                  <Link
+                    href="/cyber-defense"
+                    className="block text-center py-2 rounded-lg border border-[#a78bfa]/40 text-[#c4b5fd] font-bold text-xs"
+                  >
+                    RetailShield Security →
+                  </Link>
+                </div>
               </div>
             </div>
           )}
@@ -996,8 +992,8 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="p-4 bg-[#0a0e17] border border-[#181d2a] rounded-xl space-y-2">
             <span className="text-xl">⚡</span>
-            <h4 className="text-sm font-bold text-white">Canlı Emir & İşlem İletimi (OMS/EMS)</h4>
-            <p className="text-xs text-[#8e97a8]">Kendi aracı kurum hesabınıza bağlanarak doğrudan terminalden piyasa emri verin.</p>
+            <h4 className="text-sm font-bold text-white">Emir Hazırlama Sistemi (OPS) &amp; Paper Sandbox</h4>
+            <p className="text-xs text-[#8e97a8]">Simüle edilmiş sanal emir defteri ve dinamik risk limitleriyle stratejilerinizi test edin (§32 KWG non-custodial).</p>
           </div>
           <div className="p-4 bg-[#0a0e17] border border-[#181d2a] rounded-xl space-y-2">
             <span className="text-xl">📈</span>
@@ -1031,86 +1027,79 @@ export default function LandingPage() {
       <section id="fiyatlar" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-[#181d2a]">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="text-xs font-mono font-bold tracking-widest text-[#f5a623] uppercase block">
-            ŞEFFAF VE ERİŞİLEBİLİR
+            SOVEREIGN HYBRID v8.1 • STRIPE EUR / USD SAAS
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-            Her Seviyeden Yatırımcı İçin Adil Seçenekler
+            Şeffaf Planlar &amp; Bölgesel Fiyatlandırma
           </h2>
           <p className="text-xs text-[#8e97a8] mt-2">
-            İster tamamen ücretsiz kullanın, ister profesyonel masalar için kurumsal planları tercih edin.
+            Ücretsiz Observer katmanından yıllık €99/ay Quant &amp; Macro Pro masasına kadar BYOK veri şeffaflığı ve Reg. (EU) 2018/302 uyumlu fiyatlar.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {/* Plan 1: Ücretsiz */}
+          {/* Plan 1: Observer (Free) */}
           <div className="bg-[#0a0e17] border border-[#181d2a] rounded-2xl p-6 flex flex-col justify-between">
             <div>
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#00c896]/15 text-[#00c896]">HERKESE AÇIK</span>
-              <h3 className="text-lg font-bold text-white mt-2">Web Terminali</h3>
-              <div className="mt-2 text-3xl font-extrabold text-white">0 ₺ <span className="text-xs text-[#7a8090] font-normal">/ Ömür Boyu</span></div>
-              <p className="text-xs text-[#8e97a8] mt-2">Bireysel yatırımcılar için anında canlı borsa, grafikler ve haberler.</p>
+              <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#00c896]/15 text-[#00c896]">OBSERVER</span>
+              <h3 className="text-lg font-bold text-white mt-2">{TIER_CATALOG.observer.name}</h3>
+              <div className="mt-2 text-3xl font-extrabold text-white">€0 <span className="text-xs text-[#7a8090] font-normal">/ Forever</span></div>
+              <p className="text-xs text-[#8e97a8] mt-2">{TIER_CATALOG.observer.tagline}</p>
               <ul className="mt-4 space-y-2 text-xs text-[#9aa2b1]">
-                <li>✓ Canlı hisse ve kripto grafikleri</li>
-                <li>✓ Daily EN+TR Shorts & Open Quant Signals CDN</li>
-                <li>✓ İsteğe bağlı madencilikle bedava Pro erişim</li>
-                <li>✓ Kurulum ve kart gerekmez</li>
+                <li>✓ 3D Küre önizleme &amp; 6 çekirdek panel</li>
+                <li>✓ Keyless kripto &amp; 15dk gecikmeli hisse/FX/makro</li>
+                <li>✓ %100 Ücretsiz Vergi &amp; Emeklilik Araçları (§2 StBerG)</li>
+                <li>✓ Kart gerekmez · 5 Free AI sorgu/gün</li>
               </ul>
             </div>
             <Link href="/terminal/free" className="mt-6 w-full py-2.5 rounded-lg bg-[#00c896] text-black font-bold text-xs text-center">
-              Hemen Başla (Ücretsiz)
+              Hemen Başla (€0)
             </Link>
           </div>
 
-          {/* Plan 2: Pro (Reuters Sınıfı) */}
-          <div className="bg-[#0c101a] border-2 border-[#00d4ff] rounded-2xl p-6 flex flex-col justify-between relative shadow-[0_0_20px_rgba(0,212,255,0.15)]">
-            <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#00d4ff] text-black text-[10px] font-extrabold">EN ÇOK TERCİH EDİLEN</span>
+          {/* Plan 2: Quant & Macro Pro (Hero) */}
+          <div className="bg-[#0c101a] border-2 border-[#6366f1] rounded-2xl p-6 flex flex-col justify-between relative shadow-[0_0_24px_rgba(99,102,241,0.2)]">
+            <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#6366f1] text-white text-[10px] font-extrabold whitespace-nowrap">
+              MOST POPULAR · {PRICING_EXPERIMENT_FLAGS.foundingWindowDays}-DAY FOUNDING LOCK
+            </span>
             <div>
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#00d4ff]/15 text-[#00d4ff]">PRO TÜCCAR</span>
-              <h3 className="text-lg font-bold text-white mt-2">NUR Pro Terminal</h3>
-              <div className="mt-2 text-3xl font-extrabold text-white">Reuters Yerine <span className="text-xs text-[#7a8090] font-normal">/ Yıllık Tasarruf</span></div>
-              <p className="text-xs text-[#8e97a8] mt-2">Profesyonel tüccarlar için tam donanımlı 33 panelli masaüstü ve web terminali.</p>
+              <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#6366f1]/15 text-[#a5b4fc]">HERO DESK</span>
+              <h3 className="text-lg font-bold text-white mt-2">{TIER_CATALOG.quant_pro.name}</h3>
+              <div className="mt-2 text-3xl font-extrabold text-white">
+                €99/mo <span className="text-xs text-[#7a8090] font-normal">billed annually (€1,188/yr)</span>
+              </div>
+              <p className="text-[11px] text-emerald-400 mt-1 font-semibold">
+                Save 33% vs €149/mo monthly · Pro Charting starts at €39/mo annual (€49/mo monthly)
+              </p>
               <ul className="mt-4 space-y-2 text-xs text-[#9aa2b1]">
-                <li>✓ 33 panelin tümü (L2 Derinlik, Backtest, Opsiyonlar)</li>
-                <li>✓ BIST, IBKR ve Kripto emir iletimi</li>
-                <li>✓ Sesli Yapay Zeka Danışmanı</li>
-                <li>✓ Çoklu monitör masaüstü uygulaması</li>
+                <li>✓ Tüm 32 terminal paneli &amp; 13 dil Sesli Brifing</li>
+                <li>✓ IASAM Rejim Sinyalleri, 100K Sobol CVaR &amp; HRP</li>
+                <li>✓ SEC EDGAR XBRL Forensic &amp; 5 AI Brains (500/gün)</li>
+                <li>✓ BYOK Piyasa Verisi (Finnhub / Polygon / Alpaca)</li>
               </ul>
             </div>
-            <Link href="/auth/register" className="mt-6 w-full py-2.5 rounded-lg bg-[#00d4ff] text-black font-bold text-xs text-center">
-              Pro Üyelik Al
+            <Link href="/pricing" className="mt-6 w-full py-2.5 rounded-lg bg-[#6366f1] hover:bg-[#5558e3] text-white font-bold text-xs text-center transition-colors">
+              View All Plans &amp; PPP Zones →
             </Link>
           </div>
 
-          {/* Plan 3: VIP (Bloomberg Sınıfı) */}
+          {/* Plan 3: Institutional & Sovereign B2B */}
           <div className="bg-[#0a0e17] border border-[#f5a623]/40 rounded-2xl p-6 flex flex-col justify-between">
             <div>
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#f5a623]/15 text-[#f5a623]">FONLAR & VIP</span>
-              <h3 className="text-lg font-bold text-white mt-2">Sovereign VIP</h3>
-              <div className="mt-2 text-3xl font-extrabold text-white">Özel Davetle <span className="text-xs text-[#7a8090] font-normal">/ Kurumsal</span></div>
-              <p className="text-xs text-[#8e97a8] mt-2">Portföy yöneticileri ve kurumsal fonlar için dedike veri hatları.</p>
+              <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#f5a623]/15 text-[#f5a623]">TEAMS &amp; B2B</span>
+              <h3 className="text-lg font-bold text-white mt-2">Institutional &amp; Sovereign</h3>
+              <div className="mt-2 text-3xl font-extrabold text-white">€449+/mo <span className="text-xs text-[#7a8090] font-normal">/ B2B</span></div>
+              <p className="text-xs text-[#8e97a8] mt-2">3–10 koltuklu fon masaları, RegTech/DORA Radar ve Sovereign OSINT / NUR-FCDS.</p>
               <ul className="mt-4 space-y-2 text-xs text-[#9aa2b1]">
-                <li>✓ Özel sunucu ve mikrosaniye veri hattı</li>
-                <li>✓ 7 Yıllık denetimli kriptografik işlem kaydı</li>
-                <li>✓ Birebir quant mühendisliği desteği</li>
-                <li>✓ VIP analist masası bağlantısı</li>
+                <li>✓ Institutional (€449/mo · 3 koltuk) &amp; Enterprise (€999/mo · 10 koltuk)</li>
+                <li>✓ White-Label Client PDF &amp; REST Signal API</li>
+                <li>✓ Sovereign OSINT ($25K–€100K/yıl) &amp; NUR-FCDS SLA</li>
+                <li>✓ Stripe EUR/USD faturalandırma &amp; §312k BGB iptal</li>
               </ul>
             </div>
-            <div className="mt-6 space-y-2">
-              <input
-                type="text"
-                value={inviteCode}
-                onChange={(e) => setInviteCode(e.target.value)}
-                placeholder="Davet Kodu (Örn: NUR-VIP-2026)"
-                className="w-full bg-[#07090e] border border-[#1e2538] rounded-lg px-2.5 py-1.5 text-xs text-white"
-              />
-              <button
-                onClick={handleVerify}
-                className="w-full py-2 rounded-lg bg-[#f5a623] text-black font-bold text-xs"
-              >
-                Kodu Doğrula
-              </button>
-              {inviteMessage && <p className="text-[10px] text-[#00c896] mt-1 text-center">{inviteMessage}</p>}
-            </div>
+            <Link href="/pricing" className="mt-6 w-full py-2.5 rounded-lg bg-[#f5a623] text-black font-bold text-xs text-center">
+              Explore Enterprise &amp; Sovereign →
+            </Link>
           </div>
         </div>
       </section>
@@ -1187,33 +1176,37 @@ export default function LandingPage() {
             </div>
 
             <div>
-              <span className="font-bold text-white block mb-3">DESTEK & İLETİŞİM</span>
+              <span className="font-bold text-white block mb-3">DESTEK &amp; İLETİŞİM</span>
               <ul className="space-y-2">
+                <li><Link href="/pricing" className="hover:text-white transition-colors">Fiyatlandırma (/pricing)</Link></li>
                 <li><Link href="/auth/register" className="hover:text-white transition-colors">Hesap Aç / Kayıt Ol</Link></li>
                 <li><Link href="/auth/login" className="hover:text-white transition-colors">Kurumsal Giriş</Link></li>
-                <li><span>Kurumsal Mail: desk@nurfinance.com</span></li>
+                <li><span>Destek: {LEGAL_ENTITY.supportEmail}</span></li>
                 <li><span>Resmi Web: nurfinans.com</span></li>
               </ul>
             </div>
 
             <div>
-              <span className="font-bold text-white block mb-3">YASAL UYARI & ŞEFFAFLIK</span>
+              <span className="font-bold text-white block mb-3">YASAL UYARI &amp; ŞEFFAFLIK</span>
               <p className="text-[11px] leading-relaxed text-[#6b7280]">
-                NUR Finance bir portföy yöneticisi veya mevduat toplayıcısı değildir (BaFin §32 KWG / MiFID II Non-Custodial). Platform yalnızca analiz, veri görselleştirme ve kullanıcının kendi broker hesaplarına bağlanmasını sağlayan yazılım altyapısı sunar.
+                {LEGAL_ENTITY.tradingSandboxNotice} {LEGAL_ENTITY.taxToolBoundaryNotice}
               </p>
-              <div className="mt-2 flex gap-3 text-[10px]">
-                <Link href="/impressum" className="hover:text-white underline">Künye</Link>
-                <Link href="/datenschutz" className="hover:text-white underline">Gizlilik</Link>
-                <Link href="/agb" className="hover:text-white underline">Şartlar</Link>
+              <div className="mt-2 flex flex-wrap gap-3 text-[10px]">
+                <Link href={LEGAL_ENTITY.legalRoutes.impressum} className="hover:text-white underline">Impressum (§5 DDG)</Link>
+                <Link href={LEGAL_ENTITY.legalRoutes.privacy} className="hover:text-white underline">Privacy (GDPR)</Link>
+                <Link href={LEGAL_ENTITY.legalRoutes.terms} className="hover:text-white underline">AGB</Link>
+                <Link href={LEGAL_ENTITY.legalRoutes.disclaimer} className="hover:text-white underline">Disclaimer</Link>
+                <Link href={LEGAL_ENTITY.legalRoutes.cancel} className="text-amber-300 hover:text-amber-200 underline">Verträge hier kündigen</Link>
               </div>
             </div>
           </div>
 
           <div className="pt-6 border-t border-[#141926] text-center text-[11px] text-[#555d6e]">
-            © 2026 NUR Finance Holding & Sovereign Trust (`nurfinans.com`). Tüm hakları saklıdır.
+            © 2026 {LEGAL_ENTITY.legalName} ({LEGAL_ENTITY.canonicalOrigin}). Tüm hakları saklıdır.
           </div>
         </div>
       </footer>
+      </div>
     </div>
   );
 }

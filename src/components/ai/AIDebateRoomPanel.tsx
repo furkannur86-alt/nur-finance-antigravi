@@ -101,7 +101,7 @@ export default function AIDebateRoomPanel() {
                 </span>
               ) : debate.aiPowered ? (
                 <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                  🧠 CANLI OPENROUTER KOMİTESİ ({debate.aiModel || "deepseek/deepseek-chat"})
+                  🧠 CANLI AI KOMİTESİ ({debate.aiModel || "OpenRouter :free / Ollama"})
                 </span>
               ) : (
                 <span className="text-xs font-mono text-emerald-400">

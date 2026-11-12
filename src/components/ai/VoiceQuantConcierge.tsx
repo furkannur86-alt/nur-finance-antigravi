@@ -37,62 +37,7 @@ export default function VoiceQuantConcierge({ defaultOpen = false }: VoiceQuantC
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animFrameRef = useRef<number | null>(null);
-
-  // Setup Web Speech Recognition
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const SpeechRecognition =
-        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      if (SpeechRecognition) {
-        const recog = new SpeechRecognition();
-        recog.continuous = false;
-        recog.interimResults = false;
-        recog.lang = language === "tr" ? "tr-TR" : language === "de" ? "de-DE" : "en-US";
-
-        recog.onresult = (event: any) => {
-          const transcript = event.results[0][0].transcript;
-          setInputText(transcript);
-          setIsListening(false);
-          handleSend(transcript);
-        };
-
-        recog.onerror = () => {
-          setIsListening(false);
-        };
-
-        recog.onend = () => {
-          setIsListening(false);
-        };
-
-        recognitionRef.current = recog;
-      }
-    }
-
-    return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    };
-  }, [language]);
-
-  const toggleListening = () => {
-    if (!recognitionRef.current) {
-      alert("Speech recognition is not supported in this browser. Please type your query.");
-      return;
-    }
-
-    if (isListening) {
-      recognitionRef.current.stop();
-      setIsListening(false);
-    } else {
-      cyberSound.playClick();
-      recognitionRef.current.lang = language === "tr" ? "tr-TR" : language === "de" ? "de-DE" : "en-US";
-      try {
-        recognitionRef.current.start();
-        setIsListening(true);
-      } catch (e) {
-        console.error("Speech recognition start failed:", e);
-      }
-    }
-  };
+  const handleSendRef = useRef<(queryText?: string) => void>(() => {});
 
   // Play audio speech and animate avatar mouth
   const speakText = useCallback(async (textToSpeak: string) => {
@@ -182,7 +127,7 @@ export default function VoiceQuantConcierge({ defaultOpen = false }: VoiceQuantC
     }
   }, [language]);
 
-  const handleSend = async (queryText?: string) => {
+  const handleSend = useCallback(async (queryText?: string) => {
     const prompt = (queryText || inputText).trim();
     if (!prompt) return;
 
@@ -236,6 +181,66 @@ export default function VoiceQuantConcierge({ defaultOpen = false }: VoiceQuantC
       speakText(answer);
     } catch {
       setLoading(false);
+    }
+  }, [inputText, language, speakText]);
+
+  useEffect(() => {
+    handleSendRef.current = handleSend;
+  }, [handleSend]);
+
+  // Setup Web Speech Recognition
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const SpeechRecognition =
+        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        const recog = new SpeechRecognition();
+        recog.continuous = false;
+        recog.interimResults = false;
+        recog.lang = language === "tr" ? "tr-TR" : language === "de" ? "de-DE" : "en-US";
+
+        recog.onresult = (event: any) => {
+          const transcript = event.results[0][0].transcript;
+          setInputText(transcript);
+          setIsListening(false);
+          handleSendRef.current(transcript);
+        };
+
+        recog.onerror = () => {
+          setIsListening(false);
+        };
+
+        recog.onend = () => {
+          setIsListening(false);
+        };
+
+        recognitionRef.current = recog;
+      }
+    }
+
+    return () => {
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    };
+  }, [language]);
+
+  const toggleListening = () => {
+    if (!recognitionRef.current) {
+      alert("Speech recognition is not supported in this browser. Please type your query.");
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      cyberSound.playClick();
+      recognitionRef.current.lang = language === "tr" ? "tr-TR" : language === "de" ? "de-DE" : "en-US";
+      try {
+        recognitionRef.current.start();
+        setIsListening(true);
+      } catch (e) {
+        console.error("Speech recognition start failed:", e);
+      }
     }
   };
 

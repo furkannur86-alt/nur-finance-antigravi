@@ -6,6 +6,27 @@ import { OrderType, OrderSide, TimeInForce } from "@/types";
 import EagleCrest from "@/components/ui/EagleCrest";
 import { serializeFixNewOrderSingle } from "@/lib/trading/fix-protocol";
 import { validatePreTradeRisk } from "@/lib/trading/pre-trade-risk";
+import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
+import { maxDrawdown, sharpe } from "@/lib/quant/metrics";
+
+function toFixOrderType(type: OrderType): "MARKET" | "LIMIT" | "STOP" {
+  if (type === "MARKET") return "MARKET";
+  if (type === "STOP" || type === "TRAILING_STOP") return "STOP";
+  return "LIMIT";
+}
+
+function downloadTextFile(filename: string, content: string, mimeType = "text/plain;charset=utf-8"): void {
+  if (typeof window === "undefined") return;
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+}
 
 // Deterministic pseudo-random (same seed -> same output), so useMemo bodies that use
 // it stay pure — unlike Math.random(), which breaks memoization/purity guarantees.
@@ -75,28 +96,25 @@ export default function OMSEMSPanel() {
     return { asks, bids };
   }, [currentAsset.price]);
 
-  const [brokerDestination, setBrokerDestination] = useState<"ALPACA_SANDBOX" | "PAPER_SIMULATOR">("ALPACA_SANDBOX");
+  const [brokerDestination, setBrokerDestination] = useState<"OPS_FIX_EXPORT" | "PAPER_SIMULATOR">("PAPER_SIMULATOR");
   const [accountTelemetry, setAccountTelemetry] = useState<{
     buyingPowerUsd: number;
     cashUsd: number;
     status: string;
     latencyMs: number;
   }>({
-    buyingPowerUsd: 100_000,
-    cashUsd: 100_000,
-    status: "CONNECTED_SANDBOX",
-    latencyMs: 42,
+    buyingPowerUsd: 500_000,
+    cashUsd: 184_250,
+    status: "PAPER_SANDBOX_ONLY",
+    latencyMs: 1,
   });
 
   useEffect(() => {
     fetch("/api/trading/order")
       .then((res) => res.json())
       .then((data) => {
-        if (data?.telemetry) {
-          const destKey = brokerDestination === "ALPACA_SANDBOX" ? "ALPACA" : "PAPER_SIMULATOR";
-          if (data.telemetry[destKey]) {
-            setAccountTelemetry(data.telemetry[destKey]);
-          }
+        if (data?.telemetry?.PAPER_SIMULATOR) {
+          setAccountTelemetry(data.telemetry.PAPER_SIMULATOR);
         }
       })
       .catch(() => {});
@@ -118,11 +136,12 @@ export default function OMSEMSPanel() {
     isVixBrakeActive: boolean;
     fatFingerDeviationPct?: number;
     riskMessage: string;
-    destination: "ALPACA_SANDBOX" | "PAPER_SIMULATOR";
+    destination: "OPS_FIX_EXPORT" | "PAPER_SIMULATOR";
   }
 
   const [pendingTicket, setPendingTicket] = useState<PendingTicket | null>(null);
   const [orderTransmittedSuccess, setOrderTransmittedSuccess] = useState<string | null>(null);
+  const [confirmKillSwitch, setConfirmKillSwitch] = useState(false);
 
   const handleStageOneReview = (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,6 +187,26 @@ export default function OMSEMSPanel() {
     });
   };
 
+  const handleDownloadTicketFix = (ticket: {
+    symbol: string;
+    side: OrderSide;
+    type: OrderType;
+    quantity: number;
+    price?: number;
+  }) => {
+    const fix = serializeFixNewOrderSingle({
+      order: {
+        broker: "PAPER_SIMULATOR",
+        symbol: ticket.symbol,
+        side: ticket.side,
+        type: toFixOrderType(ticket.type),
+        quantity: ticket.quantity,
+        price: ticket.price,
+      },
+    });
+    downloadTextFile(`NUR_OPS_${ticket.symbol}_${ticket.side}_${fix.clOrdId}.fix.txt`, `${fix.rawFix}\n`);
+  };
+
   const handleStageTwoConfirm = () => {
     if (!pendingTicket) return;
     placeOrder({
@@ -180,8 +219,13 @@ export default function OMSEMSPanel() {
       timeInForce: pendingTicket.timeInForce,
       icebergDisplaySize: pendingTicket.icebergDisplaySize,
     });
+    if (pendingTicket.destination === "OPS_FIX_EXPORT") {
+      handleDownloadTicketFix(pendingTicket);
+    }
     setOrderTransmittedSuccess(
-      `✓ [${pendingTicket.side}] ${pendingTicket.quantity} ${pendingTicket.symbol} broker köprüsüne iletildi.`
+      pendingTicket.destination === "OPS_FIX_EXPORT"
+        ? `✓ [${pendingTicket.side}] ${pendingTicket.quantity} ${pendingTicket.symbol} OPS FIX 4.4 bileti indirildi (Canlı emir iletilmedi — §32 KWG).`
+        : `✓ [${pendingTicket.side}] ${pendingTicket.quantity} ${pendingTicket.symbol} Paper Sandbox simülasyonuna kaydedildi (§32 KWG).`
     );
     setPendingTicket(null);
     setTimeout(() => setOrderTransmittedSuccess(null), 4000);
@@ -191,6 +235,46 @@ export default function OMSEMSPanel() {
   const totalMarginUsed = positions.reduce((acc, p) => acc + p.marginUsed, 0);
   const totalUnrealizedPnl = positions.reduce((acc, p) => acc + p.unrealizedPnl, 0);
   const totalRealizedPnl = positions.reduce((acc, p) => acc + p.realizedPnl, 0);
+
+  // Paper League Telemetry (Win Rate, MaxDD, Sharpe est.) computed deterministically
+  const paperLeagueStats = useMemo(() => {
+    const posReturns = positions.map((p) => {
+      const denom = p.marginUsed > 0 ? p.marginUsed : Math.max(p.avgEntryPrice * p.quantity, 1);
+      return (p.unrealizedPnl + p.realizedPnl) / denom;
+    });
+    const filledOrders = orders.filter((o) => o.status === "FILLED");
+    const wins = positions.filter((p) => p.unrealizedPnl + p.realizedPnl > 0).length;
+    const totalEval = positions.length;
+    const winRatePct = totalEval > 0 ? (wins / totalEval) * 100 : 0;
+
+    const baseCapital = 100_000;
+    const equityCurve = [baseCapital];
+    let runningEquity = baseCapital;
+    for (const p of positions) {
+      runningEquity += p.unrealizedPnl + p.realizedPnl;
+      equityCurve.push(Math.max(1, runningEquity));
+    }
+    const maxDdPct = equityCurve.length > 1 ? maxDrawdown(equityCurve) * 100 : 0;
+    const sharpeEst = posReturns.length >= 2 ? sharpe(posReturns, 0.04, 252) : 0;
+
+    return {
+      winRatePct,
+      maxDdPct,
+      sharpeEst,
+      filledCount: filledOrders.length,
+    };
+  }, [orders, positions]);
+
+  const handleDownloadJournalCsv = () => {
+    const header = "OrderID,CreatedAt,Symbol,Side,Type,Quantity,LimitOrTrigger,Status\n";
+    const rows = orders
+      .map((o) => {
+        const trigger = o.price ? o.price.toFixed(2) : o.stopPrice ? o.stopPrice.toFixed(2) : "MKT";
+        return `${o.id},${new Date(o.createdAt).toISOString()},${o.symbol},${o.side},${o.type},${o.quantity},${trigger},${o.status}`;
+      })
+      .join("\n");
+    downloadTextFile("NUR_Paper_League_Journal.csv", `${header}${rows}\n`, "text/csv;charset=utf-8");
+  };
 
   return (
     <div className="flex flex-col h-full overflow-hidden" style={{ background: "var(--ag-bg)", color: "var(--ag-text)" }}>
@@ -203,13 +287,13 @@ export default function OMSEMSPanel() {
           <EagleCrest size={28} />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-[var(--ag-accent)]">NUR Institutional OPS</span>
+              <span className="text-sm font-bold text-[var(--ag-accent)]">Order Preparation System (OPS) &amp; Paper Sandbox</span>
               <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-[rgba(0,212,170,0.15)] text-[var(--ag-accent)]">
-                BROKER CONNECTION BRIDGE
+                OPS &amp; PAPER SANDBOX (§32 KWG)
               </span>
             </div>
             <p className="text-[11px] text-[var(--ag-muted)]">
-              Order Preparation System &bull; Execution Parameter Advisor &bull; §32 KWG Non-Custodial
+              {LEGAL_ENTITY.tradingSandboxNotice}
             </p>
           </div>
         </div>
@@ -233,7 +317,7 @@ export default function OMSEMSPanel() {
             </span>
           </div>
           <button
-            onClick={liquidateAllPositions}
+            onClick={() => setConfirmKillSwitch(true)}
             className="px-3 py-1 rounded bg-red-600/80 hover:bg-red-600 text-white font-bold text-[11px] transition-colors"
           >
             KILL SWITCH (FLATTEN ALL)
@@ -303,26 +387,15 @@ export default function OMSEMSPanel() {
               </button>
             </div>
 
-            {/* Execution Broker Gateway Selector */}
+            {/* OPS / Paper Sandbox Mode Selector */}
             <div className="p-2 rounded border bg-black/20" style={{ borderColor: "var(--ag-border)" }}>
               <div className="flex justify-between items-center mb-1">
-                <label className="text-[10px] font-semibold text-[var(--ag-muted)] uppercase">Execution Gateway</label>
+                <label className="text-[10px] font-semibold text-[var(--ag-muted)] uppercase">Sandbox / OPS Mode</label>
                 <span className="text-[9px] font-mono text-emerald-400">
                   {accountTelemetry.latencyMs}ms &bull; {accountTelemetry.status}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-1">
-                <button
-                  type="button"
-                  onClick={() => setBrokerDestination("ALPACA_SANDBOX")}
-                  className={`px-2 py-1 rounded text-[10px] font-mono font-bold border transition ${
-                    brokerDestination === "ALPACA_SANDBOX"
-                      ? "bg-amber-500/20 border-amber-400 text-amber-200"
-                      : "border-[var(--ag-border)] text-slate-400 hover:text-white"
-                  }`}
-                >
-                  🦙 Alpaca Sandbox
-                </button>
                 <button
                   type="button"
                   onClick={() => setBrokerDestination("PAPER_SIMULATOR")}
@@ -332,11 +405,22 @@ export default function OMSEMSPanel() {
                       : "border-[var(--ag-border)] text-slate-400 hover:text-white"
                   }`}
                 >
-                  🖥️ Desk Simulator
+                  🖥️ Paper Sandbox
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBrokerDestination("OPS_FIX_EXPORT")}
+                  className={`px-2 py-1 rounded text-[10px] font-mono font-bold border transition ${
+                    brokerDestination === "OPS_FIX_EXPORT"
+                      ? "bg-amber-500/20 border-amber-400 text-amber-200"
+                      : "border-[var(--ag-border)] text-slate-400 hover:text-white"
+                  }`}
+                >
+                  📄 FIX 4.4 Ticket Export
                 </button>
               </div>
               <div className="text-[9px] text-[var(--ag-muted)] mt-1.5 flex justify-between font-mono">
-                <span>Alım Gücü (BP):</span>
+                <span>Sandbox Bakiye (BP):</span>
                 <span className="text-white font-bold">${accountTelemetry.buyingPowerUsd.toLocaleString()}</span>
               </div>
             </div>
@@ -455,10 +539,10 @@ export default function OMSEMSPanel() {
 
             <div className="mt-2 p-2 rounded bg-black/40 border border-white/5 text-[9px] text-[var(--ag-muted)] leading-tight space-y-1">
               <div>
-                <span className="text-emerald-400 font-semibold">🛡️ Non-Custodial Köprü (§32 KWG / MiFID II):</span> Emirler doğrudan tarayıcınızdaki şifreli API anahtarlarıyla yetkili brokerinize iletilir.
+                <span className="text-emerald-400 font-semibold">🛡️ Order Preparation System (OPS) &amp; Paper Sandbox (§32 KWG):</span> {LEGAL_ENTITY.tradingSandboxNotice}
               </div>
               <div className="text-cyan-400 font-mono text-[8px]">
-                Dinamik Risk Guard: Maksimum %5 Portföy NAV & Fat-Finger Koruması Aktif.
+                Dinamik Risk Guard: Maksimum %5 Portföy NAV &amp; Fat-Finger Koruması Aktif.
               </div>
             </div>
           </form>
@@ -627,9 +711,33 @@ export default function OMSEMSPanel() {
             {/* ORDERS TAB */}
             {activeTab === "orders" && (
               <div className="flex flex-col gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded border bg-black/30 text-[11px] font-mono" style={{ borderColor: "var(--ag-border)" }}>
+                  <div>
+                    <span className="text-[var(--ag-muted)] block text-[10px]">PAPER LEAGUE WIN RATE</span>
+                    <span className="font-bold text-emerald-400">{paperLeagueStats.winRatePct.toFixed(1)}%</span>
+                  </div>
+                  <div>
+                    <span className="text-[var(--ag-muted)] block text-[10px]">SIMULATED MAX DD</span>
+                    <span className="font-bold text-amber-300">{paperLeagueStats.maxDdPct.toFixed(2)}%</span>
+                  </div>
+                  <div>
+                    <span className="text-[var(--ag-muted)] block text-[10px]">SHARPE EST. (ANN.)</span>
+                    <span className="font-bold text-cyan-300">{paperLeagueStats.sharpeEst.toFixed(2)}</span>
+                  </div>
+                  <div className="flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={handleDownloadJournalCsv}
+                      className="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-bold text-[10px] transition-colors"
+                    >
+                      ⬇️ Paper Journal (.CSV)
+                    </button>
+                  </div>
+                </div>
+
                 <div className="flex justify-between items-center text-xs text-[var(--ag-muted)]">
                   <span>ORDER LOGS & EXECUTION TRAIL</span>
-                  <span className="font-mono">TOTAL ORDERS: {orders.length}</span>
+                  <span className="font-mono">TOTAL ORDERS: {orders.length} ({paperLeagueStats.filledCount} FILLED)</span>
                 </div>
 
                 <div className="rounded border overflow-x-auto" style={{ borderColor: "var(--ag-border)" }}>
@@ -675,14 +783,32 @@ export default function OMSEMSPanel() {
                             </span>
                           </td>
                           <td className="p-3 text-right">
-                            {o.status === "WORKING" && (
+                            <div className="inline-flex items-center gap-1.5">
                               <button
-                                onClick={() => cancelOrder(o.id)}
-                                className="px-2 py-0.5 rounded bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white transition-colors text-[10px]"
+                                type="button"
+                                onClick={() =>
+                                  handleDownloadTicketFix({
+                                    symbol: o.symbol,
+                                    side: o.side,
+                                    type: o.type,
+                                    quantity: o.quantity,
+                                    price: o.price,
+                                  })
+                                }
+                                title="Download FIX 4.4 Ticket (.fix.txt)"
+                                className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/30 transition-colors text-[10px]"
                               >
-                                Cancel
+                                FIX 4.4
                               </button>
-                            )}
+                              {o.status === "WORKING" && (
+                                <button
+                                  onClick={() => cancelOrder(o.id)}
+                                  className="px-2 py-0.5 rounded bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white transition-colors text-[10px]"
+                                >
+                                  Cancel
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -764,11 +890,11 @@ export default function OMSEMSPanel() {
 
             <div className="bg-black/50 border border-white/5 rounded-lg p-3 space-y-2 text-xs">
               <div className="flex justify-between items-center pb-1 border-b border-white/5">
-                <span className="text-slate-400">Broker Köprüsü:</span>
+                <span className="text-slate-400">OPS / Sandbox Hedefi:</span>
                 <span className="font-bold text-amber-300">
-                  {pendingTicket.destination === "ALPACA_SANDBOX"
-                    ? "🦙 Alpaca Paper Bridge (Direct REST API)"
-                    : "🖥️ Local Desk Simulator"}
+                  {pendingTicket.destination === "OPS_FIX_EXPORT"
+                    ? "📄 Client-Side FIX 4.4 Ticket Export (No Live Routing)"
+                    : "🖥️ Paper Trading Sandbox"}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -841,7 +967,7 @@ export default function OMSEMSPanel() {
               <div className="break-all text-amber-300/90 leading-tight">
                 {serializeFixNewOrderSingle({
                   order: {
-                    broker: pendingTicket.destination === "ALPACA_SANDBOX" ? "ALPACA" : "PAPER_SIMULATOR",
+                    broker: "PAPER_SIMULATOR",
                     symbol: pendingTicket.symbol,
                     side: pendingTicket.side,
                     type:
@@ -858,10 +984,10 @@ export default function OMSEMSPanel() {
             </div>
 
             <div className="text-[10px] text-slate-400 leading-tight bg-slate-900/50 p-2 rounded border border-white/5">
-              ⚖️ <strong>Yasal Beyan (§32 KWG / MiFID II):</strong> NUR Finance müşteri fonu saklamaz veya otonom takdir yetkisi kullanmaz. Bu emir doğrudan yetkili broker API köprünüze iletilecektir.
+              ⚖️ <strong>Yasal Beyan (§32 KWG / MiFID II):</strong> {LEGAL_ENTITY.tradingSandboxNotice}
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="grid grid-cols-3 gap-2 pt-1">
               <button
                 onClick={() => setPendingTicket(null)}
                 className="py-2 rounded bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs border border-white/10 transition"
@@ -869,10 +995,50 @@ export default function OMSEMSPanel() {
                 🔴 İptal / Düzenle
               </button>
               <button
+                type="button"
+                onClick={() => handleDownloadTicketFix(pendingTicket)}
+                className="py-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold text-xs border border-cyan-500/30 transition"
+              >
+                ⬇️ FIX 4.4 (.fix.txt)
+              </button>
+              <button
                 onClick={handleStageTwoConfirm}
                 className="py-2 rounded bg-gradient-to-r from-emerald-500 to-emerald-600 hover:brightness-110 text-black font-bold text-xs shadow-lg transition flex items-center justify-center gap-1.5"
               >
-                <span>🟢 &lt;GO&gt; ONAYLA & İLET</span>
+                <span>🟢 &lt;GO&gt; PAPER / FIX</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Kill Switch Confirmation Modal */}
+      {confirmKillSwitch && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-xl border border-red-500/50 bg-[#0d111a] shadow-2xl p-4 space-y-3">
+            <div className="text-xs font-bold text-red-400 tracking-wider uppercase">
+              ⚠️ Kill Switch Confirmation (§32 KWG Paper Sandbox)
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              This will cancel all open paper working orders and flatten all {positions.length} simulated position(s) in the Paper Sandbox.
+            </p>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmKillSwitch(false)}
+                className="py-2 rounded bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs border border-white/10"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  liquidateAllPositions();
+                  setConfirmKillSwitch(false);
+                }}
+                className="py-2 rounded bg-red-600 hover:bg-red-500 text-white font-bold text-xs"
+              >
+                Confirm Flatten All
               </button>
             </div>
           </div>

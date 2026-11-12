@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Cancellation Policy — Nur Finance",
-  description: "On-chain settlement finality, subscription management, and key revocation policy.",
+  title: "Widerrufsbelehrung & Kündigung (§§ 355, 312k BGB) — NUR Finance",
+  description: "Statutory German/EU consumer withdrawal notice and §312k BGB subscription cancellation policy.",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

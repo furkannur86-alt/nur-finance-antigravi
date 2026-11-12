@@ -1,16 +1,17 @@
 /**
- * NUR FINANCE — UNIFIED MULTI-BROKER EXECUTION GATEWAY
+ * NUR FINANCE — ORDER PREPARATION SYSTEM (OPS) & PAPER SANDBOX GATEWAY (§32 KWG)
  *
- * Bridges the terminal directly to institutional brokers:
- *  - Alpaca Trade API (US Equities & Options — Paper & Live)
- *  - CCXT / Binance (Crypto Spot & Perpetual Futures)
- *  - Interactive Brokers (Global Equities, FX, Commodities)
- *  - High-Speed Local Simulation (Paper Trading Sandbox)
+ * Non-custodial Order Preparation System (OPS), Pre-Trade Risk Guard, FIX 4.4 ticket
+ * serializer, and Paper Trading Sandbox.
  *
- * All operations pass through pre-trade compliance checks (BaFin / MiFID II).
+ * §32 KWG / MiFID II Compliance:
+ *  - Server-side live broker/exchange order routing is strictly disabled.
+ *  - Live exchange execution attempts without explicit Paper Sandbox or client-side
+ *    FIX 4.4 ticket export are rejected with 403 Forbidden.
  */
 
-import { placeOrder as executeCcxtOrder, fetchBalance as fetchCcxtBalance } from "@/lib/api/ccxt-bridge";
+import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
+import { serializeFixNewOrderSingle } from "./fix-protocol";
 import {
   validatePreTradeRisk,
   PreTradeRiskContext,
@@ -21,6 +22,7 @@ export { validatePreTradeRisk };
 export type { PreTradeRiskContext, PreTradeValidationResult };
 
 export type SupportedBroker = "ALPACA" | "BINANCE" | "IBKR" | "PAPER_SIMULATOR";
+export type ExecutionMode = "PAPER_SANDBOX" | "FIX_TICKET_EXPORT" | "LIVE_EXCHANGE";
 
 export interface UnifiedOrderRequest {
   broker: SupportedBroker;
@@ -32,6 +34,8 @@ export interface UnifiedOrderRequest {
   stopPrice?: number;
   timeInForce?: "GTC" | "IOC" | "DAY";
   clientOrderId?: string;
+  executionMode?: ExecutionMode;
+  clientSideFixExport?: boolean;
 }
 
 export interface UnifiedOrderResult {
@@ -44,6 +48,8 @@ export interface UnifiedOrderResult {
   executedPrice: number;
   executedQuantity: number;
   feeEstimated: number;
+  code?: string;
+  fixTicket?: string;
   message?: string;
   timestamp: string;
 }
@@ -57,13 +63,43 @@ export interface BrokerAccountSummary {
   status: "CONNECTED" | "PAPER_ONLY" | "UNCONFIGURED";
 }
 
-// ─── UNIFIED EXECUTION ENGINE ──────────────────────────────────────────────
+export function isNonSandboxExecutionAttempt(request: UnifiedOrderRequest): boolean {
+  if (request.executionMode === "LIVE_EXCHANGE") {
+    return true;
+  }
+  const broker = request.broker ?? "PAPER_SIMULATOR";
+  if (broker !== "PAPER_SIMULATOR") {
+    return request.executionMode !== "PAPER_SANDBOX" && request.executionMode !== "FIX_TICKET_EXPORT" && !request.clientSideFixExport;
+  }
+  return false;
+}
+
+// ─── OPS & PAPER SANDBOX EXECUTION ENGINE ──────────────────────────────────
 export async function executeUnifiedOrder(
   request: UnifiedOrderRequest,
   ctx?: PreTradeRiskContext
 ): Promise<UnifiedOrderResult> {
   const now = new Date().toISOString();
+  const broker = request.broker ?? "PAPER_SIMULATOR";
   const estimatedPrice = request.price ?? (request.symbol.includes("BTC") ? 68000 : 150);
+
+  // 0. §32 KWG Non-Custodial Guard: Reject any live / non-sandbox broker routing
+  if (isNonSandboxExecutionAttempt(request)) {
+    return {
+      success: false,
+      orderId: `kwg-rej-${Date.now()}`,
+      broker,
+      symbol: request.symbol,
+      side: request.side,
+      status: "REJECTED",
+      executedPrice: 0,
+      executedQuantity: 0,
+      feeEstimated: 0,
+      code: "KWG_32_NON_CUSTODIAL_LOCK",
+      message: `${LEGAL_ENTITY.tradingSandboxNotice} Use PAPER_SIMULATOR or client-side FIX 4.4 ticket export.`,
+      timestamp: now,
+    };
+  }
 
   // 1. Dynamic Risk & Limits Check (NAV %5, ADV 2%, Volatility & Fat-Finger)
   const riskCheck = validatePreTradeRisk(request, estimatedPrice, ctx);
@@ -71,7 +107,7 @@ export async function executeUnifiedOrder(
     return {
       success: false,
       orderId: `rej-${Date.now()}`,
-      broker: request.broker,
+      broker,
       symbol: request.symbol,
       side: request.side,
       status: "REJECTED",
@@ -83,114 +119,57 @@ export async function executeUnifiedOrder(
     };
   }
 
-  // 2. Broker Routing
-  switch (request.broker) {
-    case "BINANCE": {
-      try {
-        const ccxtOrder = await executeCcxtOrder("binance", {
-          symbol: request.symbol,
-          type: request.type === "MARKET" ? "market" : "limit",
-          side: request.side === "BUY" ? "buy" : "sell",
-          amount: request.quantity,
-          price: request.price,
-        });
-
-        if (ccxtOrder) {
-          return {
-            success: true,
-            orderId: String(ccxtOrder.id),
-            broker: "BINANCE",
-            symbol: request.symbol,
-            side: request.side,
-            status: "FILLED",
-            executedPrice: ccxtOrder.price || estimatedPrice,
-            executedQuantity: ccxtOrder.filled || request.quantity,
-            feeEstimated: (ccxtOrder.price || estimatedPrice) * request.quantity * 0.001,
-            timestamp: now,
-          };
-        }
-      } catch (err) {
-        // Fallback to simulated paper execution on testnet
-      }
-      break;
-    }
-
-    case "ALPACA": {
-      // Alpaca Trade API Gateway (using Paper Trading sandbox)
-      const alpacaApiKey = process.env.ALPACA_API_KEY;
-      const alpacaSecret = process.env.ALPACA_API_SECRET;
-
-      if (alpacaApiKey && alpacaSecret) {
-        try {
-          const endpoint = process.env.ALPACA_ENDPOINT || "https://paper-api.alpaca.markets";
-          const res = await fetch(`${endpoint}/v2/orders`, {
-            method: "POST",
-            headers: {
-              "APCA-API-KEY-ID": alpacaApiKey,
-              "APCA-API-SECRET-KEY": alpacaSecret,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              symbol: request.symbol,
-              qty: String(request.quantity),
-              side: request.side.toLowerCase(),
-              type: request.type.toLowerCase(),
-              time_in_force: request.timeInForce?.toLowerCase() || "gtc",
-              limit_price: request.price ? String(request.price) : undefined,
-            }),
-          });
-
-          if (res.ok) {
-            const data = await res.json();
-            return {
-              success: true,
-              orderId: data.id,
-              broker: "ALPACA",
-              symbol: request.symbol,
-              side: request.side,
-              status: data.status === "filled" ? "FILLED" : "NEW",
-              executedPrice: Number(data.filled_avg_price || estimatedPrice),
-              executedQuantity: Number(data.filled_qty || request.quantity),
-              feeEstimated: 0, // Zero commission on US equities
-              timestamp: now,
-            };
-          }
-        } catch {
-          // Fall through to paper sandbox execution
-        }
-      }
-      break;
-    }
-
-    case "IBKR":
-    case "PAPER_SIMULATOR":
-    default:
-      break;
+  // 2. Client-Side FIX 4.4 Ticket Preparation (OPS — Zero live order transmission)
+  if (request.clientSideFixExport || request.executionMode === "FIX_TICKET_EXPORT") {
+    const fixPayload = serializeFixNewOrderSingle({
+      order: {
+        broker,
+        symbol: request.symbol,
+        side: request.side,
+        type: request.type,
+        quantity: request.quantity,
+        price: request.price,
+      },
+    });
+    return {
+      success: true,
+      orderId: `ops-fix-${Date.now().toString(36)}`,
+      broker,
+      symbol: request.symbol,
+      side: request.side,
+      status: "NEW",
+      executedPrice: estimatedPrice,
+      executedQuantity: request.quantity,
+      feeEstimated: 0,
+      fixTicket: fixPayload.displayFix,
+      message: "OPS FIX 4.4 ticket prepared for client-side export (No live order transmitted — §32 KWG).",
+      timestamp: now,
+    };
   }
 
-  // 3. Fast In-Memory Paper Trading Engine (Zero latency for testing & sandbox)
+  // 3. In-Memory Paper Trading Sandbox (Zero server-side .env broker API calls)
   const slippage = (Math.random() - 0.45) * 0.04;
   const executedPrice = Number((estimatedPrice + slippage).toFixed(2));
   const feeEstimated = Number((executedPrice * request.quantity * 0.0005).toFixed(2));
 
   return {
     success: true,
-    orderId: `ord-${Date.now().toString(36)}`,
-    broker: request.broker,
+    orderId: `paper-${Date.now().toString(36)}`,
+    broker,
     symbol: request.symbol,
     side: request.side,
     status: "FILLED",
     executedPrice,
     executedQuantity: request.quantity,
     feeEstimated,
-    message: "Executed via NUR Fast Paper Sandbox (Simulated DMA).",
+    message: "Executed in NUR Paper Sandbox (§32 KWG Non-Custodial Simulation).",
     timestamp: now,
   };
 }
 
-// ─── BROKER BALANCE & TELEMETRY ───────────────────────────────────────────
+// ─── SANDBOX ACCOUNT TELEMETRY ─────────────────────────────────────────────
 export async function getUnifiedAccountSummaries(): Promise<BrokerAccountSummary[]> {
-  const summaries: BrokerAccountSummary[] = [
+  return [
     {
       broker: "PAPER_SIMULATOR",
       equityUsd: 250_000.0,
@@ -201,19 +180,19 @@ export async function getUnifiedAccountSummaries(): Promise<BrokerAccountSummary
     },
     {
       broker: "ALPACA",
-      equityUsd: 100_000.0,
-      cashUsd: 100_000.0,
-      buyingPowerUsd: 200_000.0,
+      equityUsd: 0,
+      cashUsd: 0,
+      buyingPowerUsd: 0,
       currency: "USD",
-      status: process.env.ALPACA_API_KEY ? "CONNECTED" : "PAPER_ONLY",
+      status: "PAPER_ONLY",
     },
     {
       broker: "BINANCE",
-      equityUsd: 42_500.0,
-      cashUsd: 12_800.0,
-      buyingPowerUsd: 85_000.0,
-      currency: "USDT",
-      status: process.env.CCXT_BINANCE_API_KEY ? "CONNECTED" : "PAPER_ONLY",
+      equityUsd: 0,
+      cashUsd: 0,
+      buyingPowerUsd: 0,
+      currency: "USD",
+      status: "PAPER_ONLY",
     },
     {
       broker: "IBKR",
@@ -224,6 +203,4 @@ export async function getUnifiedAccountSummaries(): Promise<BrokerAccountSummary
       status: "UNCONFIGURED",
     },
   ];
-
-  return summaries;
 }

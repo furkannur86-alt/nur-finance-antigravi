@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { fetchMarketCached, isTabHidden } from "@/lib/market/marketClientCache";
 import {
   NurChartEngine,
   type ChartEventMarker,
@@ -42,6 +43,8 @@ export default function NurChart({
 }: NurChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<NurChartEngine | null>(null);
+  const lastBarsRef = useRef<OhlcvBar[]>([]);
+  const mountedRef = useRef(true);
   const [loading, setLoading] = useState(true);
   const [meta, setMeta] = useState<{
     provider: string;
@@ -62,54 +65,55 @@ export default function NurChart({
     ...indicators,
   };
 
+  const modeRef = useRef(mode);
+  const indicatorsRef = useRef(resolvedIndicators);
+  const markersRef = useRef(markers);
+  const onSnapshotRef = useRef(onSnapshot);
+
+  modeRef.current = mode;
+  indicatorsRef.current = resolvedIndicators;
+  markersRef.current = markers;
+  onSnapshotRef.current = onSnapshot;
+
   useEffect(() => {
+    mountedRef.current = true;
     const el = containerRef.current;
     if (!el) return;
     const engine = new NurChartEngine();
-    engine.mount(el, mode);
+    engine.mount(el, modeRef.current);
     engineRef.current = engine;
     return () => {
+      mountedRef.current = false;
       engine.unmount();
       engineRef.current = null;
     };
   }, []);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(
-        `/api/market/ohlcv?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=240`,
-        { cache: "no-store" },
-      );
-      if (!res.ok) return;
-      const json = (await res.json()) as {
-        candles: OhlcvBar[];
-        provider: string;
-        live: boolean;
-        latestPrice: number;
-        changePct: number;
-      };
-      if (!engineRef.current || !Array.isArray(json.candles)) return;
+  const markersKey = JSON.stringify(markers);
 
-      const summary = engineRef.current.setMode(mode, resolvedIndicators);
-      const finalSummary = engineRef.current.setData(json.candles, resolvedIndicators, markers);
+  // Re-render overlays/mode/markers locally without triggering an OHLCV network refetch
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine || lastBarsRef.current.length === 0) return;
+    let cancelled = false;
+    void (async () => {
+      const summary = engine.setMode(mode, resolvedIndicators);
+      const finalSummary = await engine.setDataWithWorker(
+        lastBarsRef.current,
+        resolvedIndicators,
+        markers,
+        { fitContent: false },
+      );
+      if (cancelled || !mountedRef.current) return;
       const snap = finalSummary || summary;
-      setMeta({
-        provider: json.provider,
-        live: json.live,
-        latestPrice: json.latestPrice,
-        changePct: json.changePct,
-        summary: snap,
-      });
-      if (snap && onSnapshot) {
-        onSnapshot(snap, json.provider, json.live);
+      if (snap) {
+        setMeta((prev) => ({ ...prev, summary: snap }));
       }
-    } finally {
-      setLoading(false);
-    }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [
-    symbol,
-    interval,
     mode,
     resolvedIndicators.showEMA20,
     resolvedIndicators.showEMA50,
@@ -117,16 +121,105 @@ export default function NurChart({
     resolvedIndicators.showVWAP,
     resolvedIndicators.showVolume,
     resolvedIndicators.showRSI,
-    JSON.stringify(markers),
+    markersKey,
   ]);
 
+  const loadData = useCallback(
+    async (signal?: AbortSignal) => {
+      if (isTabHidden() || signal?.aborted) return;
+      setLoading(true);
+      try {
+        const json = await fetchMarketCached<{
+          candles: OhlcvBar[];
+          provider: string;
+          live: boolean;
+          latestPrice: number;
+          changePct: number;
+        }>(
+          `/api/market/ohlcv?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=240`,
+          { ttlMs: 15_000, skipIfHidden: true },
+        );
+        if (signal?.aborted || !mountedRef.current || !engineRef.current || !Array.isArray(json.candles)) {
+          return;
+        }
+
+        lastBarsRef.current = json.candles;
+        const summary = engineRef.current.setMode(modeRef.current, indicatorsRef.current);
+        const finalSummary = await engineRef.current.setDataWithWorker(
+          json.candles,
+          indicatorsRef.current,
+          markersRef.current,
+        );
+        if (signal?.aborted || !mountedRef.current) return;
+        const snap = finalSummary || summary;
+        setMeta({
+          provider: json.provider,
+          live: json.live,
+          latestPrice: json.latestPrice,
+          changePct: json.changePct,
+          summary: snap,
+        });
+        if (snap && onSnapshotRef.current) {
+          onSnapshotRef.current(snap, json.provider, json.live);
+        }
+      } catch {
+        // Preserve last rendered chart state if cached/live fetch fails transiently.
+      } finally {
+        if (!signal?.aborted && mountedRef.current) {
+          setLoading(false);
+        }
+      }
+    },
+    [symbol, interval],
+  );
+
   useEffect(() => {
-    void loadData();
-    const refreshMs = interval === "1m" || interval === "5m" ? 20000 : 45000;
-    const timer = setInterval(() => {
-      void loadData();
-    }, refreshMs);
-    return () => clearInterval(timer);
+    engineRef.current?.resetViewport();
+    const controller = new AbortController();
+    const refreshMs = interval === "1m" || interval === "5m" ? 15_000 : 45_000;
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const startPolling = () => {
+      if (timer || isTabHidden() || controller.signal.aborted) return;
+      timer = setInterval(() => {
+        if (!isTabHidden() && !controller.signal.aborted) {
+          void loadData(controller.signal);
+        }
+      }, refreshMs);
+    };
+
+    const stopPolling = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        stopPolling();
+      } else if (!controller.signal.aborted) {
+        void loadData(controller.signal);
+        startPolling();
+      }
+    };
+
+    if (!isTabHidden()) {
+      void loadData(controller.signal);
+      startPolling();
+    }
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
+
+    return () => {
+      controller.abort();
+      stopPolling();
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+      }
+    };
   }, [loadData, interval]);
 
   const decimals = meta.latestPrice >= 100 ? 2 : meta.latestPrice >= 2 ? 3 : 4;

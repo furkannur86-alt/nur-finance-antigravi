@@ -1,75 +1,85 @@
 import { describe, it, expect } from "vitest";
 import {
+  calculateNccLoyaltyCredits,
   calculateNccComputeCredits,
   redeemNccCredits,
   verifyNccRegulatoryCompliance,
   NCC_SUBSCRIPTION_COSTS,
 } from "./ncc-engine";
 
-describe("NUR Compute Credits (NCC) & MiCA-Exempt DePIN PoUW Engine", () => {
-  it("calculates deterministic compute credits from hardware PoUW contribution", () => {
-    // 20,000 GFLOPS sustained for 5 hours doing AI inference
-    const credits = calculateNccComputeCredits({
-      gflopsContributed: 20000,
-      uptimeHours: 5,
-      taskType: "NUR_AI_LLM_INFERENCE",
-      hardwareEfficiencyBonus: 1.1,
+describe("NUR Cloud Credits (NCC) — PSD2 Art. 3(k) Closed-Loop Loyalty Engine", () => {
+  it("calculates deterministic loyalty credits from streaks, research reads, paper trades, and prepaid months", () => {
+    const credits = calculateNccLoyaltyCredits({
+      activeStreakDays: 10, // 50
+      reportsReadCount: 15, // 30
+      paperTradesCompleted: 20, // 20
+      prepaidTierMonths: 2, // 50 => base 150
+      tier: "pro", // 1.15x => 172.5
     });
 
-    // Base: (20000 / 10000) * 5 * 5 = 50 NCC
-    // Task multiplier: 1.2
-    // Efficiency: 1.1
-    // Total: 50 * 1.2 * 1.1 = 66.0 NCC
-    expect(credits).toBe(66.0);
+    expect(credits).toBe(172.5);
   });
 
-  it("yields zero credits if gflops or uptime is zero or negative", () => {
+  it("yields zero credits when all engagement metrics are zero or negative", () => {
     expect(
-      calculateNccComputeCredits({
-        gflopsContributed: 0,
-        uptimeHours: 10,
-        taskType: "GENERAL_POUW",
+      calculateNccLoyaltyCredits({
+        activeStreakDays: 0,
+        reportsReadCount: 0,
+        paperTradesCompleted: 0,
+        prepaidTierMonths: 0,
       })
     ).toBe(0);
 
     expect(
-      calculateNccComputeCredits({
-        gflopsContributed: 15000,
-        uptimeHours: -2,
-        taskType: "GENERAL_POUW",
+      calculateNccLoyaltyCredits({
+        activeStreakDays: -5,
+        reportsReadCount: -10,
       })
     ).toBe(0);
   });
 
-  it("successfully redeems 490 NCC for Tier 2: Pro Terminal (€49/mo)", () => {
-    const userBalance = 600;
-    const redemption = redeemNccCredits(userBalance, "pro");
+  it("awards zero credits for deprecated client compute payloads (§303a StGB safeguard)", () => {
+    expect(
+      calculateNccComputeCredits({
+        legacyDeviceMetric: 12000,
+      })
+    ).toBe(0);
+  });
 
-    expect(redemption.success).toBe(true);
-    expect(redemption.creditsDeducted).toBe(NCC_SUBSCRIPTION_COSTS.pro);
-    expect(redemption.remainingBalance).toBe(110);
-    expect(redemption.euroDiscount).toBe(49);
-    expect(redemption.unlockedUntilIso).toBeDefined();
+  it("successfully redeems 490 NCC for Pro (€49/mo) and 1490 NCC for Quant & Macro Pro (€149/mo)", () => {
+    const proRedemption = redeemNccCredits(600, "pro");
+    expect(proRedemption.success).toBe(true);
+    expect(proRedemption.creditsDeducted).toBe(NCC_SUBSCRIPTION_COSTS.pro);
+    expect(proRedemption.remainingBalance).toBe(110);
+    expect(proRedemption.euroDiscount).toBe(49);
+    expect(proRedemption.unlockedUntilIso).toBeDefined();
+
+    const quantRedemption = redeemNccCredits(1500, "quant_pro");
+    expect(quantRedemption.success).toBe(true);
+    expect(quantRedemption.creditsDeducted).toBe(NCC_SUBSCRIPTION_COSTS.quant_pro);
+    expect(quantRedemption.remainingBalance).toBe(10);
+    expect(quantRedemption.euroDiscount).toBe(149);
   });
 
   it("rejects redemption when user balance is insufficient", () => {
-    const lowBalance = 200;
-    const redemption = redeemNccCredits(lowBalance, "pro");
+    const redemption = redeemNccCredits(200, "pro");
 
     expect(redemption.success).toBe(false);
     expect(redemption.creditsDeducted).toBe(0);
     expect(redemption.remainingBalance).toBe(200);
-    expect(redemption.rejectionReason).toContain("Yetersiz NCC Bakiyesi");
+    expect(redemption.rejectionReason).toContain("Insufficient NCC balance");
   });
 
-  it("validates PSD2 Article 3(k) Limited Network Exclusion and MiCA exemption", () => {
+  it("validates PSD2 Article 3(k) Limited Network Exclusion and zero client compute", () => {
     const compliance = verifyNccRegulatoryCompliance();
 
     expect(compliance.compliant).toBe(true);
     expect(compliance.micaExempt).toBe(true);
     expect(compliance.prohibitionsEnforced.noPeerToPeerTransfers).toBe(true);
     expect(compliance.prohibitionsEnforced.noFiatRedemption).toBe(true);
+    expect(compliance.prohibitionsEnforced.noExternalSecondaryMarket).toBe(true);
+    expect(compliance.prohibitionsEnforced.noClientComputeOrMining).toBe(true);
+    expect(compliance.prohibitionsEnforced.limitedToIssuerServices).toBe(true);
     expect(compliance.legalBasis).toContain("PSD2");
   });
 });
-

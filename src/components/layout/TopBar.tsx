@@ -13,6 +13,7 @@ import {
   NurAiBrainId,
   buildProactiveSuggestions,
 } from "@/lib/terminal/omni-engine";
+import { resolveTierId } from "@/lib/config/tierCatalog";
 import {
   CANONICAL_WORKSPACES,
   getWorkspaceForView,
@@ -33,6 +34,7 @@ export default function TopBar() {
     executeOmniCommand,
     toggleHUDDrawer,
     notifications,
+    setUserTier,
     updateVerification,
     depinDockOpen,
     toggleDePINDock,
@@ -75,11 +77,16 @@ export default function TopBar() {
   useEffect(() => {
     if (!user) return;
     getMyProfile().then((profile) => {
-      if (profile && (profile.tier === "NUR_FINANCE_R" || profile.tier === "NUR_FINANCE_B")) {
-        updateVerification({ tier: profile.tier, overallStatus: "VERIFIED" });
+      if (!profile?.tier) return;
+      const canonicalTier = resolveTierId(profile.tier);
+      if (canonicalTier) {
+        setUserTier(canonicalTier);
+        if (canonicalTier !== "observer") {
+          updateVerification({ overallStatus: "VERIFIED" });
+        }
       }
     });
-  }, [user, updateVerification]);
+  }, [user, setUserTier, updateVerification]);
 
   // Global Bloomberg Starboard Keyboard Emulation (F1-F12 & `/` focus)
   useEffect(() => {
@@ -388,7 +395,7 @@ export default function TopBar() {
                   }}
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
                 >
-                  <span>⛏️ DePIN Kredisi (NCC)</span>
+                  <span>🎫 NCC Credits &amp; BYOK Vault</span>
                   <span className="text-[10px] text-slate-500">{depinDockOpen ? "Açık" : ""}</span>
                 </button>
                 <button
@@ -422,11 +429,11 @@ export default function TopBar() {
                   <span className="text-[10px] text-slate-500">{tickerVisible ? "Açık" : "Kapalı"}</span>
                 </button>
                 <Link
-                  href="/tv"
+                  href="/media"
                   target="_blank"
                   className="block px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white"
                 >
-                  📺 Canlı TV Stüdyosu ↗
+                  📺 Canlı Medya &amp; TV Stüdyosu ↗
                 </Link>
                 <button
                   onClick={() => {
@@ -435,7 +442,7 @@ export default function TopBar() {
                   }}
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white"
                 >
-                  ⊞ Tüm 42 Modül Kataloğu (` tuşu)
+                  ⊞ Tüm 32 Modül Kataloğu (` tuşu)
                 </button>
               </div>
             )}

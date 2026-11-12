@@ -29,4 +29,27 @@ describe("Omnichannel Media Catalog & Daily PDF Lead-Magnet Engine", () => {
     expect(pdfString.trimEnd().endsWith("%%EOF")).toBe(true);
     expect(pdfString).toContain("THYAO");
   });
+
+  it("aligns LatAm/CN/IN assets and emits readable ASCII institutional PDFs for non-Latin editions", () => {
+    const latamSpec = REGIONAL_DISTRIBUTION_MATRIX.find((r) => r.region === "LATAM");
+    expect(latamSpec?.voiceProfileInternal).toBe("es-MX-JorgeNeural");
+    expect(latamSpec?.localAssets).not.toContain("IBEX 35");
+
+    const cnVideo = CUSTOMER_VIDEO_GALLERY.find((v) => v.region === "CN");
+    expect(cnVideo?.primaryTicker).toBe("COPPER");
+
+    const cnReport = generateDailyReport("CN", "2026-11-11");
+    expect(cnReport.disclaimer).toContain("AI合成");
+    expect(cnReport.disclaimer).not.toContain("yatirim tavsiyesi");
+    expect(cnReport.quantSignals.spxGoldCorrelation).not.toBe(
+      generateDailyReport("DE", "2026-11-11").quantSignals.spxGoldCorrelation
+    );
+
+    const cnPdf = Buffer.from(buildDailyReportPdfBytes(cnReport)).toString("utf8");
+    expect(cnPdf).toContain("China Industrial Grid");
+
+    const menaPdf = Buffer.from(buildDailyReportPdfBytes(generateDailyReport("MENA", "2026-11-11"))).toString("utf8");
+    expect(menaPdf).toContain("AAOIFI");
+  });
 });
+

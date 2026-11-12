@@ -101,7 +101,25 @@ const QUICK_3D_PRESETS: Array<{
   { label: "📡 Doğu Akdeniz GPS Karıştırma", lat: 34.8, lon: 34.0, zoom: 7.8, pitch: 45, bearing: 0 },
 ];
 
-export default function GoogleEarth3DMapLibre() {
+export interface GoogleEarthFocusTarget {
+  lat: number;
+  lon: number;
+  zoom?: number;
+  pitch?: number;
+  bearing?: number;
+  title?: string;
+  ticker?: string;
+}
+
+export interface GoogleEarth3DMapLibreProps {
+  tvMode?: boolean;
+  focusTarget?: GoogleEarthFocusTarget | null;
+}
+
+export default function GoogleEarth3DMapLibre({
+  tvMode: initialTvMode = false,
+  focusTarget = null,
+}: GoogleEarth3DMapLibreProps = {}) {
   const { focusedCoordinates } = useIDEStore();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -128,7 +146,25 @@ export default function GoogleEarth3DMapLibre() {
     dayNight: true,
   });
 
-  const [tvMode, setTvMode] = useState(false);
+  const [tvMode, setTvMode] = useState(initialTvMode);
+  useEffect(() => {
+    setTvMode(initialTvMode);
+  }, [initialTvMode]);
+
+  useEffect(() => {
+    if (!focusTarget || !mapRef.current) return;
+    mapRef.current.flyTo({
+      center: [focusTarget.lon, focusTarget.lat],
+      zoom: focusTarget.zoom ?? 7.5,
+      pitch: focusTarget.pitch ?? 55,
+      bearing: focusTarget.bearing ?? 0,
+      duration: 2800,
+      essential: true,
+    });
+    if (focusTarget.title) {
+      setActiveFlyPreset(focusTarget.title);
+    }
+  }, [focusTarget]);
 
   const [spectralFilter, setSpectralFilter] = useState<"OPTICAL_3D" | "SAR_RADAR" | "THERMAL_IR">("OPTICAL_3D");
   const [terrain3DEnabled, setTerrain3DEnabled] = useState(true);
@@ -326,7 +362,7 @@ export default function GoogleEarth3DMapLibre() {
         zoom: t.zoom,
         pitch: t.pitch,
         bearing: 20,
-        duration: 2600,
+        duration: 3800,
         essential: true,
       });
     }
@@ -341,7 +377,7 @@ export default function GoogleEarth3DMapLibre() {
         zoom: 14,
         pitch: 62,
         bearing: 25,
-        duration: 2500,
+        duration: 3800,
         essential: true,
       });
     }
@@ -641,14 +677,18 @@ export default function GoogleEarth3DMapLibre() {
     return () => clearInterval(interval);
   }, []);
 
-  // TV Mode Auto-Orbit and Preset Cycling
+  // TV Mode Auto-Orbit and Preset Cycling (delta-time normalized gentle orbit)
   useEffect(() => {
     if (!tvMode || !mapRef.current) return;
     let animId: number;
+    let lastTime = typeof performance !== "undefined" ? performance.now() : Date.now();
     const rotateStep = () => {
       if (mapRef.current && tvMode) {
+        const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
         const b = mapRef.current.getBearing();
-        mapRef.current.setBearing((b + 0.035) % 360);
+        mapRef.current.setBearing((b + 0.45 * dt) % 360);
         animId = requestAnimationFrame(rotateStep);
       }
     };
@@ -668,12 +708,12 @@ export default function GoogleEarth3DMapLibre() {
           zoom: p.zoom,
           pitch: p.pitch,
           bearing: p.bearing,
-          duration: 3500,
+          duration: 4500,
           essential: true,
         });
         setActiveFlyPreset(p.label);
       }
-    }, 40000);
+    }, 45000);
     return () => clearInterval(interval);
   }, [tvMode]);
 
@@ -700,7 +740,9 @@ export default function GoogleEarth3DMapLibre() {
   };
 
   const handleSimulateHedgeOrder = (ticker: string, action: string) => {
-    setOrderExecutedAlert(`⚡ DMA EMİR İLETİLDİ: [${action}] ${ticker} (Risk Parity Hedge Portföyüne eklendi)`);
+    setOrderExecutedAlert(
+      `🧪 OPS PAPER SANDBOX: [${action}] ${ticker} — Non-custodial paper hedge simulation recorded (§32 KWG safe mode)`
+    );
     setTimeout(() => setOrderExecutedAlert(null), 4000);
   };
 
@@ -841,7 +883,7 @@ export default function GoogleEarth3DMapLibre() {
                         zoom: found.zoom,
                         pitch: found.pitch,
                         bearing: found.bearing,
-                        duration: 2500,
+                        duration: 3600,
                         essential: true,
                       });
                     }
@@ -957,7 +999,7 @@ export default function GoogleEarth3DMapLibre() {
                           onClick={() => handleSimulateHedgeOrder(h.assetTicker, h.direction)}
                           className="block mt-1 px-2 py-0.5 rounded bg-cyan-600 hover:bg-cyan-500 text-black font-bold text-[8px] transition"
                         >
-                          EMİR İLET
+                          OPS PAPER SANDBOX
                         </button>
                       </div>
                     </div>
@@ -988,12 +1030,12 @@ export default function GoogleEarth3DMapLibre() {
                     zoom: 15.8,
                     pitch: 70,
                     bearing: 35,
-                    duration: 2200,
+                    duration: 3400,
                   })
                 }
                 className="py-1.5 rounded bg-cyan-500 text-black font-bold text-[10px] hover:brightness-110 transition"
               >
-                🔍 0.15m REAKTÖR/GEMİ YAKIN PLAN (16x)
+                🔍 YÜKSEK ÇÖZÜNÜRLÜKLÜ YAKIN PLAN (16x)
               </button>
               <button
                 onClick={() =>
@@ -1002,7 +1044,7 @@ export default function GoogleEarth3DMapLibre() {
                     zoom: 4.5,
                     pitch: 25,
                     bearing: 0,
-                    duration: 2000,
+                    duration: 3200,
                   })
                 }
                 className="py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-[10px] transition"
@@ -1050,7 +1092,7 @@ export default function GoogleEarth3DMapLibre() {
                       onClick={() => handleSimulateHedgeOrder(item.ticker, item.action)}
                       className="block mt-1 px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-black font-bold text-[9px] transition"
                     >
-                      UYGULA
+                      OPS PAPER SANDBOX
                     </button>
                   </div>
                 </div>
@@ -1058,7 +1100,7 @@ export default function GoogleEarth3DMapLibre() {
             </div>
 
             <div className="pt-2 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-400">
-              <span>Hedging Modeli: Black-Litterman Geopolitical Prior</span>
+              <span>Hedging Model: OPS Paper Sandbox (Black-Litterman Prior)</span>
               <button
                 onClick={() => {
                   shockMetrics.recommendedHedgePortfolio.forEach((p) => handleSimulateHedgeOrder(p.ticker, p.action));
@@ -1066,7 +1108,7 @@ export default function GoogleEarth3DMapLibre() {
                 }}
                 className="px-3 py-1.5 rounded bg-emerald-500 text-black font-bold hover:brightness-110 transition"
               >
-                TÜM SEPETİ ÇALIŞTIR (%100)
+                OPS PAPER SANDBOX — SEPETİ SİMÜLE (%100)
               </button>
             </div>
           </div>

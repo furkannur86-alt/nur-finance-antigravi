@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/"],
+        disallow: ["/api/", "/admin/", "/auth/callback", "/messages/", "/terminal?*"],
       },
     ],
     sitemap: "https://nurfinans.com/sitemap.xml",

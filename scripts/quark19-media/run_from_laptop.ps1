@@ -1,13 +1,13 @@
-<#
+﻿<#
 .SYNOPSIS
 NUR Finance — Laptop -> quark19 RAM-Only Media Runner
-Reads OPENROUTER_API_KEY in RAM from local .env.local (never stored on quark19 disk),
-executes Daily Shorts / Landscape + Weekly Mathematica Quant visuals on quark19,
-and downloads rendered MP4/PNG outputs into C:\Users\Windows 11\Videos\nur-media\.
+Reads OPENROUTER_API_KEY in RAM from local .env.local (never stored on quark19 disk or remote cmdline),
+executes Daily Shorts / Landscape / Square / Split3 + Weekly Mathematica Quant visuals on quark19,
+and downloads rendered MP4/JSON/PNG outputs into C:\Users\Windows 11\Videos\nur-media\.
 #>
 param(
     [string]$Langs = "en,tr",
-    [ValidateSet("shorts", "landscape", "both")]
+    [ValidateSet("shorts", "landscape", "square", "both", "split3")]
     [string]$Format = "shorts",
     [switch]$WithQuant,
     [switch]$SyncLocal
@@ -33,21 +33,34 @@ if ($WithQuant) {
 }
 
 foreach ($lang in ($Langs -split ",")) {
-    $cleanLang = $lang.Trim()
+    $cleanLang = $lang.Trim().ToLower()
     if (-not $cleanLang) { continue }
+    if ($cleanLang -notmatch "^[a-z]{2}$") {
+        throw "Unsupported language code: $cleanLang"
+    }
     Write-Host "Rendering NUR Media [$cleanLang / $Format] on quark19..." -ForegroundColor Green
-    $remoteCmd = "OPENROUTER_API_KEY='$OpenRouterKey' /home/nur/nur-media/.venv/bin/python /home/nur/nur-media/scripts/daily_shorts.py --lang $cleanLang --format $Format"
-    ssh quark19 $remoteCmd
+    # Pass OPENROUTER_API_KEY over stdin so it never leaks in remote shell arguments or ps output
+    $remoteExec = "IFS= read -r OPENROUTER_API_KEY && export OPENROUTER_API_KEY && /home/nur/nur-media/.venv/bin/python /home/nur/nur-media/scripts/daily_shorts.py --lang $cleanLang --format $Format"
+    $OpenRouterKey | ssh quark19 $remoteExec
 }
 
 if ($SyncLocal) {
     $localDir = Join-Path $HOME "Videos\nur-media\$today"
     New-Item -ItemType Directory -Force -Path $localDir | Out-Null
     foreach ($lang in ($Langs -split ",")) {
-        $cleanLang = $lang.Trim()
-        scp "quark19:/home/nur/nur-media/video/$today/nur_short_${cleanLang}.mp4" "$localDir\nur_short_${cleanLang}.mp4" 2>$null
-        if ($Format -eq "landscape" -or $Format -eq "both") {
+        $cleanLang = $lang.Trim().ToLower()
+        if ($cleanLang -notmatch "^[a-z]{2}$") { continue }
+
+        scp "quark19:/home/nur/nur-media/video/$today/meta_${cleanLang}.json" "$localDir\meta_${cleanLang}.json" 2>$null
+
+        if ($Format -in @("shorts", "both", "split3")) {
+            scp "quark19:/home/nur/nur-media/video/$today/nur_short_${cleanLang}.mp4" "$localDir\nur_short_${cleanLang}.mp4" 2>$null
+        }
+        if ($Format -in @("landscape", "both", "split3")) {
             scp "quark19:/home/nur/nur-media/video/$today/nur_short_${cleanLang}_landscape.mp4" "$localDir\nur_short_${cleanLang}_landscape.mp4" 2>$null
+        }
+        if ($Format -in @("square", "split3")) {
+            scp "quark19:/home/nur/nur-media/video/$today/nur_short_${cleanLang}_square.mp4" "$localDir\nur_short_${cleanLang}_square.mp4" 2>$null
         }
     }
     if ($WithQuant) {
@@ -57,4 +70,3 @@ if ($SyncLocal) {
     }
     Write-Host "Synced outputs to: $localDir" -ForegroundColor Yellow
 }
-

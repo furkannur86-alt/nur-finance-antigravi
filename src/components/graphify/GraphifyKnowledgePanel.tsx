@@ -28,9 +28,9 @@ const PRESET_PATH_QUERIES = [
     label: "Omni Engine -> AI Debate Room",
   },
   {
-    from: "src/lib/depin/pouw-verifier.ts",
-    to: "src/app/api/quant/sovereign-v6/route.ts",
-    label: "DePIN PoUW -> Sovereign v6 API",
+    from: "src/lib/config/tierCatalog.ts",
+    to: "src/app/api/billing/checkout/route.ts",
+    label: "Tier Catalog SSOT -> Hardened Checkout",
   },
 ];
 

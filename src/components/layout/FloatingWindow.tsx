@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { FloatingWindowConfig, PanelView } from "@/types";
+import React, { useState, useRef, useEffect } from "react";
+import { FloatingWindowConfig } from "@/types";
 import { useIDEStore } from "@/stores/useIDEStore";
 
 interface FloatingWindowProps {

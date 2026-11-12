@@ -1,10 +1,20 @@
-﻿import { withSentryConfig } from "@sentry/nextjs/config";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   turbopack: {},
+  async redirects() {
+    return [
+      { source: "/tv", destination: "/media", permanent: true },
+      { source: "/live-snapshot", destination: "/earth", permanent: true },
+      { source: "/terminal/free", destination: "/terminal", permanent: true },
+      { source: "/terminal/pro", destination: "/terminal", permanent: true },
+      { source: "/datenschutz", destination: "/legal/privacy", permanent: true },
+      { source: "/download", destination: "/terminal", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

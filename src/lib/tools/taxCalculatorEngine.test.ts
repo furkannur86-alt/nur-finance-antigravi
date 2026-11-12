@@ -49,3 +49,4 @@ describe("NUR Tax Optimizer (#2)", () => {
     expect(report.effectiveTaxRatePct).toBe(0);
   });
 });
+

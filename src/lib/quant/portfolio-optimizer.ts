@@ -227,7 +227,7 @@ export function optimizeKelly(
 
   // Normalize to 1.0
   const sumW = rawWeights.reduce((a, b) => a + b, 0);
-  let finalWeights = sumW > 0 ? rawWeights.map((w) => w / sumW) : new Array(n).fill(1 / n);
+  const finalWeights = sumW > 0 ? rawWeights.map((w) => w / sumW) : new Array(n).fill(1 / n);
 
   // Enforce maxAssetWeight cap with iterative redistribution
   if (maxAssetWeight < 1.0 && maxAssetWeight >= 1 / n) {

@@ -36,3 +36,4 @@ export async function GET(req: NextRequest) {
     pdfDownloadUrl: `/api/reports/daily?market=${region}&format=pdf`,
   });
 }
+

@@ -25,6 +25,13 @@ import {
   type AssetCategory,
   type GeoFinancialSignal,
 } from "@/lib/geo/geoFinancialBridge";
+import type { TierId } from "@/lib/config/tierCatalog";
+
+export interface FocusCoords {
+  lat: number;
+  lng: number;
+  zoom?: number;
+}
 
 
 const INITIAL_ORDERS: SimulatedOrder[] = [
@@ -190,7 +197,14 @@ interface IDEState {
   activeGeoEvent: GeoFinancialSignal | null;
   pauseThreeRender: boolean;
 
+  // Tier & 3D Arc Focus State
+  userTier: TierId;
+  activeArcId: string | null;
+  focusCoords: FocusCoords | null;
+
   // Actions
+  setUserTier: (tier: TierId) => void;
+  setActiveArcFocus: (arcId: string | null, coords?: FocusCoords | null) => void;
   setActiveSymbol: (symbol: string) => void;
   setGlobeAssetFilter: (cat: AssetCategory) => void;
   setAutopilotPaused: (paused: boolean) => void;
@@ -299,7 +313,16 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   autopilotPaused: false,
   activeGeoEvent: null,
   pauseThreeRender: false,
+  userTier: "observer",
+  activeArcId: null,
+  focusCoords: null,
 
+  setUserTier: (userTier) => set({ userTier }),
+  setActiveArcFocus: (activeArcId, coords = null) =>
+    set({
+      activeArcId,
+      focusCoords: activeArcId === null ? null : coords,
+    }),
   setGlobeAssetFilter: (globeAssetFilter) => set({ globeAssetFilter }),
   setAutopilotPaused: (autopilotPaused) => set({ autopilotPaused }),
   setPauseThreeRender: (pauseThreeRender) => set({ pauseThreeRender }),
@@ -684,7 +707,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
 
   popoutToNativeWindow: (view: PanelView) => {
     if (typeof window === "undefined") return;
-    const url = `/?popout=${view}`;
+    const url = `/terminal?popout=${view}`;
     const win = window.open(
       url,
       `NurFinance_${view}`,

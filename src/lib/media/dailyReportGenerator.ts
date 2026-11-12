@@ -1,3 +1,7 @@
+import {
+  getRegionalComplianceNotice,
+  type RegionalComplianceLocale,
+} from "@/lib/compliance/disclaimers";
 import type { MarketRegionCode, MediaLanguageCode } from "./omnichannelCatalog";
 
 export interface ReportAssetHighlight {
@@ -177,7 +181,7 @@ const BASE_REPORTS: Record<MarketRegionCode, Omit<DailyReportDocument, "date">> 
     region: "CN",
     language: "ZH",
     title: "NUR Finance 中国市场每日量化与宏观简报 (CSI 300 / CNH)",
-    executiveSummary: "沪深300与恒生科技关注政策刺激预期，同时关注台海与大宗商品航运溢价。",
+    executiveSummary: "沪深300与恒生科技关注政策刺激预期，同时关注全球半导体与大宗商品航运溢价。",
     marketPulse: [
       { label: "CSI 300", value: "3,985.4", delta: "+0.72%" },
       { label: "USD / CNH", value: "7.184", delta: "-0.09%" },
@@ -185,7 +189,7 @@ const BASE_REPORTS: Record<MarketRegionCode, Omit<DailyReportDocument, "date">> 
       { label: "Copper", value: "$9,420/t", delta: "+0.85%" },
     ],
     assetHighlights: [
-      { symbol: "TSM", name: "TSMC ADR", priceDisplay: "$194.60", change24hPct: 1.55, rsi14: 60.2, emaTrend: "ABOVE_EMA20_50", technicalSummary: "Foundry utilization remains strong despite geopolitical hedge flows." },
+      { symbol: "NVDA", name: "Global Compute & Grid Proxy", priceDisplay: "$147.20", change24hPct: 1.85, rsi14: 60.2, emaTrend: "ABOVE_EMA20_50", technicalSummary: "AI data center power & industrial compute demand remains firm." },
       { symbol: "COPPER", name: "COMEX Copper", priceDisplay: "$4.28", change24hPct: 0.85, rsi14: 54.1, emaTrend: "ABOVE_EMA20_50", technicalSummary: "Grid expansion demand offsets macro noise." },
     ],
     quantSignals: {
@@ -193,7 +197,7 @@ const BASE_REPORTS: Record<MarketRegionCode, Omit<DailyReportDocument, "date">> 
       vixLevel: 17.4,
       yieldCurveSlopeBps: 45,
       monteCarlo30dRange: "3,780 – 4,210 (P5–P95)",
-      spxGoldCorrelation: 0.14,
+      spxGoldCorrelation: 0.19,
     },
     sectorRotation: [
       { sector: "EV & Grid Storage", relativeFlow: "INFLOW", note: "Lithium & copper demand" },
@@ -215,7 +219,7 @@ const BASE_REPORTS: Record<MarketRegionCode, Omit<DailyReportDocument, "date">> 
       { label: "India 10Y", value: "6.82%", delta: "-1 bps" },
     ],
     assetHighlights: [
-      { symbol: "SPX", name: "Global IT Demand Proxy", priceDisplay: "5,982", change24hPct: 0.62, rsi14: 59.0, emaTrend: "ABOVE_EMA20_50", technicalSummary: "US enterprise capex supports Indian IT export pipeline." },
+      { symbol: "USD/INR", name: "Rupee FX Corridor", priceDisplay: "84.38", change24hPct: 0.04, rsi14: 59.0, emaTrend: "ABOVE_EMA20_50", technicalSummary: "RBI FX reserve intervention dampens intraday rupee volatility alongside strong DII/SIP inflows." },
       { symbol: "BRENT", name: "Brent Crude", priceDisplay: "$74.85", change24hPct: 1.15, rsi14: 54.8, emaTrend: "NEUTRAL_CROSS", technicalSummary: "Key macro input for India import bill." },
     ],
     quantSignals: {
@@ -223,7 +227,7 @@ const BASE_REPORTS: Record<MarketRegionCode, Omit<DailyReportDocument, "date">> 
       vixLevel: 14.9,
       yieldCurveSlopeBps: 38,
       monteCarlo30dRange: "23,600 – 25,250 (P5–P95)",
-      spxGoldCorrelation: 0.14,
+      spxGoldCorrelation: 0.11,
     },
     sectorRotation: [
       { sector: "Private Banks & Infra", relativeFlow: "INFLOW", note: "Steady SIP/DII inflows" },
@@ -324,19 +328,80 @@ const BASE_REPORTS: Record<MarketRegionCode, Omit<DailyReportDocument, "date">> 
   },
 };
 
+const REGION_TO_LOCALE: Record<MarketRegionCode, RegionalComplianceLocale> = {
+  US: "en",
+  TR: "tr",
+  DE: "de",
+  CN: "zh",
+  IN: "hi",
+  JP: "ja",
+  MENA: "ar",
+  LATAM: "es",
+};
+
+const ASCII_SUMMARY_FALLBACK: Partial<Record<MarketRegionCode, { title: string; summary: string; disclaimer: string }>> = {
+  TR: {
+    title: "NUR Finance BIST 100, TMS-29 & Commodities Daily Dossier",
+    summary: "BIST 100 valuation cushion, aviation/defense FX backlog, and Gram Altin macro corridor.",
+    disclaimer: "Informational only — yatirim tavsiyesi degildir (SPK Teblig V-101.1 / Non-Custodial §32 KWG).",
+  },
+  CN: {
+    title: "NUR Finance China Industrial Grid, CSI 300 & CNH Quant Dossier",
+    summary: "CSI 300 and Hang Seng Tech policy stimulus watch alongside industrial copper & global compute flows.",
+    disclaimer: "CAC Deep Synthesis / CSRC boundary — Quantitative research only, zero retail crypto CTA.",
+  },
+  IN: {
+    title: "NUR Finance India Nifty 50, Sensex & DII/SIP Quant Dossier",
+    summary: "Nifty 50 supported by domestic SIP/DII institutional flows, banking breadth, and USD/INR range.",
+    disclaimer: "SEBI Non-Advisory Research Boundary — Educational macro & quantitative data only.",
+  },
+  JP: {
+    title: "NUR Finance Japan Nikkei 225, USD/JPY & 10Y JGB Quant Dossier",
+    summary: "Nikkei 225 exporter margins, USD/JPY carry-trade sensitivity, and BoJ policy corridor.",
+    disclaimer: "Japan FSA Non-Advisory Research Notice — Past figures do not guarantee future performance.",
+  },
+  MENA: {
+    title: "NUR Finance GCC Tadawul, Brent & Sharia-Compliant Gold Dossier",
+    summary: "GCC Sunday-Thursday flows led by Brent underwriting spreads, Tadawul infrastructure, and gold reserves.",
+    disclaimer: "GCC Non-Custodial / AAOIFI Informational Research — No brokerage or leveraged derivatives.",
+  },
+};
+
+const REGION_GOLD_CORR: Record<MarketRegionCode, number> = {
+  US: 0.14,
+  TR: -0.22,
+  DE: 0.08,
+  CN: 0.19,
+  IN: 0.11,
+  JP: -0.17,
+  MENA: 0.28,
+  LATAM: 0.34,
+};
+
 export function generateDailyReport(
   region: MarketRegionCode = "US",
   dateIso: string = new Date().toISOString().slice(0, 10),
 ): DailyReportDocument {
   const base = BASE_REPORTS[region] || BASE_REPORTS.US;
+  const locale = REGION_TO_LOCALE[region] || "en";
+  const regionalDisclaimer =
+    region === "TR"
+      ? `${getRegionalComplianceNotice("tr")} (Bilgilendirme — yatirim tavsiyesi degildir.)`
+      : getRegionalComplianceNotice(locale);
+
   return {
     ...base,
+    quantSignals: {
+      ...base.quantSignals,
+      spxGoldCorrelation: REGION_GOLD_CORR[region] ?? base.quantSignals.spxGoldCorrelation,
+    },
+    disclaimer: regionalDisclaimer,
     date: dateIso,
   };
 }
 
 function escapePdfText(text: string): string {
-  // Strip non-ASCII diacritics cleanly for standard PDF Type1 Helvetica encoding stability
+  // Transliterate common Latin diacritics cleanly for Type1 Helvetica PDF stability
   const ascii = text
     .replace(/ğ/g, "g").replace(/Ğ/g, "G")
     .replace(/ü/g, "u").replace(/Ü/g, "U")
@@ -344,20 +409,42 @@ function escapePdfText(text: string): string {
     .replace(/ı/g, "i").replace(/İ/g, "I")
     .replace(/ö/g, "o").replace(/Ö/g, "O")
     .replace(/ç/g, "c").replace(/Ç/g, "C")
-    .replace(/[^\x20-\x7E]/g, " ");
+    .replace(/ä/g, "ae").replace(/Ä/g, "Ae")
+    .replace(/ß/g, "ss")
+    .replace(/[áà]/g, "a").replace(/[éè]/g, "e").replace(/[íì]/g, "i").replace(/[óò]/g, "o").replace(/[úù]/g, "u").replace(/ñ/g, "n")
+    .replace(/–|—/g, "-")
+    .replace(/[^\x20-\x7E]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return ascii.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }
 
 /**
  * Generates a valid binary %PDF-1.4 document buffer in pure TypeScript ($0 dependencies).
+ * Falls back to institutional ASCII executive summary lines for non-Latin scripts (ZH/HI/JA/AR)
+ * so Type1 Helvetica PDF downloads never emit blank glyph strips.
  */
 export function buildDailyReportPdfBytes(report: DailyReportDocument): Uint8Array {
+  const asciiFallback = ASCII_SUMMARY_FALLBACK[report.region];
+  const hasNonLatin = (s: string) => /[^\u0000-\u024F]/.test(s);
+
+  const pdfTitle =
+    asciiFallback && hasNonLatin(report.title) ? asciiFallback.title : report.title;
+  const pdfSummary =
+    asciiFallback && hasNonLatin(report.executiveSummary)
+      ? asciiFallback.summary
+      : report.executiveSummary;
+  const pdfDisclaimer =
+    asciiFallback && hasNonLatin(report.disclaimer)
+      ? asciiFallback.disclaimer
+      : report.disclaimer;
+
   const lines: string[] = [
     `NUR FINANCE - DAILY QUANT & MARKET BRIEFING (${report.region} / ${report.language})`,
-    `Date: ${report.date}   |   Portal: https://nurfinance.com/reports`,
+    `Date: ${report.date}   |   Portal: https://nurfinance.com/reports/${report.region}/${report.date}`,
     "--------------------------------------------------------------------------------",
-    report.title,
-    report.executiveSummary,
+    pdfTitle,
+    pdfSummary,
     "",
     "1. MARKET PULSE:",
     ...report.marketPulse.map((m) => `   - ${m.label}: ${m.value} (${m.delta})`),
@@ -376,7 +463,7 @@ export function buildDailyReportPdfBytes(report: DailyReportDocument): Uint8Arra
     ...report.sectorRotation.map((s) => `   - ${s.sector}: ${s.relativeFlow} (${s.note})`),
     "",
     "--------------------------------------------------------------------------------",
-    report.disclaimer,
+    pdfDisclaimer,
   ];
 
   const streamOps = [
@@ -415,3 +502,4 @@ export function buildDailyReportPdfBytes(report: DailyReportDocument): Uint8Arra
 
   return Buffer.from(pdf, "utf8");
 }
+

@@ -6,22 +6,22 @@
  * Client-side: HTMLCanvasElement + MediaRecorder
  *
  * Template types:
- *   - market_bulletin: live prices, indices snapshot
- *   - stock_analysis:  OHLCV candles + RSI + MACD
- *   - depin_metrics:   mining pool stats, NUR earnings
- *   - nur_digest:      daily NUR Finance digest card
+ *   - market_bulletin:   live prices, indices snapshot
+ *   - stock_analysis:    OHLCV candles + RSI + MACD
+ *   - compute_telemetry: Quark-19 server cluster telemetry & latency
+ *   - nur_digest:        daily NUR Finance digest card
  *
  * Persona wardrobe standards:
  *   Female (Elena Vance, Elif Nur, Sovereign Concierge): Luminous Emerald Green eyes.
  *   Male   (Marcus Sterling, Alexander Croft, Klaus Weber): Emerald Green or Steel Blue eyes.
  */
 
-export type TemplateType = "market_bulletin" | "stock_analysis" | "depin_metrics" | "nur_digest";
+export type TemplateType = "market_bulletin" | "stock_analysis" | "compute_telemetry" | "nur_digest";
 export type OutputFormat = "webm" | "mp4";
 
 export interface RenderOptions {
   template: TemplateType;
-  data: BulletinData | StockAnalysisData | DepinData | DigestData;
+  data: BulletinData | StockAnalysisData | ComputeTelemetryData | DigestData;
   width?: number;          // default 1920
   height?: number;         // default 1080
   fps?: number;            // default 60
@@ -44,7 +44,6 @@ export interface BulletinData {
   timestamp: string;       // ISO
   entries: MarketEntry[];
   indices: MarketEntry[];  // SPX, DAX, BIST100 etc.
-  nurPrice?: number;
   notes?: string;
 }
 
@@ -68,14 +67,13 @@ export interface StockAnalysisData {
   currentPrice?: number;
 }
 
-export interface DepinData {
-  activeDevices: number;
-  totalHashRateMHs: number;
-  totalEarningsNUR: number;
-  nurPriceEur: number;
+export interface ComputeTelemetryData {
+  activeServerNodes: number;
+  simulationsPerSec: number;
+  completedJobs24h: number;
+  p95LatencyMs: number;
   topRegions: { region: string; count: number }[];
-  rewardsDistributed24h: number;
-  poolShare?: number;       // user pool share %
+  clusterUtilizationPct: number; // 0..100
 }
 
 export interface DigestData {
@@ -220,12 +218,6 @@ function renderMarketBulletin(
   drawText(ctx, data.headline, p, 140, PALETTE.textPrime, 52, "700");
   if (data.subHeadline) {
     drawText(ctx, data.subHeadline, p, 190, PALETTE.textSub, 24, "400");
-  }
-
-  // NUR price ticker
-  if (data.nurPrice != null) {
-    const nurX = w - p;
-    drawText(ctx, `NUR  €${data.nurPrice.toFixed(4)}`, nurX, 140, PALETTE.gold, 22, "700", "right");
   }
 
   // Divider
@@ -425,29 +417,29 @@ function renderStockAnalysis(
   });
 }
 
-// ─── Template: DePIN Metrics ──────────────────────────────────────────────────
+// ─── Template: Quark-19 Server Telemetry ──────────────────────────────────────
 
-function renderDepinMetrics(
+function renderComputeTelemetry(
   ctx: CanvasRenderingContext2D,
   w: number, h: number,
-  data: DepinData,
+  data: ComputeTelemetryData,
   t: number
 ) {
   const p = 60;
   renderBackground(ctx, w, h);
   renderLogo(ctx, w, p, t);
 
-  drawText(ctx, "NCC COMPUTE INFRASTRUCTURE", p, 140, PALETTE.accent, 44, "700");
-  drawText(ctx, "PSD2 Art. 3(k) Infrastructure Telemetry · Powered by NCC", p, 176, PALETTE.textSub, 20, "400");
+  drawText(ctx, "QUARK-19 SERVER CLUSTER TELEMETRY", p, 140, PALETTE.accent, 42, "700");
+  drawText(ctx, "Server-Side Monte Carlo, GARCH & C2PA Render Pipeline · nurfinans.com", p, 176, PALETTE.textSub, 20, "400");
 
   drawLine(ctx, p, 200, w - p, 200, PALETTE.border, 1);
 
   // Big stats
   const stats = [
-    { label: "ACTIVE DEVICES", value: data.activeDevices.toLocaleString() },
-    { label: "TOTAL HASHRATE", value: `${data.totalHashRateMHs.toLocaleString()} MH/s` },
-    { label: "NUR EARNED (24H)", value: `${data.rewardsDistributed24h.toFixed(0)} NUR` },
-    { label: "NUR PRICE", value: `€${data.nurPriceEur.toFixed(4)}` },
+    { label: "SERVER NODES", value: data.activeServerNodes.toLocaleString() },
+    { label: "SIMULATIONS / SEC", value: data.simulationsPerSec.toLocaleString() },
+    { label: "JOBS COMPLETED (24H)", value: data.completedJobs24h.toLocaleString() },
+    { label: "P95 LATENCY", value: `${data.p95LatencyMs.toFixed(1)} ms` },
   ];
 
   const statW = (w - p * 2) / stats.length;
@@ -466,7 +458,7 @@ function renderDepinMetrics(
   const barH = 260;
   const barAreaW = (w - p * 2) * 0.55;
   drawRect(ctx, barX, barY, barAreaW, barH, PALETTE.surface, 10);
-  drawText(ctx, "REGIONAL DISTRIBUTION", barX + 20, barY + 30, PALETTE.textSub, 14, "400");
+  drawText(ctx, "REGIONAL DESK WORKLOAD", barX + 20, barY + 30, PALETTE.textSub, 14, "400");
 
   const maxCount = Math.max(...regions.map(r => r.count), 1);
   const regionH = 30;
@@ -482,12 +474,12 @@ function renderDepinMetrics(
     drawText(ctx, r.count.toLocaleString(), barX + barAreaW - 16, ry + 21, PALETTE.textPrime, 16, "700", "right");
   });
 
-  // NUR earnings arc gauge (right side)
+  // Cluster utilization arc gauge (right side)
   const gx = w - p - 220;
   const gy = 430 + 130;
   const gr = 110;
-  const earned = Math.min(data.totalEarningsNUR / 35_000_000, 1);
-  const revealEarned = Math.min(t / 2500, earned);
+  const utilization = Math.min(Math.max(data.clusterUtilizationPct / 100, 0), 1);
+  const revealUtil = Math.min(t / 2500, utilization);
 
   ctx.strokeStyle = PALETTE.surface;
   ctx.lineWidth = 18;
@@ -502,12 +494,12 @@ function renderDepinMetrics(
   ctx.lineWidth = 18;
   ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.arc(gx, gy, gr, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * revealEarned);
+  ctx.arc(gx, gy, gr, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * revealUtil);
   ctx.stroke();
   ctx.lineCap = "butt";
 
-  drawText(ctx, `${(revealEarned * 100).toFixed(1)}%`, gx, gy + 12, PALETTE.accent, 36, "700", "center");
-  drawText(ctx, "OF COMPUTE POOL", gx, gy + 40, PALETTE.textSub, 13, "400", "center");
+  drawText(ctx, `${(revealUtil * 100).toFixed(1)}%`, gx, gy + 12, PALETTE.accent, 36, "700", "center");
+  drawText(ctx, "CLUSTER UTILIZATION", gx, gy + 40, PALETTE.textSub, 13, "400", "center");
   drawText(ctx, "DISTRIBUTED", gx, gy + 60, PALETTE.textSub, 13, "400", "center");
 }
 
@@ -569,8 +561,8 @@ function renderFrame(
     case "stock_analysis":
       renderStockAnalysis(ctx, w, h, data as StockAnalysisData, t, frame);
       break;
-    case "depin_metrics":
-      renderDepinMetrics(ctx, w, h, data as DepinData, t);
+    case "compute_telemetry":
+      renderComputeTelemetry(ctx, w, h, data as ComputeTelemetryData, t);
       break;
     case "nur_digest":
       renderNurDigest(ctx, w, h, data as DigestData, t);

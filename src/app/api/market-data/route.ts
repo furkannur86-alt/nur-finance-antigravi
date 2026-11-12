@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchEODHDQuotes, fetchEODHDHistory } from "@/lib/market/eodhd";
 import { fetchQuotes, fetchHistory, historyToChartData } from "@/lib/market/yahoo-finance";
+import { fetchKeylessYahooHistory, fetchKeylessYahooQuotes } from "@/lib/market/keyless-feeds";
 import { generateWatchlistPrices, generatePriceHistory } from "@/lib/data/mockMarketData";
 
 const DEFAULT_SYMBOLS = ["AAPL", "MSFT", "GOOGL", "AMZN", "NVDA", "TSLA", "META", "BTC-USD", "ETH-USD", "SPY"];
@@ -26,10 +27,14 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      // Fall back to Yahoo Finance
+      // Fall back to Yahoo Finance (with keyless Chart v8 fallback)
       const yqQuotes = await fetchQuotes(symbols);
       if (yqQuotes.length > 0) {
         return NextResponse.json({ source: "live", provider: "yahoo", data: yqQuotes });
+      }
+      const keylessQuotes = await fetchKeylessYahooQuotes(symbols);
+      if (keylessQuotes.length > 0) {
+        return NextResponse.json({ source: "live", provider: "yahoo-chart-v8", data: keylessQuotes });
       }
 
       // Final fallback: mock data
@@ -64,7 +69,7 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      // Fall back to Yahoo Finance
+      // Fall back to Yahoo Finance (with keyless Chart v8 fallback)
       const bars = await fetchHistory(symbol, range);
       if (bars.length > 0) {
         return NextResponse.json({
@@ -73,6 +78,16 @@ export async function GET(request: NextRequest) {
           symbol,
           bars,
           chart: historyToChartData(bars),
+        });
+      }
+      const keylessBars = await fetchKeylessYahooHistory(symbol, range);
+      if (keylessBars.length > 0) {
+        return NextResponse.json({
+          source: "live",
+          provider: "yahoo-chart-v8",
+          symbol,
+          bars: keylessBars,
+          chart: historyToChartData(keylessBars),
         });
       }
 

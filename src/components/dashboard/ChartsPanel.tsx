@@ -6,6 +6,7 @@ import EagleCrest from "@/components/ui/EagleCrest";
 import NurChart from "@/components/chart/NurChart";
 import type { ChartSummarySnapshot, ChartMode } from "@/components/chart/NurChartEngine";
 import { useIDEStore } from "@/stores/useIDEStore";
+import { resolveTierId } from "@/lib/config/tierCatalog";
 import type { ChartInterval } from "@/app/api/market/ohlcv/route";
 
 export interface ChartsPanelProps {
@@ -47,7 +48,7 @@ const TIMEFRAME_OPTIONS: Array<{ label: string; interval: ChartInterval }> = [
   { label: "1D", interval: "1d" },
 ];
 
-export default function ChartsPanel({ tier = "PRO" }: ChartsPanelProps) {
+export default function ChartsPanel({ tier: tierOverride }: ChartsPanelProps) {
   const {
     activeSymbol,
     setActiveSymbol,
@@ -55,6 +56,9 @@ export default function ChartsPanel({ tier = "PRO" }: ChartsPanelProps) {
     openFloatingWindow,
     popoutToNativeWindow,
   } = useIDEStore();
+  const userTier = useIDEStore((s) => s.userTier);
+  const resolvedTier = resolveTierId(userTier) ?? "observer";
+  const tier: "FREE" | "PRO" = tierOverride ?? (resolvedTier === "observer" ? "FREE" : "PRO");
 
   const [selectedSymbol, setSelectedSymbol] = useState<string>(activeSymbol || "NVDA");
   const [customTickerInput, setCustomTickerInput] = useState("");
@@ -285,7 +289,7 @@ export default function ChartsPanel({ tier = "PRO" }: ChartsPanelProps) {
           </span>
           <div className="flex items-center gap-2">
             <Link
-              href="/terminal/pro?view=pricing"
+              href="/pricing"
               className="px-2.5 py-1 rounded bg-amber-500 text-black font-bold text-[10px] hover:brightness-110"
             >
               Pro&apos;ya Geç →

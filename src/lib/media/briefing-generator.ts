@@ -155,11 +155,10 @@ export async function generateBriefingWithAiEnhancement(
 ): Promise<BriefingScript> {
   const baseScript = generateBriefingScript(regionId, edition);
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) return baseScript;
-
   try {
-    const { chat } = await import("@/lib/ai/openrouter");
+    const { chatWithFallback, hasConfiguredAiProvider } = await import("@/lib/ai/openrouter");
+    if (!hasConfiguredAiProvider()) return baseScript;
+
     const desk = getRegionalDesk(regionId);
 
     const prompt = `You are an elite Bloomberg/Reuters broadcast anchor for NUR Finance TV.
@@ -174,13 +173,12 @@ Raw Data:
 - FX: ${desk.currencyPair.symbol} at ${desk.currencyPair.rateAgainstUsd}
 - Top Movers: ${desk.topSovereignAssets.map((a) => `${a.name}: ${a.price} ${a.currency} (${a.changePct >= 0 ? "+" : ""}${a.changePct}%)`).join(", ")}`;
 
-    const res = await chat(
+    const res = await chatWithFallback(
       [
         { role: "system", content: "You write crisp, broadcast-ready institutional financial television scripts." },
         { role: "user", content: prompt },
       ],
       {
-        model: "deepseek/deepseek-chat",
         temperature: 0.3,
         maxTokens: 250,
       }

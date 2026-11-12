@@ -38,11 +38,22 @@ class TestBootstrapMediaPipeline(unittest.TestCase):
             "vix_chg": -2.10,
         }
 
-    def test_7_language_fallback_scripts_and_seo_metadata(self):
+    def test_8_language_fallback_scripts_and_seo_metadata(self):
+        self.assertEqual(len(daily_shorts.VOICE_PROFILES), 8)
+        self.assertIn("hi", daily_shorts.VOICE_PROFILES)
+        for model in daily_shorts.FREE_OPENROUTER_MODELS:
+            self.assertTrue(model.endswith(":free"))
+
         for lang in daily_shorts.VOICE_PROFILES.keys():
             script = daily_shorts.build_script(lang, self.sample_market)
-            self.assertIn("nurfinance.com", script)
+            self.assertIn("nurfinans.com", script)
             self.assertGreater(len(script), 40)
+
+        sanitized = daily_shorts.sanitize_algorithm_safe_text(
+            "Guaranteed 100x secret inside — buy immediately for financial advice"
+        )
+        self.assertNotIn("guaranteed", sanitized.lower())
+        self.assertNotIn("100x", sanitized.lower())
 
         meta_en = daily_shorts.build_seo_metadata("en", self.sample_market)
         meta_tr = daily_shorts.build_seo_metadata("tr", self.sample_market)
@@ -50,16 +61,25 @@ class TestBootstrapMediaPipeline(unittest.TestCase):
         self.assertIn("#Shorts", meta_en["title"])
         self.assertIn("BIST 100", meta_tr["title"])
 
-    def test_render_cards_shorts_and_landscape(self):
+    def test_render_cards_shorts_landscape_square_and_split3_cmd(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             shorts_png = os.path.join(tmpdir, "shorts.png")
             land_png = os.path.join(tmpdir, "landscape.png")
+            sq_png = os.path.join(tmpdir, "square.png")
             daily_shorts.render_data_card("en", self.sample_market, shorts_png, aspect="shorts")
             daily_shorts.render_data_card("tr", self.sample_market, land_png, aspect="landscape")
+            daily_shorts.render_data_card("hi", self.sample_market, sq_png, aspect="square")
             with Image.open(shorts_png) as s_img:
                 self.assertEqual(s_img.size, (1080, 1920))
             with Image.open(land_png) as l_img:
                 self.assertEqual(l_img.size, (1920, 1080))
+            with Image.open(sq_png) as q_img:
+                self.assertEqual(q_img.size, (1080, 1080))
+
+        split_cmd = daily_shorts.build_split3_ffmpeg_cmd(
+            "/tmp/in.mp4", "/tmp/9x16.mp4", "/tmp/16x9.mp4", "/tmp/1x1.mp4"
+        )
+        self.assertIn("split=3", " ".join(split_cmd))
 
     def test_log_returns_and_mathematica_script_exists(self):
         rets = generate_quant_visuals.log_returns([100.0, 105.0, 102.0])

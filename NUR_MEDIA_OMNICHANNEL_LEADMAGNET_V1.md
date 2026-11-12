@@ -35,3 +35,4 @@
 - **İndirilebilir PDF (`/api/reports/daily?market=<REGION>&format=pdf`):** Sıfır ek sunucu bağımlılığıyla saf TypeScript üzerinde `%PDF-1.4` formatında üretilir; mobilde açılır, paylaşılır, saklanır.
 - **İnteraktif Web Sürümü (`/reports`):** Aynı veriyi 8 pazar seçicisi, canlı endeks/RSI/EMA kartları, Monte Carlo koridoru, sektör rotasyonu, tematik rapor arşivi ve opsiyonel Haftalık 10–15 Sayfa Pro Bülten kaydıyla sunar.
 - **Uygunluk:** Günlük raporlarda ilk aşamada sıfır e-posta bariyeri (maksimum güven & viral paylaşım) + zorunlu *yatırım tavsiyesi değildir* uyarısı yer alır.
+

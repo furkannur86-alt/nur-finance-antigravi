@@ -38,14 +38,14 @@ export const ZERO_COST_MESH_LAYERS: ZeroCostMeshLayerStatus[] = [
   },
   {
     layerNumber: 3,
-    id: "depin-p2p-grid",
-    name: "Katman 3 — NUR DePIN P2P Süper-Bilgisayar Ağı",
-    technology: "Distributed Idle GPU Inference (5 Global DePIN Hubs)",
-    models: ["Llama-3.3-70B-Instruct", "DeepSeek-R1-70B", "Qwen-2.5-72B"],
+    id: "quark19-local-ollama-cluster",
+    name: "Katman 3 — Quark-19 Sunucu Kümesi (Local Ollama)",
+    technology: "Dedicated Server-Side Inference Cluster (Ollama / llama.cpp)",
+    models: ["Llama-3.3-70B-Instruct", "DeepSeek-R1-Distill-32B", "Qwen-2.5-72B"],
     costPerMillionTokensUsd: 0,
     status: "ACTIVE_PRIMARY",
     latencyMs: 145,
-    description: "Masaüstü terminalini açık bırakan DePIN düğümlerinin atıl GPU gücüyle 70B modelleri bedava çalıştırır.",
+    description: "Sunucu tarafındaki Quark-19 GPU kümesi üzerinden sıfır marj maliyeti ve sıfır istemci kaynak tüketimiyle çıkarım yapar.",
   },
   {
     layerNumber: 4,
@@ -63,22 +63,22 @@ export const ZERO_COST_MESH_LAYERS: ZeroCostMeshLayerStatus[] = [
     id: "omniroute-free-waterfall",
     name: "Katman 5 — OmniRoute Ücretsiz Bulut Şelalesi",
     technology: "OmniRoute (:20128) 12-Provider Free Tier Load Balancer",
-    models: ["deepseek/deepseek-r1:free", "qwen/qwen-2.5-coder-32b:free", "gemini-2.5-flash-free", "groq-llama-3.3-70b"],
+    models: ["deepseek/deepseek-chat-v3.1:free", "qwen/qwen-2.5-72b-instruct:free", "gemini-2.0-flash-exp:free", "llama-3.3-70b-instruct:free"],
     costPerMillionTokensUsd: 0,
     status: "ONLINE",
     latencyMs: 190,
-    description: "12 bulut sağlayıcısının ücretsiz kotalarını birleştirir; hız sınırına yaklaşıldığında milisaniyede diğerine geçer.",
+    description: "Bulut sağlayıcılarının ücretsiz kotalarını birleştirir; hız sınırına yaklaşıldığında milisaniyede diğerine geçer.",
   },
   {
     layerNumber: 6,
-    id: "byok-nur-stake-vault",
-    name: "Katman 6 — BYOK & $NUR Stake Kurumsal Kasa",
-    technology: "AES-256-GCM Client Vault + $NUR Staking Gate",
-    models: ["Claude Opus / Sonnet", "GPT-4o", "Gemini Pro", "Perplexity Sonar"],
+    id: "byok-aes256-vault",
+    name: "Katman 6 — BYOK AES-256 Kurumsal Kasa",
+    technology: "AES-256-GCM Client Vault (Zero-Knowledge BYOK)",
+    models: ["Claude Sonnet", "GPT-4o-mini", "Gemini 2.5 Pro", "OpenRouter BYOK"],
     costPerMillionTokensUsd: 0,
     status: "STANDBY",
     latencyMs: 260,
-    description: "İsteyen kurumsal fon kendi anahtarını (BYOK) yerel kasaya girer veya $NUR stake ederek VIP kotayı açar.",
+    description: "Kurumsal kullanıcılar kendi API anahtarlarını AES-256-GCM kasasında şifreleyerek gelişmiş model kotasını kendi hesaplarından kullanır.",
   },
 ];
 
@@ -439,26 +439,34 @@ export function getBrainMeta(brainId: NurAiBrainId) {
 export interface AiEnhancedDebateResult extends FourAgentDebateResult {
   aiPowered: boolean;
   aiModel?: string;
+  aiCostUsd?: number;
 }
 
 /**
- * Live OpenRouter Multi-Agent Adversarial Debate Engine.
- * Invokes DeepSeek/Llama via OpenRouter to dynamically synthesize institutional
- * Bull, Bear, Forensic, and CRO Judge arguments for any requested asset ticker.
+ * Live Multi-Agent Adversarial Debate Engine.
+ * Invokes Quark-19 Local Ollama -> OpenRouter :free waterfall (with optional
+ * tier-gated paid fallback) to synthesize Bull, Bear, Forensic, and CRO Judge arguments.
  * Gracefully falls back to deterministic quantitative debate when offline or unconfigured.
  */
 export async function runFourAgentDebateWithAi(
   rawSymbol: string,
-  locale = "tr"
+  locale = "tr",
+  options: { allowPaidFallback?: boolean } = {}
 ): Promise<AiEnhancedDebateResult> {
   const baseline = runFourAgentDebate(rawSymbol);
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
-    return { ...baseline, aiPowered: false };
-  }
 
   try {
-    const { chat } = await import("./openrouter");
+    const openrouter = await import("./openrouter");
+    const {
+      chatWithFallback,
+      estimateChatCostUsd,
+      hasConfiguredAiProvider,
+    } = openrouter;
+
+    if (!hasConfiguredAiProvider()) {
+      return { ...baseline, aiPowered: false, aiCostUsd: 0 };
+    }
+
     const sym = baseline.symbol;
     const langMap: Record<string, string> = {
       tr: "Turkish",
@@ -468,6 +476,7 @@ export async function runFourAgentDebateWithAi(
       zh: "Simplified Chinese",
       ar: "Arabic",
       es: "Spanish",
+      hi: "Hindi",
     };
     const targetLang = langMap[locale.toLowerCase().slice(0, 2)] || "English";
 
@@ -499,7 +508,7 @@ Respond ONLY with valid JSON (no markdown fences) written in ${targetLang} match
   }
 }`;
 
-    const res = await chat(
+    const res = await chatWithFallback(
       [
         {
           role: "system",
@@ -508,15 +517,16 @@ Respond ONLY with valid JSON (no markdown fences) written in ${targetLang} match
         { role: "user", content: prompt },
       ],
       {
-        model: "deepseek/deepseek-chat",
         temperature: 0.25,
         maxTokens: 700,
         responseFormat: "json",
-      }
+        allowPaidFallback: options.allowPaidFallback ?? false,
+      },
+      openrouter.chat
     );
 
     if (!res?.content) {
-      return { ...baseline, aiPowered: false };
+      return { ...baseline, aiPowered: false, aiCostUsd: 0 };
     }
 
     const cleaned = res.content.replace(/```json\s*|\s*```/gi, "").trim();
@@ -615,8 +625,9 @@ Respond ONLY with valid JSON (no markdown fences) written in ${targetLang} match
       },
       aiPowered: true,
       aiModel: res.model,
+      aiCostUsd: res.estimatedCostUsd ?? estimateChatCostUsd(res.model, res.tokensIn, res.tokensOut),
     };
   } catch {
-    return { ...baseline, aiPowered: false };
+    return { ...baseline, aiPowered: false, aiCostUsd: 0 };
   }
 }

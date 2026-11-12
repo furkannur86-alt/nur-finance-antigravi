@@ -1,19 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const MAX_CODE_BYTES = 16 * 1024; // 16 KB cap
+const ALLOWED_LANGUAGES = new Set(["javascript", "typescript", "python"]);
+const ALLOWED_MODES = new Set(["simulate", "execute"]);
+
 export async function POST(request: NextRequest) {
-  let body;
+  let rawBody: unknown;
   try {
-    body = await request.json();
+    rawBody = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { code, language, mode } = body;
-  if (!code) {
-    return NextResponse.json({ error: "code is required" }, { status: 400 });
+  if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+    return NextResponse.json({ error: "JSON body must be an object" }, { status: 400 });
   }
 
-  const lang = language || "javascript";
+  const { code, language, mode } = rawBody as Record<string, unknown>;
+
+  if (typeof code !== "string" || code.trim().length === 0) {
+    return NextResponse.json({ error: "code must be a non-empty string" }, { status: 400 });
+  }
+
+  if (Buffer.byteLength(code, "utf8") > MAX_CODE_BYTES) {
+    return NextResponse.json(
+      { error: "Code exceeds 16KB maximum limit" },
+      { status: 413 }
+    );
+  }
+
+  if (language !== undefined && (typeof language !== "string" || !ALLOWED_LANGUAGES.has(language))) {
+    return NextResponse.json(
+      { error: "Invalid language. Allowed: javascript, typescript, python" },
+      { status: 400 }
+    );
+  }
+
+  if (mode !== undefined && (typeof mode !== "string" || !ALLOWED_MODES.has(mode))) {
+    return NextResponse.json(
+      { error: "Invalid mode. Allowed: simulate" },
+      { status: 400 }
+    );
+  }
+
+  const lang = typeof language === "string" ? language : "javascript";
 
   if (mode === "simulate") {
     const startTime = Date.now();
@@ -96,7 +126,7 @@ function simulatePython(code: string): { lines: string[]; errors: string[] } {
   }
 
   if (lines.length === 0 && errors.length === 0) {
-    lines.push("[AntiGravi] Code parsed successfully (no output detected).");
+    lines.push("[NUR-SANDBOX] Code parsed successfully (no output detected).");
   }
 
   return { lines, errors };
@@ -119,7 +149,7 @@ function simulateJS(code: string): { lines: string[]; errors: string[] } {
   }
 
   if (lines.length === 0 && errors.length === 0) {
-    lines.push("[AntiGravi] Code parsed successfully (no output detected).");
+    lines.push("[NUR-SANDBOX] Code parsed successfully (no output detected).");
   }
 
   return { lines, errors };

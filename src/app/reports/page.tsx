@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import EagleCrest from "@/components/ui/EagleCrest";
 import ComplianceBanner from "@/components/compliance/ComplianceBanner";
@@ -13,10 +13,23 @@ import {
   type MarketRegionCode,
 } from "@/lib/media/omnichannelCatalog";
 
+const VALID_MARKET_CODES = new Set<MarketRegionCode>(
+  REGIONAL_DISTRIBUTION_MATRIX.map((r) => r.region)
+);
+
 export default function DailyReportsLeadMagnetPage() {
   const [region, setRegion] = useState<MarketRegionCode>("US");
   const [weeklyEmail, setWeeklyEmail] = useState("");
   const [weeklySubscribed, setWeeklySubscribed] = useState(false);
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search)
+      .get("market")
+      ?.toUpperCase() as MarketRegionCode | undefined;
+    if (param && VALID_MARKET_CODES.has(param)) {
+      setRegion(param);
+    }
+  }, []);
 
   const report = useMemo(() => generateDailyReport(region), [region]);
 
@@ -39,14 +52,14 @@ export default function DailyReportsLeadMagnetPage() {
           </span>
         </div>
         <div className="flex items-center gap-2 text-xs font-mono">
-          <Link href="/tv" className="px-2.5 py-1 rounded border border-white/15 text-slate-200 hover:bg-white/5">
+          <Link href="/media" className="px-2.5 py-1 rounded border border-white/15 text-slate-200 hover:bg-white/5">
             📺 Video Galeri
           </Link>
-          <Link href="/terminal/free" className="px-2.5 py-1 rounded bg-emerald-400 text-black font-bold">
-            🚀 Free Terminal
+          <Link href="/terminal" className="px-2.5 py-1 rounded bg-emerald-400 text-black font-bold">
+            🚀 Terminal
           </Link>
-          <Link href="/terminal/pro" className="hidden sm:inline-flex px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-bold">
-            Pro Terminal
+          <Link href="/pricing" className="hidden sm:inline-flex px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-bold">
+            Planlar
           </Link>
         </div>
       </header>
@@ -77,7 +90,7 @@ export default function DailyReportsLeadMagnetPage() {
                 📥 PDF İndir ({region} • {report.date})
               </a>
               <Link
-                href={`/terminal/pro?symbol=${encodeURIComponent(report.assetHighlights[0]?.symbol || "NVDA")}`}
+                href={`/terminal?symbol=${encodeURIComponent(report.assetHighlights[0]?.symbol || "NVDA")}`}
                 className="px-3.5 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-xs font-mono"
               >
                 📊 Canlı Terminalde İncele →
@@ -266,3 +279,4 @@ export default function DailyReportsLeadMagnetPage() {
     </div>
   );
 }
+

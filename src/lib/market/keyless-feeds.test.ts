@@ -9,10 +9,13 @@
 
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
+  buildYahooChartUrl,
   fetchKeylessFx,
   fetchKeylessCrypto,
   fetchStooqIndexClose,
   fetchKeylessIndexQuote,
+  fetchKeylessYahooQuotes,
+  fetchKeylessYahooHistory,
   fetchWorldBankMacro,
   fetchEcbEstrRate,
   fetchKeylessGlobalPulse,
@@ -119,5 +122,88 @@ describe("Keyless Live Market Feeds ($0 / No API Key)", () => {
     expect(pulse.crypto.length).toBeGreaterThanOrEqual(3);
     expect(pulse.indices).toHaveLength(7);
     expect(pulse.macro.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("builds well-formed Yahoo Finance Chart v8 URLs without missing slashes or duplicate /finance segments", () => {
+    const spxUrl = buildYahooChartUrl("^GSPC", "2d", "1d");
+    expect(spxUrl).toBe("https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=2d&interval=1d");
+    expect(spxUrl).not.toContain("/finance/finance/");
+
+    const goldUrl = buildYahooChartUrl("GC=F", "1mo", "1h");
+    expect(goldUrl).toBe("https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF?range=1mo&interval=1h");
+
+    expect(() => buildYahooChartUrl("   ")).toThrow(/must not be empty/i);
+  });
+
+  it("fetches Yahoo quotes and history via well-formed Chart v8 URLs", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          chart: {
+            result: [
+              {
+                meta: {
+                  symbol: "^GSPC",
+                  shortName: "S&P 500",
+                  regularMarketPrice: 6000.5,
+                  chartPreviousClose: 5950.0,
+                  regularMarketDayHigh: 6012.0,
+                  regularMarketDayLow: 5945.0,
+                  regularMarketVolume: 123456,
+                },
+                indicators: {
+                  quote: [{ open: [5960.0], high: [6012.0], low: [5945.0], close: [6000.5], volume: [123456] }],
+                },
+              },
+            ],
+          },
+        }),
+        { status: 200 }
+      )
+    );
+
+    const quotes = await fetchKeylessYahooQuotes(["^GSPC"]);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=2d&interval=1d",
+      expect.any(Object)
+    );
+    expect(quotes).toHaveLength(1);
+    expect(quotes[0]).toMatchObject({
+      symbol: "^GSPC",
+      name: "S&P 500",
+      price: 6000.5,
+      previousClose: 5950.0,
+      change: 50.5,
+    });
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          chart: {
+            result: [
+              {
+                timestamp: [1731196800, 1731283200],
+                indicators: {
+                  quote: [
+                    {
+                      open: [140.0, 142.0],
+                      high: [143.0, 145.0],
+                      low: [139.5, 141.5],
+                      close: [142.0, 144.5],
+                      volume: [1000, 2000],
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        }),
+        { status: 200 }
+      )
+    );
+
+    const history = await fetchKeylessYahooHistory("NVDA", "3mo", "1d");
+    expect(history).toHaveLength(2);
+    expect(history[1].close).toBe(144.5);
   });
 });

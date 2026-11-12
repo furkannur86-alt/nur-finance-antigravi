@@ -20,6 +20,7 @@ const MODULES: Module[] = [
   { id: "portfolio",         label: "Portfolio",         icon: "💼", desc: "Positions & P&L tracker",     color: "#00d4aa", group: "CORE" },
   { id: "charts",            label: "Charts",            icon: "📈", desc: "Interactive price charts",    color: "#00d4aa", group: "CORE" },
   { id: "backtest",          label: "Backtest",          icon: "⏪", desc: "Strategy backtesting engine", color: "#00d4aa", group: "CORE" },
+  { id: "editor",            label: "Quant IDE",         icon: "🧑‍💻", desc: "Monaco Python & PineScript",  color: "#00d4aa", group: "CORE" },
 
   // MARKETS
   { id: "global-markets",    label: "Global Markets",   icon: "🌍", desc: "World indices & FX",          color: "#38bdf8", group: "MARKETS" },
@@ -28,25 +29,28 @@ const MODULES: Module[] = [
   { id: "screener",          label: "Screener",         icon: "🔍", desc: "Stock & ETF screening",       color: "#38bdf8", group: "MARKETS" },
   { id: "news-feed",         label: "Live News",        icon: "📡", desc: "Real-time news stream",       color: "#38bdf8", group: "MARKETS" },
   { id: "options",           label: "Options",          icon: "⚙️", desc: "Options chain & Greeks",      color: "#38bdf8", group: "MARKETS" },
+  { id: "sovereign-desk",    label: "Sovereign Desks",  icon: "🏛️", desc: "7 Global Regional Desks",     color: "#38bdf8", group: "MARKETS" },
+  { id: "briefing",          label: "Audio Briefing",   icon: "🎙️", desc: "7-Region Neural Morning Brief", color: "#38bdf8", group: "MARKETS" },
 
   // TRADING
-  { id: "oms-ems",           label: "OMS / EMS",        icon: "⚡", desc: "Order management system",    color: "#a78bfa", group: "TRADING" },
+  { id: "oms-ems",           label: "OPS / Paper",      icon: "⚡", desc: "Order prep & Paper Sandbox", color: "#a78bfa", group: "TRADING" },
 
   // ANALYSIS
   { id: "quant-copilot",     label: "Quant Copilot",    icon: "🤖", desc: "AI-powered quant signals",   color: "#f59e0b", group: "ANALYSIS" },
   { id: "macro-risk",        label: "Macro Risk",       icon: "⚠️", desc: "Systemic risk dashboard",    color: "#f59e0b", group: "ANALYSIS" },
   { id: "ai-tools",          label: "Quant Models",     icon: "🧮", desc: "ML & quantitative models",   color: "#f59e0b", group: "ANALYSIS" },
-  { id: "geopolitics",       label: "Geopolitics",      icon: "🌐", desc: "Geopolitical risk map",       color: "#f59e0b", group: "ANALYSIS" },
   { id: "data-ingest",       label: "Data Ingest",      icon: "📥", desc: "Pipeline & data ingestion",  color: "#f59e0b", group: "ANALYSIS" },
 
-  // DOCTORAL v5.0 (GTCRA & NUR AI)
-  { id: "geopolitics",       label: "NUR Earth 3D (GEO)",    icon: "🌍", desc: "Küresel Çatışma, Nükleer Tesisler & Boğazlar Petrol Radarı (Açılış)", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  // SOVEREIGN v8.1 (GTCRA & NUR AI)
+  { id: "geopolitics",       label: "NUR Earth 3D (GEO)",    icon: "🌐", desc: "Küresel Çatışma, Nükleer Tesisler & Boğazlar Petrol Radarı (Açılış)", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "cyber-radar",       label: "Cyber Radar (CYBER)",   icon: "🛡️", desc: "BGP Hijack, CISA 0-Day & Ransomware", color: "#ef4444", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "nuclear-radar",     label: "Nuclear & DEFCON",      icon: "☢️", desc: "CTBTO Seismic, NUKEMAP & Space Weather", color: "#f59e0b", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "ai-debate",         label: "4-AI Münazara (DEBATE)", icon: "⚖️", desc: "Bull vs Bear vs Forensic vs Judge", color: "#ec4899", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "gen-ui",            label: "Generative UI (GEN)",   icon: "🧬", desc: "Sıfırdan Ekran & Bot Sentezleyici", color: "#a855f7", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "forensic-quant",    label: "Forensic & SPLC",       icon: "🕵️‍♂️", desc: "Beneish M-Score, 4-Halka Tedarik & Replay", color: "#22d3ee", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "swarm",             label: "AI Swarm Telemetry",    icon: "🧠", desc: "Otonom Alt-Ajan Kuyruğu", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "sovereign-v6",      label: "Sovereign v6.5",        icon: "👑", desc: "IASAM Regimes & Sobol CVaR", color: "#f59e0b", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "graphify",          label: "Graphify AST Map",      icon: "🕸️", desc: "Codebase Knowledge Graph", color: "#22d3ee", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
 
   // NFS
   { id: "terminal",          label: "NUR Terminal",     icon: "💻", desc: "Command-line interface",      color: "#e879f9", group: "NFS" },

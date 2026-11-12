@@ -37,7 +37,7 @@ export const NUR_AI_BRAINS: NurAiBrainMeta[] = [
     shortLabel: "DeepReason",
     icon: "🧮",
     color: "#38bdf8",
-    underlyingEngine: "DeepSeek-R1 70B (DePIN P2P & OmniRoute Free)",
+    underlyingEngine: "DeepSeek-R1-Distill-32B (Quark-19 Ollama & OmniRoute Free)",
     costLabel: "BEDAVA ($0.00)",
     latencyLabel: "180 ms",
     specialty: "SEC 10-K/KAP dipnot analizi, Beneish M-Score hile tespiti, DCF ve Black-Scholes Yunanlıları.",
@@ -59,7 +59,7 @@ export const NUR_AI_BRAINS: NurAiBrainMeta[] = [
     shortLabel: "MacroGeo",
     icon: "🌍",
     color: "#f59e0b",
-    underlyingEngine: "Llama-3.3-70B Sovereign (DePIN Grid & Groq Free)",
+    underlyingEngine: "Llama-3.3-70B Sovereign (Quark-19 Ollama & Free Waterfall)",
     costLabel: "BEDAVA ($0.00)",
     latencyLabel: "140 ms",
     specialty: "Merkez bankaları, Hürmüz/Kızıldeniz tankerleri, BGP/Ransomware siber saldırıları ve CTBTO nükleer sensörleri.",
@@ -218,7 +218,7 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "FA",
-    aliases: ["DES", "GF", "XBRL", "BILANCO"],
+    aliases: ["GF", "XBRL", "BILANCO"],
     category: "EQUITY",
     fKey: "F8",
     title: "Financial Analysis & SEC/KAP XBRL",
@@ -261,7 +261,7 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "ANR",
-    aliases: ["EE", "ERN", "DVD", "HDS", "OWN", "INS", "SI", "WACC", "DCF", "CACS"],
+    aliases: ["EE", "ERN", "HDS", "OWN", "INS", "SI", "DCF", "CACS"],
     category: "EQUITY",
     fKey: "F8",
     title: "Analyst Consensus, Insider & DCF Suite",
@@ -295,7 +295,7 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   // 3. MACRO, CENTRAL BANKS & FIXED INCOME (F2, F3, F5, F6)
   {
     code: "ECO",
-    aliases: ["ECAL", "ECST", "FRED", "FOMC", "ECB", "NFP", "CPI"],
+    aliases: ["ECAL", "ECST", "FRED", "ECB", "NFP", "CPI"],
     category: "MACRO",
     fKey: "F6",
     title: "840,000+ FRED Series & Central Bank Hub",
@@ -417,15 +417,15 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
     description: "Canlı fiyat akışına bağlı tarayıcı içi algoritma geliştirme ve test ortamı.",
   },
 
-  // 6. ORDER MANAGEMENT & MULTI-BROKER DMA
+  // 6. ORDER PREPARATION SYSTEM (OPS) & PAPER SANDBOX (§32 KWG)
   {
     code: "EMSX",
     aliases: ["DOM", "QUOTE", "BUY", "SELL", "TWAP", "VWAP", "ALGO", "BLOT", "ORDER"],
     category: "TRADE",
-    title: "L2 DOM Ladder & Multi-Broker Smart Order Router",
+    title: "L2 DOM Ladder & Order Preparation System (OPS) Paper Sandbox",
     classicOrigin: "Bloomberg",
     targetView: "oms-ems",
-    description: "L2 derinlik merdiveni, Almgren-Chriss TWAP/VWAP dilimleyici, $100k Risk Guard ve IBKR/OANDA/BIST DMA.",
+    description: "L2 derinlik merdiveni, Almgren-Chriss TWAP/VWAP dilimleyici, dinamik NAV/ADV Risk Guard ve Paper Sandbox / FIX 4.4 bilet ihracı (§32 KWG).",
   },
 
   // 7. GLOBAL SOVEREIGN DESKS & AUDIO BRIEFINGS
@@ -441,7 +441,7 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "BRIEFING",
-    aliases: ["AUDIO", "SESLI", "PODCAST", "OZET", "BULLETIN"],
+    aliases: ["BRIEF", "AUDIO", "SESLI", "PODCAST", "OZET", "BULLETIN"],
     category: "NUR_AI",
     fKey: "F12",
     title: "NUR Audio Briefing — 7-Region Neural Morning & Closing Desk",
@@ -571,6 +571,50 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
     classicOrigin: "NUR Sovereign",
     targetView: "graphify",
     description: "385 dosya, 2,328 düğüm ve 4,281 ilişkiden oluşan Tree-Sitter AST kod mimarisi ve interaktif bilgi grafiği.",
+  },
+  {
+    code: "MACRO",
+    aliases: ["YIELD", "RECESSION"],
+    category: "MACRO",
+    fKey: "F8",
+    title: "Global Macro Regime, US Treasury & Recession Radar",
+    classicOrigin: "Bloomberg ECO / FED",
+    targetView: "economic-data",
+    secondaryView: "macro-risk",
+    description: "ABD/AB makro takvimi, tahvil getiri eğrisi, resesyon olasılıkları ve merkez bankası likidite rejimi.",
+  },
+  {
+    code: "SHIELD",
+    aliases: ["URL", "PHISH", "PHISHING", "THREAT"],
+    category: "GTCRA",
+    fKey: "F7",
+    title: "NUR Cyber Shield & URL Threat Scanner",
+    classicOrigin: "NUR Sovereign",
+    targetView: "cyber-radar",
+    subTabHint: "url-shield",
+    description: "Şüpheli finansal URL/alan adı kimlik avı, BGP kaçırma ve kurumsal siber tehdit doğrulama radarı.",
+  },
+  {
+    code: "TAX",
+    aliases: ["STEUER", "FIFO", "ABGELTUNG", "VERGI"],
+    category: "PORTFOLIO",
+    fKey: "F4",
+    title: "Portfolio FIFO/LIFO Math Calculator (§2 StBerG Neutral Tool)",
+    classicOrigin: "NUR Sovereign",
+    targetView: "portfolio",
+    subTabHint: "tax-calc",
+    description: "§2 StBerG uyumlu salt matematiksel FIFO/LIFO ve stopaj hesaplayıcısı (/tools/tax-calculator — vergi danışmanlığı değildir).",
+  },
+  {
+    code: "OSINT",
+    aliases: ["AIR", "ADSB", "FLIGHT", "MARITIME"],
+    category: "GTCRA",
+    fKey: "F7",
+    title: "OSINT Air & Maritime Telemetry Radar (ADS-B / AIS)",
+    classicOrigin: "NUR Sovereign",
+    targetView: "geopolitics",
+    subTabHint: "osint-air",
+    description: "Canlı ADS-B hava trafiği, stratejik kargo uçuşları ve deniz boğazı AIS tanker yoğunluk radarı.",
   },
   {
     code: "CLI",
@@ -842,21 +886,28 @@ plotshape(nurBuySignal, title="NUR +EV Alım Sinyali", style=shape.labelup, loca
 }
 
 /**
- * OpenRouter AI-Enhanced Generative UI Widget Synthesizer.
- * Uses DeepSeek/Llama when configured to synthesize bespoke Python & PineScript v6
- * quant code and factor weights tailored directly to any user request, with safe fallback.
+ * AI-Enhanced Generative UI Widget Synthesizer.
+ * Uses Quark-19 Local Ollama -> OpenRouter :free waterfall (with optional tier-gated
+ * paid fallback) to synthesize Python & PineScript v6 quant code, with safe fallback.
  */
 export async function synthesizeGenerativeWidgetWithAi(
   rawPrompt: string,
-  activeSymbol = "THYAO"
-): Promise<GenerativeWidgetDSL & { aiPowered: boolean }> {
+  activeSymbol = "THYAO",
+  options: { allowPaidFallback?: boolean } = {}
+): Promise<GenerativeWidgetDSL & { aiPowered: boolean; aiModel?: string; aiCostUsd?: number }> {
   const baseline = synthesizeGenerativeWidget(rawPrompt, activeSymbol);
-  if (!process.env.OPENROUTER_API_KEY) {
-    return { ...baseline, aiPowered: false };
-  }
 
   try {
-    const { chat } = await import("../ai/openrouter");
+    const {
+      chatWithFallback,
+      estimateChatCostUsd,
+      hasConfiguredAiProvider,
+    } = await import("../ai/openrouter");
+
+    if (!hasConfiguredAiProvider()) {
+      return { ...baseline, aiPowered: false, aiCostUsd: 0 };
+    }
+
     const prompt = `You are NUR-QuantCoder inside NUR Finance Terminal.
 Generate executable quant screening code and a highlight formula for: "${baseline.prompt}" (focus symbol: ${activeSymbol}).
 Respond ONLY with valid JSON matching this schema:
@@ -867,20 +918,20 @@ Respond ONLY with valid JSON matching this schema:
   "generatedPineScriptCode": "Complete valid //@version=6 PineScript indicator"
 }`;
 
-    const res = await chat(
+    const res = await chatWithFallback(
       [
         { role: "system", content: "You output strict valid JSON containing financial Python and PineScript v6 code." },
         { role: "user", content: prompt },
       ],
       {
-        model: "deepseek/deepseek-chat",
         temperature: 0.2,
         maxTokens: 700,
         responseFormat: "json",
+        allowPaidFallback: options.allowPaidFallback ?? false,
       }
     );
 
-    if (!res?.content) return { ...baseline, aiPowered: false };
+    if (!res?.content) return { ...baseline, aiPowered: false, aiCostUsd: 0 };
 
     const cleaned = res.content.replace(/```json\s*|\s*```/gi, "").trim();
     const parsed = JSON.parse(cleaned) as {
@@ -897,11 +948,19 @@ Respond ONLY with valid JSON matching this schema:
       generatedPythonCode: parsed.generatedPythonCode || baseline.generatedPythonCode,
       generatedPineScriptCode: parsed.generatedPineScriptCode || baseline.generatedPineScriptCode,
       aiPowered: true,
+      aiModel: res.model,
+      aiCostUsd: res.estimatedCostUsd ?? estimateChatCostUsd(res.model, res.tokensIn, res.tokensOut),
     };
   } catch {
-    return { ...baseline, aiPowered: false };
+    return { ...baseline, aiPowered: false, aiCostUsd: 0 };
   }
 }
+
+const BLOOMBERG_QUALIFIERS = new Set([
+  "EQUITY", "EQTY", "CORP", "GOVT", "CURNCY", "CMDTY", "INDEX", "IDX", "ETF",
+  "US", "LN", "GR", "TR", "DE", "GB", "CH", "JP", "FR", "HK", "CN", "TI",
+  "URL", "AIR",
+]);
 
 /**
  * Master Stage 1-4 Parser & Workspace Choreographer.
@@ -995,23 +1054,30 @@ export function parseAndChoreograph(
 
   let detectedSymbol = currentSymbol;
   let matchedCommand: CanonicalCommandSpec | null = null;
+  let allTokensStructured = tokens.length > 0;
 
   for (const tok of tokens) {
     const cleanTok = tok.replace(/\.IS$|\.DE$/i, "");
-    if (KNOWN_TICKERS.has(cleanTok) || KNOWN_TICKERS.has(tok)) {
+    const isKnownTicker = KNOWN_TICKERS.has(cleanTok) || KNOWN_TICKERS.has(tok);
+    if (isKnownTicker) {
       detectedSymbol = cleanTok;
     }
-    if (!matchedCommand) {
-      const cmd = CANONICAL_COMMANDS.find(
-        (c) => c.code === tok || c.aliases.includes(tok)
-      );
-      if (cmd) {
-        matchedCommand = cmd;
-      }
+
+    const cmd = CANONICAL_COMMANDS.find(
+      (c) => c.code === tok || c.aliases.includes(tok)
+    );
+    if (!matchedCommand && cmd) {
+      matchedCommand = cmd;
+    }
+
+    const isQualifier = BLOOMBERG_QUALIFIERS.has(tok);
+    if (!isKnownTicker && !cmd && !isQualifier) {
+      allTokensStructured = false;
     }
   }
 
-  if (matchedCommand && tokens.length <= 3) {
+  const isShieldWithArg = matchedCommand?.code === "SHIELD" && tokens.length >= 1 && tokens.length <= 4;
+  if (matchedCommand && (tokens.length <= 3 || (tokens.length <= 5 && allTokensStructured) || isShieldWithArg)) {
     const elapsed = Math.max(0.5, Number(((typeof performance !== "undefined" ? performance.now() : Date.now()) - startNs).toFixed(2)));
     const isGlobalMacroCmd =
       matchedCommand.category === "GTCRA" ||

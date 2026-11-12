@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import Link from "next/link";
 
 export const revalidate = 30;
 
@@ -55,19 +56,36 @@ export default async function StatusPage() {
   const rows = Object.entries(services).map(([name, r]) => ({ name, ...r }));
 
   return (
-    <main className="min-h-screen bg-black text-neutral-200 p-8 font-mono">
-      <header className="flex items-baseline justify-between mb-6 pb-4 border-b border-neutral-800">
-        <h1 className="text-2xl">NUR Finance · system status</h1>
-        <span
-          className={`px-3 py-1 rounded text-sm font-semibold ${OVERALL_COLORS[summary.overall]}`}
-        >
-          {summary.overall.toUpperCase()} · {summary.healthy}/{summary.total}
-        </span>
-      </header>
+    <main className="min-h-dvh bg-black text-neutral-200 p-4 sm:p-8 font-mono">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-400 mb-4">
+          <Link href="/" className="text-emerald-400 hover:underline">
+            &larr; NUR Finance Home
+          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/pricing" className="hover:text-white underline">
+              Pricing
+            </Link>
+            <Link href="/about" className="hover:text-white underline">
+              About
+            </Link>
+            <Link href="/terminal" className="text-emerald-400 hover:underline font-bold">
+              Terminal →
+            </Link>
+          </div>
+        </div>
+        <header className="flex flex-wrap items-baseline justify-between gap-3 mb-6 pb-4 border-b border-neutral-800">
+          <h1 className="text-2xl">NUR Finance · system status</h1>
+          <span
+            className={`px-3 py-1 rounded text-sm font-semibold ${OVERALL_COLORS[summary.overall]}`}
+          >
+            {summary.overall.toUpperCase()} · {summary.healthy}/{summary.total}
+          </span>
+        </header>
 
-      <div className="text-xs text-neutral-500 mb-4">
-        checked {new Date(health.timestamp).toLocaleString("tr-TR")} · aggregate {health.total_ms} ms
-      </div>
+        <div className="text-xs text-neutral-500 mb-4">
+          checked {health.timestamp.replace("T", " ").slice(0, 19)} UTC · aggregate {health.total_ms} ms
+        </div>
 
       <table className="w-full text-sm border-collapse">
         <thead>

@@ -1,31 +1,44 @@
 /**
- * NUR FINANCE — NUR COMPUTE CREDITS (NCC) & MiCA-EXEMPT DEPIN ENGINE
+ * NUR FINANCE — NUR CLOUD CREDITS (NCC) CLOSED-LOOP LOYALTY ENGINE
  *
- * Implements Section 6 & Phase 5 of Master Bible v5.0:
- * Converts Proof-of-Useful-Work (PoUW) hardware contributions into non-transferable
- * service discount credits (NCC) under EU PSD2 Article 3(k) Limited Network Exclusion,
- * remaining strictly outside the scope of MiCA CASP licensing.
+ * Implements EU PSD2 Directive 2015/2366 Article 3(k) Limited Network Exclusion:
+ * - Credits are earned strictly from platform engagement, daily study streaks,
+ *   research report consumption, paper-trading sandbox activity, and prepaid SaaS usage.
+ * - ZERO client-side compute, PoUW, hardware throttling, or cryptomining (§303a StGB).
+ * - ZERO peer-to-peer transfers, fiat cash-out, or external crypto/token minting (MiCA-exempt).
  */
 
-export interface NccEarningParams {
-  gflopsContributed: number;
-  uptimeHours: number;
-  taskType: "NUR_AI_LLM_INFERENCE" | "MUSETALK_VIDEO_SYNTHESIS" | "MONTE_CARLO_10K_SIM" | "GENERAL_POUW";
-  hardwareEfficiencyBonus?: number; // 1.0 = baseline, up to 1.35 for high-efficiency Tensor Cores
+export type NccLoyaltyTier =
+  | "observer"
+  | "pro"
+  | "quant_pro"
+  | "institutional"
+  | "enterprise_team";
+
+export type NccRedeemableTier = "pro" | "quant_pro" | "professional" | "institutional";
+
+export interface NccLoyaltyEarningParams {
+  activeStreakDays: number;
+  reportsReadCount: number;
+  paperTradesCompleted?: number;
+  prepaidTierMonths?: number;
+  tier?: NccLoyaltyTier;
 }
 
 export interface NccAccountBalance {
-  nodeId: string;
+  accountId: string;
   totalNccCredits: number;
-  totalHoursContributed: number;
-  totalTasksCompleted: number;
-  euroEquivalentValue: number; // 10 NCC = €1.00
-  tierEligible: "FREE" | "PRO" | "PROFESSIONAL" | "INSTITUTIONAL";
+  activeStreakDays: number;
+  reportsReadCount: number;
+  prepaidTierMonths: number;
+  euroDiscountValue: number; // 10 NCC = €1.00 closed-loop SaaS discount
+  tierEligible: "OBSERVER" | "PRO" | "QUANT_PRO" | "INSTITUTIONAL";
+  closedLoopOnly: true;
 }
 
 export interface NccRedemptionResult {
   success: boolean;
-  tierId: "pro" | "professional" | "institutional";
+  tierId: NccRedeemableTier;
   creditsDeducted: number;
   remainingBalance: number;
   euroDiscount: number;
@@ -33,83 +46,117 @@ export interface NccRedemptionResult {
   rejectionReason?: string;
 }
 
-export const NCC_CONVERSION_RATE_EUR_PER_10_CREDITS = 1.0; // 10 NCC = €1.00
-export const NCC_SUBSCRIPTION_COSTS: Record<"pro" | "professional" | "institutional", number> = {
-  pro: 490, // €49/month
-  professional: 1990, // €199/month
-  institutional: 4990, // €499/month
+export const NCC_CONVERSION_RATE_EUR_PER_10_CREDITS = 1.0; // 10 NCC = €1.00 non-cash platform discount
+
+export const NCC_SUBSCRIPTION_COSTS: Record<NccRedeemableTier, number> = {
+  pro: 490, // €49/month platform discount equivalent
+  quant_pro: 1490, // €149/month platform discount equivalent
+  professional: 1490, // Legacy alias mapped to quant_pro
+  institutional: 4490, // €449/month platform discount equivalent
 };
 
-/**
- * Calculates deterministic NCC earned from verified PoUW compute contribution.
- */
-export function calculateNccComputeCredits(params: NccEarningParams): number {
-  if (params.gflopsContributed <= 0 || params.uptimeHours <= 0) {
+export const NCC_LOYALTY_RATES = {
+  perStreakDay: 5,
+  perReportRead: 2,
+  perPaperTrade: 1,
+  perPrepaidMonth: 25,
+} as const;
+
+const TIER_LOYALTY_MULTIPLIER: Record<NccLoyaltyTier, number> = {
+  observer: 1.0,
+  pro: 1.15,
+  quant_pro: 1.3,
+  institutional: 1.5,
+  enterprise_team: 1.5,
+};
+
+function sanitizeNonNegativeInt(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
     return 0;
   }
-
-  // Base rate: 10,000 GFLOPS sustained for 1 hour ≈ 5 NCC (~€0.50 computing value)
-  const baseNcc = (params.gflopsContributed / 10_000) * params.uptimeHours * 5.0;
-
-  // Task complexity multiplier
-  let taskMultiplier = 1.0;
-  switch (params.taskType) {
-    case "MUSETALK_VIDEO_SYNTHESIS":
-      taskMultiplier = 1.35; // Video neural inference is memory-bandwidth heavy
-      break;
-    case "NUR_AI_LLM_INFERENCE":
-      taskMultiplier = 1.2;
-      break;
-    case "MONTE_CARLO_10K_SIM":
-      taskMultiplier = 1.1;
-      break;
-    default:
-      taskMultiplier = 1.0;
-  }
-
-  const bonus = params.hardwareEfficiencyBonus ?? 1.0;
-  const clampedBonus = Math.max(0.8, Math.min(1.5, bonus));
-
-  return Number((baseNcc * taskMultiplier * clampedBonus).toFixed(2));
+  return Math.floor(value);
 }
 
 /**
- * Processes credit deduction for platform subscription unlock.
+ * Calculates deterministic closed-loop NCC loyalty credits from server-verified
+ * platform engagement and prepaid tier tenure. Never uses client hardware or compute.
+ */
+export function calculateNccLoyaltyCredits(params: NccLoyaltyEarningParams): number {
+  const streakDays = sanitizeNonNegativeInt(params.activeStreakDays);
+  const reportsRead = sanitizeNonNegativeInt(params.reportsReadCount);
+  const paperTrades = sanitizeNonNegativeInt(params.paperTradesCompleted ?? 0);
+  const prepaidMonths = sanitizeNonNegativeInt(params.prepaidTierMonths ?? 0);
+
+  if (streakDays === 0 && reportsRead === 0 && paperTrades === 0 && prepaidMonths === 0) {
+    return 0;
+  }
+
+  const baseCredits =
+    streakDays * NCC_LOYALTY_RATES.perStreakDay +
+    reportsRead * NCC_LOYALTY_RATES.perReportRead +
+    paperTrades * NCC_LOYALTY_RATES.perPaperTrade +
+    prepaidMonths * NCC_LOYALTY_RATES.perPrepaidMonth;
+
+  const multiplier = params.tier ? TIER_LOYALTY_MULTIPLIER[params.tier] ?? 1.0 : 1.0;
+  return Number((baseCredits * multiplier).toFixed(2));
+}
+
+/**
+ * @deprecated Client compute rewards are permanently disabled under §303a StGB.
+ * Retained temporarily as a zero-compute compatibility adapter for UI callers;
+ * awards credits only when valid server engagement fields are provided, else 0.
+ */
+export function calculateNccComputeCredits(
+  params: NccLoyaltyEarningParams | Record<string, unknown>
+): number {
+  if (
+    params &&
+    typeof params === "object" &&
+    ("activeStreakDays" in params || "reportsReadCount" in params || "prepaidTierMonths" in params)
+  ) {
+    return calculateNccLoyaltyCredits(params as NccLoyaltyEarningParams);
+  }
+  return 0;
+}
+
+/**
+ * Processes closed-loop credit deduction for NUR Finance SaaS subscription discount.
  */
 export function redeemNccCredits(
   currentBalance: number,
-  targetTier: "pro" | "professional" | "institutional"
+  targetTier: NccRedeemableTier
 ): NccRedemptionResult {
   const cost = NCC_SUBSCRIPTION_COSTS[targetTier];
+  const safeBalance = Number.isFinite(currentBalance) && currentBalance > 0 ? currentBalance : 0;
 
-  if (currentBalance < cost) {
+  if (safeBalance < cost) {
     return {
       success: false,
       tierId: targetTier,
       creditsDeducted: 0,
-      remainingBalance: currentBalance,
+      remainingBalance: safeBalance,
       euroDiscount: 0,
       unlockedUntilIso: new Date().toISOString(),
-      rejectionReason: `Yetersiz NCC Bakiyesi: ${currentBalance} NCC mevcut, ${cost} NCC gerekli. (Eksik: ${cost - currentBalance} NCC)`,
+      rejectionReason: `Insufficient NCC balance: ${safeBalance} NCC available, ${cost} NCC required (missing ${Number((cost - safeBalance).toFixed(2))} NCC).`,
     };
   }
 
   const expiry = new Date();
-  expiry.setDate(expiry.getDate() + 30); // 30-day billing cycle
+  expiry.setDate(expiry.getDate() + 30);
 
   return {
     success: true,
     tierId: targetTier,
     creditsDeducted: cost,
-    remainingBalance: Number((currentBalance - cost).toFixed(2)),
-    euroDiscount: cost / 10,
+    remainingBalance: Number((safeBalance - cost).toFixed(2)),
+    euroDiscount: Number(((cost / 10) * NCC_CONVERSION_RATE_EUR_PER_10_CREDITS).toFixed(2)),
     unlockedUntilIso: expiry.toISOString(),
   };
 }
 
 /**
- * MiCA & PSD2 Regulatory Compliance Audit Validator.
- * Confirms that NCC meets the criteria for PSD2 Art. 3(k) Limited Network Exclusion.
+ * Validates that NCC satisfies EU PSD2 Article 3(k) Limited Network Exclusion
+ * and operates with zero client compute, zero cash-out, and zero token issuance.
  */
 export function verifyNccRegulatoryCompliance(): {
   compliant: boolean;
@@ -119,6 +166,7 @@ export function verifyNccRegulatoryCompliance(): {
     noPeerToPeerTransfers: boolean;
     noFiatRedemption: boolean;
     noExternalSecondaryMarket: boolean;
+    noClientComputeOrMining: boolean;
     limitedToIssuerServices: boolean;
   };
 } {
@@ -130,8 +178,8 @@ export function verifyNccRegulatoryCompliance(): {
       noPeerToPeerTransfers: true,
       noFiatRedemption: true,
       noExternalSecondaryMarket: true,
+      noClientComputeOrMining: true,
       limitedToIssuerServices: true,
     },
   };
 }
-

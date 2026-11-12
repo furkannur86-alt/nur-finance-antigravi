@@ -62,23 +62,40 @@ function quantile(sortedValues: number[], q: number): number {
  * Runs inflation-adjusted real-wealth Monte Carlo simulation across accumulation and withdrawal phases.
  */
 export function simulateRetirementPlan(input: RetirementPlanInput): RetirementSimulationResult {
-  const totalYears = Math.max(2, Math.min(70, Math.round(input.lifeExpectancyAge - input.currentAge)));
-  const accumYears = Math.max(0, Math.round(input.retirementAge - input.currentAge));
-  const paths = Math.max(100, Math.min(2500, input.simulations ?? 600));
+  const safeCurrentAge = Number.isFinite(input.currentAge) ? input.currentAge : 32;
+  const safeLifeAge = Number.isFinite(input.lifeExpectancyAge)
+    ? input.lifeExpectancyAge
+    : safeCurrentAge + 30;
+  const safeRetireAge = Number.isFinite(input.retirementAge)
+    ? input.retirementAge
+    : safeCurrentAge + 25;
+
+  const totalYears = Math.max(2, Math.min(70, Math.round(safeLifeAge - safeCurrentAge)));
+  // Clamp accumYears to [0, totalYears] so retirementAge >= lifeExpectancyAge or clamped horizon
+  // still records retirement wealth at the horizon rather than leaving retirementValues empty (0).
+  const accumYears = Math.min(totalYears, Math.max(0, Math.round(safeRetireAge - safeCurrentAge)));
+  const requestedPaths = Number.isFinite(input.simulations) ? (input.simulations as number) : 2000;
+  const paths = Math.max(100, Math.min(2500, Math.round(requestedPaths)));
   const rng = createMulberry32(input.seed ?? 20260711);
 
-  const realMean =
-    (1 + input.expectedAnnualReturnPct / 100) / (1 + input.annualInflationPct / 100) - 1;
-  const vol = Math.max(0.01, input.annualVolatilityPct / 100);
-  const annualContrib = Math.max(0, input.monthlyContribution) * 12;
-  const annualSpend = Math.max(0, input.monthlyRetirementSpend) * 12;
+  const expectedReturn = Number.isFinite(input.expectedAnnualReturnPct) ? input.expectedAnnualReturnPct : 7;
+  const inflationPct = Number.isFinite(input.annualInflationPct) ? input.annualInflationPct : 2.3;
+  const annualVolPct = Number.isFinite(input.annualVolatilityPct) ? input.annualVolatilityPct : 14;
+  const startPortfolio = Number.isFinite(input.currentPortfolio) ? Math.max(0, input.currentPortfolio) : 0;
+  const monthlyContrib = Number.isFinite(input.monthlyContribution) ? Math.max(0, input.monthlyContribution) : 0;
+  const monthlySpend = Number.isFinite(input.monthlyRetirementSpend) ? Math.max(0, input.monthlyRetirementSpend) : 0;
+
+  const realMean = (1 + expectedReturn / 100) / (1 + inflationPct / 100) - 1;
+  const vol = Math.max(0.01, annualVolPct / 100);
+  const annualContrib = monthlyContrib * 12;
+  const annualSpend = monthlySpend * 12;
 
   const yearBuckets: number[][] = Array.from({ length: totalYears + 1 }, () => []);
   const retirementValues: number[] = [];
   let survivedCount = 0;
 
   for (let p = 0; p < paths; p++) {
-    let wealth = Math.max(0, input.currentPortfolio);
+    let wealth = startPortfolio;
     let ruined = false;
     yearBuckets[0].push(wealth);
 
@@ -103,14 +120,14 @@ export function simulateRetirementPlan(input: RetirementPlanInput): RetirementSi
       }
     }
 
-    if (accumYears === 0) retirementValues.push(Math.max(0, input.currentPortfolio));
+    if (accumYears === 0) retirementValues.push(startPortfolio);
     if (!ruined) survivedCount++;
   }
 
   const yearlyTrajectory: YearlyPercentilePoint[] = yearBuckets.map((vals, idx) => {
     const sorted = [...vals].sort((a, b) => a - b);
     return {
-      age: input.currentAge + idx,
+      age: safeCurrentAge + idx,
       p10: Math.round(quantile(sorted, 0.1)),
       p50: Math.round(quantile(sorted, 0.5)),
       p90: Math.round(quantile(sorted, 0.9)),
@@ -126,11 +143,11 @@ export function simulateRetirementPlan(input: RetirementPlanInput): RetirementSi
   // Target Trinity 25x annual spend corpus heuristic if below 90% success
   const targetCorpusAtRetirement = annualSpend * 26.5;
   const medianRetire = quantile(sortedRetire, 0.5);
-  let recommendedMonthlySave = input.monthlyContribution;
+  let recommendedMonthlySave = monthlyContrib;
   if (successProbabilityPct < 90 && accumYears > 0 && medianRetire < targetCorpusAtRetirement) {
     const gap = targetCorpusAtRetirement - medianRetire;
     const months = accumYears * 12;
-    recommendedMonthlySave = Math.round(input.monthlyContribution + gap / Math.max(12, months * 1.35));
+    recommendedMonthlySave = Math.round(monthlyContrib + gap / Math.max(12, months * 1.35));
   }
 
   const trinityStatus =
@@ -152,3 +169,4 @@ export function simulateRetirementPlan(input: RetirementPlanInput): RetirementSi
     trinityStatus,
   };
 }
+

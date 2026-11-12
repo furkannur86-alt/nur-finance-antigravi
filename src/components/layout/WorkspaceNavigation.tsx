@@ -64,7 +64,7 @@ export const CANONICAL_WORKSPACES: WorkspaceGroup[] = [
 ];
 
 export function getWorkspaceForView(view: PanelView): CanonicalWorkspace {
-  if (["geopolitics", "cyber-radar", "nuclear-radar", "macro-risk"].includes(view)) {
+  if (["geopolitics", "cyber-radar", "nuclear-radar", "macro-risk", "alerts"].includes(view)) {
     return "INTELLIGENCE";
   }
   if (
@@ -77,6 +77,10 @@ export function getWorkspaceForView(view: PanelView): CanonicalWorkspace {
       "global-markets",
       "news-feed",
       "data-ingest",
+      "sovereign-desk",
+      "briefing",
+      "news",
+      "research",
     ].includes(view)
   ) {
     return "MARKETS";

@@ -2,7 +2,7 @@
  * NUR MEDIA EMPIRE v6.5 — 6-LAYER HYBRID AI VIDEO, STUDIO & REAL-TIME AVATAR PIPELINE
  *
  * Layer 1: Google Flow ("Ingredients" 3-Reference Consistency Lock) + Google Veo 3.1 + Imagen 4
- * Layer 2: $0.00 Local RTX / DePIN Real-Time Talking Avatar (MuseTalk 1.5 + Sonic + LivePortrait + Wan 2.1 MultiTalk + LTX-Video 2.5)
+ * Layer 2: $0.00 Local Quark-19 RTX Server Avatar Engine (MuseTalk 1.5 + Sonic + LivePortrait + Wan 2.1 MultiTalk + LTX-Video 2.5)
  * Layer 3: Multilingual Zero-Shot Voice Cloning & <80ms TTS (CosyVoice 2 + Kokoro-82M + Chatterbox + Orpheus-3B + Edge Neural HD)
  * Layer 4: Programmatic Broadcast Switcher (Remotion 1080p60 + Three.js 3D Studio + WebCodecs)
  * Layer 5: Bi-Directional Interactive WebRTC & Terminal Bridge (LiveKit SFU + MediaMTX + NUR-SYNC-BUS)
@@ -55,7 +55,7 @@ export interface OpenSourceAvatarEngineSpec {
   targetFps: number;
   latencyMs: number;
   vramRequiredGb: number;
-  executionTarget: "PC2_RTX_5070_8GB" | "DEPIN_P2P_IDLE_GPU_GRID" | "PC1_CPU_WEBGPU_EDGE";
+  executionTarget: "PC2_RTX_5070_8GB" | "QUARK19_RTX_SERVER_CLUSTER" | "PC1_CPU_WEBGPU_EDGE";
   cloudCostUsd: 0;
 }
 
@@ -90,7 +90,7 @@ export const OPEN_SOURCE_MEDIA_ENGINES: OpenSourceAvatarEngineSpec[] = [
     targetFps: 24,
     latencyMs: 140,
     vramRequiredGb: 7.5,
-    executionTarget: "DEPIN_P2P_IDLE_GPU_GRID",
+    executionTarget: "QUARK19_RTX_SERVER_CLUSTER",
     cloudCostUsd: 0,
   },
   {
@@ -101,7 +101,7 @@ export const OPEN_SOURCE_MEDIA_ENGINES: OpenSourceAvatarEngineSpec[] = [
     targetFps: 36,
     latencyMs: 28,
     vramRequiredGb: 6.0,
-    executionTarget: "DEPIN_P2P_IDLE_GPU_GRID",
+    executionTarget: "QUARK19_RTX_SERVER_CLUSTER",
     cloudCostUsd: 0,
   },
   {

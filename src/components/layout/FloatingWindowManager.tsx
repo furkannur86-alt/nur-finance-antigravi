@@ -27,8 +27,21 @@ const BacktestPanel = dynamic(() => import("@/components/backtest/BacktestPanel"
 const OptionsPanel = dynamic(() => import("@/components/derivatives/OptionsPanel"), { ssr: false });
 const AIToolsPanel = dynamic(() => import("@/components/ai/AIToolsPanel"), { ssr: false });
 const DataIngestPanel = dynamic(() => import("@/components/ingest/DataIngestPanel"), { ssr: false });
-const NurAudioBriefing = dynamic(() => import("@/components/media/NurAudioBriefing"), { ssr: false });
+const MorningBriefingPanel = dynamic(() => import("@/components/briefing/MorningBriefingPanel"), { ssr: false });
 const RegionalDeskPanel = dynamic(() => import("@/components/markets/RegionalDeskPanel"), { ssr: false });
+const CyberThreatRadarPanel = dynamic(() => import("@/components/geopolitics/CyberThreatRadarPanel"), { ssr: false });
+const NuclearSeismicPanel = dynamic(() => import("@/components/geopolitics/NuclearSeismicPanel"), { ssr: false });
+const AIDebateRoomPanel = dynamic(() => import("@/components/ai/AIDebateRoomPanel"), { ssr: false });
+const GenerativeUIPanel = dynamic(() => import("@/components/ai/GenerativeUIPanel"), { ssr: false });
+const ForensicSupplyReplayPanel = dynamic(() => import("@/components/fundamentals/ForensicSupplyReplayPanel"), { ssr: false });
+const SwarmTelemetryPanel = dynamic(
+  () => import("@/components/swarm/SwarmTelemetryPanel").then((m) => m.SwarmTelemetryPanel),
+  { ssr: false }
+);
+const SovereignV6TelemetryPanel = dynamic(() => import("@/components/quant/SovereignV6TelemetryPanel"), { ssr: false });
+const GraphifyKnowledgePanel = dynamic(() => import("@/components/graphify/GraphifyKnowledgePanel"), { ssr: false });
+const EditorTabs = dynamic(() => import("@/components/editor/EditorTabs"), { ssr: false });
+const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
 export default function FloatingWindowManager() {
   const { floatingWindows, closeFloatingWindow, focusFloatingWindow } = useIDEStore();
@@ -78,9 +91,34 @@ export default function FloatingWindowManager() {
       case "data-ingest":
         return <DataIngestPanel />;
       case "briefing":
-        return <NurAudioBriefing />;
+        return <MorningBriefingPanel />;
       case "sovereign-desk":
         return <RegionalDeskPanel />;
+      case "cyber-radar":
+        return <CyberThreatRadarPanel />;
+      case "nuclear-radar":
+        return <NuclearSeismicPanel />;
+      case "ai-debate":
+        return <AIDebateRoomPanel />;
+      case "gen-ui":
+        return <GenerativeUIPanel />;
+      case "forensic-quant":
+        return <ForensicSupplyReplayPanel />;
+      case "swarm":
+        return <SwarmTelemetryPanel />;
+      case "sovereign-v6":
+        return <SovereignV6TelemetryPanel />;
+      case "graphify":
+        return <GraphifyKnowledgePanel />;
+      case "editor":
+        return (
+          <div className="flex flex-col h-full min-h-0">
+            <EditorTabs />
+            <div className="flex-1 min-h-0">
+              <CodeEditor />
+            </div>
+          </div>
+        );
       case "dashboard":
       default:
         return <DashboardPanel />;

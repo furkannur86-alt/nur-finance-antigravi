@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
-import { signIn, signOut, signUp } from "@/lib/auth/supabase-auth";
+import { signIn, signInWithGoogle, signInWithMagicLink, signOut, signUp } from "@/lib/auth/supabase-auth";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { cyberSound } from "@/lib/audio/sound-synth";
 import EagleCrest from "@/components/ui/EagleCrest";
@@ -155,6 +155,45 @@ export default function AccountAuthModal({ open, onClose }: AccountAuthModalProp
             >
               {submitting ? "PROCESSING..." : mode === "signin" ? "SIGN IN" : "CREATE ACCOUNT"}
             </button>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                disabled={submitting || !email.trim()}
+                onClick={async () => {
+                  setSubmitting(true);
+                  setError("");
+                  try {
+                    const { error: magicErr } = await signInWithMagicLink(email.trim());
+                    if (magicErr) throw magicErr;
+                    addNotification({
+                      title: "✉️ Magic Link Sent",
+                      message: `Check ${email.trim()} to sign in.`,
+                      severity: "SUCCESS",
+                      category: "SYSTEM",
+                    });
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "Magic link failed.");
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
+                className="py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-200 disabled:opacity-40"
+              >
+                Magic Link
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={async () => {
+                  setError("");
+                  const { error: oauthErr } = await signInWithGoogle();
+                  if (oauthErr) setError(oauthErr.message);
+                }}
+                className="py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-200 disabled:opacity-40"
+              >
+                Google OAuth
+              </button>
+            </div>
           </form>
         )}
       </div>

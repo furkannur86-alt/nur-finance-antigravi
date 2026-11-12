@@ -266,10 +266,10 @@ export const ORBITAL_SATELLITE_FLEET = [
   },
   {
     id: "sat-worldview-3",
-    name: "Maxar WorldView-3 (0.15m HD Optical + SWIR)",
+    name: "Maxar WorldView-3 (0.31m Optical + SWIR Catalog Ref)",
     code: "NORAD: 40115 • SSO 617 KM",
-    sensorType: "Panchromatic 0.31m / HD 0.15m + 8-Band Short-Wave Infrared (SWIR)",
-    resolutionGsd: "0.15m Super-Resolution Optical",
+    sensorType: "Panchromatic 0.31m + 8-Band Short-Wave Infrared (SWIR)",
+    resolutionGsd: "0.31m Commercial Optical Reference (Live Feed: ESA Sentinel-2 10m)",
     lat: 33.72,
     lon: 51.73,
     altitudeKm: 617,

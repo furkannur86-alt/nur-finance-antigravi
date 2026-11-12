@@ -14,7 +14,7 @@ export default function DownloadPage() {
             </div>
           </div>
           <span className="font-mono font-black tracking-wider text-white">
-            NUR <span className="text-emerald-400">FINANCE</span> // DESKTOP
+            NUR <span className="text-emerald-400">FINANCE</span> {"//"} DESKTOP
           </span>
         </Link>
         <div className="flex items-center gap-4 text-xs font-mono">

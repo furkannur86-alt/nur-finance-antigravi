@@ -1,68 +1,72 @@
 /**
- * NUR FINANCE — ON-CHAIN CRYPTOGRAPHIC SETTLEMENT (IP-6) UNIT TESTS
+ * NUR FINANCE — PAYMENT VERIFICATION UNIT TESTS
  *
- * Validates Zero-PII Multi-Chain Cryptographic Settlement Gateway:
- * - EVM & Bitcoin TXID hash structure validation
- * - UNVERIFIABLE fallback safeguard (prevents false-positive auto-crediting)
- * - Minimum amount & destination address verification
+ * Validates:
+ * - Permanent rejection of deprecated crypto wallet settlements (USDT/USDC/BTC)
+ * - Stripe Checkout session & B2B invoice reference format validation
+ * - Fail-closed UNVERIFIABLE safeguard when STRIPE_SECRET_KEY is absent
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { verifyOnChainTransaction } from "./onchain";
+import { describe, it, expect } from "vitest";
+import {
+  verifyOnChainTransaction,
+  verifyPaymentReference,
+  DEPRECATED_CRYPTO_NETWORKS,
+} from "./onchain";
 
-describe("Verification: On-Chain Cryptographic Settlement (IP-6)", () => {
-  const MOCK_EVM_ADDRESS = "0x742d35Cc6634C0532925a3b844Bc454e4438f44e";
-  const MOCK_BTC_ADDRESS = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq";
-
-  it("rejects invalid transaction hash formats immediately", async () => {
-    const invalidHashes = ["invalid-hash", "0x123", "not-a-txid-short"];
-
-    for (const txHash of invalidHashes) {
+describe("Verification: Stripe SaaS & B2B Invoice Payment Verification", () => {
+  it("permanently rejects all deprecated crypto wallet settlement networks", async () => {
+    for (const networkId of DEPRECATED_CRYPTO_NETWORKS) {
       const res = await verifyOnChainTransaction({
-        networkId: "polygon-usdc",
-        txHash,
-        expectedAddress: MOCK_EVM_ADDRESS,
-        expectedMinAmount: 100,
+        networkId,
+        txHash: "0x" + "a".repeat(64),
       });
 
       expect(res.ok).toBe(false);
-      expect(res.status).toBe("INVALID_FORMAT");
-      expect(res.detail.toLowerCase()).toContain("geçersiz");
+      expect(res.status).toBe("DEPRECATED_CRYPTO_DISABLED");
     }
   });
 
-  it("returns UNVERIFIABLE when explorer API key is missing for EVM network", async () => {
-    // Delete env vars for test isolation
-    const oldKey = process.env.POLYGONSCAN_API_KEY;
-    delete process.env.POLYGONSCAN_API_KEY;
+  it("rejects invalid Stripe session and B2B invoice formats immediately", async () => {
+    const badStripe = await verifyPaymentReference({
+      rail: "stripe_session",
+      referenceId: "invalid-session",
+    });
+    expect(badStripe.ok).toBe(false);
+    expect(badStripe.status).toBe("INVALID_FORMAT");
 
-    const valid64Hex = "0x" + "a".repeat(64);
-    const res = await verifyOnChainTransaction({
-      networkId: "polygon-usdc",
-      txHash: valid64Hex,
-      expectedAddress: MOCK_EVM_ADDRESS,
-      expectedMinAmount: 50,
+    const badInvoice = await verifyPaymentReference({
+      rail: "b2b_invoice",
+      referenceId: "INV-123",
+    });
+    expect(badInvoice.ok).toBe(false);
+    expect(badInvoice.status).toBe("INVALID_FORMAT");
+  });
+
+  it("fails closed with UNVERIFIABLE when STRIPE_SECRET_KEY is missing", async () => {
+    const oldKey = process.env.STRIPE_SECRET_KEY;
+    delete process.env.STRIPE_SECRET_KEY;
+
+    const res = await verifyPaymentReference({
+      rail: "stripe_session",
+      referenceId: "cs_test_" + "a".repeat(24),
+      expectedMinEur: 49,
     });
 
     expect(res.ok).toBe(false);
     expect(res.status).toBe("UNVERIFIABLE");
-    expect(res.detail).toContain("POLYGONSCAN_API_KEY");
+    expect(res.detail).toContain("STRIPE_SECRET_KEY");
 
-    if (oldKey) process.env.POLYGONSCAN_API_KEY = oldKey;
+    if (oldKey) process.env.STRIPE_SECRET_KEY = oldKey;
   });
 
-  it("validates 64-character Bitcoin native txids correctly", async () => {
-    const btcTxid = "b".repeat(64);
-    // Blockstream mock/test with AbortSignal
-    const res = await verifyOnChainTransaction({
-      networkId: "btc-native",
-      txHash: btcTxid,
-      expectedAddress: MOCK_BTC_ADDRESS,
-      expectedMinAmount: 0.005,
+  it("routes valid B2B invoice references to manual accounting review (UNVERIFIABLE)", async () => {
+    const res = await verifyPaymentReference({
+      rail: "b2b_invoice",
+      referenceId: "B2B-INV-2026-0042",
     });
 
-    // In offline test environment, fetch fails gracefully or returns NOT_FOUND
-    expect(["NOT_FOUND", "UNVERIFIABLE"]).toContain(res.status);
     expect(res.ok).toBe(false);
+    expect(res.status).toBe("UNVERIFIABLE");
   });
 });
