@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { useIDEStore } from "@/stores/useIDEStore";
 import FloatingWindow from "./FloatingWindow";
 import { PanelView } from "@/types";
+import { TerminalLayoutPresetName, PRESETS } from "@/lib/terminal/layoutPresets";
 
 const GeopoliticsPanel = dynamic(() => import("@/components/geopolitics/GeopoliticsPanel"), { ssr: false });
 const PricingPanel = dynamic(() => import("@/components/pricing/PricingPanel"), { ssr: false });
@@ -46,7 +47,15 @@ const EditorTabs = dynamic(() => import("@/components/editor/EditorTabs"), { ssr
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
 export default function FloatingWindowManager() {
-  const { floatingWindows, closeFloatingWindow, focusFloatingWindow } = useIDEStore();
+  const {
+    floatingWindows,
+    closeFloatingWindow,
+    focusFloatingWindow,
+    applyLayoutPreset,
+    clearFloatingWindows,
+  } = useIDEStore();
+
+  const [showPresetMenu, setShowPresetMenu] = useState(false);
 
   if (floatingWindows.length === 0) return null;
 
@@ -142,6 +151,58 @@ export default function FloatingWindowManager() {
           {renderModule(win.view)}
         </FloatingWindow>
       ))}
+
+      {/* Minimized Dock & Layout Switcher */}
+      <div className="fixed bottom-3 right-4 z-50 flex items-center gap-2">
+        <div className="relative">
+          <button
+            onClick={() => setShowPresetMenu((v) => !v)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-emerald-500/40 hover:border-emerald-400 text-emerald-400 hover:text-emerald-300 font-mono text-xs shadow-xl backdrop-blur-md transition"
+            title="Switch Workspace Layout Preset"
+          >
+            <span>▤</span>
+            <span className="font-bold">LAYOUTS</span>
+            <span className="text-[10px]">▾</span>
+          </button>
+
+          {showPresetMenu && (
+            <div className="absolute bottom-10 right-0 w-60 rounded-xl bg-slate-950/95 border border-slate-700/80 shadow-2xl backdrop-blur-2xl p-2 font-mono text-xs text-slate-200 z-50">
+              <div className="text-[10px] text-slate-400 font-bold px-2 py-1 border-b border-slate-800 uppercase tracking-wider">
+                Modular Presets
+              </div>
+              {(["trading", "research", "media-tv", "war-room"] as TerminalLayoutPresetName[]).map((pKey) => {
+                const preset = PRESETS[pKey];
+                return (
+                  <button
+                    key={pKey}
+                    onClick={() => {
+                      applyLayoutPreset(pKey);
+                      setShowPresetMenu(false);
+                    }}
+                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-slate-800 hover:text-emerald-400 transition flex flex-col"
+                  >
+                    <span className="font-bold">{preset.name}</span>
+                    <span className="text-[10px] text-slate-400 leading-tight">
+                      {preset.windows.length} modules
+                    </span>
+                  </button>
+                );
+              })}
+              <div className="border-t border-slate-800 mt-1 pt-1">
+                <button
+                  onClick={() => {
+                    clearFloatingWindows();
+                    setShowPresetMenu(false);
+                  }}
+                  className="w-full text-left px-2 py-1 rounded-lg hover:bg-red-950/50 hover:text-red-400 text-slate-400 text-[11px] transition"
+                >
+                  ✕ Close All Modules
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
 
       {minimizedWindows.length > 0 && (
         <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 p-1.5 rounded-2xl bg-black/90 backdrop-blur-2xl border border-cyan-500/50 shadow-2xl shadow-cyan-950 font-mono text-xs">

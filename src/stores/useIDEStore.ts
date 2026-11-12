@@ -14,6 +14,7 @@ import {
 } from "@/types";
 import { sampleFiles } from "@/lib/sample-files";
 import { postTerminalSyncMessage } from "@/lib/terminal/syncChannel";
+import { getLayoutPreset, TerminalLayoutPresetName } from "@/lib/terminal/layoutPresets";
 import {
   NurAiBrainId,
   WorkspaceChoreographyPlan,
@@ -262,6 +263,8 @@ interface IDEState {
   toggleMaximizeFloatingWindow: (id: string) => void;
   toggleMinimizeFloatingWindow: (id: string) => void;
   focusFloatingWindow: (id: string) => void;
+  clearFloatingWindows: () => void;
+  applyLayoutPreset: (presetName: TerminalLayoutPresetName) => void;
   popoutToNativeWindow: (view: PanelView) => void;
 }
 
@@ -731,6 +734,15 @@ export const useIDEStore = create<IDEState>((set, get) => ({
         ),
       };
     });
+  },
+
+  clearFloatingWindows: () => {
+    set({ floatingWindows: [] });
+  },
+
+  applyLayoutPreset: (presetName: TerminalLayoutPresetName) => {
+    const windows = getLayoutPreset(presetName);
+    set({ floatingWindows: windows });
   },
 
   enterEventWarRoom: (eventId: string, title?: string, coords?: [number, number]) => {

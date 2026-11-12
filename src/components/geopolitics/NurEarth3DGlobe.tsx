@@ -389,6 +389,55 @@ export default function NurEarth3DGlobe() {
     bourses: true,     // Layer 17: Global Stock Exchanges & Capital Anchors
     studios: true,     // Layer 18: NUR Virtual Broadcast Studios (17 Desks)
   });
+
+  const [globeMasterMode, setGlobeMasterMode] = useState<"ALL" | "FINANCE" | "MEDIA_GEOPOLITICS">("ALL");
+
+  const switchGlobeMasterMode = useCallback((mode: "ALL" | "FINANCE" | "MEDIA_GEOPOLITICS") => {
+    setGlobeMasterMode(mode);
+    orbitalAudio.playModeSwitch();
+    if (mode === "FINANCE") {
+      setActiveLayers((prev) => ({
+        ...prev,
+        bourses: true,
+        energy: true,
+        cables: true,
+        minerals: true,
+        borders: true,
+        osint: true,
+        studios: false,
+        conflicts: false,
+        military: false,
+        nuclear: false,
+      }));
+    } else if (mode === "MEDIA_GEOPOLITICS") {
+      setActiveLayers((prev) => ({
+        ...prev,
+        studios: true,
+        conflicts: true,
+        maritime: true,
+        osint: true,
+        military: true,
+        borders: true,
+        bourses: false,
+        energy: false,
+        minerals: false,
+      }));
+    } else {
+      setActiveLayers((prev) => ({
+        ...prev,
+        borders: true,
+        conflicts: true,
+        military: true,
+        bourses: true,
+        studios: true,
+        maritime: true,
+        energy: true,
+        cables: true,
+        osint: true,
+      }));
+    }
+  }, []);
+
   // Three.js Scene References (declared before layer sync effect)
   const threeRef = useRef<{
     renderer: THREE.WebGLRenderer;
@@ -1850,6 +1899,44 @@ export default function NurEarth3DGlobe() {
               <span>📡 {autonomousScannerActive ? "AUTONOMOUS RECON: ON" : "AUTO RECON"}</span>
             </button>
 
+            {/* Dual Globe Master Mode Switcher (Finance vs Media/Geopolitics) */}
+            <div className="flex items-center rounded border border-white/10 bg-black/60 p-0.5 text-[10px] font-mono">
+              <button
+                onClick={() => switchGlobeMasterMode("ALL")}
+                className={`px-2 py-0.5 rounded transition ${
+                  globeMasterMode === "ALL"
+                    ? "bg-cyan-500/30 text-cyan-200 border border-cyan-400 font-bold"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                ALL
+              </button>
+              <button
+                onClick={() => switchGlobeMasterMode("FINANCE")}
+                title="Finance Mode: Bourses, 10Y Yields, Undersea Cables, Energy Corridors"
+                className={`px-2 py-0.5 rounded transition flex items-center gap-1 ${
+                  globeMasterMode === "FINANCE"
+                    ? "bg-emerald-500/30 text-emerald-200 border border-emerald-400 font-bold"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <span>🏛️</span>
+                <span>FINANCE</span>
+              </button>
+              <button
+                onClick={() => switchGlobeMasterMode("MEDIA_GEOPOLITICS")}
+                title="Media & Geopolitics Mode: 17 Broadcast Studios, Maritime Chokepoints, Conflicts"
+                className={`px-2 py-0.5 rounded transition flex items-center gap-1 ${
+                  globeMasterMode === "MEDIA_GEOPOLITICS"
+                    ? "bg-amber-500/30 text-amber-200 border border-amber-400 font-bold"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <span>🎙️</span>
+                <span>MEDIA / GEO</span>
+              </button>
+            </div>
+
             {/* Detach / Floating Window Button */}
             <button
               onClick={() => openFloatingWindow("geopolitics", "🌐 Nur Earth 3D & Planetary Recon")}
@@ -1927,6 +2014,8 @@ export default function NurEarth3DGlobe() {
             { id: "energy", label: "🛢️ Oil & Gas Pipelines", count: STRATEGIC_PIPELINES.length, active: activeLayers.energy },
             { id: "nuclear", label: "☢️ Nuclear Facilities", count: NUCLEAR_SITES.length, active: activeLayers.nuclear },
             { id: "maritime", label: "🚢 Tankers & Chokepoints", count: CHOKEPOINTS.length + LIVE_TANKERS.length + LIVE_FLIGHTS.length, active: activeLayers.maritime },
+            { id: "bourses", label: "🏛️ Global Bourses", count: GLOBAL_BOURSES.length, active: activeLayers.bourses },
+            { id: "studios", label: "🎙️ NUR Studios", count: NUR_BROADCAST_STUDIOS.length, active: activeLayers.studios },
           ].map((layer) => (
             <button
               key={layer.id}
