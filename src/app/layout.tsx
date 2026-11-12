@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="h-screen overflow-hidden">{children}</body>
+      <body className="min-h-full bg-[#06080d] text-white">{children}</body>
     </html>
   );
 }
