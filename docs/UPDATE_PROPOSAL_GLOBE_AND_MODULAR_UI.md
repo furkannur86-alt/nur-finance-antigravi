@@ -1,10 +1,11 @@
-# NUR FINANCE — MASTER MD GÜNCELLEME ÖNERİSİ v8.2
-## Modüler Sürükle-Bırak Terminal UI + İkili Küre Mimarisi (Medya & Finans)
+# NUR FINANCE — MASTER MD GÜNCELLEME ÖNERİSİ v8.3
+## Digital Twin Küre Ontolojisi + Event War-Room + Modüler Terminal UI
 
-> **Tarih:** 2026-11-12  
+> **Tarih:** 2026-11-12 (v8.2 → v8.3 revizyonu)  
 > **Yazar:** Furkan Nur  
 > **Hedef:** MASTER.md §5 (Terminal OS), §6 (3D Küre), §7 (Medya İmparatorluğu) güncellemesi  
-> **Öncelik:** Sprint 4–5 implementasyon kapsamı
+> **Öncelik:** Sprint 4–5–6 implementasyon kapsamı  
+> **Revizyon notu:** v8.2 pin/harita yaklaşımı → v8.3 Ülke-Olarak-Obje (Digital Twin) ontolojisine, tek haber kartı → Çoklu Ekran Olay Savaş Odası'na, flat maliyet varsayımı → 3 Fazlı Gerçekçilik Kovasına yükseltildi.
 
 ---
 
@@ -12,7 +13,7 @@
 
 ### A.1 Vizyon
 
-Terminal OS'taki tüm paneller (küre, grafik, haber kartları, AI paneli, sipariş defteri, portföy görünümü, siber radar, vb.) **bağımsız modüler pencereler** olarak çalışacak. Kullanıcı her bir paneli:
+Terminal OS'taki tüm paneller (küre, grafik, haber kartları, AI paneli, sipariş defteri, portföy görünümü, siber radar, war-room modülleri vb.) **bağımsız modüler pencereler** olarak çalışacak. Kullanıcı her bir paneli:
 
 - **Sürükleyebilecek** (drag): başlık çubuğundan tutup ekranda istediği yere taşıyabilecek
 - **Boyutlandırabilecek** (resize): kenarlardan ve köşelerden çekerek büyütüp küçültebilecek
@@ -21,33 +22,13 @@ Terminal OS'taki tüm paneller (küre, grafik, haber kartları, AI paneli, sipar
 - **Sabitleyebilecek** (pin/snap): grid'e snap edip tiling layout oluşturabilecek
 - **Kaydedebilecek** (save layout): kişisel workspace düzenini kaydedip sonra geri yükleyebilecek
 
-### A.2 Teknik Mimari
+### A.2 Mevcut Kodla Entegrasyon
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                  WindowManagerProvider                    │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐              │
-│  │ ModPanel  │  │ ModPanel  │  │ ModPanel  │  ...        │
-│  │ id:globe  │  │ id:chart  │  │ id:news   │             │
-│  │ pos/size  │  │ pos/size  │  │ pos/size  │             │
-│  │ z-index   │  │ z-index   │  │ z-index   │             │
-│  │ detached? │  │ detached? │  │ detached? │             │
-│  └──────────┘  └──────────┘  └──────────┘              │
-│                                                          │
-│  ┌─────────────────────────────────────────┐            │
-│  │ LayoutEngine (snap grid + free float)   │            │
-│  │ - 12-column grid snap modu              │            │
-│  │ - Serbest float modu                    │            │
-│  │ - BroadcastChannel multi-window sync    │            │
-│  └─────────────────────────────────────────┘            │
-│                                                          │
-│  ┌─────────────────────────────────────────┐            │
-│  │ LayoutPersistence (Zustand + localStorage)│           │
-│  │ - Kayıtlı layout profilleri             │            │
-│  │ - "Trading", "Research", "Media" preset │            │
-│  └─────────────────────────────────────────┘            │
-└─────────────────────────────────────────────────────────┘
-```
+Sistem sıfırdan yazılmayacak. Mevcut altyapı üzerine kurulacak:
+
+- **`useIDEStore.ts`**: Zaten `FloatingWindowConfig` tipi, `floatingWindows` state dizisi ve `popoutToNativeWindow` aksiyonu mevcut. Bunlar genişletilecek.
+- **`FloatingWindowManager.tsx`**: Mevcut floating window bileşeni ModPanel'in temeli olacak.
+- **`BroadcastChannel("nur_terminal_sync_v5")`**: Mevcut multi-window sync altyapısı korunacak, War-Room mesaj tipleri eklenecek.
 
 ### A.3 ModPanel Bileşeni Spesifikasyonu
 
@@ -74,16 +55,29 @@ interface ModPanelProps {
 - Panel başlığı + ikon
 - Minimize (panel küçülüp alt çubuğa iner)
 - Maximize (tam ekran)
-- Pop-out (ayrı pencereye çıkar — `window.open` + `BroadcastChannel` sync)
+- Pop-out (ayrı pencereye çıkar)
 - Close (gizle, Omni-Command ile geri aç)
 
 ### A.4 Multi-Monitor Pop-Out Mekanizması
 
-Kullanıcı bir paneli ayırdığında:
-1. `window.open()` ile yeni tarayıcı penceresi açılır
-2. Panel içeriği yeni pencereye render edilir
-3. `BroadcastChannel("nur-terminal-sync")` üzerinden ana pencereyle veri senkronizasyonu sağlanır
-4. Triple-Sync (küre + grafik + AI panel) multi-window'da da çalışır
+**Güvenlik:** `popoutToNativeWindow` içinde `noopener` kullanıldığında `window.opener` referansı yoktur. Bu nedenle tamamen `BroadcastChannel("nur_terminal_sync_v5")` heartbeat mekanizması kullanılacak:
+
+```typescript
+// Pop-out lifecycle mesajları
+type PopoutMessage =
+  | { type: "POPOUT_OPENED"; panelId: string; windowId: string }
+  | { type: "POPOUT_CLOSED"; panelId: string }
+  | { type: "POPOUT_HEARTBEAT"; windowId: string; timestamp: number }
+  | { type: "TRIPLE_SYNC"; arcId: string; coords: [number, number]; tickers: string[] }
+  | { type: "WAR_ROOM_ENTER"; eventId: string; eventType: string }
+  | { type: "EDITORIAL_VIDEO_PUSH"; eventId: string; videoUrl: string };
+```
+
+Akış:
+1. `window.open(url, '_blank', 'noopener')` ile yeni pencere açılır
+2. Yeni pencere `POPOUT_OPENED` mesajı yayınlar
+3. Ana pencere `POPOUT_HEARTBEAT` dinler — 10 saniye sessizlik = pencere kapanmış sayılır
+4. Triple-Sync, War-Room ve Editorial push mesajları tüm açık pencerelere iletilir
 5. Ayrılmış pencere kapatılırsa panel ana terminale geri döner
 
 ### A.5 Layout Preset Sistemi
@@ -92,423 +86,500 @@ Kullanıcıya hazır layout'lar sunulacak:
 - **Trading Mode**: Grafik büyük, sipariş defteri sağda, portföy altta
 - **Research Mode**: AI paneli geniş, küre sol, haber akışı sağ
 - **Media Mode**: Küre tam ekran, haber kartları üstte float
+- **War-Room Mode**: Olay odaklı 4 modül düzeni (bkz. Bölüm C)
 - **Custom**: Kullanıcının kaydettiği kendi düzeni
 
-Omni-Command: `LAYOUT TRADING`, `LAYOUT SAVE mysetup`, `LAYOUT LOAD mysetup`
+Omni-Command: `LAYOUT TRADING`, `LAYOUT WARROOM`, `LAYOUT SAVE mysetup`, `LAYOUT LOAD mysetup`
+
+Kayıt: `localStorage` + Zustand persist. Her profil `{ panels: ModPanelState[], gridSnap: boolean, name: string }`.
 
 ---
 
-## BÖLÜM B — İKİLİ KÜRE MİMARİSİ
+## BÖLÜM B — DİGİTAL TWİN KÜRE ONTOLOJİSİ (Ülke-Olarak-Obje)
 
-### B.1 Temel Ayrım
+### B.1 Temel Prensip
 
-NUR Finance'ın tek bir küresi değil, **iki farklı amaca hizmet eden iki ayrı küre modu** olacak:
+v8.2'deki pin/harita yaklaşımı yerine, küre üzerinde **her ülke bir yaşayan dijital ikiz obje** olacak. Hiyerarşi:
+
+```
+CountryObject (Ülke Digital Twin)
+├── Merkez bankası politikası (faiz, bilanço, FX müdahale rejimi)
+├── Makro göstergeler (TÜFE, GSYİH, işsizlik, 10Y tahvil getirisi)
+├── Para birimi organizma (pulsing nabız, güç/zayıflık)
+├── Ticaret anlaşmaları (FTA/BTA bağlantıları)
+├── Ticaret ortakları (ikili hacimler, arz/talep)
+│
+├── SectorObject[] (Ülke içi sektörler)
+│   ├── Enerji / Petrol & Gaz
+│   ├── Yarı İletken / Teknoloji
+│   ├── Savunma Sanayi
+│   ├── Bankacılık / Finans
+│   ├── Tarım / Gıda
+│   ├── Madencilik / Hammadde
+│   ├── Sağlık / İlaç
+│   └── ... (GICS L1 sektörleri)
+│   │
+│   └── CompanyObject[] (Sektör içi şirketler)
+│       ├── Hisse sembolü + borsa
+│       ├── Fabrika/varlık coğrafi koordinatları
+│       ├── Tedarik zinciri bağımlılıkları
+│       ├── Son fiyat + %Δ
+│       └── Sektör ağırlığı
+│
+└── SupplyChainEdge[] (Dış bağlantılar)
+    ├── Hedef ülke/şirket
+    ├── Akış tipi (petrol, gaz, tarım, yarı iletken, sermaye, silah)
+    ├── Günlük/aylık hacim
+    └── Kırılganlık skoru (chokepoint geçiş oranı)
+```
+
+### B.2 Kademeli Coğrafi Kapsam (Phased Rollout)
+
+| Faz | Kapsam | Veri Kaynakları | Maliyet |
+|-----|--------|----------------|---------|
+| **Faz 1 (Şimdi)** | ABD, Çin, AB/Eurozone, İngiltere, Japonya, Kanada, Türkiye = **G7+TR** | FRED, ECB SDW, TCMB EVDS, SEC EDGAR, KAP, GDELT, USGS, Yahoo/Keyless OHLCV | **$0 — Tamamı ücretsiz/açık kaynak** |
+| **Faz 2 (Büyüme)** | G20 + Stratejik Gelişen Piyasalar = **G29** | UN Comtrade ikili ticaret, ACLED, AIS denizcilik, Polygon/TwelveData | Pro abone geliriyle karşılanır |
+| **Faz 3 (Ölçek)** | **195+ Ülke Tam Kapsam** | CEPII BACI, kurumsal tedarik zinciri matrisleri, lisanslı Reuters/AP/DJ, SAR uydu | Kurumsal gelirle karşılanır |
+
+### B.3 Canlı Simülasyon + Tarihsel Arşiv
+
+Her 5 dakikada bir + büyük olay anlarında `world_state_tick` yazılır:
+
+```typescript
+interface WorldStateTick {
+  tickId: string;
+  timestampUtc: string;
+  trigger: "PERIODIC_5M" | "EVENT_DRIVEN";
+  eventId?: string;
+  countries: CountrySnapshot[];   // Aktif ülkelerin o anki durumu
+  supplyChainEdges: EdgeSnapshot[]; // Ticaret akışları o anki durumu
+  exchangeStates: ExchangeSnapshot[]; // Borsa açık/kapalı + hacim
+}
+```
+
+**Amaçlar:**
+- **Replay modu**: Kullanıcı geçmişe dönüp "Hürmüz krizi başladığında dünya neye benziyordu?" diye bakabilir
+- **Neuro-Graph eğitimi**: Uzun vadede olay → piyasa tepkisi paternlerini öğrenen bir sinir ağı beslenir
+- **Arşivleme**: 30 günden eski tick'ler Parquet formatında sıkıştırılıp cold storage'a taşınır
+
+### B.4 Şok Yayılım Mekanizması (BFS Propagation)
+
+Bir olay gerçekleştiğinde (örn. Hürmüz Boğazı kapanması):
+
+```
+Olay: "HORMUZ_STRAIT_BLOCKADE"
+  │
+  ├── SupplyChainEdge (Petrol: Orta Doğu → Avrupa) → KESİNTİ
+  │   ├── SectorObject (AB Enerji) → ETKİ SKORU: 95
+  │   │   ├── CompanyObject (Shell, TotalEnergies, BP) → KRİTİK
+  │   │   └── CompanyObject (Lufthansa, Air France) → YÜKSEK (jet yakıtı)
+  │   ├── SectorObject (AB Ulaşım) → ETKİ SKORU: 70
+  │   └── CountryObject (Almanya, Fransa) → Makro baskı
+  │
+  ├── SupplyChainEdge (Petrol: Orta Doğu → Çin) → KESİNTİ
+  │   ├── SectorObject (Çin Petrokimya) → ETKİ SKORU: 85
+  │   └── SectorObject (Çin Ulaşım) → ETKİ SKORU: 60
+  │
+  ├── CompanyObject (Saudi Aramco, ADNOC) → Üretim tıkanıklığı
+  │
+  └── Dolaylı Etki:
+      ├── Emtia: WTI/Brent spike, Doğalgaz (alternatif enerji) spike
+      ├── FX: USD güçlenme (safe haven), TRY zayıflama (enerji ithalatçısı)
+      ├── Savunma: Lockheed, Raytheon, BAE Systems → YÜKSELİŞ
+      └── Sigorta: Maritime war-risk premium spike
+```
+
+Bu BFS yayılımı kürede **dalga animasyonu** olarak görselleştirilir: olay noktasından itibaren kırmızı halkalar genişler, etkilenen ülkelere ve sektörlere ulaştıkça renk değiştirir (kırmızı = zarar, yeşil = fayda).
+
+---
+
+## BÖLÜM C — EVENT WAR-ROOM (Çoklu Ekran Olay Savaş Odası)
+
+### C.1 Konsept
+
+v8.2'deki tek "etkilenen şirketler kartı" yerine, büyük bir olay tetiklendiğinde kullanıcı **4 modüllü çoklu monitör savaş odası düzenine** geçebilecek. Her modül bağımsız bir ModPanel — sürüklenebilir, boyutlandırılabilir, ayrı ekrana çıkarılabilir.
+
+### C.2 War-Room Modülleri
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                                                          │
+│  EKRAN 1: KÜRE & CANLI OLAY RADARI              EKRAN 2A: ▲ ARTANLAR   │
+│  ┌──────────────────────────────────┐            ┌──────────────────┐   │
+│  │                                  │            │ Tailwinds        │   │
+│  │   🌍 Küre — Hürmüz Boğazı      │            │                  │   │
+│  │      odaklı zoom + bağlı        │            │ 🟢 Savunma +4.2% │   │
+│  │      tiyatrolar                  │            │ 🟢 Enerji +3.8%  │   │
+│  │                                  │            │ 🟢 Altın +1.9%   │   │
+│  │   Canlı AIS/OSINT/uydu          │            │ 🟢 USD/TRY +0.8% │   │
+│  │   güncelleme akışı               │            │                  │   │
+│  │                                  │            │ [Nedensel ağırlık │   │
+│  └──────────────────────────────────┘            │  + canlı %Δ]     │   │
+│                                                   └──────────────────┘   │
+│  EKRAN 2B: ▼ DÜŞENLER               EKRAN 3: EDİTORYAL VİDEO          │
+│  ┌──────────────────┐               ┌──────────────────────────┐       │
+│  │ Headwinds        │               │                          │       │
+│  │                  │               │ NUR Merkez Masası        │       │
+│  │ 🔴 Havayolu -5.1% │              │ Video Analiz Push        │       │
+│  │ 🔴 Denizcilik -3.7%│             │                          │       │
+│  │ 🔴 Petrokimya -2.9%│             │ [EDITORIAL_VIDEO_PUSH]   │       │
+│  │ 🔴 EUR/USD -0.6% │               │ Trader işlemi bırakmadan│       │
+│  │                  │               │ analizi izler            │       │
+│  │ [Kırılganlık skoru│              │                          │       │
+│  │  + canlı %Δ]     │               └──────────────────────────┘       │
+│  └──────────────────┘                                                    │
+│                                                                          │
+│  EKRAN 4 (Laptop): Kullanıcının kendi broker'ı — Terminal dokunmaz     │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### C.3 War-Room Tetikleme
+
+```typescript
+// Omni-Command veya otomatik tetikleme
+type WarRoomTrigger =
+  | { source: "OMNI_COMMAND"; command: "WARROOM HORMUZ" }
+  | { source: "AUTO_FEF"; eventId: string; impactScore: number }; // FEF >= 80
+
+// Tetiklendiğinde BroadcastChannel mesajı
+{ type: "WAR_ROOM_ENTER", eventId: "hormuz-2026-11", eventType: "SUPPLY_CHAIN_DISRUPTION" }
+```
+
+War-Room modülleri:
+- **`warroom-globe`**: Küre otomatik olay bölgesine flyTo + bağlı chokepoint'ları vurgular
+- **`warroom-gainers`**: BFS yayılımından çıkan pozitif etki alan varlıklar (endeks, sektör, hisse, ülke) — canlı `%Δ` + nedensel ağırlık (causal impact score)
+- **`warroom-losers`**: BFS yayılımından çıkan negatif etki alan varlıklar — kırılganlık skoru (vulnerability score)
+- **`warroom-editorial`**: NUR merkez masasından video/analiz push — `EDITORIAL_VIDEO_PUSH` mesajıyla trader'ın açık çalışma alanında otomatik belirir
+
+### C.4 §32 KWG & VIX Kalkanı
+
+**KRİTİK GÜVENLİK KURALI:**
+- War-Room modüllerinde **ASLA** "Al", "Sat", "Fırsat", "Buy", "Sell" etiketi yer ALMAZ
+- Yalnızca **Causal Impact Score** ve **Vulnerability Score** gösterilir
+- **VIX ≥ 30 olduğunda**: Tüm pozitif momentum etiketleri (`▲ Artanlar`) gizlenir, yalnızca likidite/risk uyarısı gösterilir
+- Her modülde sabit disclaimer: *"Nur Finance stellt Research und Werkzeuge bereit — keine Anlageberatung und keine Vermögensverwaltung."*
+
+---
+
+## BÖLÜM D — İKİLİ KÜRE: MEDYA KÜRESİ vs. FİNANS KÜRESİ
+
+### D.1 Temel Ayrım
 
 | Özellik | MEDYA KÜRESİ | FİNANS KÜRESİ |
 |---------|-------------|----------------|
-| **Konum** | `/media`, NUR TV, video üretimi | `/terminal` içi |
-| **Amaç** | Tüm dünya haberleri, sunucu ile anlatım | Yalnızca para fırsatı yaratan olaylar |
-| **Filtre** | Filtresiz — her haber | Finansal etki skoru eşiği geçenler |
-| **Görsel dil** | Haber renkleri, kategori rozetleri | Para akış ağı, borsa nabzı, ticaret yolları |
-| **Hedef kitle** | İzleyici, abone, medya tüketicisi | Trader, analist, kurumsal kullanıcı |
-| **Veri kaynağı** | AP, Reuters video, ACLED, GDELT, tüm RSS | Bloomberg, Reuters haber, WSJ, FT, Economist + piyasa verisi |
-| **Nükleer santral** | EVET — her zaman haber değeri var | SADECE piyasayı etkiliyorsa (uranium ETF, enerji fiyatları) |
-| **Ukrayna savaşı** | EVET — her gelişme | SADECE tahıl/enerji/savunma hisselerini etkiliyorsa |
-| **Moda haftası** | EVET — kültür haberi | HAYIR — lüks sektör endeksini etkilemiyorsa |
-| **Konser/spor** | EVET — eğlence haberi | HAYIR — bilet şirketleri hissesini etkilemiyorsa |
+| **Konum** | `/media`, NUR TV, sosyal medya çekim hunisi | `/terminal` içi |
+| **Amaç** | Tüm dünya haberleri — üst huni müşteri çekimi | Yalnızca para fırsatı yaratan olaylar — alt huni dönüşüm |
+| **Filtre** | Filtresiz — her haber | Finansal Etki Filtresi (FEF) ≥ 60 |
+| **Ontoloji** | Pin/kategori bazlı (12 kategori) | Digital Twin (CountryObject → SectorObject → CompanyObject) |
+| **Nükleer santral** | EVET — her zaman haber değeri var | SADECE uranium ETF / enerji fiyatını etkiliyorsa |
+| **Ukrayna savaşı** | EVET — her gelişme | SADECE tahıl/enerji/savunma hisselerini hareket ettiriyorsa |
+| **Konser/spor** | EVET — kültür haberi | HAYIR — bilet/lüks/havayolu endeksini etkilemiyorsa |
+| **Hedef kitle** | İzleyici, abone, merak eden herkes | Trader, analist, kurumsal kullanıcı |
 
-### B.2 MEDYA KÜRESİ — NUR Global Newsroom Globe
+### D.2 MEDYA KÜRESİ — FT Weekend / WSJ Tarzı Üst Huni
 
-#### B.2.1 Konsept
+#### D.2.1 Konsept
 
-Dünya üzerindeki **tüm olayları** coğrafi bağlamıyla gösteren bir haber küresi. Bir sunucu (AI TTS veya gerçek sunucu) bu küre üzerinden olayları anlatır. NUR TV'nin omurgası.
+Medya küresi yalnızca bir haber haritası değil, **NUR Finance ekosistemine müşteri çeken üst huni (Top-of-Funnel)**. FT Weekend veya WSJ Magazine tarzında — finansla ilgilenmeyen kitleyi bile çekip, yavaşça terminale yönlendiren bir köprü.
 
-#### B.2.2 Haber Kategorileri
+#### D.2.2 Haber Kategorileri (12 Kategori)
 
-Medya küresinde aşağıdaki tüm kategoriler eşzamanlı gösterilir:
-
-- 🔴 **ASKERİ / SAVAŞ**: Çatışma bölgeleri, askeri harekatlar, ateşkes ihlalleri
-- ☢️ **NÜKLEER / CTBTO**: Nükleer tesisler, IAEA denetimleri, nükleer testler
-- 🌍 **JEOPOLİTİK**: Diplomatik krizler, yaptırımlar, seçimler, darbeler
+- 🔴 **ASKERİ / SAVAŞ**: Çatışma bölgeleri, askeri harekatlar, ateşkes
+- ☢️ **NÜKLEER / CTBTO**: Nükleer tesisler, IAEA, nükleer testler
+- 🌍 **JEOPOLİTİK**: Diplomatik krizler, yaptırımlar, seçimler
 - 💻 **SİBER**: Hacker saldırıları, veri ihlalleri, siber savaş
-- 🌪️ **DOĞAL AFET**: Deprem, tsunami, kasırga, sel, orman yangını
+- 🌪️ **DOĞAL AFET**: Deprem, tsunami, kasırga, sel, yangın
 - ⚽ **SPOR**: Büyük turnuvalar, olimpiyatlar, transfer haberleri
 - 🎵 **KÜLTÜR / EĞLENCE**: Konserler, festivaller, ödül törenleri
 - 👗 **MODA / LİFESTYLE**: Moda haftaları, lüks marka haberleri
-- 🔬 **BİLİM / TEKNOLOJİ**: Uzay misyonları, bilimsel keşifler, AI gelişmeleri
-- 📊 **EKONOMİ / FİNANS**: Merkez bankası kararları, ekonomik veriler (bu zaten finans küresinde de var)
+- 🔬 **BİLİM / TEKNOLOJİ**: Uzay, keşifler, AI gelişmeleri
+- 📊 **EKONOMİ**: Merkez bankası kararları, ekonomik veriler
 - 🏥 **SAĞLIK**: Salgınlar, ilaç onayları, sağlık krizleri
-- ⚖️ **HUKUK / İNSAN HAKLARI**: Büyük davalar, insan hakları ihlalleri
+- ⚖️ **HUKUK / İNSAN HAKLARI**: Büyük davalar, insan hakları
 
-#### B.2.3 Görsel Dil
+#### D.2.3 "Economic Footprint" Köprüsü
 
-```
-Medya Küresi Görsel Katmanları:
-├── Base Layer: Koyu dünya haritası (MapLibre Dark)
-├── Haber Pinleri: Kategori renginde pulsing noktalar
-│   ├── Boyut = Haber büyüklüğü (trending skoru)
-│   ├── Renk = Kategori (askeri=kırmızı, spor=yeşil, vb.)
-│   └── Pulse hızı = Ne kadar yeni (son 1 saat = hızlı)
-├── Haber Akış Çizgileri: İlişkili haberler arası bağlantılar
-├── Video Overlay: AP/Reuters video feed küçük pencereler
-└── Sunucu Spotlight: Anlatılan haberin coğrafi zoom'u
-```
-
-#### B.2.4 Video Entegrasyonu
-
-- **AP Video Hub / Reuters Connect**: Ücretsiz embed edilebilir haber videoları (lisans kapsamında)
-- **NUR Video Generator**: Küre üzerinden otomatik oluşturulan haber klipleri
-- **Sunucu Modu**: AI TTS sunucu küre üzerindeki olayları anlatırken, küre otomatik o bölgeye döner ve zoom yapar
-- Kullanıcı canlı izlerken herhangi bir haber pinine tıklayarak detay kartını açabilir
-
-#### B.2.5 Medya Küresi Veri Kaynakları
+Her medya haberinin altında yumuşak bir finansal köprü:
 
 ```
-Ücretsiz/Açık Kaynaklar:
+📰 "Taylor Swift Eras Tour — İstanbul Konseri, 85.000 bilet tükendi"
+    🏟️ Konum: Atatürk Olimpiyat Stadyumu, İstanbul
+    
+    💡 Economic Footprint:
+    ├── 🏨 İstanbul turizm geliri tahmini: +€12M
+    ├── ✈️ THY İstanbul seferleri: doluluk %94 (normalde %78)
+    ├── 🎫 Live Nation (LYV): +2.1% haftalık
+    └── 🔗 "Bu etkileri terminalde detaylı analiz et →"
+```
+
+Bu köprü, medya izleyicisini `/terminal`'e dönüştürme mekanizması.
+
+#### D.2.4 İçerik Genişletmeleri
+
+`omnichannelCatalog.ts` ve `CustomerMediaGallery.tsx` içine yeni şablonlar:
+- **`WEEKEND_GUIDE`**: Hafta sonu küresel etkinlik rehberi (FT Weekend tarzı)
+- **`GLOBAL_EVENTS`**: "Bu hafta dünyada neler oluyor?" 3D küre uçuş videoları
+- **`PHOTO_ESSAY`**: Fotoğraf hikayesi formatında haber (National Geographic tarzı)
+
+#### D.2.5 Video Entegrasyonu
+
+- **NUR Video Generator**: Küre üzerinden otomatik haber klipleri (FFmpeg + TTS — Faz 1'de kendi üretimimiz)
+- **Sunucu Modu**: AI TTS sunucu küre üzerindeki olayları anlatır, küre otomatik flyTo + zoom yapar
+- **⚠️ AP Video Hub / Reuters Connect**: Lisanslı — **Faz 3'e ertelenmiştir**. Faz 1'de yalnızca kendi ürettiğimiz 3D küre medya videoları kullanılır.
+
+#### D.2.6 Medya Küresi Veri Kaynakları (Faz 1 — Ücretsiz)
+
+```
+Faz 1 Ücretsiz Kaynaklar:
 ├── GDELT Project (küresel olay veritabanı, 15 dk güncelleme)
-├── ACLED (çatışma verisi)
+├── ACLED (çatışma verisi — Faz 1'de yalnızca G7+TR bölgesi)
 ├── USGS Earthquake API (deprem)
 ├── NOAA (hava olayları)
-├── RSS Agregasyon: AP, Reuters, BBC, Al Jazeera, Anadolu Ajansı
+├── Kamu RSS Başlık+Link: AP, Reuters, BBC, Al Jazeera, Anadolu Ajansı
 ├── Wikipedia Current Events (yapılandırılmış güncel olaylar)
-└── OpenAI/Ollama NLP: Haber → coğrafi konum + kategori çıkarımı
+└── Ollama Local NLP: Haber → coğrafi konum + kategori çıkarımı
 ```
 
 ---
 
-### B.3 FİNANS KÜRESİ — NUR Financial Neural Network Globe
+### D.3 FİNANS KÜRESİ — Digital Twin Nöral Ağ
 
-#### B.3.1 Konsept
+#### D.3.1 Para Zonları — Yaşayan Organizmalar
 
-Dünya üzerindeki **paranın hareketini, finansal ağı ve piyasa fırsatlarını** gösteren bir nöronal finans küresi. Her şey "Bu haber/olay bana para kazandırır mı?" filtresinden geçer. Geçmeyenler kürede GÖRÜNMEZ.
-
-#### B.3.2 Finansal Etki Filtresi (FEF)
-
-Her haber/olay şu süzgeçten geçer:
+Küre üzerinde her para birimi alanı **nefes alan bir organizma**:
 
 ```
-Haber Geldi → NLP Analiz → Finansal Etki Skoru (0-100)
-                              │
-                              ├── Skor >= 60 → KÜREde GÖSTER
-                              ├── Skor 30-59 → Yalnızca filtre açıksa göster
-                              └── Skor < 30  → GÖSTERME (medya küresinde kalır)
-                              
-Finansal Etki Skoru Hesaplama:
-├── Doğrudan etkilenen hisse/endeks var mı? (+30)
-├── Sektörel etki (supply chain disruption)? (+20)
-├── Merkez bankası / para politikası ilişkisi? (+25)
-├── Emtia fiyat etkisi? (+20)
-├── Bloomberg/Reuters/WSJ bunu haber yapıyor mu? (+15)
-├── Hacim anomalisi tetikledi mi? (+20)
-└── VIX / korku endeksi etkisi? (+10)
-    Maksimum: 100
-```
-
-#### B.3.3 Para Zonları — Yaşayan Organizmalar
-
-Küre üzerinde para birimleri **yaşayan organizmalar** olarak gösterilecek:
-
-```
-Para Zonları Katmanı:
-├── 🇺🇸 DOLAR ZONU (Amerika kıtası + dolarize ekonomiler)
-│   ├── Renk: Yeşil gradient (koyu=güçlü, açık=zayıf)
-│   ├── Nabız: DXY endeksine göre pulsing
-│   ├── Hacim: Fed bilançosu büyüklüğü = organizma boyutu
-│   └── Tentacles: Dolar swap hatları → diğer merkez bankalarına
+Para Zonları Katmanı (THREE.Group: currencyZonesGroup):
 │
-├── 🇪🇺 EURO ZONU (EU-27)
-│   ├── Renk: Mavi gradient
-│   ├── Nabız: EUR/USD paritesine göre
-│   ├── Hacim: ECB bilançosu
-│   └── Bağlantılar: Target2 bakiyeleri ülkeler arası
+├── 🇺🇸 DOLAR ZONU
+│   ├── Polygon: Amerika kıtası + dolarize ekonomiler
+│   ├── Renk: Yeşil gradient (koyu=güçlü, açık=zayıf) — DXY'ye bağlı
+│   ├── Nabız: Fed bilanço büyüklüğü = organizma boyutu
+│   ├── Nefes: DXY yükseliyor → genişle, düşüyor → büzül
+│   └── Tentacles: Dolar swap hatları → diğer merkez bankalarına ark çizgisi
 │
-├── 🇨🇳 YUAN ZONU (Çin + Belt & Road ortakları)
-│   ├── Renk: Kırmızı gradient
-│   ├── Nabız: USD/CNY + PBOC müdahaleleri
-│   ├── Hacim: Çin dış ticaret hacmi
+├── 🇪🇺 EURO ZONU
+│   ├── Polygon: EU-27
+│   ├── Renk: Mavi gradient — EUR/USD'ye bağlı
+│   ├── Nabız: ECB bilançosu
+│   └── İç bağlantılar: Target2 bakiyeleri ülkeler arası
+│
+├── 🇨🇳 YUAN ZONU
+│   ├── Polygon: Çin + Belt & Road ortakları
+│   ├── Renk: Kırmızı gradient — USD/CNY + PBOC müdahaleleri
 │   └── Belt & Road: Altyapı yatırım hatları küre üzerinde
 │
-├── 🇯🇵 YEN ZONU
-├── 🇬🇧 STERLİN ZONU
-├── 🇹🇷 TL ZONU
-└── 🇮🇳 RUPI ZONU
-    ... (her para birimi bir organizma)
+├── 🇯🇵 YEN ZONU  │  🇬🇧 STERLİN ZONU  │  🇹🇷 TL ZONU  │  🇮🇳 RUPİ ZONU
+└── ... (her para birimi CountryObject'ten türetilir)
 ```
 
-Her para zonunun **nefes alıp vermesi** (pulsing animasyon) o an piyasa verilerine göre değişir:
+**Animasyon:**
 - Para birimi güçleniyorsa → organizma genişler, renk koyulaşır
 - Zayıflıyorsa → organizma büzülür, renk solar
-- Merkez bankası faiz kararı yaklaşıyorsa → organizma titrer (alert pulsing)
+- Merkez bankası faiz kararı yaklaşıyorsa → organizma titrer (alert pulse)
 
-#### B.3.4 Ticaret Ağı — Finansal Nöral Network
-
-Ülkeler/bölgeler arası ticaret akışları küre üzerinde **sinir ağı** gibi görselleştirilecek:
+#### D.3.2 Ticaret Ağı — Nöral Network (SupplyChainEdge Görselleştirmesi)
 
 ```
-Ticaret Ağı Katmanları:
+Ticaret Ağı Katmanları (THREE.Group: supplyChainArcsGroup):
 │
-├── PETROL AKIŞI (turuncu ark çizgileri)
-│   ├── Kalınlık = günlük varil hacmi
-│   ├── Parlama = spot fiyat değişimi
-│   ├── Orta Doğu → Avrupa, Asya, Amerika
-│   ├── Rusya → Çin, Hindistan (yaptırım sonrası rota değişimleri)
-│   └── Chokepoint'lar: Hürmüz, Süveyş, Malakka vurgulanır
+├── PETROL AKIŞI (turuncu ark + parçacık akışı)
+│   ├── Kalınlık = günlük varil hacmi (SupplyChainEdge.dailyVolume)
+│   ├── Parçacık hızı = spot fiyat değişimi
+│   ├── Chokepoint vurgusu: Hürmüz, Süveyş, Malakka, Babülmendep
+│   └── KESİNTİ: Çizgi kırmızıya döner + "kırık" animasyonu
 │
-├── DOĞALGAZ AKIŞI (mavi ark çizgileri)
+├── DOĞALGAZ AKIŞI (mavi ark)
 │   ├── LNG tanker rotaları
-│   ├── Boru hatları (Nord Stream, TurkStream, TAP)
-│   └── Spot TTF/Henry Hub fiyat etkisi
+│   └── Boru hatları (Nord Stream, TurkStream, TAP)
 │
-├── TARIM / GIDA TİCARETİ (yeşil ark çizgileri)
+├── TARIM / GIDA TİCARETİ (yeşil ark)
 │   ├── Tahıl koridorları (Ukrayna → Mısır, Türkiye)
-│   ├── Soya (Brezilya → Çin)
-│   └── Kahve, kakao, şeker rotaları
+│   └── Soya, kahve, kakao rotaları
 │
-├── YARI İLETKEN / TEKNOLOJİ (mor ark çizgileri)
+├── YARI İLETKEN / TEKNOLOJİ (mor ark)
 │   ├── TSMC (Tayvan) → Dünya
 │   ├── ASML (Hollanda) → Tayvan, Güney Kore
-│   ├── Nadir toprak elementleri (Çin → Dünya)
-│   └── Supply chain kırılganlık noktaları
+│   └── Nadir toprak (Çin → Dünya)
 │
-├── SERMAYE AKIŞI (altın ark çizgileri)
-│   ├── FDI (Doğrudan Yabancı Yatırım) akışları
-│   ├── Portföy yatırımı akışları (carry trade rotaları)
-│   ├── Kripto akışları (büyük borsalar arası)
+├── SERMAYE AKIŞI (altın ark)
+│   ├── FDI akışları
+│   ├── Carry trade rotaları
 │   └── Merkez bankası altın alım/satım
 │
-└── SİBER / DİJİTAL TEHDİT AKIŞI (kırmızı kesikli çizgiler)
-    ├── APT gruplarının hedef haritası
-    ├── Ransomware saldırı rotaları
-    └── BGP hijack noktaları
+└── SİBER TEHDİT AKIŞI (kırmızı kesikli)
+    ├── APT hedef haritası
+    └── Ransomware rotaları
 ```
 
-**Ark çizgisi animasyonu:** Ticaret yönünde akan parçacıklar (particle flow). Hacim arttıkça parçacıklar hızlanır ve çoğalır. Supply chain kesintisi olduğunda çizgi kırmızıya döner ve "kırık" animasyonu gösterir.
+**Parçacık animasyonu:** `THREE.Points` ile ticaret yönünde akan parçacıklar. Hacim arttıkça parçacık sayısı ve hızı artar. Supply chain kesintisi olduğunda çizgi kırmızıya dönüp "kırılma" animasyonu gösterir.
 
-#### B.3.5 Borsa Nabzı — Canlı Piyasa Saatleri
-
-Küre üzerinde dünya borsaları **canlı nabız noktaları** olarak görünecek:
+#### D.3.3 Borsa Nabzı — Canlı Piyasa Saatleri
 
 ```
-Borsa Nabız Katmanı:
+Borsa Nabız Katmanı (THREE.Group: boursePulseGroup):
+│
 ├── 🟢 AÇIK BORSALAR: Parlak pulsing daire
 │   ├── Boyut = günlük işlem hacmi
 │   ├── Renk = günlük performans (yeşil/kırmızı gradient)
-│   └── Her borsa noktasının yanında: Endeks + % değişim
+│   └── Yanında: Endeks sembolü + % değişim
 │
 ├── 🟡 AÇILIŞ/KAPANIS YAKIN (15 dk): Sarı yanıp sönen
 │
 ├── ⚫ KAPALI BORSALAR: Soluk, statik daire
 │
-└── Borsa Saat Bandı: Kürenin etrafında dönen 24 saat zaman şeridi
-    ├── Hangi zaman diliminde hangi borsalar açık
-    ├── Overlap saatleri vurgulanır (en yüksek likidite)
-    └── "Market never sleeps" görsel efekti
+└── 24 Saat Zaman Bandı: Kürenin ekvatorunda dönen şerit
+    ├── Overlap saatleri vurgulanır (Londra-NY: en yüksek likidite)
+    └── Borsa açıldığında flyTo + açılış animasyonu
 ```
 
-**Borsa açıldığında:** Küre otomatik olarak o bölgeye hafif döner, borsa noktası "açılış" animasyonu yapar. Opening bell sesi (opsiyonel, kullanıcı tercihine bağlı).
+#### D.3.4 Finansal Etki Filtresi (FEF)
 
-#### B.3.6 Haber → Finansal Etki Haritalama
-
-Wall Street / Bloomberg / Reuters / WSJ / FT / Economist haberleri gerçek zamanlı taranır:
+Her haber/olay şu süzgeçten geçer:
 
 ```
-Haber İşleme Pipeline:
+Haber → NLP Analiz → Finansal Etki Skoru (FEF: 0-100)
 │
-├── 1. KAYNAK TARAMA
-│   ├── Bloomberg Terminal Headlines (RSS/API)
-│   ├── Reuters Eikon Haber Akışı
-│   ├── Wall Street Journal Breaking
-│   ├── Financial Times
-│   ├── The Economist
-│   ├── Fortune / Forbes
-│   ├── Investing.com
-│   ├── MarketWatch
-│   └── Benzinga / Seeking Alpha
-│
-├── 2. NLP FİNANSAL ETKİ ANALİZİ
-│   ├── Hangi hisse/endeks/emtia etkileniyor?
-│   ├── Etki yönü: Pozitif / Negatif / Nötr
-│   ├── Etki büyüklüğü: 1-100 skor
-│   ├── Coğrafi konum çıkarımı
-│   └── Sektör/endüstri sınıflandırması
-│
-├── 3. KÜRE MAPPING
-│   ├── Coğrafi noktaya pin yerleştir
-│   ├── Etkilenen hisselere bağlantı çizgileri çiz
-│   ├── İlgili sektör endeksini belirle
-│   └── Fırsat skoru hesapla
-│
-└── 4. KULLANICI ETKİLEŞİMİ
-    ├── Pin'e tıkla → Haber detay kartı açılır
-    ├── Kart içinde: Etkilenen endeks + alt şirketler
-    ├── Çoklu grafik görünümü (tek hisse değil, sektör basket)
-    ├── Kartı ayır (detach) → Ayrı pencere olarak tut
-    └── "İzleme Listesine Ekle" butonu
+├── FEF >= 80 → WAR-ROOM OTOMATİK TETİKLENİR
+├── FEF >= 60 → KÜREde GÖSTER (pin + BFS yayılım)
+├── FEF 30-59 → Yalnızca filtre açıksa göster (dim pin)
+└── FEF < 30  → GÖSTERME (yalnızca medya küresinde kalır)
+
+FEF Bileşenleri:
+├── Doğrudan etkilenen hisse/endeks var mı? (+30)
+├── Sektörel/supply chain etkisi? (+20)
+├── Merkez bankası / para politikası? (+25)
+├── Emtia fiyat etkisi? (+20)
+├── Bloomberg/Reuters/WSJ haber yapıyor mu? (+15)
+├── Hacim anomalisi tetikledi mi? (+20)
+└── VIX / korku endeksi etkisi? (+10)
 ```
 
-#### B.3.7 Haber Tıklandığında Açılan Sayfa
+#### D.3.5 "Piyasa Ne Konuşuyor?" Sıcaklık Haritası
 
-Bir finans haberi kürede tıklandığında, açılan kart şunları gösterecek:
+Finans medyasının (Bloomberg, Reuters, WSJ, FT, Economist, Fortune, Investing.com, MarketWatch) son 1 saatte en çok konuştuğu konuların küre üzerinde sıcaklık haritası overlay'i:
+- Mention sayısı → renk yoğunluğu (soğuk mavi → sıcak kırmızı)
+- İlgili coğrafi bölge parlar
+- Trend yönü ok işaretleriyle (↑↓)
 
-```
-┌─────────────────────────────────────────────────────────┐
-│ 📰 HABER BAŞLIĞI                                    [X] │
-│ Kaynak: Bloomberg • 14:32 UTC • Finansal Etki: 87/100  │
-├─────────────────────────────────────────────────────────┤
-│                                                          │
-│ [Haber Özeti - 2-3 cümle]                               │
-│                                                          │
-│ ═══ ETKİLENEN ENDEKS ═══                                │
-│ 📊 S&P 500 Information Technology (+1.2%)               │
-│ [─────────── Mini Grafik ───────────]                   │
-│                                                          │
-│ ═══ ETKİLENEN ŞİRKETLER ═══                            │
-│ ┌──────────┐ ┌──────────┐ ┌──────────┐                 │
-│ │ AAPL     │ │ MSFT     │ │ NVDA     │                 │
-│ │ +2.3%    │ │ +1.8%    │ │ +3.1%    │                 │
-│ │ [chart]  │ │ [chart]  │ │ [chart]  │                 │
-│ └──────────┘ └──────────┘ └──────────┘                 │
-│ ┌──────────┐ ┌──────────┐                               │
-│ │ GOOGL    │ │ TSM      │                               │
-│ │ +0.9%    │ │ +4.2%    │                               │
-│ │ [chart]  │ │ [chart]  │                               │
-│ └──────────┘ └──────────┘                               │
-│                                                          │
-│ ═══ İLİŞKİLİ EMTIALAR ═══                              │
-│ 🛢️ WTI Crude: $78.50 (+0.5%)                           │
-│ 🥇 Gold: $2,650 (-0.2%)                                │
-│                                                          │
-│ [🔗 Detaylı Analiz] [📌 İzleme Listesi] [📤 Ayır]     │
-└─────────────────────────────────────────────────────────┘
-```
+**⚠️ Maliyet notu:** Bloomberg Terminal, Reuters Eikon, WSJ, FT, Economist tam metin erişimi **lisanslı ve ücretlidir**. Faz 1'de yalnızca kamu RSS başlık+link taranır. Tam metin NLP analizi Faz 3'e ertelenir.
 
-**Kritik:** Bu kart da sürüklenebilir, boyutlandırılabilir ve ayrı pencereye çıkarılabilir. Kullanıcı birden fazla haber kartını yan yana açıp karşılaştırabilir.
+#### D.3.6 Mevcut Kodla Entegrasyon
 
-#### B.3.8 "Piyasa Ne Konuşuyor?" Overlay
-
-Finans küresinin üzerinde, o an dünya finans medyasının en çok konuştuğu konuların **kelime bulutu + sıcaklık haritası** overlay'i:
-
-```
-Sıcaklık Haritası Mantığı:
-├── Son 1 saatte en çok bahsedilen şirket/sektör/ülke
-├── Mention sayısı → renk yoğunluğu (soğuk mavi → sıcak kırmızı)
-├── Küre üzerinde ilgili coğrafi bölge parlıyor
-└── Trend yönü ok işaretleriyle gösterilir (↑ pozitif, ↓ negatif)
-```
-
----
-
-### B.4 İki Kürenin Teknik Ayrımı
+Mevcut `geoFinancialBridge.ts` ve `NurEarth3DGlobe.tsx` içindeki 16 katman korunur. Üç yeni eklemeli `THREE.Group` eklenir:
 
 ```typescript
-// Küre modu enum
-type GlobeMode = "MEDIA_NEWSROOM" | "FINANCE_NEURAL";
+// NurEarth3DGlobe.tsx içine ekleme
+const currencyZonesGroup = new THREE.Group();   // Para organizmalar
+const supplyChainArcsGroup = new THREE.Group();  // Ticaret ağı arkları
+const boursePulseGroup = new THREE.Group();      // Borsa nabız noktaları
 
-// Ortak 3D altyapı (MapLibre + Three.js)
-// Fark: data layer'lar ve filtreleme mantığı
-
-interface GlobeConfig {
-  mode: GlobeMode;
-  
-  // MEDIA modu — tüm haberler, filtresiz
-  media?: {
-    categories: MediaCategory[];    // Tümü aktif
-    showVideoOverlay: boolean;      // AP/Reuters video embed
-    presenterMode: boolean;         // Sunucu spotlight modu
-    autoRotate: boolean;            // Habere göre döndür
-  };
-  
-  // FINANCE modu — yalnızca para fırsatı
-  finance?: {
-    minImpactScore: number;         // Varsayılan: 60
-    showCurrencyZones: boolean;     // Para organizmalar
-    showTradeFlows: boolean;        // Ticaret ağı ark çizgileri
-    showExchangePulse: boolean;     // Borsa nabız noktaları
-    showSupplyChainLinks: boolean;  // Tedarik zinciri
-    showMediaHeatmap: boolean;      // "Piyasa ne konuşuyor?"
-    tradeFlowCategories: TradeFlowCategory[]; // Petrol, gaz, tarım, vb.
-  };
-}
-
-type TradeFlowCategory = 
-  | "OIL"           // Petrol akışı
-  | "NATURAL_GAS"   // Doğalgaz
-  | "AGRICULTURE"   // Tarım/gıda
-  | "SEMICONDUCTOR" // Yarı iletken / teknoloji
-  | "CAPITAL_FLOW"  // Sermaye akışı / FDI
-  | "RARE_EARTH"    // Nadir toprak elementleri
-  | "PRECIOUS_METAL"// Değerli metaller
-  | "ARMS_DEFENSE"; // Savunma sanayi
-
-type MediaCategory =
-  | "MILITARY"      // Askeri / savaş
-  | "NUCLEAR"       // Nükleer / CTBTO
-  | "GEOPOLITICAL"  // Jeopolitik
-  | "CYBER"         // Siber güvenlik
-  | "NATURAL_DISASTER" // Doğal afet
-  | "SPORTS"        // Spor
-  | "CULTURE"       // Kültür / eğlence
-  | "FASHION"       // Moda
-  | "SCIENCE_TECH"  // Bilim / teknoloji
-  | "ECONOMY"       // Ekonomi
-  | "HEALTH"        // Sağlık
-  | "LEGAL_HR";     // Hukuk / insan hakları
+scene.add(currencyZonesGroup);
+scene.add(supplyChainArcsGroup);
+scene.add(boursePulseGroup);
 ```
 
-### B.5 Küre Geçişi
-
-Kullanıcı `/terminal`'de finans küresini görür. `/media` veya NUR TV'de medya küresini görür. Terminal içinde de Omni-Command ile geçiş yapılabilir:
+#### D.3.7 Küre Modu Geçişi
 
 ```
 Omni-Command:
-  GLOBE FINANCE  → Finans nöral ağ küresi
-  GLOBE MEDIA    → Medya haber küresi
-  GLOBE TRADE    → Finans küresinde yalnızca ticaret akışları
-  GLOBE EXCHANGE → Finans küresinde yalnızca borsa nabızları
-  GLOBE CURRENCY → Finans küresinde yalnızca para zonları
+  GLOBE FINANCE   → Finans Digital Twin küresi (varsayılan terminalde)
+  GLOBE MEDIA     → Medya haber küresi
+  GLOBE TRADE     → Finans küresinde yalnızca ticaret arkları
+  GLOBE EXCHANGE  → Finans küresinde yalnızca borsa nabızları
+  GLOBE CURRENCY  → Finans küresinde yalnızca para zonları
+  GLOBE WARROOM   → War-Room moduna gir (son büyük olaya odaklan)
 ```
 
 ---
 
-## BÖLÜM C — İMPLEMENTASYON SPRINT PLANI
+## BÖLÜM E — YOĞUNLUK ODAKLI DİNAMİK BÜTÇE DÖNGÜSÜ (EventAttentionTelemetry)
 
-### Sprint 4A — Modüler UI Altyapısı (Öncelik: YÜKSEK)
-1. `WindowManagerProvider` context oluştur
-2. `ModPanel` bileşeni: drag + resize + minimize + maximize
-3. Pop-out mekanizması (`window.open` + `BroadcastChannel`)
-4. Layout kayıt/yükleme sistemi (`localStorage`)
-5. Mevcut panelleri `ModPanel` ile sar (geopolitics, chart, AI, news)
+### E.1 Konsept (v8.2'de yoktu)
 
-### Sprint 4B — Finans Küresi Nöral Ağ (Öncelik: YÜKSEK)
-1. Para zonları görselleştirmesi (currency zone polygons + pulsing)
-2. Ticaret akışı ark çizgileri (Three.js CubicBezier + particle flow)
-3. Borsa nabız noktaları + saat bandı
-4. Finansal etki filtresi (FEF) NLP pipeline
-5. Haber → hisse/endeks mapping motoru
+Her olayda kullanıcı etkileşim telemetrisi toplanır:
 
-### Sprint 5A — Medya Küresi (Öncelik: ORTA)
-1. Medya kategori pin sistemi (12 kategori, renk kodlu)
-2. Video overlay entegrasyonu (AP/Reuters embed)
-3. Sunucu modu (TTS + küre spotlight sync)
-4. GDELT/ACLED/RSS veri akışı entegrasyonu
+```typescript
+interface EventAttentionTelemetry {
+  eventId: string;
+  activeViewers: number;           // Kaç kullanıcı bu olaya bakıyor
+  concurrentPopouts: number;       // Kaç pop-out pencere açık
+  avgDwellSeconds: number;         // Ortalama bakma süresi
+  watchlistAttachments: number;    // Kaç kişi izleme listesine ekledi
+  traderTierWeight: number;        // Bakan kullanıcıların tier ağırlığı (pro > observer)
+}
 
-### Sprint 5B — Polish & Preset (Öncelik: ORTA)
-1. Layout preset'leri (Trading, Research, Media)
-2. Küre geçiş animasyonları
-3. Multi-monitor test ve optimizasyon
-4. Performance: WebGL instancing, LOD for trade flows
+// Hesaplama
+TraderDensityScore = (activeViewers * 0.3) + (watchlistAttachments * 0.4) + (traderTierWeight * 0.3)
+```
 
----
+### E.2 Bütçe Yönlendirme
 
-## BÖLÜM D — GÜVENLİK & UYUMLULUK NOTLARI
+| TraderDensityScore | Aksiyon |
+|--------------------|---------|
+| **≥ Yüksek Eşik** | AI/OSINT/quant araştırma bütçesi artır: çok kaynaklı doğrulama, supply chain alt şirket kırılımı, sık güncelleme (her 30 sn) |
+| **Orta** | Standart güncelleme döngüsü (5 dk), tek kaynak |
+| **≤ Düşük Eşik** | Pahalı gerçek zamanlı araştırma kısılır → olay Sosyal Medya İçerik Motoru'na yönlendirilir (medya küresi + video üretimi için) |
 
-- **Pop-out pencereler**: `window.opener` referansı temizlenir (`noopener` güvenliği). BroadcastChannel yalnızca aynı origin'de çalışır.
-- **Haber NLP**: Tüm haber analizi istemci tarafında veya Ollama local'de yapılır. OpenRouter'a haber metni gönderilirken PII temizlenir.
-- **Finansal tavsiye değildir**: Haber → hisse mapping sonuçları her zaman disclaimer ile gösterilir: "Bu bilgi yalnızca araştırma amaçlıdır. Yatırım tavsiyesi değildir."
-- **§32 KWG**: Sistem yalnızca bilgi sunar, alım/satım emri vermez, portföy yönetimi yapmaz.
-- **VIX Kapısı**: VIX ≥ 30 → Finans küresinde tüm "fırsat" label'ları gizlenir, yalnızca risk uyarıları gösterilir.
+**İSTİSNASIZ KURAL:** Trader yoğunluğu ne olursa olsun, her olayın yapısal özeti (`eventId`, koordinat, etkilenen varlıklar, T0/T+24h fiyat etkisi) **Globe Map Neuro-Graph arşivine** loglanır. Hiçbir olay kaybolmaz.
 
 ---
 
-> **Bu döküman NUR_FINANCE_MASTER.md v8.2 güncellemesi olarak §5, §6, §7 bölümlerine entegre edilecektir.**
-> **Fiyatlama güncellemesi bu dökümanın kapsamı dışındadır — ayrıca yapılacaktır.**
+## BÖLÜM F — 3 FAZLI GERÇEKÇİLİK KOVASI
+
+### Faz 1 — $0 / Açık Kaynak (ŞİMDİ KODLANABİLİR)
+
+| Modül | Detay |
+|-------|-------|
+| **ModPanel + WindowManager** | Sürükle-bırak, resize, pop-out (`BroadcastChannel`) |
+| **War-Room 4 modül** | `warroom-globe`, `warroom-gainers`, `warroom-losers`, `warroom-editorial` |
+| **G7+TR CountryObject** | FRED, ECB SDW, TCMB EVDS, SEC EDGAR, KAP |
+| **Para zonları organizma** | DXY/EUR/CNY/JPY/GBP/TRY FX feed → pulsing polygon |
+| **Borsa nabız noktaları** | Borsa açık/kapalı saatleri (hardcoded UTC), hacim yahoo/keyless |
+| **Ticaret ağı temel arklar** | FRED ikili ticaret verisi (yıllık), statik rota + canlı emtia fiyat rengi |
+| **FEF (Finansal Etki Filtresi)** | Ollama local NLP → haber-hisse mapping |
+| **Medya küresi 12 kategori** | GDELT, USGS, NOAA, kamu RSS başlık+link |
+| **Video üretimi** | FFmpeg + msedge-tts ile kendi 3D küre medya videoları |
+| **EventAttentionTelemetry** | Client-side sayaçlar + localStorage |
+| **Neuro-Graph loglama** | world_state_ticks → Supabase / JSON dosya arşivi |
+| **Layout preset'leri** | Trading, Research, Media, War-Room, Custom |
+
+### Faz 2 — Pro Abone Geliriyle (BÜYÜME DÖNEMİ)
+
+| Modül | Detay |
+|-------|-------|
+| **G29 ülke genişlemesi** | UN Comtrade ikili ticaret ağları |
+| **Canlı AIS denizcilik** | Gemi/tanker takibi (MarineTraffic API veya AIS açık veri) |
+| **Ücretli piyasa verisi** | Polygon.io veya TwelveData (gerçek zamanlı borsa nabzı) |
+| **Otomatik bulut compute** | Yüksek yoğunlukta sunucu ölçekleme |
+| **Gelişmiş BFS simülasyon** | Gerçek zamanlı supply chain şok yayılımı |
+| **Replay modu** | Geçmiş world_state_ticks'i 3D kürede oynat |
+
+### Faz 3 — Kurumsal Ölçek (TAM KAPSAM)
+
+| Modül | Detay |
+|-------|-------|
+| **195+ ülke tam kapsam** | CEPII BACI, kurumsal tedarik zinciri matrisleri |
+| **Lisanslı haber kaynakları** | Reuters, AP, Dow Jones, FT tam metin + video embed |
+| **SAR uydu görüntüleme** | Ticari uydu verisi entegrasyonu |
+| **GPU Neuro-Graph eğitimi** | GNN (Graph Neural Network) ile olay → piyasa tahmin modeli |
+| **Kurumsal FCDS entegrasyonu** | B2B müşteriler için özel küre instance'ları |
+
+---
+
+## BÖLÜM G — GÜVENLİK & UYUMLULUK
+
+- **Pop-out pencereler**: `noopener` + `BroadcastChannel` heartbeat. `window.opener` referansı ASLA kullanılmaz.
+- **Haber NLP**: Tüm analiz Ollama local'de yapılır. OpenRouter'a gönderilirken PII temizlenir.
+- **§32 KWG**: War-Room dahil hiçbir yerde "Al/Sat/Fırsat" etiketi kullanılmaz. Yalnızca Causal Impact / Vulnerability Score.
+- **VIX ≥ 30 Kalkanı**: Tüm pozitif momentum etiketleri gizlenir, yalnızca risk/likidite uyarısı.
+- **Disclaimer her zaman görünür**: *"Nur Finance stellt Research und Werkzeuge bereit — keine Anlageberatung und keine Vermögensverwaltung."*
+- **Filtre**: |aylık getiri| > %50 → DIŞLA
+- **Telemetri**: EventAttentionTelemetry yalnızca aggregate sayaçlar toplar, bireysel kullanıcı davranışı izlemez (GDPR uyumlu).
+- **Arşiv**: world_state_ticks kişisel veri içermez, yalnızca piyasa/coğrafi durum anlık görüntüsü.
+
+---
+
+> **Bu döküman NUR_FINANCE_MASTER.md v8.3 güncellemesi olarak §5, §6, §7 bölümlerine entegre edilecektir.**  
+> **Fiyatlama güncellemesi bu dökümanın kapsamı dışındadır — kullanıcı tarafından ayrıca yapılacaktır.**  
+> **v8.2 → v8.3 farkı:** Pin haritası → Digital Twin ontolojisi, tek kart → War-Room 4 modül, flat maliyet → 3 fazlı kova, yeni: EventAttentionTelemetry + Neuro-Graph arşiv + Medya üst huni stratejisi.
