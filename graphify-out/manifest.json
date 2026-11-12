@@ -77,12 +77,6 @@
     "ast_hash": "8ec13774309f1d3df105f34db20fc1b3",
     "semantic_hash": ""
   },
-  ".swarm/tasks/pending/135a611e.json": {
-    "mtime": 1794160097.40109,
-    "seen": 1794299709.2876487,
-    "ast_hash": "83b1239594b49890666ea21175568e12",
-    "semantic_hash": ""
-  },
   ".vscode/launch.json": {
     "mtime": 1794162622.4194705,
     "seen": 1794299709.2876487,
@@ -3516,9 +3510,9 @@
     "semantic_hash": ""
   },
   "src/components/terminal/WarRoomImpactPanel.tsx": {
-    "mtime": 1794496254.1010444,
-    "seen": 1794496698.0711265,
-    "ast_hash": "ea7ac270f76621c71f20c5ba0cda72ea",
+    "mtime": 1794503279.1558707,
+    "seen": 1794514423.2510335,
+    "ast_hash": "56f1841e643463b896fdd0e34967a91a",
     "semantic_hash": ""
   },
   "src/lib/compute/attentionRouter.test.ts": {
@@ -3534,27 +3528,27 @@
     "semantic_hash": ""
   },
   "src/lib/geo/worldModelEngine.test.ts": {
-    "mtime": 1794496092.3687654,
-    "seen": 1794496698.0952213,
-    "ast_hash": "07bebb0c6cc53593b379d7b39bd22e03",
+    "mtime": 1794503149.8834903,
+    "seen": 1794514423.2666762,
+    "ast_hash": "a46874868038ffa9cfc5a14443c1f438",
     "semantic_hash": ""
   },
   "src/lib/geo/worldModelEngine.ts": {
-    "mtime": 1794496092.957155,
-    "seen": 1794496698.0952213,
-    "ast_hash": "5e57b5ab0a9c8eaad5601ef52ae1c8e5",
+    "mtime": 1794503084.5940244,
+    "seen": 1794514423.2666762,
+    "ast_hash": "1277ecdc0bdb4fb7fe9ae403eeb26504",
     "semantic_hash": ""
   },
   "src/lib/geo/worldModelSeed.ts": {
-    "mtime": 1794496094.2685761,
-    "seen": 1794496698.0952213,
-    "ast_hash": "9eb1ddcc638253c888ab6029ac7e90df",
+    "mtime": 1794503024.9005895,
+    "seen": 1794514423.2666762,
+    "ast_hash": "03b6c38b42aac7c7305c9716352ca30a",
     "semantic_hash": ""
   },
   "src/lib/geo/worldModelTypes.ts": {
-    "mtime": 1794496095.6416833,
-    "seen": 1794496698.0952213,
-    "ast_hash": "1e73675f1b96329b3e0555b64e29a8a2",
+    "mtime": 1794502714.7607093,
+    "seen": 1794514423.2666762,
+    "ast_hash": "22027ba4386377cba88441b6b4e167f6",
     "semantic_hash": ""
   },
   "src/lib/terminal/syncChannel.ts": {
