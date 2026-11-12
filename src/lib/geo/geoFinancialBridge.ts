@@ -396,3 +396,39 @@ export function getNextAutoDirectorSignal(
   return signals[(idx + 1) % signals.length];
 }
 
+/**
+ * Enriches a flat GeoFinancialSignal with Phase 1 Digital Twin World Model context
+ * (CountryObject, affected SectorObjects, and BFS chokepoint propagation).
+ */
+export function enrichSignalWithWorldModel(
+  signal: GeoFinancialSignal,
+  worldSnapshot: import("./worldModelTypes").WorldModelSnapshot,
+): GeoFinancialSignal & {
+  countryIso3?: string;
+  affectedSectorIds: string[];
+  affectedCompanyIds: string[];
+} {
+  const tickerNorm = signal.primaryTicker.toUpperCase();
+  const matchedCompany = Object.values(worldSnapshot.companies).find(
+    (c) => c.ticker.toUpperCase() === tickerNorm || c.id.toUpperCase() === tickerNorm,
+  );
+  const matchedSectorIds = Object.values(worldSnapshot.sectors)
+    .filter((s) => s.benchmarkTicker.toUpperCase() === tickerNorm || s.companyIds.includes(matchedCompany?.id || ""))
+    .map((s) => s.id);
+
+  const countryIso3 =
+    matchedCompany?.countryIso3 ||
+    (matchedSectorIds[0] ? worldSnapshot.sectors[matchedSectorIds[0]]?.countryIso3 : undefined);
+
+  const affectedCompanyIds = matchedSectorIds.flatMap(
+    (sid) => worldSnapshot.sectors[sid]?.companyIds ?? [],
+  );
+
+  return {
+    ...signal,
+    countryIso3,
+    affectedSectorIds: matchedSectorIds,
+    affectedCompanyIds: Array.from(new Set(affectedCompanyIds)),
+  };
+}
+

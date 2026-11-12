@@ -13,6 +13,7 @@ import {
   FloatingWindowConfig,
 } from "@/types";
 import { sampleFiles } from "@/lib/sample-files";
+import { postTerminalSyncMessage } from "@/lib/terminal/syncChannel";
 import {
   NurAiBrainId,
   WorkspaceChoreographyPlan,
@@ -251,6 +252,9 @@ interface IDEState {
   updateVerification: (updates: Partial<VIPVerificationStatus>) => void;
 
   // Floating Window & Detach Actions
+  liveVixLevel: number;
+  setLiveVixLevel: (vix: number) => void;
+  enterEventWarRoom: (eventId: string, title?: string, coords?: [number, number]) => void;
   floatingWindows: FloatingWindowConfig[];
   openFloatingWindow: (view: PanelView, title?: string) => void;
   closeFloatingWindow: (id: string) => void;
@@ -262,6 +266,11 @@ interface IDEState {
 }
 
 export const useIDEStore = create<IDEState>((set, get) => ({
+  liveVixLevel: 18.5,
+  setLiveVixLevel: (vix: number) => {
+    set({ liveVixLevel: vix });
+    postTerminalSyncMessage({ type: "VIX_REGIME_SYNC", vix, regimeShift: vix >= 30 });
+  },
   files: sampleFiles,
   tabs: [],
   activeTabId: null,
@@ -661,6 +670,9 @@ export const useIDEStore = create<IDEState>((set, get) => ({
       screener: "Stock Screener",
       briefing: "🎙️ NUR Audio Briefing (7 Sovereign Desks)",
       "sovereign-desk": "🏛️ Sovereign Market Desks",
+      "warroom-gainers": "▲ War-Room Tailwinds (Artanlar)",
+      "warroom-losers": "▼ War-Room Headwinds (Düşenler)",
+      "warroom-editorial": "📺 NUR Desk Editorial & Video",
     };
 
     const count = get().floatingWindows.length;
@@ -721,17 +733,35 @@ export const useIDEStore = create<IDEState>((set, get) => ({
     });
   },
 
+  enterEventWarRoom: (eventId: string, title?: string, coords?: [number, number]) => {
+    set({
+      activeArcId: eventId,
+      ...(coords ? { focusedCoordinates: coords } : {}),
+    });
+    get().openFloatingWindow("warroom-gainers", `▲ ${title || eventId} — Tailwinds`);
+    get().openFloatingWindow("warroom-losers", `▼ ${title || eventId} — Headwinds`);
+    get().openFloatingWindow("warroom-editorial", `📺 ${title || eventId} — Desk Brief`);
+    postTerminalSyncMessage({
+      type: "WAR_ROOM_ENTER",
+      preset: {
+        eventId,
+        title: title || eventId,
+        primaryCoords: coords || [26.5667, 56.25],
+        linkedTheaters: [],
+        shockIntensity: 80,
+      },
+    });
+  },
+
   popoutToNativeWindow: (view: PanelView) => {
     if (typeof window === "undefined") return;
     const url = `/terminal?popout=${view}`;
-    const win = window.open(
+    window.open(
       url,
       `NurFinance_${view}`,
-      "width=1280,height=800,menubar=no,toolbar=no,location=no,status=no,resizable=yes"
+      "width=1280,height=800,menubar=no,toolbar=no,location=no,status=no,resizable=yes,noopener,noreferrer"
     );
-    if (win) {
-      win.focus();
-    }
+    postTerminalSyncMessage({ type: "POPOUT_OPENED", windowKey: view, view });
   },
 
   runActiveFile: () => {

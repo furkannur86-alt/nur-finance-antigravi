@@ -6,7 +6,7 @@ import { fetchRecentFilings } from "@/lib/api/sec";
 // hammering the APIs. Binance REST is hit directly (lightweight) instead of
 // going through the ccxt bridge, because CCXT pulls Node-only modules that
 // don't bundle cleanly in a server component.
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 interface BinanceTicker {
   symbol: string;
@@ -39,10 +39,10 @@ async function fetchBinanceBasket(
 
 export default async function LiveSnapshotPage() {
   const [fedRate, aaplQuote, crypto, aaplFilings] = await Promise.all([
-    fetchFREDData("DFF", 1, "desc"),
-    fetchQuote("AAPL"),
+    fetchFREDData("DFF", 1, "desc").catch(() => []),
+    fetchQuote("AAPL").catch(() => null),
     fetchBinanceBasket(["BTCUSDT", "ETHUSDT", "XRPUSDT"]),
-    fetchRecentFilings("AAPL", ["10-K", "10-Q", "8-K"]),
+    fetchRecentFilings("AAPL", ["10-K", "10-Q", "8-K"]).catch(() => []),
   ]);
 
   const btcTicker = crypto["BTCUSDT"];

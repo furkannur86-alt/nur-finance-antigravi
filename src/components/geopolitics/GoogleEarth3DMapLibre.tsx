@@ -24,6 +24,13 @@ import {
   AssetHedgeRecommendation,
 } from "@/lib/geo/globalConflictIntelligence";
 import { getSolarTerminatorGeoJson } from "@/lib/geo/solarTerminator";
+import { NUR_BROADCAST_STUDIOS } from "@/lib/geo/nurStudioLocations";
+import { GLOBAL_BOURSES } from "@/lib/geo/globalBourseData";
+import { getCountryBordersGeoJson } from "@/lib/geo/countryBorders";
+import {
+  calculateAdaptiveFlightDuration,
+  preloadSatelliteTiles,
+} from "@/lib/geo/cinematicFlight";
 
 export interface SelectedEarthTarget {
   id: string;
@@ -37,7 +44,8 @@ export interface SelectedEarthTarget {
     | "SATELLITE"
     | "CYBER"
     | "PIPELINE"
-    | "EXCHANGE";
+    | "EXCHANGE"
+    | "STUDIO";
   name: string;
   subtitle: string;
   lat: number;
@@ -99,6 +107,15 @@ const QUICK_3D_PRESETS: Array<{
   { label: "💻 TSMC Hsinchu Fabrika Kampüsü", lat: 24.7736, lon: 121.0114, zoom: 15.2, pitch: 65, bearing: -15 },
   { label: "💎 Salar de Atacama Lityum Çölü", lat: -23.5, lon: -68.3, zoom: 11.5, pitch: 58, bearing: 10 },
   { label: "📡 Doğu Akdeniz GPS Karıştırma", lat: 34.8, lon: 34.0, zoom: 7.8, pitch: 45, bearing: 0 },
+  { label: "🎙️ NUR New York (Wall St 🇺🇸)", lat: 40.7069, lon: -74.0089, zoom: 14.6, pitch: 66, bearing: 28 },
+  { label: "🎙️ NUR Londra (City LSE 🇬🇧)", lat: 51.5152, lon: -0.0998, zoom: 14.6, pitch: 65, bearing: 18 },
+  { label: "🎙️ NUR Frankfurt (EZB 🇩🇪)", lat: 50.1153, lon: 8.6781, zoom: 14.5, pitch: 65, bearing: 12 },
+  { label: "🎙️ NUR İstanbul (BIST 🇹🇷)", lat: 41.1114, lon: 29.0558, zoom: 14.6, pitch: 68, bearing: 22 },
+  { label: "🎙️ NUR Şanghay & HK (🇨🇳)", lat: 31.2397, lon: 121.5000, zoom: 14.5, pitch: 66, bearing: 35 },
+  { label: "🎙️ NUR Tokyo (TSE 🇯🇵)", lat: 35.6828, lon: 139.7772, zoom: 14.5, pitch: 66, bearing: -10 },
+  { label: "🎙️ NUR Dubai (DIFC 🇦🇪)", lat: 25.2048, lon: 55.2708, zoom: 14.6, pitch: 68, bearing: -25 },
+  { label: "🎙️ NUR Madrid (BME 🇪🇸)", lat: 40.4168, lon: -3.6928, zoom: 14.5, pitch: 64, bearing: 15 },
+  { label: "🎙️ NUR São Paulo (B3 🇧🇷)", lat: -23.5748, lon: -46.6859, zoom: 14.4, pitch: 65, bearing: -18 },
 ];
 
 export interface GoogleEarthFocusTarget {
@@ -144,8 +161,11 @@ export default function GoogleEarth3DMapLibre({
     cyber: true,
     exchanges: true,
     dayNight: true,
+    borders: true,
+    studios: true,
   });
 
+  const [activeFlyPreset, setActiveFlyPreset] = useState<string>("🌍 Uzaydan Tam Küre");
   const [tvMode, setTvMode] = useState(initialTvMode);
   useEffect(() => {
     setTvMode(initialTvMode);
@@ -177,7 +197,6 @@ export default function GoogleEarth3DMapLibre({
     bearing: 0,
   });
   const [hudCollapsed, setHudCollapsed] = useState(false);
-  const [activeFlyPreset, setActiveFlyPreset] = useState<string>("🌍 Uzaydan Tam Küre");
 
   // Build unified interactive targets list from all institutional feeds
   const allTargets = useMemo<SelectedEarthTarget[]>(() => {
@@ -326,25 +345,43 @@ export default function GoogleEarth3DMapLibre({
       });
     }
 
-    // 8. Major World Stock Exchanges (TSE, HKEX, BIST, Xetra, LSE, NYSE, ASX)
+    // 8. Global Stock Exchanges & Capital Anchors (20+ World Bourses)
     if (activeLayers.exchanges) {
-      const nowUtc = new Date();
-      const currentUtcHour = nowUtc.getUTCHours() + nowUtc.getUTCMinutes() / 60;
-      MAJOR_WORLD_EXCHANGES.forEach((ex) => {
-        const isOpen = isExchangeOpenUtc(ex, currentUtcHour);
+      GLOBAL_BOURSES.forEach((ex) => {
+        const isOpen = ex.status === "OPEN" || ex.status === "PRE_MARKET";
         list.push({
           id: ex.id,
           category: "EXCHANGE",
-          name: `🏛️ ${ex.name}`,
-          subtitle: `${ex.city} • SEANS: ${isOpen ? "🟢 AÇIK (Canlı İşlem)" : "🔴 KAPALI"}`,
+          name: `${ex.culturalIcon || "🏛️"} ${ex.name}`,
+          subtitle: `${ex.city}, ${ex.country} • ${ex.culturalEmblem || "Finans Merkezi"} • ${isOpen ? "🟢 AÇIK" : "🔴 KAPALI"}`,
           lat: ex.lat,
-          lon: ex.lon,
-          zoom: 13.5,
-          pitch: 62,
+          lon: ex.lng,
+          zoom: 13.8,
+          pitch: 64,
           riskLevel: isOpen ? "STABLE" : "ELEVATED",
-          details: `Ana Endeks: ${ex.indexName} (${ex.indexChange}) | Para Birimi: ${ex.currency} | UTC Çalışma: ${ex.utcOpenHour}:00 - ${ex.utcCloseHour}:00`,
-          correlatedAssets: [`${ex.code} Index (${ex.indexChange})`, `${ex.currency}/USD`],
-          statsBadge: `${ex.indexName} ${ex.indexChange}`,
+          details: `Kültürel Simge: ${ex.culturalIcon || "🏛️"} ${ex.culturalEmblem || ""} | Rol: ${ex.capitalRole || "Sermaye Piyasası"} | Piyasa Değeri: $${ex.marketCapTrillionUSD}T | Ana Endeks: ${ex.primaryIndex} (${ex.indexValue}) | Para Birimi: ${ex.currency} (${ex.currencySymbol}) | Politika Faizi: %${ex.policyRatePercent} | Sektörler: ${ex.keySectors.join(", ")}`,
+          correlatedAssets: [ex.primaryIndex, `${ex.currency}/USD`, "GC=F (Gold)"],
+          statsBadge: `$${ex.marketCapTrillionUSD}T • ${isOpen ? "AÇIK" : "KAPALI"}`,
+        });
+      });
+    }
+
+    // 9. NUR Finance Virtual Broadcast Studios (17 Multi-Lingual Desks)
+    if (activeLayers.studios) {
+      NUR_BROADCAST_STUDIOS.forEach((s) => {
+        list.push({
+          id: s.id,
+          category: "STUDIO",
+          name: `🎙️ ${s.flag} ${s.name}`,
+          subtitle: `${s.culturalSymbol} • ${s.city}, ${s.country} • DİL: ${s.language} • ${s.onAirProgram}`,
+          lat: s.lat,
+          lon: s.lon,
+          zoom: s.zoomTarget.zoom,
+          pitch: s.zoomTarget.pitch,
+          riskLevel: "STABLE",
+          details: `NUR Finans Küresel Canlı Yayın Stüdyosu | Baş Spiker/Moderatör: ${s.currentAnchor} | Kültürel Simge: ${s.culturalSymbol} | Bağlı Borsa: ${s.linkedBourseId} | Canlı Kuşak: ${s.dailyBroadcastWindow} | ${s.description}`,
+          correlatedAssets: [s.linkedBourseId, `${s.language} FX Desk`, "NUR TV Broadcast Feed"],
+          statsBadge: `${s.flag} CANLI STÜDYO`,
         });
       });
     }
@@ -357,12 +394,21 @@ export default function GoogleEarth3DMapLibre({
   const flyToTarget = useCallback((t: SelectedEarthTarget) => {
     setSelectedTarget(t);
     if (mapRef.current) {
+      const center = mapRef.current.getCenter();
+      const durationMs = calculateAdaptiveFlightDuration(
+        center.lat,
+        center.lng,
+        t.lat,
+        t.lon
+      );
+      // Preload satellite imagery tiles 2-3s ahead of arrival
+      preloadSatelliteTiles(t.lat, t.lon, t.zoom);
       mapRef.current.flyTo({
         center: [t.lon, t.lat],
         zoom: t.zoom,
         pitch: t.pitch,
         bearing: 20,
-        duration: 3800,
+        duration: durationMs,
         essential: true,
       });
     }
@@ -387,6 +433,7 @@ export default function GoogleEarth3DMapLibre({
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
+    maplibregl.setWorkerUrl("/workers/maplibre-gl-worker.mjs");
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
       center: [34.5, 32.0],
@@ -574,6 +621,34 @@ export default function GoogleEarth3DMapLibre({
           "line-opacity": 0.85,
         },
       });
+
+      // 2. Add Physical Country Borders with Distinct Color Palette
+      const countryGeoJson = getCountryBordersGeoJson();
+      map.addSource("country-polygons", {
+        type: "geojson",
+        data: countryGeoJson as any,
+      });
+
+      map.addLayer({
+        id: "country-fills-layer",
+        type: "fill",
+        source: "country-polygons",
+        paint: {
+          "fill-color": ["get", "colorHex"],
+          "fill-opacity": 0.16,
+        },
+      });
+
+      map.addLayer({
+        id: "country-borders-layer",
+        type: "line",
+        source: "country-polygons",
+        paint: {
+          "line-color": ["get", "colorHex"],
+          "line-width": 2.2,
+          "line-opacity": 0.88,
+        },
+      });
     });
 
     mapRef.current = map;
@@ -626,6 +701,9 @@ export default function GoogleEarth3DMapLibre({
       } else if (target.category === "EXCHANGE") {
         badgeColor = "border-emerald-400 bg-emerald-950/90 text-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.5)]";
         shortTag = "🏛️ BORSA";
+      } else if (target.category === "STUDIO") {
+        badgeColor = "border-amber-400 bg-amber-950/95 text-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.85)] ring-1 ring-amber-400/60";
+        shortTag = "🎙️ NUR (CANLI)";
       }
 
       el.innerHTML = `
@@ -648,7 +726,7 @@ export default function GoogleEarth3DMapLibre({
     });
   }, [allTargets, flyToTarget]);
 
-  // Synchronize Solar Terminator visibility and periodic sun position updates
+  // Synchronize Country Borders & Solar Terminator visibility
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -659,7 +737,14 @@ export default function GoogleEarth3DMapLibre({
     if (map.getLayer("solar-terminator-line")) {
       map.setLayoutProperty("solar-terminator-line", "visibility", visibility);
     }
-  }, [activeLayers.dayNight]);
+    const borderVisibility = activeLayers.borders ? "visible" : "none";
+    if (map.getLayer("country-fills-layer")) {
+      map.setLayoutProperty("country-fills-layer", "visibility", borderVisibility);
+    }
+    if (map.getLayer("country-borders-layer")) {
+      map.setLayoutProperty("country-borders-layer", "visibility", borderVisibility);
+    }
+  }, [activeLayers.dayNight, activeLayers.borders]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -703,17 +788,25 @@ export default function GoogleEarth3DMapLibre({
       idx = (idx + 1) % QUICK_3D_PRESETS.length;
       const p = QUICK_3D_PRESETS[idx];
       if (mapRef.current && p) {
+        const center = mapRef.current.getCenter();
+        const durationMs = calculateAdaptiveFlightDuration(
+          center.lat,
+          center.lng,
+          p.lat,
+          p.lon
+        );
+        preloadSatelliteTiles(p.lat, p.lon, p.zoom);
         mapRef.current.flyTo({
           center: [p.lon, p.lat],
           zoom: p.zoom,
           pitch: p.pitch,
           bearing: p.bearing,
-          duration: 4500,
+          duration: durationMs,
           essential: true,
         });
         setActiveFlyPreset(p.label);
       }
-    }, 45000);
+    }, 28000);
     return () => clearInterval(interval);
   }, [tvMode]);
 
@@ -793,6 +886,8 @@ export default function GoogleEarth3DMapLibre({
           {!hudCollapsed && (
             <div className="flex flex-wrap items-center gap-1 text-[10px]">
               {[
+                { key: "borders" as const, label: "🗺️ Sınırlar" },
+                { key: "studios" as const, label: "🎙️ NUR Stüdyo (17)" },
                 { key: "exchanges" as const, label: "🏛️ Borsalar" },
                 { key: "dayNight" as const, label: "☀️ Gece/Gündüz" },
                 { key: "nuclear" as const, label: "☢️ Nükleer" },
@@ -966,6 +1061,24 @@ export default function GoogleEarth3DMapLibre({
             <div className="text-[11px] text-slate-300 leading-relaxed max-h-24 overflow-y-auto">
               {selectedTarget.details}
             </div>
+
+            {/* Studio On-Air Desk Card */}
+            {selectedTarget.category === "STUDIO" && (
+              <div className="p-2.5 rounded-xl bg-gradient-to-r from-amber-950/80 to-slate-900 border border-amber-500/50 space-y-1.5 shadow-lg">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="flex items-center gap-1.5 font-bold text-amber-300">
+                    <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                    CANLI YAYIN MASASI AKTİF
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-red-600 text-white font-black text-[9px] tracking-wider animate-pulse">
+                    ON AIR
+                  </span>
+                </div>
+                <div className="text-[10px] text-slate-300">
+                  Bu merkez NUR Finans küresel çok-dilli yayın ağının bölgesel amiral gemisidir. Borsa ve makro şok verileri bu stüdyodan yorumlanarak canlı bülten olarak aktarılır.
+                </div>
+              </div>
+            )}
 
             {/* Financial Hedges Table */}
             {selectedTarget.financialHedges && selectedTarget.financialHedges.length > 0 ? (

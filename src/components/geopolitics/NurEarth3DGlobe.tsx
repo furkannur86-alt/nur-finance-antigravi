@@ -60,6 +60,16 @@ import { SOVEREIGN_EXPLORATION_DEPOSITS } from "@/lib/geo/deepEarthExplorationEn
 import { SOVEREIGN_INSTITUTIONAL_DOSSIERS } from "@/lib/geo/institutionalIntelligenceEngine";
 import type { GeoFinancialSignal } from "@/lib/geo/geoFinancialBridge";
 import { GLOBAL_BOURSES, GlobalBourse, GEOFINANCIAL_COMMODITY_SHOCKS } from "@/lib/geo/globalBourseData";
+import { NUR_BROADCAST_STUDIOS } from "@/lib/geo/nurStudioLocations";
+import {
+  calculateGreatCircleDistanceKm,
+  calculateAdaptiveFlightDuration,
+  calculateApexAltitudeBoost,
+  evaluateParabolicFlight,
+  selectNextCinematicTarget,
+  ParabolicFlightState,
+  FlightTarget,
+} from "@/lib/geo/cinematicFlight";
 import { STRATEGIC_CHOKEPOINTS } from "@/lib/geo/maritime-ais";
 import {
   SOVEREIGN_MARITIME_CHOKEPOINTS,
@@ -74,7 +84,7 @@ export type CommandIntelligenceLayer = "PHYSICAL_DEFENSE" | "FINANCIAL_MATRIX" |
 
 export interface GeoEntity {
   id: string;
-  type: "FLIGHT" | "TANKER" | "HOTSPOT" | "CHOKEPOINT" | "FIBER" | "NUCLEAR" | "MILITARY" | "PIPELINE" | "SEISMIC" | "STORM" | "ISS" | "SATELLITE" | "ASTEROID" | "CITY" | "MILITARY_UNIT" | "MINERAL" | "COUNTRY" | "OSINT_EVENT" | "SIGINT_AIRCRAFT" | "BOURSE" | "CYBER_ATTACK";
+  type: "FLIGHT" | "TANKER" | "HOTSPOT" | "CHOKEPOINT" | "FIBER" | "NUCLEAR" | "MILITARY" | "PIPELINE" | "SEISMIC" | "STORM" | "ISS" | "SATELLITE" | "ASTEROID" | "CITY" | "MILITARY_UNIT" | "MINERAL" | "COUNTRY" | "OSINT_EVENT" | "SIGINT_AIRCRAFT" | "BOURSE" | "STUDIO" | "CYBER_ATTACK";
   name: string;
   code: string;
   lat: number;
@@ -376,39 +386,10 @@ export default function NurEarth3DGlobe() {
     apophis: true,     // Layer 14: Apophis 2029 Planetary Defense
     minerals: true,    // Layer 15: Critical Minerals & Rare Earths
     osint: true,       // Layer 16: OSINT & SIGINT Feeds
+    bourses: true,     // Layer 17: Global Stock Exchanges & Capital Anchors
+    studios: true,     // Layer 18: NUR Virtual Broadcast Studios (17 Desks)
   });
-  const activeLayersRef = useRef(activeLayers);
-  useEffect(() => {
-    activeLayersRef.current = activeLayers;
-    const refs = threeRef.current;
-    if (!refs) return;
-    refs.bordersGroup.visible = activeLayers.borders;
-    refs.conflictsGroup.visible = activeLayers.conflicts;
-    refs.frontlinesGroup.visible = activeLayers.conflicts;
-    refs.issGroup.visible = activeLayers.iss;
-    refs.clouds.visible = activeLayers.weather;
-    refs.cloudsOuter.visible = activeLayers.weather || activeLayers.wind;
-    refs.militaryGroup.visible = activeLayers.military;
-    refs.defenseDomesGroup.visible = activeLayers.military;
-    refs.cablesGroup.visible = activeLayers.cables;
-    refs.seismicGroup.visible = activeLayers.seismic;
-    refs.pipelinesGroup.visible = activeLayers.energy;
-    refs.nuclearGroup.visible = activeLayers.nuclear;
-    refs.maritimeGroup.visible = activeLayers.maritime;
-    refs.movingPlanesGroup.visible = activeLayers.maritime;
-    refs.satellitesGroup.visible = activeLayers.satellites;
-    refs.apophisGroup.visible = activeLayers.apophis;
-    refs.mineralsGroup.visible = activeLayers.minerals;
-    refs.osintGroup.visible = activeLayers.osint;
-  }, [activeLayers]);
-
-  const isDragging = useRef(false);
-  const lastMousePos = useRef({ x: 0, y: 0 });
-  const animFrameRef = useRef<number>(0);
-  const targetCamRef = useRef<{ yaw: number; pitch: number; zoom: number } | null>(null);
-  const clickableObjects = useRef<THREE.Object3D[]>([]);
-
-  // Three.js Scene References
+  // Three.js Scene References (declared before layer sync effect)
   const threeRef = useRef<{
     renderer: THREE.WebGLRenderer;
     scene: THREE.Scene;
@@ -434,7 +415,43 @@ export default function NurEarth3DGlobe() {
     apophisGroup: THREE.Group;
     mineralsGroup: THREE.Group;
     osintGroup: THREE.Group;
+    boursesGroup: THREE.Group;
+    studiosGroup: THREE.Group;
   } | null>(null);
+
+  const activeLayersRef = useRef(activeLayers);
+  useEffect(() => {
+    activeLayersRef.current = activeLayers;
+    const refs = threeRef.current;
+    if (!refs) return;
+    refs.bordersGroup.visible = activeLayers.borders;
+    refs.conflictsGroup.visible = activeLayers.conflicts;
+    refs.frontlinesGroup.visible = activeLayers.conflicts;
+    refs.issGroup.visible = activeLayers.iss;
+    refs.clouds.visible = activeLayers.weather;
+    refs.cloudsOuter.visible = activeLayers.weather || activeLayers.wind;
+    refs.militaryGroup.visible = activeLayers.military;
+    refs.defenseDomesGroup.visible = activeLayers.military;
+    refs.cablesGroup.visible = activeLayers.cables;
+    refs.seismicGroup.visible = activeLayers.seismic;
+    refs.pipelinesGroup.visible = activeLayers.energy;
+    refs.nuclearGroup.visible = activeLayers.nuclear;
+    refs.maritimeGroup.visible = activeLayers.maritime;
+    refs.movingPlanesGroup.visible = activeLayers.maritime;
+    refs.satellitesGroup.visible = activeLayers.satellites;
+    refs.apophisGroup.visible = activeLayers.apophis;
+    refs.mineralsGroup.visible = activeLayers.minerals;
+    refs.osintGroup.visible = activeLayers.osint;
+    if (refs.boursesGroup) refs.boursesGroup.visible = activeLayers.bourses;
+    if (refs.studiosGroup) refs.studiosGroup.visible = activeLayers.studios;
+  }, [activeLayers]);
+
+  const isDragging = useRef(false);
+  const lastMousePos = useRef({ x: 0, y: 0 });
+  const animFrameRef = useRef<number>(0);
+  const targetCamRef = useRef<{ yaw: number; pitch: number; zoom: number } | null>(null);
+  const activeFlightRef = useRef<ParabolicFlightState | null>(null);
+  const clickableObjects = useRef<THREE.Object3D[]>([]);
 
   // Filtered 136 Units
   const filteredUnits = useMemo(() => {
@@ -601,19 +618,35 @@ export default function NurEarth3DGlobe() {
       });
     });
 
-    // Global Financial Bourses & Capital Nodes
+    // Global Financial Bourses & Capital Anchors (20+ World Bourses)
     GLOBAL_BOURSES.forEach((b) => {
       list.push({
         id: b.id,
         type: "BOURSE",
-        name: `${b.flag} ${b.name}`,
-        code: `${b.shortCode} • MKT CAP: $${b.marketCapTrillionUSD}T`,
+        name: `${b.culturalIcon || "🏛️"} ${b.flag} ${b.name}`,
+        code: `${b.shortCode} • MKT CAP: $${b.marketCapTrillionUSD}T • ${b.culturalEmblem || ""}`,
         lat: b.lat,
         lon: b.lng,
         riskScore: b.geopoliticalRiskSensitivity === "EXTREME" ? 90 : 45,
         riskLevel: b.geopoliticalRiskSensitivity === "EXTREME" ? "CRITICAL" : "STABLE",
-        details: `Index: ${b.primaryIndex} (${b.indexValue}) | Rate: ${b.policyRatePercent}% | 10Y Yield: ${b.yield10YPercent}% | Currency: ${b.currency} (${b.currencySymbol}) | Sectors: ${b.keySectors.join(", ")}`,
+        details: `Kültürel Simge: ${b.culturalIcon || "🏛️"} ${b.culturalEmblem || ""} | Rol: ${b.capitalRole || "Borsa"} | Ana Endeks: ${b.primaryIndex} (${b.indexValue}) | Politika Faizi: %${b.policyRatePercent} | 10Y Tahvil: %${b.yield10YPercent} | Para Birimi: ${b.currency} (${b.currencySymbol}) | Sektörler: ${b.keySectors.join(", ")}`,
         correlatedAssets: [b.currency, b.primaryIndex, "GC=F (Gold)", "BRENT"],
+      });
+    });
+
+    // NUR Virtual Broadcast Studios (17 Multi-Lingual Desks)
+    NUR_BROADCAST_STUDIOS.forEach((s) => {
+      list.push({
+        id: s.id,
+        type: "STUDIO",
+        name: `🎙️ ${s.flag} ${s.name}`,
+        code: `NUR DESK • ${s.city.toUpperCase()} • ${s.culturalSymbol}`,
+        lat: s.lat,
+        lon: s.lon,
+        riskScore: 20,
+        riskLevel: "STABLE",
+        details: `NUR Finans Küresel Canlı Yayın Stüdyosu | Dil: ${s.language} | Baş Spiker: ${s.currentAnchor} | Kültürel Simge: ${s.culturalSymbol} | Canlı Kuşak: ${s.dailyBroadcastWindow} | Bağlı Borsa: ${s.linkedBourseId} | ${s.description}`,
+        correlatedAssets: [s.linkedBourseId, `${s.language} FX Desk`, "NUR TV Broadcast Feed"],
       });
     });
 
@@ -724,11 +757,45 @@ export default function NurEarth3DGlobe() {
 
       const targetYaw = -theta + Math.PI / 2;
       const targetPitch = Math.max(-0.8, Math.min(0.8, Math.PI / 2 - phi));
+      const targetZoom = entity.type === "STUDIO" ? 2.85 : entity.type === "BOURSE" ? 2.65 : 2.2;
+
+      // Current camera rotation and zoom
+      const curYaw = rotationRef.current.yaw;
+      const curPitch = rotationRef.current.pitch;
+      const curZoom = zoomRef.current;
+
+      // Shortest circular path for yaw
+      let dYaw = (targetYaw - curYaw) % (Math.PI * 2);
+      if (dYaw > Math.PI) dYaw -= Math.PI * 2;
+      if (dYaw < -Math.PI) dYaw += Math.PI * 2;
+      const adjustedTargetYaw = curYaw + dYaw;
+
+      // Compute starting coordinates
+      const curPhi = Math.PI / 2 - curPitch;
+      const curLat = 90 - (curPhi * 180) / Math.PI;
+      const curTheta = Math.PI / 2 - curYaw;
+      const curLon = ((curTheta * 180) / Math.PI) - 180;
+
+      const distKm = calculateGreatCircleDistanceKm(curLat, curLon, entity.lat, entity.lon);
+      const durationMs = calculateAdaptiveFlightDuration(curLat, curLon, entity.lat, entity.lon);
+      const apexZoomBoost = calculateApexAltitudeBoost(distKm);
+
+      activeFlightRef.current = {
+        startYaw: curYaw,
+        startPitch: curPitch,
+        startZoom: curZoom,
+        targetYaw: adjustedTargetYaw,
+        targetPitch,
+        targetZoom,
+        startTime: typeof performance !== "undefined" ? performance.now() : Date.now(),
+        durationMs,
+        apexZoomBoost,
+      };
 
       targetCamRef.current = {
-        yaw: targetYaw,
+        yaw: adjustedTargetYaw,
         pitch: targetPitch,
-        zoom: 2.2,
+        zoom: targetZoom,
       };
       setAutoRotate(false);
     },
@@ -763,10 +830,33 @@ export default function NurEarth3DGlobe() {
 
         const phi = (90 - dossier.lat) * (Math.PI / 180);
         const theta = (dossier.lon + 180) * (Math.PI / 180);
+
+        const curYaw = rotationRef.current.yaw;
+        const curPitch = rotationRef.current.pitch;
+        const curZoom = zoomRef.current;
+        let dYaw = (-theta + Math.PI / 2 - curYaw) % (Math.PI * 2);
+        if (dYaw > Math.PI) dYaw -= Math.PI * 2;
+        if (dYaw < -Math.PI) dYaw += Math.PI * 2;
+        const adjustedTargetYaw = curYaw + dYaw;
+        const targetPitch = Math.max(-0.8, Math.min(0.8, Math.PI / 2 - phi));
+        const targetZoom = dossier.zoomLevel || 2.5;
+
+        activeFlightRef.current = {
+          startYaw: curYaw,
+          startPitch: curPitch,
+          startZoom: curZoom,
+          targetYaw: adjustedTargetYaw,
+          targetPitch,
+          targetZoom,
+          startTime: typeof performance !== "undefined" ? performance.now() : Date.now(),
+          durationMs: 3800,
+          apexZoomBoost: 0.6,
+        };
+
         targetCamRef.current = {
-          yaw: -theta + Math.PI / 2,
-          pitch: Math.max(-0.8, Math.min(0.8, Math.PI / 2 - phi)),
-          zoom: dossier.zoomLevel || 2.5,
+          yaw: adjustedTargetYaw,
+          pitch: targetPitch,
+          zoom: targetZoom,
         };
         setAutoRotate(false);
       }
@@ -774,23 +864,59 @@ export default function NurEarth3DGlobe() {
     [updateSatelliteTile, satelliteZoomLevel]
   );
 
-  // Autonomous Hotspot Scanner Effect
+  // Autonomous Director & Hotspot Scanner (Smart Diverse Queue)
   useEffect(() => {
     if (!autonomousScannerActive) return;
 
-    const strategicHotspots = allInteractiveEntities.filter(
-      (e) => e.riskLevel === "CRITICAL" || e.type === "NUCLEAR" || e.type === "CHOKEPOINT" || e.type === "OSINT_EVENT"
-    );
+    // Build rich, multi-thematic candidate targets
+    const candidates: (FlightTarget & { rawEntity: GeoEntity })[] = allInteractiveEntities
+      .filter((e) =>
+        e.type === "BOURSE" ||
+        e.type === "STUDIO" ||
+        e.type === "CHOKEPOINT" ||
+        e.type === "OSINT_EVENT" ||
+        e.type === "NUCLEAR" ||
+        e.riskLevel === "CRITICAL"
+      )
+      .map((e) => ({
+        id: e.id,
+        name: e.name,
+        category: e.type,
+        region: e.countryCode || (e.lat > 20 ? (e.lon > 60 ? "ASIA" : e.lon < -30 ? "AMERICAS" : "EUROPE") : "GLOBAL_SOUTH"),
+        lat: e.lat,
+        lon: e.lon,
+        importanceScore: e.riskLevel === "CRITICAL" ? 95 : e.type === "STUDIO" ? 90 : e.type === "BOURSE" ? 85 : 70,
+        rawEntity: e,
+      }));
 
-    let currentIndex = 0;
-    const interval = setInterval(() => {
-      if (strategicHotspots.length === 0) return;
-      const nextHotspot = strategicHotspots[currentIndex % strategicHotspots.length];
-      currentIndex++;
-      flyToEntity(nextHotspot);
-    }, 25000);
+    if (candidates.length === 0) return;
 
-    return () => clearInterval(interval);
+    let lastTarget: (FlightTarget & { rawEntity: GeoEntity }) | null = null;
+    const history: string[] = [];
+    let isCancelled = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleNextFlight = () => {
+      if (isCancelled) return;
+      const next = selectNextCinematicTarget(candidates, lastTarget, history);
+      if (next) {
+        lastTarget = next;
+        history.push(next.id);
+        if (history.length > 20) history.shift();
+
+        flyToEntity(next.rawEntity);
+
+        const dwellMs = 11000;
+        timerId = setTimeout(scheduleNextFlight, dwellMs + 4500);
+      }
+    };
+
+    scheduleNextFlight();
+
+    return () => {
+      isCancelled = true;
+      if (timerId) clearTimeout(timerId);
+    };
   }, [autonomousScannerActive, allInteractiveEntities, flyToEntity]);
 
   const syncCameraToGeoSignal = useCallback(
@@ -956,6 +1082,8 @@ export default function NurEarth3DGlobe() {
     const apophisGroup = new THREE.Group();
     const mineralsGroup = new THREE.Group();
     const osintGroup = new THREE.Group();
+    const boursesGroup = new THREE.Group();
+    const studiosGroup = new THREE.Group();
 
     scene.add(
       bordersGroup,
@@ -973,10 +1101,12 @@ export default function NurEarth3DGlobe() {
       satellitesGroup,
       apophisGroup,
       mineralsGroup,
-      osintGroup
+      osintGroup,
+      boursesGroup,
+      studiosGroup
     );
 
-    // Render Country Borders & Coasts
+    // Render Country Borders & Coasts with Distinct Physical Palette
     COMPREHENSIVE_COUNTRY_BORDERS.forEach((poly) => {
       const points: THREE.Vector3[] = [];
       poly.points.forEach((pt) => {
@@ -984,10 +1114,10 @@ export default function NurEarth3DGlobe() {
       });
       const geo = new THREE.BufferGeometry().setFromPoints(points);
       const mat = new THREE.LineBasicMaterial({
-        color: 0x00eeff,
+        color: poly.colorNumeric || 0x00eeff,
         transparent: true,
-        opacity: 0.55,
-        linewidth: 1,
+        opacity: 0.85,
+        linewidth: 2,
       });
       const line = new THREE.Line(geo, mat);
       bordersGroup.add(line);
@@ -1255,6 +1385,47 @@ export default function NurEarth3DGlobe() {
       satellitesGroup.add(new THREE.Line(orbitGeo, orbitMat));
     });
 
+    // 3D Global Stock Exchanges: Vertical glowing beacon pillars
+    GLOBAL_BOURSES.forEach((b) => {
+      const pos = latLonToVec3(b.lat, b.lng, 1.008);
+      const pillarGeo = new THREE.CylinderGeometry(0.006, 0.009, 0.045, 8);
+      pillarGeo.rotateX(Math.PI / 2);
+      const pillarMat = new THREE.MeshBasicMaterial({
+        color: b.geopoliticalRiskSensitivity === "EXTREME" ? 0xf59e0b : 0x10b981,
+      });
+      const pillarMesh = new THREE.Mesh(pillarGeo, pillarMat);
+      pillarMesh.position.copy(pos);
+      pillarMesh.lookAt(new THREE.Vector3(0, 0, 0));
+      pillarMesh.userData = { entityId: b.id, isClickable: true, type: "BOURSE" };
+      boursesGroup.add(pillarMesh);
+      clickableList.push(pillarMesh);
+    });
+
+    // 3D NUR Broadcast Studios: Golden beacon spheres with halo rings
+    NUR_BROADCAST_STUDIOS.forEach((s) => {
+      const pos = latLonToVec3(s.lat, s.lon, 1.010);
+      const studioGeo = new THREE.SphereGeometry(0.013, 12, 12);
+      const studioMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      const studioMesh = new THREE.Mesh(studioGeo, studioMat);
+      studioMesh.position.copy(pos);
+      studioMesh.userData = { entityId: s.id, isClickable: true, type: "STUDIO" };
+      studiosGroup.add(studioMesh);
+      clickableList.push(studioMesh);
+
+      // Glowing golden halo ring around studio
+      const ringGeo = new THREE.RingGeometry(0.016, 0.022, 16);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.75,
+      });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.position.copy(pos);
+      ringMesh.lookAt(new THREE.Vector3(0, 0, 0));
+      studiosGroup.add(ringMesh);
+    });
+
     // Lighting
     const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
     sunLight.position.set(5, 3, 5);
@@ -1290,6 +1461,8 @@ export default function NurEarth3DGlobe() {
       apophisGroup,
       mineralsGroup,
       osintGroup,
+      boursesGroup,
+      studiosGroup,
     };
 
     const initialLayers = activeLayersRef.current;
@@ -1301,6 +1474,8 @@ export default function NurEarth3DGlobe() {
     cloudsOuter.visible = initialLayers.weather || initialLayers.wind;
     militaryGroup.visible = initialLayers.military;
     defenseDomesGroup.visible = initialLayers.military;
+    boursesGroup.visible = initialLayers.bourses;
+    studiosGroup.visible = initialLayers.studios;
     cablesGroup.visible = initialLayers.cables;
     seismicGroup.visible = initialLayers.seismic;
     pipelinesGroup.visible = initialLayers.energy;
@@ -1331,8 +1506,20 @@ export default function NurEarth3DGlobe() {
       const rot = rotationRef.current;
       let curZoom = zoomRef.current;
 
-      if (targetCamRef.current) {
-        const camLerp = 1 - Math.exp(-1.8 * dt);
+      if (activeFlightRef.current) {
+        const state = evaluateParabolicFlight(activeFlightRef.current, now);
+        rot.yaw = state.yaw;
+        rot.pitch = state.pitch;
+        curZoom = state.zoom;
+        zoomRef.current = state.zoom;
+
+        if (state.isComplete) {
+          activeFlightRef.current = null;
+          targetCamRef.current = null;
+          setZoom(Number(curZoom.toFixed(2)));
+        }
+      } else if (targetCamRef.current) {
+        const camLerp = 1 - Math.exp(-2.2 * dt);
         rot.yaw += (targetCamRef.current.yaw - rot.yaw) * camLerp;
         rot.pitch += (targetCamRef.current.pitch - rot.pitch) * camLerp;
         curZoom += (targetCamRef.current.zoom - curZoom) * camLerp;
@@ -1374,6 +1561,8 @@ export default function NurEarth3DGlobe() {
         apophisGroup,
         mineralsGroup,
         osintGroup,
+        boursesGroup,
+        studiosGroup,
       ];
       surfaceGroups.forEach((grp) => {
         grp.rotation.y = rot.yaw;
@@ -1479,6 +1668,7 @@ export default function NurEarth3DGlobe() {
     lastMousePos.current = { x: e.clientX, y: e.clientY };
 
     if (targetCamRef.current) targetCamRef.current = null;
+    if (activeFlightRef.current) activeFlightRef.current = null;
 
     rotationRef.current = {
       yaw: rotationRef.current.yaw + dx * 0.005,
@@ -1524,6 +1714,7 @@ export default function NurEarth3DGlobe() {
     e.preventDefault();
     setAutopilotPaused(true);
     if (targetCamRef.current) targetCamRef.current = null;
+    if (activeFlightRef.current) activeFlightRef.current = null;
     const delta = -e.deltaY * 0.0015;
     const nextZoom = Math.max(0.7, Math.min(5.5, zoomRef.current + delta));
     zoomRef.current = nextZoom;
@@ -2260,6 +2451,29 @@ export default function NurEarth3DGlobe() {
             )}
 
             {/* Strategic Details & Intel */}
+            {selectedEntity.type === "STUDIO" && (
+              <div className="p-2.5 rounded-xl bg-gradient-to-r from-amber-950/80 via-slate-900 to-amber-950/80 border border-amber-500/50 space-y-2 shadow-lg">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="flex items-center gap-1.5 font-bold text-amber-300">
+                    <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                    NUR CANLI YAYIN STÜDYOSU
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-red-600 text-white font-black text-[9px] tracking-wider animate-pulse">
+                    ON AIR
+                  </span>
+                </div>
+                <div className="text-[10px] text-slate-300">
+                  Bu merkez NUR Finans küresel çok-dilli yayın ağının bölgesel stüdyosudur. Canlı yayın akışı ve piyasa şok simülasyonları bu merkez üzerinden aktarılmaktadır.
+                </div>
+                <button
+                  onClick={() => flyToEntity(selectedEntity)}
+                  className="w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-[9px] transition"
+                >
+                  🔴 STÜDYO KAMERASINA CANLI BAĞLAN (3D)
+                </button>
+              </div>
+            )}
+
             <div className="text-[9px] text-slate-300 leading-relaxed bg-white/5 p-2.5 rounded-xl border border-white/5 space-y-1">
               <div className="text-[8px] font-bold text-amber-400 uppercase">TACTICAL INTELLIGENCE SUMMARY:</div>
               <div>{selectedEntity.details}</div>

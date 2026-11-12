@@ -29,6 +29,8 @@ const AIToolsPanel = dynamic(() => import("@/components/ai/AIToolsPanel"), { ssr
 const DataIngestPanel = dynamic(() => import("@/components/ingest/DataIngestPanel"), { ssr: false });
 const MorningBriefingPanel = dynamic(() => import("@/components/briefing/MorningBriefingPanel"), { ssr: false });
 const RegionalDeskPanel = dynamic(() => import("@/components/markets/RegionalDeskPanel"), { ssr: false });
+const WarRoomImpactPanel = dynamic(() => import("@/components/terminal/WarRoomImpactPanel"), { ssr: false });
+const EditorialVideoInjectionPanel = dynamic(() => import("@/components/terminal/EditorialVideoInjectionPanel"), { ssr: false });
 const CyberThreatRadarPanel = dynamic(() => import("@/components/geopolitics/CyberThreatRadarPanel"), { ssr: false });
 const NuclearSeismicPanel = dynamic(() => import("@/components/geopolitics/NuclearSeismicPanel"), { ssr: false });
 const AIDebateRoomPanel = dynamic(() => import("@/components/ai/AIDebateRoomPanel"), { ssr: false });
@@ -119,6 +121,12 @@ export default function FloatingWindowManager() {
             </div>
           </div>
         );
+      case "warroom-gainers":
+        return <WarRoomImpactPanel mode="gainers" />;
+      case "warroom-losers":
+        return <WarRoomImpactPanel mode="losers" />;
+      case "warroom-editorial":
+        return <EditorialVideoInjectionPanel />;
       case "dashboard":
       default:
         return <DashboardPanel />;

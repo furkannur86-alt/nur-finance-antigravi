@@ -5,7 +5,13 @@
 
 export type MarketRegionCode = "US" | "TR" | "DE" | "CN" | "IN" | "JP" | "MENA" | "LATAM";
 export type MediaLanguageCode = "EN" | "TR" | "DE" | "ZH" | "HI" | "JA" | "AR" | "ES";
-export type MediaTopic = "MARKET_SUMMARY" | "QUANT_ANALYSIS" | "RESEARCH";
+export type MediaTopic =
+  | "MARKET_SUMMARY"
+  | "QUANT_ANALYSIS"
+  | "RESEARCH"
+  | "WEEKEND_GUIDE"
+  | "GLOBAL_EVENTS"
+  | "PHOTO_ESSAY";
 
 export interface RegionalDistributionSpec {
   region: MarketRegionCode;
@@ -33,6 +39,13 @@ export interface CustomerVideoItem {
   primaryTicker: string;
   videoPreviewSrc?: string;
   distributionChannels: string[];
+  eventWindow?: {
+    startDate: string;
+    endDate: string;
+    city: string;
+    coords: [number, number];
+  };
+  conversionArcId?: string;
 }
 
 export const REGIONAL_DISTRIBUTION_MATRIX: RegionalDistributionSpec[] = [
@@ -241,6 +254,50 @@ export const CUSTOMER_VIDEO_GALLERY: CustomerVideoItem[] = [
     reportSlug: "/reports?market=LATAM",
     primaryTicker: "COPPER",
     distributionChannels: ["YouTube ES", "TikTok", "Instagram Reels"],
+  },
+  {
+    id: "vid-global-f1-vegas",
+    region: "US",
+    language: "EN",
+    topic: "GLOBAL_EVENTS",
+    title: "This Week on the 3D Globe: Las Vegas Grand Prix & Hospitality Footprint",
+    summary: "3D globe fly-through of global sports, luxury travel, and ticketing demand around major weekend events.",
+    publishedDate: "2026-11-12",
+    durationLabel: "01:30",
+    featuredAssets: ["LVMUY", "EXPE", "DAL", "USD/EUR"],
+    formatLabel: "9:16 Short",
+    reportSlug: "/reports?market=US",
+    primaryTicker: "EXPE",
+    distributionChannels: ["YouTube Shorts", "Instagram Reels", "TikTok"],
+    eventWindow: {
+      startDate: "2026-11-19",
+      endDate: "2026-11-22",
+      city: "Las Vegas, US",
+      coords: [36.1147, -115.1728],
+    },
+    conversionArcId: "us-consumer-travel",
+  },
+  {
+    id: "vid-weekend-istanbul-culture",
+    region: "TR",
+    language: "TR",
+    topic: "WEEKEND_GUIDE",
+    title: "Hafta Sonu Küresi: İstanbul Kültür, Tasarım & Boğaz Ekonomi Rehberi",
+    summary: "FT Weekend tarzı şehir rehberi, sergi/etkinlik takvimi ve turizm/havacılık ekonomik ayak izi.",
+    publishedDate: "2026-11-12",
+    durationLabel: "01:45",
+    featuredAssets: ["THYAO", "USD/TRY", "BIST 100"],
+    formatLabel: "16:9 Broadcast",
+    reportSlug: "/reports?market=TR",
+    primaryTicker: "THYAO",
+    distributionChannels: ["YouTube TR", "Instagram Reels", "X"],
+    eventWindow: {
+      startDate: "2026-11-14",
+      endDate: "2026-11-16",
+      city: "İstanbul, TR",
+      coords: [41.0082, 28.9784],
+    },
+    conversionArcId: "choke-bosphorus",
   },
 ];
 

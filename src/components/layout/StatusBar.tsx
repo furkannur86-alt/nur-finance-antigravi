@@ -38,6 +38,9 @@ const viewLabels: Record<PanelView, string> = {
   briefing: "AUDIO BRIEFING",
   "sovereign-desk": "SOVEREIGN DESKS",
   graphify: "GRAPHIFY AST",
+  "warroom-gainers": "WAR-ROOM ▲",
+  "warroom-losers": "WAR-ROOM ▼",
+  "warroom-editorial": "DESK BRIEF",
 };
 
 const legalLinks = [

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="h-dvh overflow-y-auto overflow-x-hidden bg-[#030712] text-slate-100">
+    <div className="min-h-dvh overflow-x-hidden bg-[#030712] text-slate-100">
       <div className="min-h-dvh max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/" className="text-sm font-mono text-emerald-400 hover:underline">

@@ -12,9 +12,11 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const marketParam = (searchParams.get("market") || "US").toUpperCase() as MarketRegionCode;
   const format = (searchParams.get("format") || "json").toLowerCase();
+  const rawDate = searchParams.get("date");
+  const dateParam = rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
 
   const region: MarketRegionCode = VALID_REGIONS.has(marketParam) ? marketParam : "US";
-  const report = generateDailyReport(region);
+  const report = generateDailyReport(region, dateParam);
 
   if (format === "pdf") {
     const pdfBytes = buildDailyReportPdfBytes(report);

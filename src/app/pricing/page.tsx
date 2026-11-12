@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
-    <div className="h-dvh overflow-y-auto overflow-x-hidden bg-[#030712] text-slate-100">
+    <div className="min-h-dvh overflow-x-hidden bg-[#030712] text-slate-100">
       <div className="min-h-dvh flex flex-col">
         <ComplianceBanner compact defaultDismissed />
 

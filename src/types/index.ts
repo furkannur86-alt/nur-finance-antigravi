@@ -102,16 +102,22 @@ export type PanelView =
   | "sovereign-v6"
   | "briefing"
   | "sovereign-desk"
-  | "graphify";
+  | "graphify"
+  | "warroom-gainers"
+  | "warroom-losers"
+  | "warroom-editorial";
 
 export interface FloatingWindowConfig {
   id: string;
+  windowKey?: string;
   view: PanelView;
   title: string;
   x: number;
   y: number;
   width: number;
   height: number;
+  snapMode?: "free" | "12-col";
+  moduleProps?: { eventId?: string; splitSide?: "gainers" | "losers" };
   isMaximized: boolean;
   isMinimized: boolean;
   zIndex: number;

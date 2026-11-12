@@ -70,10 +70,12 @@ export default function NurChart({
   const markersRef = useRef(markers);
   const onSnapshotRef = useRef(onSnapshot);
 
-  modeRef.current = mode;
-  indicatorsRef.current = resolvedIndicators;
-  markersRef.current = markers;
-  onSnapshotRef.current = onSnapshot;
+  useEffect(() => {
+    modeRef.current = mode;
+    indicatorsRef.current = resolvedIndicators;
+    markersRef.current = markers;
+    onSnapshotRef.current = onSnapshot;
+  }, [mode, resolvedIndicators, markers, onSnapshot]);
 
   useEffect(() => {
     mountedRef.current = true;

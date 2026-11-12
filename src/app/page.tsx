@@ -171,7 +171,7 @@ export default function LandingPage() {
   return (
     <div
       dir={isRTL ? "rtl" : "ltr"}
-      className="h-dvh overflow-y-auto overflow-x-hidden bg-[#07090e] text-[#e8eaf0] font-sans selection:bg-[#00c896]/30 selection:text-[#00c896] relative"
+      className="min-h-dvh overflow-x-hidden bg-[#07090e] text-[#e8eaf0] font-sans selection:bg-[#00c896]/30 selection:text-[#00c896] relative"
     >
       <div className="min-h-dvh flex flex-col">
       {/* 1. Compact Compliance Line */}
@@ -203,15 +203,18 @@ export default function LandingPage() {
 
           {/* Nav Links */}
           <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold text-[#8e97a8]">
-            <Link href="/terminal/pro?view=geopolitics" className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 font-bold transition-colors">
+            <Link href="/terminal?view=geopolitics" className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 font-bold transition-colors">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
               </span>
               <span>🌍 NUR Earth 3D</span>
             </Link>
-            <Link href="/terminal/pro?view=briefing" className="hover:text-emerald-300 transition-colors">
+            <Link href="/terminal?view=briefing" className="hover:text-emerald-300 transition-colors">
               🎙️ {copy.navBriefing}
+            </Link>
+            <Link href="/media" className="hover:text-amber-300 transition-colors">
+              📺 Media
             </Link>
             <Link href="/reports" className="hover:text-amber-300 transition-colors">
               📥 Daily PDF Reports
@@ -222,9 +225,8 @@ export default function LandingPage() {
             <Link href="/cyber-defense" className="hover:text-cyan-300 transition-colors">
               🛡️ Cyber Defense
             </Link>
-            <a href="#piyasalar" className="hover:text-white transition-colors">Markets</a>
+            <Link href="/enterprise" className="hover:text-white transition-colors">Enterprise</Link>
             <Link href="/pricing" className="hover:text-white transition-colors">Pricing</Link>
-            <a href="#indir" className="hover:text-white transition-colors">Desktop</a>
           </nav>
 
           {/* 7-Region Language Switcher + Action CTAs */}
@@ -253,7 +255,7 @@ export default function LandingPage() {
             </div>
 
             <Link
-              href="/terminal/free"
+              href="/terminal"
               onClick={() => cyberSound.playClick()}
               className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#00c896] hover:bg-[#00b084] text-black shadow-md hover:scale-105 transition-all"
             >
@@ -261,7 +263,7 @@ export default function LandingPage() {
             </Link>
 
             <Link
-              href="/terminal/pro"
+              href="/pricing"
               onClick={() => cyberSound.playClick()}
               className="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141926] hover:bg-[#1e2538] text-[#00d4ff] border border-[#00d4ff]/30 transition-all hover:scale-105"
             >
@@ -295,7 +297,7 @@ export default function LandingPage() {
           {/* Primary CTAs */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
             <Link
-              href="/terminal/pro?view=geopolitics"
+              href="/terminal?view=geopolitics"
               onClick={() => cyberSound.playClick()}
               className="w-full sm:w-auto px-8 py-3.5 rounded-xl text-base font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-[0_0_25px_rgba(6,182,212,0.35)] hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
@@ -307,7 +309,7 @@ export default function LandingPage() {
             </Link>
 
             <Link
-              href="/terminal/free"
+              href="/terminal"
               onClick={() => cyberSound.playClick()}
               className="w-full sm:w-auto px-7 py-3.5 rounded-xl text-base font-bold bg-[#00c896] hover:bg-[#00b084] text-black shadow-[0_0_25px_rgba(0,200,150,0.35)] hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
@@ -315,7 +317,7 @@ export default function LandingPage() {
             </Link>
 
             <Link
-              href="/download"
+              href="/earth"
               onClick={() => cyberSound.playClick()}
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl text-base font-bold bg-[#141926] hover:bg-[#1e2436] text-white border border-[#2a344a] hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
@@ -467,53 +469,104 @@ export default function LandingPage() {
           )}
 
           {/* Sekme 1: Canlı Borsa Terminali Vitrini */}
-          {activeTab === "terminal" && (
+          {activeTab === "terminal" && (() => {
+            const STOCK_SHOWCASE: Record<string, { name: string; sub: string; price: string; delta: string; stat: string; bars: Array<{ h: number; pos: boolean }> }> = {
+              THYAO: {
+                name: "Türk Hava Yolları (THYAO)",
+                sub: "BIST 100 • Yıldız Pazar • Havacılık",
+                price: "Live in Terminal",
+                delta: "BIST Feed",
+                stat: "Terminalde Canlı Veri + 30 Quant İndikatör",
+                bars: [{ h: 30, pos: true }, { h: 45, pos: true }, { h: 40, pos: false }, { h: 60, pos: true }, { h: 75, pos: true }, { h: 70, pos: false }, { h: 85, pos: true }, { h: 90, pos: true }, { h: 100, pos: true }],
+              },
+              ASELS: {
+                name: "ASELSAN Elektronik (ASELS)",
+                sub: "BIST 100 • Savunma & Havacılık",
+                price: "Live in Terminal",
+                delta: "BIST Feed",
+                stat: "Terminalde Canlı Veri + Jeopolitik Korelasyon",
+                bars: [{ h: 25, pos: true }, { h: 35, pos: true }, { h: 52, pos: true }, { h: 48, pos: false }, { h: 64, pos: true }, { h: 78, pos: true }, { h: 82, pos: true }, { h: 76, pos: false }, { h: 92, pos: true }],
+              },
+              EREGL: {
+                name: "Ereğli Demir Çelik (EREGL)",
+                sub: "BIST 100 • Endüstriyel Metaller",
+                price: "Live in Terminal",
+                delta: "BIST Feed",
+                stat: "Terminalde Canlı Veri + Emtia Beta Matrisi",
+                bars: [{ h: 55, pos: false }, { h: 48, pos: false }, { h: 52, pos: true }, { h: 58, pos: true }, { h: 50, pos: false }, { h: 62, pos: true }, { h: 68, pos: true }, { h: 72, pos: true }, { h: 78, pos: true }],
+              },
+              BTC: {
+                name: "Bitcoin Spot (BTC / USD)",
+                sub: "Keyless Binance / CoinCap • 24/7 Spot",
+                price: "Live in Terminal",
+                delta: "Keyless Real-Time",
+                stat: "Anlık Spot Akış + GARCH Volatilite Kümesi",
+                bars: [{ h: 42, pos: true }, { h: 55, pos: true }, { h: 49, pos: false }, { h: 68, pos: true }, { h: 74, pos: true }, { h: 88, pos: true }, { h: 80, pos: false }, { h: 94, pos: true }, { h: 98, pos: true }],
+              },
+              NVDA: {
+                name: "NVIDIA Corporation (NVDA)",
+                sub: "NASDAQ • Semiconductors & AI Compute",
+                price: "Live in Terminal",
+                delta: "Yahoo Chart v8 / BYOK",
+                stat: "Web Worker RSI / EMA / Bollinger + Options Skew",
+                bars: [{ h: 38, pos: true }, { h: 52, pos: true }, { h: 64, pos: true }, { h: 58, pos: false }, { h: 72, pos: true }, { h: 84, pos: true }, { h: 79, pos: false }, { h: 91, pos: true }, { h: 96, pos: true }],
+              },
+            };
+            const item = STOCK_SHOWCASE[selectedStock] || STOCK_SHOWCASE.NVDA;
+            return (
             <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
               <div className="md:col-span-2 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xl font-bold text-white">Türk Hava Yolları (THYAO)</h3>
-                    <p className="text-xs text-[#7a8090]">BIST 100 • Yıldız Pazar • Havacılık Sektörü</p>
+                    <h3 className="text-xl font-bold text-white">{item.name}</h3>
+                    <p className="text-xs text-[#7a8090]">{item.sub}</p>
                   </div>
                   <div className="text-right">
-                    <span className="text-2xl font-extrabold text-[#00c896]">282.50 ₺</span>
-                    <span className="text-xs font-bold text-[#00c896] block">+2.15% (Bugün)</span>
+                    <span className="text-lg font-extrabold text-[#00c896]">{item.price}</span>
+                    <span className="text-xs font-bold text-[#00c896] block">{item.delta}</span>
                   </div>
                 </div>
 
                 {/* Görsel Mum Grafiği Temsili */}
                 <div className="h-44 bg-[#07090e] rounded-xl border border-[#161a26] p-4 flex flex-col justify-between">
                   <div className="flex justify-between text-[11px] text-[#6b7280]">
-                    <span>CANLI GRAFİK (1 GÜNLÜK)</span>
-                    <span className="text-[#00c896]">RSI: 62.4 • Hacim: 4.8 Milyar ₺</span>
+                    <span>TERMINAL PREVIEW ({selectedStock})</span>
+                    <span className="text-[#00c896]">{item.stat}</span>
                   </div>
                   <div className="flex items-end justify-between h-28 gap-2">
-                    {[
-                      { h: 30, pos: true }, { h: 45, pos: true }, { h: 40, pos: false },
-                      { h: 60, pos: true }, { h: 75, pos: true }, { h: 70, pos: false },
-                      { h: 85, pos: true }, { h: 90, pos: true }, { h: 100, pos: true }
-                    ].map((bar, i) => (
+                    {item.bars.map((bar, i) => (
                       <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
                         <div
-                          className={`w-full rounded-t ${bar.pos ? "bg-[#00c896]" : "bg-[#ff4d6a]"}`}
+                          className={`w-full rounded-t transition-all ${bar.pos ? "bg-[#00c896]" : "bg-[#ff4d6a]"}`}
                           style={{ height: `${bar.h}%` }}
                         />
                       </div>
                     ))}
                   </div>
                   <div className="flex justify-between text-[10px] text-[#6b7280]">
-                    <span>10:00 (Açılış: 276.50 ₺)</span>
-                    <span>13:00</span>
-                    <span>18:00 (Gün İçi Zirve: 284.00 ₺)</span>
+                    <span>Session Open</span>
+                    <span>Intraday Pivot</span>
+                    <Link href={`/terminal?symbol=${encodeURIComponent(selectedStock)}`} className="text-cyan-400 hover:underline">
+                      Launch Live Chart →
+                    </Link>
                   </div>
                 </div>
 
-                <div className="flex gap-2">
-                  <button onClick={() => setSelectedStock("THYAO")} className="px-3 py-1 rounded bg-[#161a26] text-xs font-bold text-white hover:bg-[#1e2436]">THYAO</button>
-                  <button onClick={() => setSelectedStock("ASELS")} className="px-3 py-1 rounded bg-[#161a26] text-xs font-bold text-white hover:bg-[#1e2436]">ASELS</button>
-                  <button onClick={() => setSelectedStock("EREGL")} className="px-3 py-1 rounded bg-[#161a26] text-xs font-bold text-white hover:bg-[#1e2436]">EREGL</button>
-                  <button onClick={() => setSelectedStock("BTC")} className="px-3 py-1 rounded bg-[#161a26] text-xs font-bold text-white hover:bg-[#1e2436]">BTC / USD</button>
-                  <button onClick={() => setSelectedStock("NVDA")} className="px-3 py-1 rounded bg-[#161a26] text-xs font-bold text-white hover:bg-[#1e2436]">NVIDIA</button>
+                <div className="flex flex-wrap gap-2">
+                  {["THYAO", "ASELS", "EREGL", "BTC", "NVDA"].map((sym) => (
+                    <button
+                      key={sym}
+                      type="button"
+                      onClick={() => setSelectedStock(sym)}
+                      className={`px-3 py-1 rounded text-xs font-bold transition ${
+                        selectedStock === sym
+                          ? "bg-[#00c896] text-black"
+                          : "bg-[#161a26] text-white hover:bg-[#1e2436]"
+                      }`}
+                    >
+                      {sym === "BTC" ? "BTC / USD" : sym}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -530,14 +583,15 @@ export default function LandingPage() {
                   <li>✓ Canlı derinlik ve hacim analizleri</li>
                 </ul>
                 <Link
-                  href="/terminal/free"
+                  href="/terminal"
                   className="mt-3 block text-center py-2.5 rounded-lg bg-[#00c896] text-black font-bold text-xs"
                 >
                   Ücretsiz Terminale Gir
                 </Link>
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* Sekme 2: Yapay Zeka Finans Asistanı */}
           {activeTab === "ai" && (
@@ -612,7 +666,7 @@ export default function LandingPage() {
                 <div className="relative aspect-video bg-black rounded-xl border border-[#1e2538] flex flex-col justify-between p-4 overflow-hidden">
                   <div className="flex items-center justify-between">
                     <span className="px-2 py-0.5 rounded bg-[#00c896] text-black font-bold text-[10px]">
-                      PHASE 0 BOOTSTRAP • $0/MO
+                      GLOBE-NEWSROOM STUDIO • 8 MARKETS
                     </span>
                     <span className="text-xs text-white font-bold">
                       @NURFinance (EN) • @NURFinans (TR)
@@ -635,7 +689,7 @@ export default function LandingPage() {
 
                   <div className="bg-black/80 backdrop-blur-md p-2 rounded text-xs text-[#f5a623] font-mono flex items-center justify-between">
                     <span>MATHEMATICA 13.2 + ARXIV Q-FIN + KEYLESS PULSE</span>
-                    <Link href="/tv" className="underline text-white font-bold">
+                    <Link href="/media" className="underline text-white font-bold">
                       {locale === "tr" ? "Stüdyoyu Aç →" : "Open Studio →"}
                     </Link>
                   </div>
@@ -660,7 +714,7 @@ export default function LandingPage() {
                   <li>✓ {locale === "tr" ? "Gelirle büyüyen fazlar (Phase 0 → Phase 3)" : "Revenue-gated multi-language scaling (Phase 0 → 3)"}</li>
                 </ul>
                 <Link
-                  href="/tv"
+                  href="/media"
                   className="mt-3 block text-center py-2.5 rounded-lg bg-[#f5a623] text-black font-bold text-xs"
                 >
                   {locale === "tr" ? "Medya Stüdyosunu Aç →" : "Open Media Studio →"}
@@ -976,16 +1030,16 @@ export default function LandingPage() {
               PROFESYONEL VE HEDGE FON MASALARI İÇİN
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-              33 Gelişmiş Finans & Analiz Paneli
+              32 Gelişmiş Finans & Analiz Paneli
             </h2>
             <p className="text-xs text-[#8e97a8] mt-1">Tek bir ekranda ihtiyacınız olan tüm finansal araçları açın, pencereleri istediğiniz gibi sürükleyin ve yerleştirin.</p>
           </div>
 
           <Link
-            href="/terminal/pro"
+            href="/terminal"
             className="px-4 py-2 rounded-xl bg-[#00d4ff] text-black font-bold text-xs hover:scale-105 transition-all shrink-0"
           >
-            Tüm 33 Paneli Aç →
+            Tüm 32 Paneli Aç →
           </Link>
         </div>
 
@@ -1104,42 +1158,42 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 11. BÖLÜM: MASAÜSTÜ UYGULAMASINI İNDİRME BÖLÜMÜ */}
+      {/* 11. BÖLÜM: ÇOKLU MONİTÖR & TARAYICI DOĞRUDAN ERİŞİM */}
       <section id="indir" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-[#181d2a]">
         <div className="bg-gradient-to-r from-[#0c101a] to-[#07090e] border border-[#1b2234] rounded-3xl p-8 sm:p-12 text-center max-w-4xl mx-auto space-y-6">
           <span className="text-xs font-mono font-bold tracking-widest text-[#00d4ff] uppercase block">
-            PROFESYONEL MASAÜSTÜ PROGRAMI
+            BROWSER-NATIVE WORKSTATION • DUAL-SCREEN POPOUT
           </span>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
-            NUR Finance Masaüstü Terminalini İndirin
+            Kurulumsuz 60 FPS Web Terminal &amp; Çoklu Monitör
           </h2>
           <p className="text-sm text-[#8e97a8] max-w-2xl mx-auto leading-relaxed">
-            Tarayıcı sınırlarını aşın. İkinci ve üçüncü monitörlerinize grafikleri ayırın, 60 FPS hızında piyasaları tek bir tuşla takip edin.
+            Ağır masaüstü kurulumu gerekmez. Tüm grafikleri ve 3D Küreyi <code className="text-cyan-300">/terminal?popout=...</code> ile ikinci monitörünüze ayırın veya tarayıcınızdan PWA olarak ekleyin.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
-              href="/download"
+              href="/terminal"
               className="px-6 py-3 rounded-xl bg-white hover:bg-slate-200 text-black font-bold text-xs shadow-lg hover:scale-105 transition-all"
             >
-              🪟 Windows (.exe İndir)
+              🚀 Web Terminalini Başlat
             </Link>
             <Link
-              href="/download"
+              href="/earth"
               className="px-6 py-3 rounded-xl bg-[#141926] hover:bg-[#1e2538] text-white border border-[#2a344a] font-bold text-xs hover:scale-105 transition-all"
             >
-              🍎 macOS (.dmg İndir)
+              🌍 3D Küre Demosu (/earth)
             </Link>
             <Link
-              href="/download"
+              href="/enterprise"
               className="px-6 py-3 rounded-xl bg-[#141926] hover:bg-[#1e2538] text-white border border-[#2a344a] font-bold text-xs hover:scale-105 transition-all"
             >
-              🐧 Linux (.AppImage İndir)
+              🛡️ Kurumsal &amp; NUR-FCDS
             </Link>
           </div>
 
           <p className="text-[11px] text-[#6b7280]">
-            Sürüm: v3.0.0 • 64-bit • Güvenli SHA-256 İmzalı • Otomatik Güncelleme
+            Sürüm: v8.1 Sovereign Hybrid • Zero-Key Live Feeds • EU 2018/302 Uyumlu
           </p>
         </div>
       </section>
@@ -1167,10 +1221,10 @@ export default function LandingPage() {
             <div>
               <span className="font-bold text-white block mb-3">HIZLI GEZİNTİ</span>
               <ul className="space-y-2">
-                <li><Link href="/terminal/free" className="hover:text-white transition-colors">Ücretsiz Web Terminali</Link></li>
-                <li><Link href="/terminal/pro" className="hover:text-white transition-colors">Pro Workspace (33 Panel)</Link></li>
-                <li><Link href="/tv" className="hover:text-white transition-colors">{locale === "tr" ? "Medya & Shorts Stüdyosu" : "Media & Shorts Studio"}</Link></li>
-                <li><Link href="/download" className="hover:text-white transition-colors">Masaüstü Uygulamasını İndir</Link></li>
+                <li><Link href="/terminal" className="hover:text-white transition-colors">Web Terminali (Observer)</Link></li>
+                <li><Link href="/terminal" className="hover:text-white transition-colors">Pro Workspace (32 Panel)</Link></li>
+                <li><Link href="/media" className="hover:text-white transition-colors">{locale === "tr" ? "Medya & Shorts Stüdyosu" : "Media & Shorts Studio"}</Link></li>
+                <li><Link href="/enterprise" className="hover:text-white transition-colors">Kurumsal &amp; NUR-FCDS</Link></li>
                 <li><Link href="/status" className="hover:text-white transition-colors">Sistem Sağlık Durumu</Link></li>
               </ul>
             </div>

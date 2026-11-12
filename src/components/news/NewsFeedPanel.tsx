@@ -49,8 +49,30 @@ export default function NewsFeedPanel() {
         const res = await fetch(`/api/news-feed?q=${encodeURIComponent(query?.q || "finance")}&limit=30`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (!cancelled) setArticles(data.articles || []);
+        let nextArticles: NewsArticle[] = Array.isArray(data.articles) ? data.articles : [];
+        if (nextArticles.length === 0) {
+          const rssRes = await fetch(`/api/news/rss?q=${encodeURIComponent(query?.q || "finance")}`);
+          if (rssRes.ok) {
+            const rssData = await rssRes.json();
+            if (Array.isArray(rssData.articles) && rssData.articles.length > 0) {
+              nextArticles = rssData.articles;
+            }
+          }
+        }
+        if (!cancelled) setArticles(nextArticles);
       } catch (e) {
+        try {
+          const rssRes = await fetch(`/api/news/rss?q=${encodeURIComponent(query?.q || "finance")}`);
+          if (rssRes.ok) {
+            const rssData = await rssRes.json();
+            if (Array.isArray(rssData.articles) && rssData.articles.length > 0) {
+              if (!cancelled) setArticles(rssData.articles);
+              return;
+            }
+          }
+        } catch {
+          // ignore RSS fallback failure and surface original error
+        }
         if (!cancelled) setError(e instanceof Error ? e.message : "Failed to fetch");
       } finally {
         if (!cancelled) setLoading(false);

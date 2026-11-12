@@ -72,6 +72,8 @@ const MorningBriefingPanel = dynamic(() => import("@/components/briefing/Morning
 const SovereignV6TelemetryPanel = dynamic(() => import("@/components/quant/SovereignV6TelemetryPanel"), { ssr: false, loading: PanelFallback });
 const GraphifyKnowledgePanel = dynamic(() => import("@/components/graphify/GraphifyKnowledgePanel"), { ssr: false, loading: PanelFallback });
 const RegionalDeskPanel = dynamic(() => import("@/components/markets/RegionalDeskPanel"), { ssr: false, loading: PanelFallback });
+const WarRoomImpactPanel = dynamic(() => import("@/components/terminal/WarRoomImpactPanel"), { ssr: false, loading: PanelFallback });
+const EditorialVideoInjectionPanel = dynamic(() => import("@/components/terminal/EditorialVideoInjectionPanel"), { ssr: false, loading: PanelFallback });
 
 const ALT_VIEW_SHORTCUTS: Record<string, PanelView> = {
   "1": "geopolitics",
@@ -93,6 +95,7 @@ const FULLSCREEN_VIEWS = [
   "macro-risk", "oms-ems", "quant-copilot", "swarm",
   "cyber-radar", "nuclear-radar", "ai-debate", "gen-ui", "forensic-quant",
   "sovereign-v6", "graphify", "briefing", "sovereign-desk",
+  "warroom-gainers", "warroom-losers", "warroom-editorial",
 ];
 
 export default function UnifiedTerminalPage() {
@@ -363,6 +366,12 @@ export default function UnifiedTerminalPage() {
         return <MorningBriefingPanel />;
       case "sovereign-desk":
         return <RegionalDeskPanel />;
+      case "warroom-gainers":
+        return <WarRoomImpactPanel mode="gainers" />;
+      case "warroom-losers":
+        return <WarRoomImpactPanel mode="losers" />;
+      case "warroom-editorial":
+        return <EditorialVideoInjectionPanel />;
       case "terminal":
         return <NURTerminalPanel />;
       case "editor":
