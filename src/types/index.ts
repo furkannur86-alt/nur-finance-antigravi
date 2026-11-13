@@ -105,7 +105,8 @@ export type PanelView =
   | "graphify"
   | "warroom-gainers"
   | "warroom-losers"
-  | "warroom-editorial";
+  | "warroom-editorial"
+  | "media-production";
 
 export interface FloatingWindowConfig {
   id: string;

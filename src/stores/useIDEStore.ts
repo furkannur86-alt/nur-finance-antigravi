@@ -676,6 +676,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
       "warroom-gainers": "▲ War-Room Tailwinds (Artanlar)",
       "warroom-losers": "▼ War-Room Headwinds (Düşenler)",
       "warroom-editorial": "📺 NUR Desk Editorial & Video",
+      "media-production": "🎙️ Broadcast Production Console",
     };
 
     const count = get().floatingWindows.length;

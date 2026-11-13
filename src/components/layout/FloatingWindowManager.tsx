@@ -43,6 +43,7 @@ const SwarmTelemetryPanel = dynamic(
 );
 const SovereignV6TelemetryPanel = dynamic(() => import("@/components/quant/SovereignV6TelemetryPanel"), { ssr: false });
 const GraphifyKnowledgePanel = dynamic(() => import("@/components/graphify/GraphifyKnowledgePanel"), { ssr: false });
+const MediaProductionPanel = dynamic(() => import("@/components/terminal/MediaProductionPanel"), { ssr: false });
 const EditorTabs = dynamic(() => import("@/components/editor/EditorTabs"), { ssr: false });
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -136,6 +137,8 @@ export default function FloatingWindowManager() {
         return <WarRoomImpactPanel mode="losers" />;
       case "warroom-editorial":
         return <EditorialVideoInjectionPanel />;
+      case "media-production":
+        return <MediaProductionPanel />;
       case "dashboard":
       default:
         return <DashboardPanel />;
