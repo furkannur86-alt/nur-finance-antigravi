@@ -216,6 +216,23 @@ export const HEYGEN_AVATAR_REGISTRY: Record<string, HeyGenAvatarProfile> = {
       "Professional Spanish female anchor, 31-35, 178cm, green eyes, warm chestnut brown wavy hair, terracotta blazer with gold hoop earrings.",
   },
 
+  "ananya-sharma": {
+    id: "ananya-sharma",
+    anchorName: "Ananya Sharma",
+    role: "India Nifty 50 & South Asia Tech Flows Moderator",
+    languages: ["HI", "EN"],
+    primaryLanguage: "HI",
+    individualChannel: "@NURAnanya",
+    avatarId: process.env.HEYGEN_AVATAR_ANANYA || "avatar-ananya-sharma",
+    voiceId: process.env.ELEVENLABS_VOICE_ANANYA || "hi-IN-SwaraNeural",
+    voiceProvider: "elevenlabs",
+    emotionPreset: "Analytical",
+    signatureStyle: "Zümrüt yeşili ipek modern fusion ceket, minimal altın takılar",
+    studioCity: "Mumbai BKC & Bangalore",
+    appearancePrompt:
+      "Professional Indian female anchor, 29-33, 176cm, green eyes, rich black hair in elegant styling, emerald green silk fusion structured jacket with subtle gold accents.",
+  },
+
   "rania-al-sayed": {
     id: "rania-al-sayed",
     anchorName: "Rania Al-Sayed",
@@ -274,6 +291,7 @@ export function getRegionalModerators(): HeyGenAvatarProfile[] {
     HEYGEN_AVATAR_REGISTRY["eloise-dupont"],
     HEYGEN_AVATAR_REGISTRY["misaki-tanaka"],
     HEYGEN_AVATAR_REGISTRY["mingyu-li"],
+    HEYGEN_AVATAR_REGISTRY["ananya-sharma"],
     HEYGEN_AVATAR_REGISTRY["lucia-fernandez"],
     HEYGEN_AVATAR_REGISTRY["rania-al-sayed"],
   ];

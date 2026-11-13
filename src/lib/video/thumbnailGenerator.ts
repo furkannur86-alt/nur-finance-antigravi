@@ -182,7 +182,7 @@ export function generateThumbnailSvg(config: ThumbnailConfig): string {
   <!-- Lower Compliance Watermark: EU AI Act Article 50 & Non-Custodial Declaration -->
   <g transform="translate(80, 680)">
     <text x="0" y="15" fill="#4E5566" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" letter-spacing="0.5">
-      EU AI ACT ART. 50 TRANSPARENT SYNTHETIC BROADCAST â€¢ BAFIN Â§32 KWG NON-CUSTODIAL â€¢ NURFINANS.COM
+      EU AI ACT ART. 50 TRANSPARENT SYNTHETIC BROADCAST • BAFIN §32 KWG NON-CUSTODIAL • NURFINANS.COM
     </text>
   </g>
 

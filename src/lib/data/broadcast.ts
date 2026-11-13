@@ -325,11 +325,11 @@ export const hosts: NURHost[] = [
     imagePrompt: "Professional female news anchor, 30-34 years old, 184cm tall, green eyes, jet black straight long hair, medium skin tone, wearing modern slate grey blazer with minimalist gold necklace, tech-forward studio with holographic displays, photorealistic"
   },
 
-  // ── NUR TURKEY (Istanbul) ──
+  // ── NUR GLOBAL & TURKEY (New York HQ & Istanbul) ──
   {
-    id: "host-umay-nur", channelId: "nur-turkey",
+    id: "host-umay-nur", channelId: "nur-global",
     firstName: "Umay", lastName: "Nur", displayName: "Umay Nur",
-    gender: "female", heightCm: 185, eyeColor: "green",
+    gender: "female", heightCm: 180, eyeColor: "green",
     hairColor: "dark-brown", hairStyle: "wavy-long", skinTone: "olive",
     ageRange: "28-32", nationality: "Turkish",
     languages: ["Turkish", "English", "French"],
@@ -340,16 +340,16 @@ export const hosts: NURHost[] = [
     certifications: ["CFA Charterholder", "SPK İleri Düzey"],
     previousEmployers: ["Bloomberg TV", "Sovereign Asset Management"],
     specializations: ["BIST & Global Macro", "Sovereign Liquidity", "Quant Arbitrage"],
-    bio: "Chief Anchor for NUR Finans. Renowned for authoritative macroeconomic analysis, sovereign financial modeling, and captivating market open broadcasts. Epitome of serious, high-institution financial leadership.",
+    bio: "Sole Global Lead Anchor for NUR Finance Network. Renowned for authoritative macroeconomic analysis, sovereign financial modeling, and captivating market open broadcasts. Epitome of serious, high-institution financial leadership.",
     status: "active",
-    imagePrompt: "Stunning Turkish female lead anchor Umay Nur, 28-32 years old, 185cm tall, 90 bust size, striking luminous emerald green eyes (#00C853), dark brown cascading styled hair, olive skin, highly serious aristocratic financial posture. ZERO DECOLLETE, ZERO MINI SKIRT. Wearing an elegant high-neck cream-white bespoke designer tailored suit with structured shoulders and tailored trousers, prestigious Swiss yellow-gold luxury timepiece on wrist, seated at obsidian glass news desk with Bosphorus Bridge sunset visible behind, 8k photorealistic broadcast quality"
+    imagePrompt: "Stunning Turkish female lead anchor Umay Nur, 28-32 years old, 180cm tall, striking luminous emerald green eyes (#00C853), dark brown cascading styled hair, warm olive skin, highly serious aristocratic financial posture. ZERO DECOLLETE, ZERO MINI SKIRT. Wearing an elegant high-neck cream-white bespoke designer tailored suit with structured shoulders and tailored trousers, prestigious Swiss yellow-gold luxury timepiece on wrist, seated at obsidian glass news desk with Manhattan and Bosphorus skyline visible behind, 8k photorealistic broadcast quality"
   },
   {
-    id: "host-umay-gul", channelId: "nur-turkey",
-    firstName: "Umay", lastName: "Gül", displayName: "Umay Gül",
-    gender: "female", heightCm: 186, eyeColor: "green",
-    hairColor: "chestnut", hairStyle: "shoulder-length", skinTone: "light",
-    ageRange: "27-31", nationality: "Turkish",
+    id: "host-defne-aras", channelId: "nur-turkey",
+    firstName: "Defne", lastName: "Aras", displayName: "Defne Aras",
+    gender: "female", heightCm: 177, eyeColor: "green",
+    hairColor: "copper-auburn", hairStyle: "shoulder-length", skinTone: "light",
+    ageRange: "28-32", nationality: "Turkish",
     languages: ["Turkish", "English", "German"],
     education: [
       { degree: "MSc", field: "Financial Engineering", institution: "ETH Zürich / Sabancı", year: 2018 },
@@ -358,9 +358,9 @@ export const hosts: NURHost[] = [
     certifications: ["CFA Level III", "SPK Türev Araçlar"],
     previousEmployers: ["Deutsche Bank (Equity Research)", "İş Portföy"],
     specializations: ["Türev Piyasalar", "Döviz Likiditesi", "Emtia Stratejileri"],
-    bio: "Evening Anchor for NUR Finans. Expert in derivatives architecture, FX volatility surface modeling, and institutional liquidity flows.",
+    bio: "Evening Anchor & Moderator for NUR Finans. Expert in derivatives architecture, FX volatility surface modeling, and institutional liquidity flows.",
     status: "active",
-    imagePrompt: "Stunning female financial anchor Umay Gül, 27-31 years old, 186cm tall, 90 bust size, intense luminous emerald green eyes, rich chestnut styled hair, fair skin, highly serious professional posture with high-neck navy tailored luxury suit and Swiss gold timepiece, modern broadcast studio with holographic candlesticks, 8k photorealistic"
+    imagePrompt: "Professional Turkish female financial anchor Defne Aras, 28-32 years old, 177cm tall, intense luminous emerald green eyes, rich copper-auburn styled hair, light olive skin, highly serious professional posture with high-neck burgundy tailored luxury suit and Swiss gold timepiece, modern broadcast studio with holographic candlesticks, 8k photorealistic"
   },
 
   // ── NUR ARABIC (Dubai) ──

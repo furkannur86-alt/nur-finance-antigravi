@@ -86,7 +86,7 @@ export const OPEN_SOURCE_MEDIA_ENGINES: OpenSourceAvatarEngineSpec[] = [
     id: "wan-2.1-multitalk",
     name: "Wan 2.1 DiT + MultiTalk (Dual-Anchor Debate)",
     license: "Apache-2.0",
-    role: "Aynı stüdyo karesinde iki spikerin (örn. Umay Nur & Umay Gül) veya konuk uzmanın birbirine dönerek tartıştığı sahneleri üretir.",
+    role: "Aynı stüdyo karesinde iki spikerin (örn. Umay Nur & Defne Aras) veya konuk uzmanın birbirine dönerek tartıştığı sahneleri üretir.",
     targetFps: 24,
     latencyMs: 140,
     vramRequiredGb: 7.5,
@@ -136,7 +136,7 @@ export function buildGoogleFlowIngredientLock(anchorId: string): GoogleFlowIngre
   const channel = channels.find((c) => c.id === host.channelId) || channels[0];
 
   const isUmayNur = host.id === "host-umay-nur";
-  const isUmayGul = host.id === "host-umay-gul";
+  const isDefneAras = host.id === "host-defne-aras";
 
   return {
     anchorId: host.id,
@@ -148,18 +148,18 @@ export function buildGoogleFlowIngredientLock(anchorId: string): GoogleFlowIngre
       heightCm: host.heightCm,
       referencePortraitUri: isUmayNur
         ? "/images/characters/umay_nur.jpg"
-        : isUmayGul
-        ? "/images/characters/elif_nur.jpg"
+        : isDefneAras
+        ? "/images/characters/defne_aras.jpg"
         : `/assets/characters/${host.id}.png`,
-      facialGeometryHash: `sha256:flow-id-${host.id}-emerald-185cm`,
+      facialGeometryHash: `sha256:flow-id-${host.id}-emerald-180cm`,
     },
     ingredient2WardrobeAndHorology: {
       strictZeroDecollete: true,
       strictZeroMiniSkirt: true,
       attireDescription: isUmayNur
         ? "SIFIR DEKOLTE, SIFIR MİNİ ETEK — Yüksek yaka (high-neck) özel dikim krem-beyaz kruvaze başekonomist takım elbisesi ve kumaş pantolon"
-        : isUmayGul
-        ? "Yüksek yaka özel dikim lacivert (navy) kruvaze kurumsal takım elbise"
+        : isDefneAras
+        ? "Yüksek yaka özel dikim bordo (burgundy) kruvaze kurumsal takım elbise"
         : "Yüksek yaka kurumsal Savile Row / Haute Couture kruvaze televizyon haber spikeri blazer takım",
       swissTimepieceModel: isUmayNur
         ? "Yellow-Gold Swiss Perpetual Calendar Chronograph"

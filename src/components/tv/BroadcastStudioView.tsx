@@ -232,6 +232,13 @@ export default function BroadcastStudioView() {
 
           {/* Video & 2.5D Audio-Reactive Anchor HUD Canvas */}
           <div className="flex-1 relative flex items-center justify-center p-4 bg-gradient-to-b from-[#060c1c] to-[#02050c]">
+            {/* Mandatory Regulatory Badge: EU AI Act Art. 50 Synthetic Disclosure */}
+            <div className="absolute top-2 left-2 z-30 pointer-events-none">
+              <span className="px-2 py-0.5 rounded bg-black/80 border border-emerald-500/50 text-[9px] font-mono font-bold text-emerald-400 tracking-wider shadow-md backdrop-blur-md">
+                [AI-GENERATED BROADCAST // NUR FINANCE QUANT LABS]
+              </span>
+            </div>
+
             {/* 1. Double-Buffering Video Player */}
             <video
               ref={activeVideoRef}
@@ -306,6 +313,11 @@ export default function BroadcastStudioView() {
           <div className="p-3 bg-[#060a16] border-t border-slate-800 text-[11px] font-mono text-slate-400 flex items-center justify-between">
             <span>DAILY WINDOW: {activeStudio.dailyBroadcastWindow}</span>
             <span className="text-emerald-400 font-bold">{activeStudio.language} ED.</span>
+          </div>
+
+          {/* Regulatory Disclaimer Strip (BaFin §32 KWG / MiFID II Non-Advisory) */}
+          <div className="px-3 py-1 bg-black/90 border-t border-slate-800 text-[9px] font-mono text-slate-500 text-center tracking-tight">
+            Keine Anlageberatung gem. § 32 KWG / BaFin. Purely algorithmic scenario simulation and quantitative telemetry.
           </div>
         </aside>
       </main>

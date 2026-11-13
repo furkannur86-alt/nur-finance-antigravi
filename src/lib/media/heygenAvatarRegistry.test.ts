@@ -33,14 +33,15 @@ describe("HeyGen Avatar & Character Registry", () => {
     expect(names).toContain("Katharina Vogt");
   });
 
-  it("registers regional moderators including Defne Aras and Serena Blake", () => {
+  it("registers all 8 regional moderators including Defne Aras, Serena Blake, and Ananya Sharma", () => {
     const regional = getRegionalModerators();
-    expect(regional.length).toBeGreaterThanOrEqual(7);
+    expect(regional.length).toBe(8);
     const names = regional.map((a) => a.anchorName);
     expect(names).toContain("Defne Aras");
     expect(names).toContain("Serena Blake");
     expect(names).toContain("Misaki Tanaka");
     expect(names).toContain("Mingyu Li");
+    expect(names).toContain("Ananya Sharma");
     expect(names).toContain("Lucia Fernandez");
   });
 
