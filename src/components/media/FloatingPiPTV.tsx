@@ -131,13 +131,24 @@ export default function FloatingPiPTV() {
         </div>
 
         {/* Lower-Third Mini Overlay */}
-        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/80 backdrop-blur-md border border-white/15 rounded-lg px-2.5 py-1.5">
+        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/85 backdrop-blur-md border border-white/15 rounded-lg px-2.5 py-1.5">
           <div>
-            <div className="text-[10px] font-mono text-amber-400 font-bold">
-              CANLI ODAK: ${activeSymbol}
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-mono text-amber-400 font-bold">
+                CANLI ODAK: ${activeSymbol}
+              </span>
+              <span className="text-[8px] font-mono text-emerald-400/80 bg-emerald-950/60 px-1 py-0.2 rounded border border-emerald-500/20">
+                AI ART.50
+              </span>
             </div>
             <div className="text-[10px] text-slate-300">
-              {channelId === "nur-turkey" ? "Spiker: Umay Nur" : "Anchor: Victoria Ashworth"}
+              {channelId === "nur-global"
+                ? "Global Lead: Umay Nur"
+                : channelId === "nur-turkey"
+                ? "Moderatör: Defne Aras"
+                : channelId === "nur-deutsch"
+                ? "Anchor: Elena Richter"
+                : "Anchor: Victoria Ashworth"}
             </div>
           </div>
           <div className="flex items-center gap-1">

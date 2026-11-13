@@ -348,7 +348,7 @@ export const hosts: NURHost[] = [
     id: "host-defne-aras", channelId: "nur-turkey",
     firstName: "Defne", lastName: "Aras", displayName: "Defne Aras",
     gender: "female", heightCm: 177, eyeColor: "green",
-    hairColor: "copper-auburn", hairStyle: "shoulder-length", skinTone: "light",
+    hairColor: "auburn", hairStyle: "shoulder-length", skinTone: "light",
     ageRange: "28-32", nationality: "Turkish",
     languages: ["Turkish", "English", "German"],
     education: [
@@ -1103,7 +1103,7 @@ export const shows: NURShow[] = [
 
   // ── NUR TURKEY ──
   { id: "show-bist-ac", channelId: "nur-turkey", name: "Borsa Sabah", nameLocal: "Borsa Sabah",
-    format: "market-open", durationMinutes: 120, hostIds: ["host-defne"], recurringGuestIds: ["guest-osman"],
+    format: "market-open", durationMinutes: 120, hostIds: ["host-defne-aras"], recurringGuestIds: ["guest-osman"],
     schedule: { days: ["Mon","Tue","Wed","Thu","Fri"], startUTC: "06:30", endUTC: "08:30" },
     description: "BIST açılış öncesi analiz, döviz kurları, TCMB takibi.",
     segments: ["Piyasa Nabzı", "Döviz & Altın", "BIST Açılış", "TCMB İzleme", "Konuk Analiz"] },
