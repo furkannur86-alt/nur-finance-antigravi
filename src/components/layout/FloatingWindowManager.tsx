@@ -46,6 +46,10 @@ const GraphifyKnowledgePanel = dynamic(() => import("@/components/graphify/Graph
 const MediaProductionPanel = dynamic(() => import("@/components/terminal/MediaProductionPanel"), { ssr: false });
 const PortfolioAttributionPanel = dynamic(() => import("@/components/analysis/PortfolioAttributionPanel"), { ssr: false });
 const SupplyChainPanel = dynamic(() => import("@/components/analysis/SupplyChainPanel"), { ssr: false });
+const YieldCurvePanel = dynamic(() => import("@/components/analysis/YieldCurvePanel"), { ssr: false });
+const SectorHeatmapPanel = dynamic(() => import("@/components/analysis/SectorHeatmapPanel"), { ssr: false });
+const EarningsCalendarPanel = dynamic(() => import("@/components/analysis/EarningsCalendarPanel"), { ssr: false });
+const CongressTradingPanel = dynamic(() => import("@/components/analysis/CongressTradingPanel"), { ssr: false });
 const EditorTabs = dynamic(() => import("@/components/editor/EditorTabs"), { ssr: false });
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -145,6 +149,14 @@ export default function FloatingWindowManager() {
         return <PortfolioAttributionPanel />;
       case "supply-chain":
         return <SupplyChainPanel />;
+      case "yield-curve":
+        return <YieldCurvePanel />;
+      case "sector-heatmap":
+        return <SectorHeatmapPanel />;
+      case "earnings-calendar":
+        return <EarningsCalendarPanel />;
+      case "congress-trading":
+        return <CongressTradingPanel />;
       case "dashboard":
       default:
         return <DashboardPanel />;

@@ -108,7 +108,11 @@ export type PanelView =
   | "warroom-editorial"
   | "media-production"
   | "portfolio-attribution"
-  | "supply-chain";
+  | "supply-chain"
+  | "yield-curve"
+  | "sector-heatmap"
+  | "earnings-calendar"
+  | "congress-trading";
 
 export interface FloatingWindowConfig {
   id: string;

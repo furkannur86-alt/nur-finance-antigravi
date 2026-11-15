@@ -42,6 +42,10 @@ const MODULES: Module[] = [
   { id: "data-ingest",       label: "Data Ingest",      icon: "📥", desc: "Pipeline & data ingestion",  color: "#f59e0b", group: "ANALYSIS" },
   { id: "portfolio-attribution", label: "PORT Attribution", icon: "📊", desc: "Brinson attribution & VaR", color: "#f59e0b", group: "ANALYSIS" },
   { id: "supply-chain",     label: "Supply Chain",     icon: "🔗", desc: "SPLC supply chain graph",    color: "#f59e0b", group: "ANALYSIS" },
+  { id: "yield-curve",      label: "Yield Curve",      icon: "📉", desc: "Sovereign yield curve & NSS", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "sector-heatmap",  label: "Sector Heatmap",   icon: "🗺️", desc: "IMAP sector treemap",        color: "#f59e0b", group: "ANALYSIS" },
+  { id: "earnings-calendar", label: "Earnings Calendar", icon: "📅", desc: "Earnings dates & surprises", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "congress-trading",  label: "Congress Trading",  icon: "🏛️", desc: "Congressional stock trades",  color: "#f59e0b", group: "ANALYSIS" },
 
   // SOVEREIGN v8.1 (GTCRA & NUR AI)
   { id: "geopolitics",       label: "NUR Earth 3D (GEO)",    icon: "🌐", desc: "Küresel Çatışma, Nükleer Tesisler & Boğazlar Petrol Radarı (Açılış)", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
