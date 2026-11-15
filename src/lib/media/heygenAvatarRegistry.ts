@@ -32,7 +32,7 @@ export const HEYGEN_AVATAR_REGISTRY: Record<string, HeyGenAvatarProfile> = {
     anchorName: "Umay Nur",
     isGlobalChief: true,
     role: "Chief Anchor & Global Face // EM & FX Strategist",
-    languages: ["TR", "EN", "FR"],
+    languages: ["TR", "EN", "DE"],
     primaryLanguage: "TR",
     individualChannel: "@NURUmayNur",
     avatarId: process.env.HEYGEN_AVATAR_UMAY || "avatar-umay-nur-lead",

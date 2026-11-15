@@ -348,7 +348,7 @@ export const hosts: NURHost[] = [
     gender: "female", heightCm: 180, eyeColor: "green",
     hairColor: "dark-brown", hairStyle: "wavy-long", skinTone: "olive",
     ageRange: "28-32", nationality: "Turkish",
-    languages: ["Turkish", "English", "French"],
+    languages: ["Turkish", "English", "German"],
     education: [
       { degree: "MBA", field: "International Finance", institution: "Koç Üniversitesi", year: 2017 },
       { degree: "Lisans", field: "Ekonomi", institution: "Boğaziçi Üniversitesi", year: 2015 }
