@@ -298,11 +298,11 @@ export const hosts: NURHost[] = [
 
   // ── NUR US (New York) ──
   {
-    id: "host-sarah", channelId: "nur-usa",
-    firstName: "Sarah", lastName: "Mitchell", displayName: "Sarah",
-    gender: "female", heightCm: 185, eyeColor: "green",
+    id: "host-serena", channelId: "nur-usa",
+    firstName: "Serena", lastName: "Blake", displayName: "Serena",
+    gender: "female", heightCm: 178, eyeColor: "green",
     hairColor: "honey-blonde", hairStyle: "layered-long", skinTone: "light",
-    ageRange: "34-38", nationality: "American",
+    ageRange: "33-37", nationality: "American",
     languages: ["English", "Mandarin"],
     education: [
       { degree: "MBA", field: "Finance", institution: "Wharton School, UPenn", year: 2013 },
@@ -313,14 +313,14 @@ export const hosts: NURHost[] = [
     specializations: ["US equities", "Fed policy", "Tech sector valuations"],
     bio: "Lead anchor for NUR Finance US. Former Goldman Sachs equity research analyst turned broadcaster. Brings Wall Street insider perspective to every market open.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 34-38 years old, 185cm tall, green eyes, honey blonde layered long hair, light skin, wearing black tailored suit with teal accent scarf, standing at Wall Street-style trading floor set, LED tickers, photorealistic CNBC broadcast quality",
+    imagePrompt: "Professional American female anchor Serena Blake, 33-37 years old, 178cm tall, green eyes, honey blonde layered long hair, light skin, wearing black tailored power suit with teal accent scarf, Wall Street trading floor set, LED tickers, photorealistic CNBC broadcast quality",
     individualChannelHandle: "@NURSerena",
-    signatureStyle: "Siyah güç takımı, deniz mavisi (teal) ipek fular",
+    signatureStyle: "Black power suit, teal silk scarf",
     activePhase: "phase1",
   },
   {
     id: "host-maya", channelId: "nur-usa",
-    firstName: "Maya", lastName: "Chen-Rivera", displayName: "Maya",
+    firstName: "Maya", lastName: "Rivera", displayName: "Maya",
     gender: "female", heightCm: 184, eyeColor: "green",
     hairColor: "jet-black", hairStyle: "straight-long", skinTone: "medium",
     ageRange: "30-34", nationality: "American",
@@ -388,23 +388,25 @@ export const hosts: NURHost[] = [
 
   // ── NUR ARABIC (Dubai) ──
   {
-    id: "host-fatima", channelId: "nur-arabic",
-    firstName: "Fatima", lastName: "Al-Qahtani", displayName: "Fatima",
-    gender: "female", heightCm: 185, eyeColor: "green",
-    hairColor: "midnight-black", hairStyle: "hijab", skinTone: "tan",
-    ageRange: "33-37", nationality: "Emirati",
-    languages: ["Arabic", "English", "French"],
+    id: "host-rania", channelId: "nur-arabic",
+    firstName: "Rania", lastName: "Al-Sayed", displayName: "Rania",
+    gender: "female", heightCm: 175, eyeColor: "green",
+    hairColor: "dark-brown", hairStyle: "low-bun", skinTone: "tan",
+    ageRange: "30-34", nationality: "Emirati",
+    languages: ["Arabic", "English"],
     education: [
       { degree: "MBA", field: "Islamic Finance", institution: "London Business School", year: 2014 },
       { degree: "BSc", field: "Finance", institution: "American University of Sharjah", year: 2011 }
     ],
     certifications: ["CAIA", "Certified Islamic Finance Professional"],
     previousEmployers: ["Al Arabiya Business", "Abu Dhabi Investment Authority"],
-    specializations: ["Islamic finance", "Sovereign wealth", "GCC equities"],
-    bio: "Lead anchor for NUR Finance Arabia. Brings deep expertise in Islamic finance structures and GCC sovereign wealth strategy. Former ADIA analyst.",
+    specializations: ["Gulf capital flows", "Tadawul", "Sovereign wealth", "GCC equities"],
+    bio: "Lead anchor for NUR Finance Arabia. Brings deep expertise in Gulf capital flows, Tadawul market dynamics, and GCC sovereign wealth strategy. Former ADIA analyst.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 33-37 years old, 185cm tall, green eyes, wearing elegant emerald hijab with matching blazer over ivory blouse, tan skin, Dubai Financial Centre studio with city skyline, gold accent lighting, Al Arabiya broadcast quality, photorealistic",
-    activePhase: "reserve",
+    imagePrompt: "Professional Emirati female anchor Rania Al-Sayed, 30-34 years old, 175cm tall, green eyes, dark hair in elegant low bun, deep petroleum green structured kaftan-blazer fusion with subtle gold trim, Dubai Financial Centre studio with city skyline, photorealistic",
+    individualChannelHandle: "@NURRania",
+    signatureStyle: "Petroleum green kaftan-blazer fusion, gold cuffs",
+    activePhase: "phase1",
   },
   {
     id: "host-nadia", channelId: "nur-arabic",
@@ -722,23 +724,25 @@ export const hosts: NURHost[] = [
 
   // ── NUR LATAM (Mexico City) ──
   {
-    id: "host-valentina", channelId: "nur-latam",
-    firstName: "Valentina", lastName: "Morales", displayName: "Valentina",
-    gender: "female", heightCm: 185, eyeColor: "green",
-    hairColor: "dark-brown", hairStyle: "straight-long", skinTone: "olive",
-    ageRange: "32-36", nationality: "Mexican",
+    id: "host-lucia-fernandez", channelId: "nur-latam",
+    firstName: "Lucia", lastName: "Fernandez", displayName: "Lucia",
+    gender: "female", heightCm: 178, eyeColor: "green",
+    hairColor: "chestnut", hairStyle: "wavy-long", skinTone: "olive",
+    ageRange: "31-35", nationality: "Spanish",
     languages: ["Spanish", "English", "Portuguese"],
     education: [
-      { degree: "MBA", field: "Finanzas", institution: "ITAM", year: 2014 },
-      { degree: "Licenciatura", field: "Economía", institution: "UNAM", year: 2012 }
+      { degree: "MBA", field: "Finanzas", institution: "IE Business School, Madrid", year: 2015 },
+      { degree: "Licenciatura", field: "Economía", institution: "Universidad Complutense de Madrid", year: 2013 }
     ],
     certifications: ["CFA Charterholder"],
-    previousEmployers: ["El Financiero Bloomberg", "BBVA México"],
-    specializations: ["BMV", "Nearshoring", "Banxico"],
-    bio: "Presentadora principal de NUR Finanzas. Experta en nearshoring y economía mexicana. Voz de referencia en mercados latinoamericanos.",
+    previousEmployers: ["Bloomberg Línea", "BBVA Research"],
+    specializations: ["IBEX 35", "Latin America commodities", "Nearshoring"],
+    bio: "Presentadora principal de NUR Finanzas. Experta en mercados ibéricos y commodities latinoamericanos. Referencia en análisis de IBEX 35 y integración LatAm.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 32-36, 185cm, green eyes, dark brown straight long hair, olive skin, elegant blazer, Mexico City Reforma studio, photorealistic",
-    activePhase: "reserve",
+    imagePrompt: "Professional Spanish female anchor Lucia Fernandez, 31-35 years old, 178cm tall, green eyes, warm chestnut brown wavy hair, olive skin, terracotta blazer with gold hoop earrings, Madrid/São Paulo studio, photorealistic",
+    individualChannelHandle: "@NURLucia",
+    signatureStyle: "Terracotta blazer, gold hoop earrings",
+    activePhase: "phase1",
   },
   {
     id: "host-lucia", channelId: "nur-latam",
@@ -1152,7 +1156,7 @@ export const shows: NURShow[] = [
 
   // ── NUR USA ──
   { id: "show-wsmo", channelId: "nur-usa", name: "Wall Street Morning", nameLocal: "Wall Street Morning",
-    format: "market-open", durationMinutes: 150, hostIds: ["host-sarah"], recurringGuestIds: ["guest-jim"],
+    format: "market-open", durationMinutes: 150, hostIds: ["host-serena"], recurringGuestIds: ["guest-jim"],
     schedule: { days: ["Mon","Tue","Wed","Thu","Fri"], startUTC: "12:00", endUTC: "14:30" },
     description: "Pre-market through first 90 minutes of NYSE trading. Futures, earnings, Fed speak.",
     segments: ["Futures & Pre-Market", "Opening Bell Live", "Earnings Flash", "Fed Watch", "Guest Insight"] },
@@ -1164,19 +1168,19 @@ export const shows: NURShow[] = [
 
   // ── NUR TURKEY ──
   { id: "show-bist-ac", channelId: "nur-turkey", name: "Borsa Sabah", nameLocal: "Borsa Sabah",
-    format: "market-open", durationMinutes: 120, hostIds: ["host-defne-aras"], recurringGuestIds: ["guest-osman"],
+    format: "market-open", durationMinutes: 120, hostIds: ["host-umay-nur", "host-defne-aras"], recurringGuestIds: ["guest-osman"],
     schedule: { days: ["Mon","Tue","Wed","Thu","Fri"], startUTC: "06:30", endUTC: "08:30" },
-    description: "BIST açılış öncesi analiz, döviz kurları, TCMB takibi.",
+    description: "BIST açılış öncesi analiz, döviz kurları, TCMB takibi. Umay Nur ve Defne Aras ile.",
     segments: ["Piyasa Nabzı", "Döviz & Altın", "BIST Açılış", "TCMB İzleme", "Konuk Analiz"] },
   { id: "show-bist-kp", channelId: "nur-turkey", name: "Kapanış Analizi", nameLocal: "Kapanış Analizi",
-    format: "market-close", durationMinutes: 90, hostIds: ["host-zeynep"], recurringGuestIds: ["guest-osman"],
+    format: "market-close", durationMinutes: 90, hostIds: ["host-defne-aras"], recurringGuestIds: ["guest-osman"],
     schedule: { days: ["Mon","Tue","Wed","Thu","Fri"], startUTC: "15:00", endUTC: "16:30" },
     description: "BIST kapanış, günün özeti, teknik analiz, yarına bakış.",
     segments: ["BIST Kapanış", "Günün Hisseleri", "Teknik Analiz", "Döviz Kapanış", "Yarının Ajandası"] },
 
   // ── NUR ARABIC ──
   { id: "show-gulf-open", channelId: "nur-arabic", name: "Gulf Markets Open", nameLocal: "افتتاح أسواق الخليج",
-    format: "market-open", durationMinutes: 120, hostIds: ["host-fatima"], recurringGuestIds: ["guest-ali"],
+    format: "market-open", durationMinutes: 120, hostIds: ["host-rania"], recurringGuestIds: ["guest-ali"],
     schedule: { days: ["Sun","Mon","Tue","Wed","Thu"], startUTC: "06:00", endUTC: "08:00" },
     description: "تغطية افتتاح أسواق الخليج، أسعار النفط، تحركات الصناديق السيادية",
     segments: ["نبض الأسواق", "النفط والطاقة", "الافتتاح المباشر", "تحليل ضيف", "صكوك وتمويل إسلامي"] },
@@ -1237,7 +1241,7 @@ export const shows: NURShow[] = [
 
   // ── BREAKING NEWS (all channels) ──
   { id: "show-breaking", channelId: "nur-global", name: "NUR Breaking News", nameLocal: "NUR Breaking News",
-    format: "breaking-news", durationMinutes: 0, hostIds: ["host-victoria", "host-sarah"],
+    format: "breaking-news", durationMinutes: 0, hostIds: ["host-victoria", "host-serena"],
     recurringGuestIds: [],
     schedule: { days: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], startUTC: "00:00", endUTC: "23:59" },
     description: "24/7 breaking financial news. Flash crashes, central bank surprises, geopolitical events, earnings shocks.",
