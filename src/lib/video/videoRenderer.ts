@@ -16,12 +16,12 @@
  *   Male   (Marcus Sterling, Alexander Croft, Klaus Weber): Emerald Green or Steel Blue eyes.
  */
 
-export type TemplateType = "market_bulletin" | "stock_analysis" | "compute_telemetry" | "nur_digest";
+export type TemplateType = "market_bulletin" | "stock_analysis" | "compute_telemetry" | "nur_digest" | "trading_desk";
 export type OutputFormat = "webm" | "mp4";
 
 export interface RenderOptions {
   template: TemplateType;
-  data: BulletinData | StockAnalysisData | ComputeTelemetryData | DigestData;
+  data: BulletinData | StockAnalysisData | ComputeTelemetryData | DigestData | TradingDeskData;
   width?: number;          // default 1920
   height?: number;         // default 1080
   fps?: number;            // default 60
@@ -81,6 +81,23 @@ export interface DigestData {
   topStories: { title: string; summary: string }[];
   marketMood: "bullish" | "bearish" | "neutral";
   nurFinanceInsight?: string;
+}
+
+export interface TradingDeskAnchorFeed {
+  anchorId: string;
+  anchorName: string;
+  role: string;
+  isSpeaking: boolean;
+  feedUrl?: string;
+}
+
+export interface TradingDeskData {
+  sessionTitle: string;
+  marketEvent?: string;
+  timestamp: string;
+  anchors: TradingDeskAnchorFeed[];
+  tickerBar: MarketEntry[];
+  breakingBanner?: string;
 }
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
@@ -544,6 +561,147 @@ function renderNurDigest(
   }
 }
 
+// ─── Template: Trading Desk 5-PIP Composite ─────────────────────────────────
+
+function renderTradingDesk(
+  ctx: CanvasRenderingContext2D,
+  w: number, h: number,
+  data: TradingDeskData,
+  t: number
+) {
+  const p = 20;
+  const tickerH = 40;
+  const headerH = 60;
+  const contentH = h - tickerH - headerH;
+  const mainW = Math.floor(w * 0.5);
+  const mainH = Math.floor(contentH * 0.6);
+  const pipW = Math.floor((w - p * 2) / 4);
+  const pipH = contentH - mainH - p;
+
+  // Background
+  renderBackground(ctx, w, h);
+
+  // Header bar
+  drawRect(ctx, 0, 0, w, headerH, PALETTE.surface);
+  drawLine(ctx, 0, headerH, w, headerH, PALETTE.border, 2);
+
+  // Logo (compact)
+  const pulse = 0.7 + 0.3 * Math.sin(t * 0.003);
+  ctx.beginPath();
+  ctx.arc(p + 12, headerH / 2, 6 * pulse, 0, Math.PI * 2);
+  ctx.fillStyle = PALETTE.accent;
+  ctx.globalAlpha = pulse;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  drawText(ctx, "NUR FINANCE", p + 28, headerH / 2 + 6, PALETTE.accent, 20, "700");
+
+  // LIVE badge
+  const badgePulse = 0.6 + 0.4 * Math.sin(t * 0.005);
+  ctx.globalAlpha = badgePulse;
+  drawRect(ctx, p + 190, headerH / 2 - 12, 52, 24, PALETTE.red, 4);
+  drawText(ctx, "LIVE", p + 198, headerH / 2 + 5, "#fff", 14, "700");
+  ctx.globalAlpha = 1;
+
+  // Session title (right)
+  drawText(ctx, data.sessionTitle, w - p, headerH / 2 - 4, PALETTE.textPrime, 18, "700", "right");
+  if (data.marketEvent) {
+    drawText(ctx, data.marketEvent, w - p, headerH / 2 + 16, PALETTE.gold, 13, "400", "right");
+  }
+
+  // Timestamp
+  const ts = new Date(data.timestamp).toLocaleString("en-GB", {
+    dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
+  });
+  drawText(ctx, `${ts} UTC`, w / 2, headerH / 2 + 6, PALETTE.textSub, 14, "400", "center");
+
+  // Find the active speaker
+  const speaker = data.anchors.find(a => a.isSpeaking) || data.anchors[0];
+  const others = data.anchors.filter(a => a !== speaker).slice(0, 4);
+
+  // Main speaker panel (center-top)
+  const mainX = Math.floor((w - mainW) / 2);
+  const mainY = headerH + p;
+  drawRect(ctx, mainX, mainY, mainW, mainH, PALETTE.surface, 8);
+  drawLine(ctx, mainX, mainY, mainX + mainW, mainY, PALETTE.accent, 3);
+
+  // Speaker placeholder avatar area
+  const avatarCx = mainX + mainW / 2;
+  const avatarCy = mainY + mainH / 2 - 20;
+  ctx.beginPath();
+  ctx.arc(avatarCx, avatarCy, 60, 0, Math.PI * 2);
+  ctx.fillStyle = PALETTE.border;
+  ctx.fill();
+  drawText(ctx, speaker?.anchorName?.[0] || "?", avatarCx, avatarCy + 14, PALETTE.accent, 48, "700", "center");
+
+  // Speaker info
+  if (speaker) {
+    drawText(ctx, speaker.anchorName, mainX + mainW / 2, mainY + mainH - 50, PALETTE.textPrime, 24, "700", "center");
+    drawText(ctx, speaker.role, mainX + mainW / 2, mainY + mainH - 24, PALETTE.textSub, 14, "400", "center");
+
+    // Speaking indicator
+    const waveAmp = 4 + 3 * Math.sin(t * 0.01);
+    for (let bi = 0; bi < 5; bi++) {
+      const bh = 8 + waveAmp * Math.sin(t * 0.015 + bi * 0.8);
+      drawRect(ctx, mainX + 16 + bi * 8, mainY + mainH - 30 - bh / 2, 4, bh, PALETTE.accent, 2);
+    }
+  }
+
+  // 4 PIP panels (bottom row)
+  const pipY = headerH + p + mainH + p;
+  const pipStartX = p;
+
+  others.forEach((anchor, i) => {
+    const px = pipStartX + i * pipW + (i > 0 ? p / 2 : 0);
+    const adjustedW = pipW - p / 2;
+
+    drawRect(ctx, px, pipY, adjustedW, pipH, PALETTE.surface, 6);
+    drawLine(ctx, px, pipY, px + adjustedW, pipY, PALETTE.border, 1);
+
+    // PIP avatar circle
+    const pipCx = px + adjustedW / 2;
+    const pipCy = pipY + pipH / 2 - 14;
+    ctx.beginPath();
+    ctx.arc(pipCx, pipCy, 30, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE.border;
+    ctx.fill();
+    drawText(ctx, anchor.anchorName[0] || "?", pipCx, pipCy + 10, PALETTE.textSub, 28, "700", "center");
+
+    // PIP name + role
+    drawText(ctx, anchor.anchorName, px + adjustedW / 2, pipY + pipH - 32, PALETTE.textPrime, 15, "600", "center");
+    drawText(ctx, anchor.role.length > 30 ? anchor.role.slice(0, 28) + "…" : anchor.role, px + adjustedW / 2, pipY + pipH - 14, PALETTE.textSub, 11, "400", "center");
+  });
+
+  // Ticker bar (bottom)
+  const tickerY = h - tickerH;
+  drawRect(ctx, 0, tickerY, w, tickerH, "#050709");
+  drawLine(ctx, 0, tickerY, w, tickerY, PALETTE.border, 1);
+
+  if (data.tickerBar.length > 0) {
+    const crawlText = data.tickerBar.map(e =>
+      `${e.symbol}  ${e.price.toFixed(2)}  ${e.change >= 0 ? "▲" : "▼"}${Math.abs(e.change).toFixed(2)}%`
+    ).join("    ●    ");
+    const offset = ((t / 50) % (crawlText.length * 10));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, tickerY, w, tickerH);
+    ctx.clip();
+    drawText(ctx, crawlText + "    ●    " + crawlText, -offset + 20, tickerY + 26, PALETTE.textSub, 16, "400");
+    ctx.restore();
+  }
+
+  // Breaking news banner overlay
+  if (data.breakingBanner) {
+    const bannerH = 48;
+    const bannerY = Math.floor(h / 2 - bannerH / 2);
+    const flashAlpha = 0.85 + 0.15 * Math.sin(t * 0.006);
+    ctx.globalAlpha = flashAlpha;
+    drawRect(ctx, 0, bannerY, w, bannerH, PALETTE.red);
+    drawText(ctx, "⚡ BREAKING", 24, bannerY + 32, "#fff", 20, "700");
+    drawText(ctx, data.breakingBanner, 180, bannerY + 32, "#fff", 20, "600");
+    ctx.globalAlpha = 1;
+  }
+}
+
 // ─── Frame Dispatcher ─────────────────────────────────────────────────────────
 
 function renderFrame(
@@ -566,6 +724,9 @@ function renderFrame(
       break;
     case "nur_digest":
       renderNurDigest(ctx, w, h, data as DigestData, t);
+      break;
+    case "trading_desk":
+      renderTradingDesk(ctx, w, h, data as TradingDeskData, t);
       break;
   }
 
