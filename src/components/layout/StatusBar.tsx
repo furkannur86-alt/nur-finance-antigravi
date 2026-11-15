@@ -42,6 +42,8 @@ const viewLabels: Record<PanelView, string> = {
   "warroom-losers": "WAR-ROOM ▼",
   "warroom-editorial": "DESK BRIEF",
   "media-production": "MEDIA STUDIO",
+  "portfolio-attribution": "PORT ATTRIBUTION",
+  "supply-chain": "SUPPLY CHAIN",
 };
 
 const legalLinks = [
