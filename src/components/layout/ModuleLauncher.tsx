@@ -40,6 +40,8 @@ const MODULES: Module[] = [
   { id: "macro-risk",        label: "Macro Risk",       icon: "⚠️", desc: "Systemic risk dashboard",    color: "#f59e0b", group: "ANALYSIS" },
   { id: "ai-tools",          label: "Quant Models",     icon: "🧮", desc: "ML & quantitative models",   color: "#f59e0b", group: "ANALYSIS" },
   { id: "data-ingest",       label: "Data Ingest",      icon: "📥", desc: "Pipeline & data ingestion",  color: "#f59e0b", group: "ANALYSIS" },
+  { id: "portfolio-attribution", label: "PORT Attribution", icon: "📊", desc: "Brinson attribution & VaR", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "supply-chain",     label: "Supply Chain",     icon: "🔗", desc: "SPLC supply chain graph",    color: "#f59e0b", group: "ANALYSIS" },
 
   // SOVEREIGN v8.1 (GTCRA & NUR AI)
   { id: "geopolitics",       label: "NUR Earth 3D (GEO)",    icon: "🌐", desc: "Küresel Çatışma, Nükleer Tesisler & Boğazlar Petrol Radarı (Açılış)", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
