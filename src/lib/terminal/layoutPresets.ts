@@ -5,6 +5,7 @@ export type TerminalLayoutPresetName =
   | "research"
   | "media-tv"
   | "war-room"
+  | "dual-globe"
   | "minimal";
 
 export interface TerminalLayoutPreset {
@@ -180,6 +181,51 @@ export const PRESET_WAR_ROOM: FloatingWindowConfig[] = [
   },
 ];
 
+export const PRESET_DUAL_GLOBE: FloatingWindowConfig[] = [
+  {
+    id: "dual-finance-globe",
+    view: "geopolitics",
+    title: "Finance Globe — Markets & Capital Flows",
+    x: 40,
+    y: 70,
+    width: 640,
+    height: 640,
+    snapMode: "free",
+    isMaximized: false,
+    isMinimized: false,
+    zIndex: 101,
+    opacity: 0.98,
+  },
+  {
+    id: "dual-media-globe",
+    view: "geopolitics",
+    title: "Media Globe — Studios & Geopolitics",
+    x: 700,
+    y: 70,
+    width: 640,
+    height: 640,
+    snapMode: "free",
+    isMaximized: false,
+    isMinimized: false,
+    zIndex: 102,
+    opacity: 0.98,
+  },
+  {
+    id: "dual-globe-news",
+    view: "news-feed",
+    title: "Breaking News & Event Feed",
+    x: 40,
+    y: 730,
+    width: 1300,
+    height: 240,
+    snapMode: "free",
+    isMaximized: false,
+    isMinimized: false,
+    zIndex: 103,
+    opacity: 0.98,
+  },
+];
+
 export const PRESETS: Record<TerminalLayoutPresetName, TerminalLayoutPreset> = {
   trading: {
     id: "trading",
@@ -204,6 +250,12 @@ export const PRESETS: Record<TerminalLayoutPresetName, TerminalLayoutPreset> = {
     name: "G29 Event War-Room",
     description: "Immediate crisis triangulation: gainers, losers, and live desk broadcast script push.",
     windows: PRESET_WAR_ROOM,
+  },
+  "dual-globe": {
+    id: "dual-globe",
+    name: "Dual Globe — Finance & Media",
+    description: "Side-by-side 3D Earth views: Finance (markets, flows) and Media (studios, geopolitics).",
+    windows: PRESET_DUAL_GLOBE,
   },
   minimal: {
     id: "minimal",
