@@ -28,6 +28,10 @@ export interface NURHost {
   bio: string;
   status: HostStatus;
   imagePrompt: string;
+  individualChannelHandle?: string;
+  signatureStyle?: string;
+  tradingDeskRole?: "chief-anchor" | "macro-strategist" | "energy-commodities" | "tech-quant" | "fixed-income";
+  activePhase?: "phase1" | "phase2" | "reserve";
 }
 
 export interface NURGuest {
@@ -266,7 +270,11 @@ export const hosts: NURHost[] = [
     specializations: ["Global macro", "Central bank policy", "Geopolitics"],
     bio: "Anchor of NUR Finance Global's flagship morning show. Former BBC World Business presenter. Covers central bank decisions, G20 summits, and macro trends with sharp analytical depth.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 32-36 years old, 186cm tall, green eyes, platinum blonde sleek bob haircut, fair skin, wearing tailored navy suit with emerald silk blouse, standing at modern glass news desk, financial screens behind, studio lighting, Bloomberg/Reuters broadcast quality, photorealistic"
+    imagePrompt: "Professional female news anchor, 32-36 years old, 186cm tall, green eyes, platinum blonde sleek bob haircut, fair skin, wearing tailored navy suit with emerald silk blouse, standing at modern glass news desk, financial screens behind, studio lighting, Bloomberg/Reuters broadcast quality, photorealistic",
+    individualChannelHandle: "@NURVictoria",
+    signatureStyle: "Lacivert blazer, zümrüt ipek bluz, imza inci sallantılı küpeler",
+    tradingDeskRole: "macro-strategist",
+    activePhase: "phase1",
   },
   {
     id: "host-elena", channelId: "nur-global",
@@ -284,7 +292,8 @@ export const hosts: NURHost[] = [
     specializations: ["Derivatives", "European equities", "Earnings analysis"],
     bio: "Evening anchor for NUR Finance Global. Known for rapid-fire earnings breakdowns and live options flow analysis during volatile sessions.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 29-33 years old, 184cm tall, green eyes, auburn wavy long hair, light skin, wearing charcoal blazer with white silk top, seated at curved news desk, multiple monitors showing charts, warm studio lighting, photorealistic broadcast quality"
+    imagePrompt: "Professional female news anchor, 29-33 years old, 184cm tall, green eyes, auburn wavy long hair, light skin, wearing charcoal blazer with white silk top, seated at curved news desk, multiple monitors showing charts, warm studio lighting, photorealistic broadcast quality",
+    activePhase: "reserve",
   },
 
   // ── NUR US (New York) ──
@@ -304,7 +313,10 @@ export const hosts: NURHost[] = [
     specializations: ["US equities", "Fed policy", "Tech sector valuations"],
     bio: "Lead anchor for NUR Finance US. Former Goldman Sachs equity research analyst turned broadcaster. Brings Wall Street insider perspective to every market open.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 34-38 years old, 185cm tall, green eyes, honey blonde layered long hair, light skin, wearing black tailored suit with teal accent scarf, standing at Wall Street-style trading floor set, LED tickers, photorealistic CNBC broadcast quality"
+    imagePrompt: "Professional female news anchor, 34-38 years old, 185cm tall, green eyes, honey blonde layered long hair, light skin, wearing black tailored suit with teal accent scarf, standing at Wall Street-style trading floor set, LED tickers, photorealistic CNBC broadcast quality",
+    individualChannelHandle: "@NURSerena",
+    signatureStyle: "Siyah güç takımı, deniz mavisi (teal) ipek fular",
+    activePhase: "phase1",
   },
   {
     id: "host-maya", channelId: "nur-usa",
@@ -322,7 +334,11 @@ export const hosts: NURHost[] = [
     specializations: ["AI/tech stocks", "Quantitative analysis", "Crypto markets"],
     bio: "Technology and crypto specialist anchor. Former Two Sigma quant. Breaks down complex algorithmic trading and AI sector moves for mainstream audiences.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 30-34 years old, 184cm tall, green eyes, jet black straight long hair, medium skin tone, wearing modern slate grey blazer with minimalist gold necklace, tech-forward studio with holographic displays, photorealistic"
+    imagePrompt: "Professional female news anchor, 30-34 years old, 184cm tall, green eyes, jet black straight long hair, medium skin tone, wearing modern slate grey blazer with minimalist gold necklace, tech-forward studio with holographic displays, photorealistic",
+    individualChannelHandle: "@NURMaya",
+    signatureStyle: "Modern minimalist arduvaz gri takım, sade altın kolye ucu",
+    tradingDeskRole: "tech-quant",
+    activePhase: "phase1",
   },
 
   // ── NUR GLOBAL & TURKEY (New York HQ & Istanbul) ──
@@ -342,7 +358,11 @@ export const hosts: NURHost[] = [
     specializations: ["BIST & Global Macro", "Sovereign Liquidity", "Quant Arbitrage"],
     bio: "Sole Global Lead Anchor for NUR Finance Network. Renowned for authoritative macroeconomic analysis, sovereign financial modeling, and captivating market open broadcasts. Epitome of serious, high-institution financial leadership.",
     status: "active",
-    imagePrompt: "Stunning Turkish female lead anchor Umay Nur, 28-32 years old, 180cm tall, striking luminous emerald green eyes (#00C853), dark brown cascading styled hair, warm olive skin, highly serious aristocratic financial posture. ZERO DECOLLETE, ZERO MINI SKIRT. Wearing an elegant high-neck cream-white bespoke designer tailored suit with structured shoulders and tailored trousers, prestigious Swiss yellow-gold luxury timepiece on wrist, seated at obsidian glass news desk with Manhattan and Bosphorus skyline visible behind, 8k photorealistic broadcast quality"
+    imagePrompt: "Stunning Turkish female lead anchor Umay Nur, 28-32 years old, 180cm tall, striking luminous emerald green eyes (#00C853), dark brown cascading styled hair, warm olive skin, highly serious aristocratic financial posture. ZERO DECOLLETE, ZERO MINI SKIRT. Wearing an elegant high-neck cream-white bespoke designer tailored suit with structured shoulders and tailored trousers, prestigious Swiss yellow-gold luxury timepiece on wrist, seated at obsidian glass news desk with Manhattan and Bosphorus skyline visible behind, 8k photorealistic broadcast quality",
+    individualChannelHandle: "@NURUmayNur",
+    signatureStyle: "Krem/fildişi bespoke takım, zümrüt yeşili gözler (#00C853), İsviçre altın saat",
+    tradingDeskRole: "chief-anchor",
+    activePhase: "phase1",
   },
   {
     id: "host-defne-aras", channelId: "nur-turkey",
@@ -360,7 +380,10 @@ export const hosts: NURHost[] = [
     specializations: ["Türev Piyasalar", "Döviz Likiditesi", "Emtia Stratejileri"],
     bio: "Evening Anchor & Moderator for NUR Finans. Expert in derivatives architecture, FX volatility surface modeling, and institutional liquidity flows.",
     status: "active",
-    imagePrompt: "Professional Turkish female financial anchor Defne Aras, 28-32 years old, 177cm tall, intense luminous emerald green eyes, rich copper-auburn styled hair, light olive skin, highly serious professional posture with high-neck burgundy tailored luxury suit and Swiss gold timepiece, modern broadcast studio with holographic candlesticks, 8k photorealistic"
+    imagePrompt: "Professional Turkish female financial anchor Defne Aras, 28-32 years old, 177cm tall, intense luminous emerald green eyes, rich copper-auburn styled hair, light olive skin, highly serious professional posture with high-neck burgundy tailored luxury suit and Swiss gold timepiece, modern broadcast studio with holographic candlesticks, 8k photorealistic",
+    individualChannelHandle: "@NURDefne",
+    signatureStyle: "Bordo/şarap tonları kruvaze ceket, bakır-kızıl dalgalı saç",
+    activePhase: "phase1",
   },
 
   // ── NUR ARABIC (Dubai) ──
@@ -380,7 +403,8 @@ export const hosts: NURHost[] = [
     specializations: ["Islamic finance", "Sovereign wealth", "GCC equities"],
     bio: "Lead anchor for NUR Finance Arabia. Brings deep expertise in Islamic finance structures and GCC sovereign wealth strategy. Former ADIA analyst.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 33-37 years old, 185cm tall, green eyes, wearing elegant emerald hijab with matching blazer over ivory blouse, tan skin, Dubai Financial Centre studio with city skyline, gold accent lighting, Al Arabiya broadcast quality, photorealistic"
+    imagePrompt: "Professional female news anchor, 33-37 years old, 185cm tall, green eyes, wearing elegant emerald hijab with matching blazer over ivory blouse, tan skin, Dubai Financial Centre studio with city skyline, gold accent lighting, Al Arabiya broadcast quality, photorealistic",
+    activePhase: "reserve",
   },
   {
     id: "host-nadia", channelId: "nur-arabic",
