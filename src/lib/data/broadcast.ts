@@ -422,7 +422,11 @@ export const hosts: NURHost[] = [
     specializations: ["Oil markets", "MENA tech sector", "Cross-border M&A"],
     bio: "Evening anchor specializing in energy markets and MENA technology sector. Fluent in four languages, enabling cross-regional market analysis.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 30-34 years old, 184cm tall, green eyes, dark brown hair in elegant low bun, olive skin, wearing sophisticated black blazer with emerald accent, modern Arabic-English bilingual studio, photorealistic"
+    imagePrompt: "Professional female news anchor, 30-34 years old, 184cm tall, green eyes, dark brown hair in elegant low bun, olive skin, wearing sophisticated black blazer with emerald accent, modern Arabic-English bilingual studio, photorealistic",
+    individualChannelHandle: "@NURNadia",
+    signatureStyle: "Siyah blazer, geometrik altın statement küpeler, zümrüt broş",
+    tradingDeskRole: "energy-commodities",
+    activePhase: "phase1",
   },
 
   // ── NUR DEUTSCH (Frankfurt) ──
@@ -442,7 +446,11 @@ export const hosts: NURHost[] = [
     specializations: ["EZB-Politik", "Anleihemärkte", "DAX-Analyse"],
     bio: "Chefmoderatorin von NUR Finanzen. Ehemalige Bundesbank-Forscherin und n-tv Börsenmoderatorin. Doktorat in Volkswirtschaftslehre.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 35-39 years old, 186cm tall, green eyes, ash brown hair in elegant French twist, fair skin, wearing structured dark grey blazer with pearl earrings, Frankfurt Bankenviertel studio, ECB building visible, Deutsche Börse screens, photorealistic"
+    imagePrompt: "Professional female news anchor, 35-39 years old, 186cm tall, green eyes, ash brown hair in elegant French twist, fair skin, wearing structured dark grey blazer with pearl earrings, Frankfurt Bankenviertel studio, ECB building visible, Deutsche Börse screens, photorealistic",
+    individualChannelHandle: "@NURKatharina",
+    signatureStyle: "Koyu gri yapısal takım, çerçevesiz okuma gözlüğü, zarif French twist",
+    tradingDeskRole: "fixed-income",
+    activePhase: "phase1",
   },
   {
     id: "host-lena", channelId: "nur-deutsch",
@@ -460,7 +468,8 @@ export const hosts: NURHost[] = [
     specializations: ["Industrieaktien", "ESG-Investments", "DACH-Märkte"],
     bio: "Abendmoderatorin bei NUR Finanzen. Quantitative Analystin mit ETH-Hintergrund. Spezialisiert auf europäische Industrieaktien und ESG.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 29-33 years old, 185cm tall, green eyes, golden brown layered long hair, light skin, wearing navy blazer with subtle green pocket square, modern Frankfurt studio with DAX chart wall, photorealistic German broadcast quality"
+    imagePrompt: "Professional female news anchor, 29-33 years old, 185cm tall, green eyes, golden brown layered long hair, light skin, wearing navy blazer with subtle green pocket square, modern Frankfurt studio with DAX chart wall, photorealistic German broadcast quality",
+    activePhase: "reserve",
   },
 
   // ── NUR FRANCE (Paris) ──
@@ -480,7 +489,10 @@ export const hosts: NURHost[] = [
     specializations: ["CAC 40", "Luxe & LVMH", "Politique monétaire BCE"],
     bio: "Présentatrice principale de NUR Finance France. Docteur en économie financière de Sciences Po. Experte reconnue du secteur du luxe européen.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 33-37 years old, 185cm tall, green eyes, walnut hair in elegant chignon, fair skin, wearing sophisticated midnight blue blazer with silk foulard, La Défense studio with CAC 40 displays, Parisian elegance, photorealistic"
+    imagePrompt: "Professional female news anchor, 33-37 years old, 185cm tall, green eyes, walnut hair in elegant chignon, fair skin, wearing sophisticated midnight blue blazer with silk foulard, La Défense studio with CAC 40 displays, Parisian elegance, photorealistic",
+    individualChannelHandle: "@NUREloïse",
+    signatureStyle: "Gece mavisi kruvaze ceket, ipek fular, Paris zarafeti",
+    activePhase: "phase1",
   },
   {
     id: "host-camille", channelId: "nur-france",
@@ -498,7 +510,8 @@ export const hosts: NURHost[] = [
     specializations: ["Quantitative", "Fintech", "Afrique francophone"],
     bio: "Présentatrice du soir. Franco-canadienne spécialisée dans la fintech et les marchés francophones africains.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 28-32 years old, 184cm tall, green eyes, copper red side-part long hair, fair skin, wearing elegant charcoal blazer with emerald accent, modern Paris studio, photorealistic France 24 broadcast quality"
+    imagePrompt: "Professional female news anchor, 28-32 years old, 184cm tall, green eyes, copper red side-part long hair, fair skin, wearing elegant charcoal blazer with emerald accent, modern Paris studio, photorealistic France 24 broadcast quality",
+    activePhase: "reserve",
   },
 
   // ── NUR JAPAN (Tokyo) ──
@@ -518,7 +531,10 @@ export const hosts: NURHost[] = [
     specializations: ["日経分析", "半導体セクター", "日銀政策"],
     bio: "NURファイナンス・ジャパンのメインキャスター。野村證券の元アナリスト。東京市場の朝の顔として信頼を集める。",
     status: "active",
-    imagePrompt: "Professional female news anchor, 31-35 years old, 184cm tall, green eyes, raven black straight long hair, light skin, wearing refined dark navy suit with jade accent brooch, Tokyo Marunouchi studio, Nikkei data screens, NHK broadcast quality, photorealistic"
+    imagePrompt: "Professional female news anchor, 31-35 years old, 184cm tall, green eyes, raven black straight long hair, light skin, wearing refined dark navy suit with jade accent brooch, Tokyo Marunouchi studio, Nikkei data screens, NHK broadcast quality, photorealistic",
+    individualChannelHandle: "@NURMisaki",
+    signatureStyle: "Koyu lacivert ceket, yeşim taşı (jade) broş",
+    activePhase: "phase1",
   },
   {
     id: "host-haruka", channelId: "nur-japan",
@@ -536,7 +552,8 @@ export const hosts: NURHost[] = [
     specializations: ["デリバティブ", "為替市場", "AI・ロボティクス"],
     bio: "夕方のキャスター。コロンビア大学で金融工学を学び、JPモルガンのクオンツチームを経て放送界へ。",
     status: "active",
-    imagePrompt: "Professional female news anchor, 28-32 years old, 185cm tall, green eyes, espresso shoulder-length hair, light skin, wearing modern dark blazer with subtle green silk scarf, Tokyo studio with real-time derivatives data, photorealistic"
+    imagePrompt: "Professional female news anchor, 28-32 years old, 185cm tall, green eyes, espresso shoulder-length hair, light skin, wearing modern dark blazer with subtle green silk scarf, Tokyo studio with real-time derivatives data, photorealistic",
+    activePhase: "reserve",
   },
 
   // ── NUR CHINA (Shanghai) ──
@@ -556,7 +573,10 @@ export const hosts: NURHost[] = [
     specializations: ["A股分析", "央行政策", "科创板"],
     bio: "光辉金融首席主播。清华大学金融学博士。前中金公司分析师，第一财经知名主持人。",
     status: "active",
-    imagePrompt: "Professional female news anchor, 32-36 years old, 185cm tall, green eyes, jet black sleek bob, light skin, wearing elegant red-accent dark suit, Shanghai Lujiazui studio with Oriental Pearl Tower visible, CCTV broadcast quality, photorealistic"
+    imagePrompt: "Professional female news anchor, 32-36 years old, 185cm tall, green eyes, jet black sleek bob, light skin, wearing elegant red-accent dark suit, Shanghai Lujiazui studio with Oriental Pearl Tower visible, CCTV broadcast quality, photorealistic",
+    individualChannelHandle: "@NURMingyu",
+    signatureStyle: "İmparatorluk yeşimi (jade) tonunda yapısal takım",
+    activePhase: "phase1",
   },
   {
     id: "host-yuhan", channelId: "nur-china",
@@ -574,7 +594,8 @@ export const hosts: NURHost[] = [
     specializations: ["港股", "科技股", "中美关系"],
     bio: "晚间主播。伦敦政经学院毕业，高盛亚太研究部出身。港股和科技股分析专家。",
     status: "active",
-    imagePrompt: "Professional female news anchor, 29-33 years old, 184cm tall, green eyes, dark brown layered long hair, light skin, wearing refined charcoal blazer with jade pendant, Shanghai financial district studio, photorealistic"
+    imagePrompt: "Professional female news anchor, 29-33 years old, 184cm tall, green eyes, dark brown layered long hair, light skin, wearing refined charcoal blazer with jade pendant, Shanghai financial district studio, photorealistic",
+    activePhase: "reserve",
   },
 
   // ── NUR KOREA (Seoul) ──
@@ -594,7 +615,8 @@ export const hosts: NURHost[] = [
     specializations: ["코스피", "반도체 산업", "암호화폐"],
     bio: "NUR 파이낸스 코리아 메인 앵커. 삼성증권 출신, SBS Biz 전 앵커. 반도체 산업 분석의 최고 전문가.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 30-34 years old, 185cm tall, green eyes, midnight black straight long hair, light skin, wearing elegant dark navy blazer with silver accent, Seoul Yeouido studio with KOSPI charts, Korean broadcast quality, photorealistic"
+    imagePrompt: "Professional female news anchor, 30-34 years old, 185cm tall, green eyes, midnight black straight long hair, light skin, wearing elegant dark navy blazer with silver accent, Seoul Yeouido studio with KOSPI charts, Korean broadcast quality, photorealistic",
+    activePhase: "reserve",
   },
   {
     id: "host-jiwon", channelId: "nur-korea",
@@ -612,7 +634,8 @@ export const hosts: NURHost[] = [
     specializations: ["AI·테크", "스타트업", "디지털 자산"],
     bio: "저녁 앵커. 카카오 AI Lab 출신의 기술 전문 앵커. 스타트업 생태계와 디지털 자산 분석.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 27-31 years old, 184cm tall, green eyes, dark brown wavy long hair, light skin, wearing modern tech-forward blazer, Seoul studio with crypto and AI data displays, photorealistic"
+    imagePrompt: "Professional female news anchor, 27-31 years old, 184cm tall, green eyes, dark brown wavy long hair, light skin, wearing modern tech-forward blazer, Seoul studio with crypto and AI data displays, photorealistic",
+    activePhase: "reserve",
   },
 
   // ── NUR INDIA (Mumbai) ──
@@ -632,7 +655,10 @@ export const hosts: NURHost[] = [
     specializations: ["Indian equities", "RBI policy", "IT sector"],
     bio: "Lead anchor for NUR Finance India. IIT Bombay and IIM Ahmedabad alumna. Former Morgan Stanley analyst and CNBC-TV18 anchor. The voice of Indian markets.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 32-36 years old, 185cm tall, green eyes, jet black layered long hair, medium skin tone, wearing elegant dark blazer with gold-thread accent, Mumbai BKC studio with NSE Nifty displays, photorealistic ET Now broadcast quality"
+    imagePrompt: "Professional female news anchor, 32-36 years old, 185cm tall, green eyes, jet black layered long hair, medium skin tone, wearing elegant dark blazer with gold-thread accent, Mumbai BKC studio with NSE Nifty displays, photorealistic ET Now broadcast quality",
+    individualChannelHandle: "@NURAnanya",
+    signatureStyle: "Zümrüt yeşili ipek modern fusion ceket, minimal altın takılar",
+    activePhase: "phase1",
   },
   {
     id: "host-priya", channelId: "nur-india",
@@ -650,7 +676,8 @@ export const hosts: NURHost[] = [
     specializations: ["Banking sector", "Startup ecosystem", "Demographics"],
     bio: "Evening anchor. Former Goldman Sachs Mumbai team. Expert on India's banking transformation and startup ecosystem.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 29-33 years old, 184cm tall, green eyes, dark brown wavy long hair, brown skin, wearing refined blazer with emerald silk, Mumbai studio with Sensex charts, warm golden lighting, photorealistic"
+    imagePrompt: "Professional female news anchor, 29-33 years old, 184cm tall, green eyes, dark brown wavy long hair, brown skin, wearing refined blazer with emerald silk, Mumbai studio with Sensex charts, warm golden lighting, photorealistic",
+    activePhase: "reserve",
   },
 
   // ── NUR BRAZIL (São Paulo) ──
@@ -670,7 +697,8 @@ export const hosts: NURHost[] = [
     specializations: ["Ibovespa", "Commodities", "Agronegócio"],
     bio: "Âncora principal da NUR Finanças Brasil. Ex-analista do Itaú BBA. Referência em commodities e agronegócio brasileiro.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 31-35 years old, 185cm tall, green eyes, mahogany wavy long hair, tan skin, wearing elegant dark blazer with green and gold accent, São Paulo Faria Lima studio with Ibovespa data, photorealistic Brazilian broadcast quality"
+    imagePrompt: "Professional female news anchor, 31-35 years old, 185cm tall, green eyes, mahogany wavy long hair, tan skin, wearing elegant dark blazer with green and gold accent, São Paulo Faria Lima studio with Ibovespa data, photorealistic Brazilian broadcast quality",
+    activePhase: "reserve",
   },
   {
     id: "host-carolina", channelId: "nur-brazil",
@@ -688,7 +716,8 @@ export const hosts: NURHost[] = [
     specializations: ["Selic", "Câmbio", "Mercados emergentes"],
     bio: "Âncora noturna. Ex-BTG Pactual. Especialista em política monetária e mercados emergentes da América Latina.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 28-32 years old, 184cm tall, green eyes, toffee layered long hair, medium skin, wearing charcoal blazer with emerald accent, São Paulo studio, photorealistic"
+    imagePrompt: "Professional female news anchor, 28-32 years old, 184cm tall, green eyes, toffee layered long hair, medium skin, wearing charcoal blazer with emerald accent, São Paulo studio, photorealistic",
+    activePhase: "reserve",
   },
 
   // ── NUR LATAM (Mexico City) ──
@@ -708,7 +737,8 @@ export const hosts: NURHost[] = [
     specializations: ["BMV", "Nearshoring", "Banxico"],
     bio: "Presentadora principal de NUR Finanzas. Experta en nearshoring y economía mexicana. Voz de referencia en mercados latinoamericanos.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 32-36, 185cm, green eyes, dark brown straight long hair, olive skin, elegant blazer, Mexico City Reforma studio, photorealistic"
+    imagePrompt: "Professional female news anchor, 32-36, 185cm, green eyes, dark brown straight long hair, olive skin, elegant blazer, Mexico City Reforma studio, photorealistic",
+    activePhase: "reserve",
   },
   {
     id: "host-lucia", channelId: "nur-latam",
@@ -726,7 +756,8 @@ export const hosts: NURHost[] = [
     specializations: ["Andean markets", "Mining", "LatAm fintech"],
     bio: "Presentadora vespertina. Colombo-mexicana. Especialista en mercados andinos y sector minero latinoamericano.",
     status: "active",
-    imagePrompt: "Professional female anchor, 29-33, 184cm, green eyes, honey blonde wavy hair, light skin, modern LatAm studio, photorealistic"
+    imagePrompt: "Professional female anchor, 29-33, 184cm, green eyes, honey blonde wavy hair, light skin, modern LatAm studio, photorealistic",
+    activePhase: "reserve",
   },
 
   // ── NUR AFRICA (Johannesburg) ──
@@ -746,7 +777,8 @@ export const hosts: NURHost[] = [
     specializations: ["JSE", "Pan-African trade", "Mobile banking", "Mining"],
     bio: "Lead anchor for NUR Finance Africa. Born in Lagos, based in Johannesburg. Former Standard Bank CIB analyst. The face of African financial markets.",
     status: "active",
-    imagePrompt: "Professional female news anchor, 33-37, 186cm, green eyes, jet black hair in elegant low bun, deep skin tone, wearing tailored dark blazer with gold African-inspired accent, Sandton studio with JSE data, photorealistic"
+    imagePrompt: "Professional female news anchor, 33-37, 186cm, green eyes, jet black hair in elegant low bun, deep skin tone, wearing tailored dark blazer with gold African-inspired accent, Sandton studio with JSE data, photorealistic",
+    activePhase: "reserve",
   },
   {
     id: "host-zuri", channelId: "nur-africa",
@@ -764,7 +796,8 @@ export const hosts: NURHost[] = [
     specializations: ["Fintech", "East African markets", "AfCFTA"],
     bio: "Evening anchor. Former M-Pesa strategist. Expert on African fintech revolution and East African market integration.",
     status: "active",
-    imagePrompt: "Professional female anchor, 28-32, 185cm, green eyes, dark brown shoulder-length hair, brown skin, modern Johannesburg studio, photorealistic"
+    imagePrompt: "Professional female anchor, 28-32, 185cm, green eyes, dark brown shoulder-length hair, brown skin, modern Johannesburg studio, photorealistic",
+    activePhase: "reserve",
   },
 
   // ── NUR SEA (Singapore) ──
@@ -784,7 +817,8 @@ export const hosts: NURHost[] = [
     specializations: ["SGX", "ASEAN integration", "Supply chain"],
     bio: "Lead anchor for NUR Finance SEA. Former GIC sovereign wealth analyst. Deep expertise in ASEAN economic integration.",
     status: "active",
-    imagePrompt: "Professional female anchor, 31-35, 184cm, green eyes, jet black straight hair, light skin, Marina Bay studio with Singapore skyline, photorealistic CNA broadcast quality"
+    imagePrompt: "Professional female anchor, 31-35, 184cm, green eyes, jet black straight hair, light skin, Marina Bay studio with Singapore skyline, photorealistic CNA broadcast quality",
+    activePhase: "reserve",
   },
   {
     id: "host-linh", channelId: "nur-sea",
@@ -802,7 +836,8 @@ export const hosts: NURHost[] = [
     specializations: ["Vietnam growth story", "Digital economy", "Palm oil"],
     bio: "Evening anchor. Vietnamese-Singaporean with deep Southeast Asian market insight. Former Temasek analyst.",
     status: "active",
-    imagePrompt: "Professional female anchor, 28-32, 185cm, green eyes, dark brown side-part long hair, light skin, Singapore studio, photorealistic"
+    imagePrompt: "Professional female anchor, 28-32, 185cm, green eyes, dark brown side-part long hair, light skin, Singapore studio, photorealistic",
+    activePhase: "reserve",
   },
 
   // ── NUR EURASIA (Almaty) ──
@@ -822,7 +857,8 @@ export const hosts: NURHost[] = [
     specializations: ["KASE", "Energy sector", "Central Asian growth"],
     bio: "Ведущая NUR Финансы Евразия. Бывший аналитик Самрук-Қазына. Эксперт по энергетике и рынкам Центральной Азии.",
     status: "active",
-    imagePrompt: "Professional female anchor, 30-34, 185cm, green eyes, jet black wavy hair, medium skin, Almaty studio with Tian Shan mountains visible, photorealistic"
+    imagePrompt: "Professional female anchor, 30-34, 185cm, green eyes, jet black wavy hair, medium skin, Almaty studio with Tian Shan mountains visible, photorealistic",
+    activePhase: "reserve",
   },
   {
     id: "host-diana", channelId: "nur-russia",
@@ -840,7 +876,8 @@ export const hosts: NURHost[] = [
     specializations: ["CIS markets", "Rare earths", "Sanctions economics"],
     bio: "Вечерняя ведущая. Бывший аналитик Сбербанк CIB. Специалист по рынкам СНГ и санкционной экономике.",
     status: "active",
-    imagePrompt: "Professional female anchor, 29-33, 184cm, green eyes, ash brown layered hair, fair skin, modern Almaty studio, photorealistic"
+    imagePrompt: "Professional female anchor, 29-33, 184cm, green eyes, ash brown layered hair, fair skin, modern Almaty studio, photorealistic",
+    activePhase: "reserve",
   },
 ];
 
