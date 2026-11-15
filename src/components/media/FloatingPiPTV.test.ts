@@ -7,3 +7,4 @@ describe("FloatingPiPTV Component Architecture", () => {
     expect(typeof FloatingPiPTV).toBe("function");
   });
 });
+

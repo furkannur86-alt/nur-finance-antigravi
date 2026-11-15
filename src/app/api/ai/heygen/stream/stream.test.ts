@@ -108,3 +108,4 @@ describe("POST /api/ai/heygen/stream (Streaming Avatar WebRTC)", () => {
     expect(json.ok).toBe(false);
   });
 });
+

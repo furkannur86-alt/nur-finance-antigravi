@@ -120,3 +120,4 @@ When tracking from mobile via Claude Code, simply run:
 git pull origin claude/ide-project-completion-wlgbbk
 ```
 This ensures your mobile environment and workstation are permanently in lockstep.
+

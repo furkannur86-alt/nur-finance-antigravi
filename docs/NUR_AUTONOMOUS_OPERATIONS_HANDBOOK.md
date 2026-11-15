@@ -116,3 +116,4 @@ Bilgisayar başına tekrar geldiğinizde:
 2. `http://localhost:3000/terminal` sayfasında sağ alt köşedeki **`LAYOUTS`** menüsünden `Trading`, `Research`, `Media TV` veya `War-Room` düzenleri arasında anında geçiş yapabilirsiniz.
 3. Küre üzerinde sağ üstteki **`FINANCE`** veya **`MEDIA / GEO`** butonlarına basarak ikili küre modunun tadını çıkarabilirsiniz.
 4. Terminalde uzun soluklu bir otonom analiz veya gece görevi başlatmak isterseniz sohbet ekranına `/goal` yazabilirsiniz.
+

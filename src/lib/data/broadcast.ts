@@ -1,6 +1,6 @@
 // NUR Finance Global Broadcast Network — Complete Character & Schedule Database
 
-export type HairColor = "platinum-blonde" | "auburn" | "jet-black" | "chestnut" | "dark-brown" | "honey-blonde" | "copper-red" | "raven" | "ash-brown" | "golden-brown" | "midnight-black" | "walnut" | "mahogany" | "espresso" | "toffee";
+export type HairColor = "platinum-blonde" | "auburn" | "jet-black" | "chestnut" | "dark-brown" | "honey-blonde" | "copper-red" | "copper-auburn" | "raven" | "ash-brown" | "golden-brown" | "midnight-black" | "walnut" | "mahogany" | "espresso" | "toffee";
 export type HairStyle = "straight-long" | "wavy-long" | "sleek-bob" | "layered-long" | "chignon" | "hijab" | "low-bun" | "side-part-long" | "french-twist" | "shoulder-length";
 export type SkinTone = "fair" | "light" | "medium" | "olive" | "tan" | "brown" | "deep";
 export type HostStatus = "active" | "on-leave" | "training";
@@ -348,7 +348,7 @@ export const hosts: NURHost[] = [
     id: "host-defne-aras", channelId: "nur-turkey",
     firstName: "Defne", lastName: "Aras", displayName: "Defne Aras",
     gender: "female", heightCm: 177, eyeColor: "green",
-    hairColor: "auburn", hairStyle: "shoulder-length", skinTone: "light",
+    hairColor: "copper-auburn", hairStyle: "shoulder-length", skinTone: "light",
     ageRange: "28-32", nationality: "Turkish",
     languages: ["Turkish", "English", "German"],
     education: [

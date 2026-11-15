@@ -54,3 +54,4 @@ describe("ModPanel Modular Window Infrastructure", () => {
     expect(popoutUrl).toContain("title=%E2%96%B2%20Shock%20Impact%3A%20Tailwinds");
   });
 });
+

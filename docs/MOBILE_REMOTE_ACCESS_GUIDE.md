@@ -58,3 +58,4 @@ Siz dışarıdayken hiçbir şey beklemez:
 1. `task-8987` Next.js sunucusunu 7/24 canlı tutar.
 2. `task-8993` Swarm orkestratörünü her 60 saniyede bir otonom döngüde çalıştırır.
 3. Antigravity alt ajanları video pipeline ve UI kodlamalarını paralel tamamlar.
+
