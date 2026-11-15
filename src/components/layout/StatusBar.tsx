@@ -44,6 +44,10 @@ const viewLabels: Record<PanelView, string> = {
   "media-production": "MEDIA STUDIO",
   "portfolio-attribution": "PORT ATTRIBUTION",
   "supply-chain": "SUPPLY CHAIN",
+  "yield-curve": "YIELD CURVE",
+  "sector-heatmap": "SECTOR HEATMAP",
+  "earnings-calendar": "EARNINGS",
+  "congress-trading": "CONGRESS TRADES",
 };
 
 const legalLinks = [
