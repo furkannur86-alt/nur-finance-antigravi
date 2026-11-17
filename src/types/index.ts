@@ -112,7 +112,19 @@ export type PanelView =
   | "yield-curve"
   | "sector-heatmap"
   | "earnings-calendar"
-  | "congress-trading";
+  | "congress-trading"
+  | "correlation-matrix"
+  | "volatility-surface"
+  | "backtest-results"
+  | "insider-trading"
+  | "esg-score"
+  | "currency-matrix"
+  | "social-sentiment"
+  | "earnings-transcript"
+  | "chart-replay"
+  | "company-comps"
+  | "style-box"
+  | "dcf-calculator";
 
 export interface FloatingWindowConfig {
   id: string;

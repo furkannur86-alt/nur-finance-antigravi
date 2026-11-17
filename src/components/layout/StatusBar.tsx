@@ -48,6 +48,18 @@ const viewLabels: Record<PanelView, string> = {
   "sector-heatmap": "SECTOR HEATMAP",
   "earnings-calendar": "EARNINGS",
   "congress-trading": "CONGRESS TRADES",
+  "correlation-matrix": "CORRELATION",
+  "volatility-surface": "VOL SURFACE",
+  "backtest-results": "BACKTEST RESULTS",
+  "insider-trading": "INSIDER TRADES",
+  "esg-score": "ESG SCORE",
+  "currency-matrix": "FX MATRIX",
+  "social-sentiment": "SENTIMENT",
+  "earnings-transcript": "TRANSCRIPT NLP",
+  "chart-replay": "CHART REPLAY",
+  "company-comps": "COMPS BUILDER",
+  "style-box": "STYLE BOX",
+  "dcf-calculator": "DCF VALUATION",
 };
 
 const legalLinks = [

@@ -46,6 +46,18 @@ const MODULES: Module[] = [
   { id: "sector-heatmap",  label: "Sector Heatmap",   icon: "🗺️", desc: "IMAP sector treemap",        color: "#f59e0b", group: "ANALYSIS" },
   { id: "earnings-calendar", label: "Earnings Calendar", icon: "📅", desc: "Earnings dates & surprises", color: "#f59e0b", group: "ANALYSIS" },
   { id: "congress-trading",  label: "Congress Trading",  icon: "🏛️", desc: "Congressional stock trades",  color: "#f59e0b", group: "ANALYSIS" },
+  { id: "correlation-matrix", label: "Correlation Matrix", icon: "🔢", desc: "Asset correlation heatmap", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "volatility-surface", label: "Vol Surface",       icon: "📐", desc: "Options volatility surface 3D", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "backtest-results",   label: "Backtest Results",  icon: "🧪", desc: "Strategy backtest analytics", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "insider-trading",    label: "Insider Trading",   icon: "👁️", desc: "SEC Form 4 insider tracker", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "esg-score",          label: "ESG Score",         icon: "🌱", desc: "Environmental Social Governance", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "currency-matrix",    label: "FX Matrix",         icon: "💱", desc: "Cross-rate currency matrix", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "social-sentiment",   label: "Social Sentiment",  icon: "💬", desc: "Reddit/Twitter sentiment", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "earnings-transcript", label: "Transcript NLP",   icon: "🎙️", desc: "Earnings call NLP analysis", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "chart-replay",       label: "Chart Replay",      icon: "⏯️", desc: "TradingView-style replay mode", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "company-comps",      label: "Company Comps",     icon: "📋", desc: "Comparable companies builder", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "style-box",          label: "Style Box",         icon: "📦", desc: "Morningstar style box", color: "#f59e0b", group: "ANALYSIS" },
+  { id: "dcf-calculator",     label: "DCF Calculator",    icon: "🧮", desc: "Discounted cash flow model", color: "#f59e0b", group: "ANALYSIS" },
 
   // SOVEREIGN v8.1 (GTCRA & NUR AI)
   { id: "geopolitics",       label: "NUR Earth 3D (GEO)",    icon: "🌐", desc: "Küresel Çatışma, Nükleer Tesisler & Boğazlar Petrol Radarı (Açılış)", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },

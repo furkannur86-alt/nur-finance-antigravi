@@ -50,6 +50,18 @@ const YieldCurvePanel = dynamic(() => import("@/components/analysis/YieldCurvePa
 const SectorHeatmapPanel = dynamic(() => import("@/components/analysis/SectorHeatmapPanel"), { ssr: false });
 const EarningsCalendarPanel = dynamic(() => import("@/components/analysis/EarningsCalendarPanel"), { ssr: false });
 const CongressTradingPanel = dynamic(() => import("@/components/analysis/CongressTradingPanel"), { ssr: false });
+const CorrelationMatrixPanel = dynamic(() => import("@/components/analysis/CorrelationMatrixPanel"), { ssr: false });
+const VolatilitySurfacePanel = dynamic(() => import("@/components/analysis/VolatilitySurfacePanel"), { ssr: false });
+const BacktestResultsPanel = dynamic(() => import("@/components/analysis/BacktestResultsPanel"), { ssr: false });
+const InsiderTradingPanel = dynamic(() => import("@/components/analysis/InsiderTradingPanel"), { ssr: false });
+const ESGScorePanel = dynamic(() => import("@/components/analysis/ESGScorePanel"), { ssr: false });
+const CurrencyMatrixPanel = dynamic(() => import("@/components/analysis/CurrencyMatrixPanel"), { ssr: false });
+const SocialSentimentPanel = dynamic(() => import("@/components/analysis/SocialSentimentPanel"), { ssr: false });
+const EarningsTranscriptPanel = dynamic(() => import("@/components/analysis/EarningsTranscriptPanel"), { ssr: false });
+const ChartReplayPanel = dynamic(() => import("@/components/analysis/ChartReplayPanel"), { ssr: false });
+const CompanyCompsPanel = dynamic(() => import("@/components/analysis/CompanyCompsPanel"), { ssr: false });
+const StyleBoxPanel = dynamic(() => import("@/components/analysis/StyleBoxPanel"), { ssr: false });
+const DCFCalculatorPanel = dynamic(() => import("@/components/analysis/DCFCalculatorPanel"), { ssr: false });
 const EditorTabs = dynamic(() => import("@/components/editor/EditorTabs"), { ssr: false });
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -157,6 +169,30 @@ export default function FloatingWindowManager() {
         return <EarningsCalendarPanel />;
       case "congress-trading":
         return <CongressTradingPanel />;
+      case "correlation-matrix":
+        return <CorrelationMatrixPanel />;
+      case "volatility-surface":
+        return <VolatilitySurfacePanel />;
+      case "backtest-results":
+        return <BacktestResultsPanel />;
+      case "insider-trading":
+        return <InsiderTradingPanel />;
+      case "esg-score":
+        return <ESGScorePanel />;
+      case "currency-matrix":
+        return <CurrencyMatrixPanel />;
+      case "social-sentiment":
+        return <SocialSentimentPanel />;
+      case "earnings-transcript":
+        return <EarningsTranscriptPanel />;
+      case "chart-replay":
+        return <ChartReplayPanel />;
+      case "company-comps":
+        return <CompanyCompsPanel />;
+      case "style-box":
+        return <StyleBoxPanel />;
+      case "dcf-calculator":
+        return <DCFCalculatorPanel />;
       case "dashboard":
       default:
         return <DashboardPanel />;
