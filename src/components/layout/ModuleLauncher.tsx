@@ -59,14 +59,14 @@ const MODULES: Module[] = [
   { id: "style-box",          label: "Style Box",         icon: "📦", desc: "Morningstar style box", color: "#f59e0b", group: "ANALYSIS" },
   { id: "dcf-calculator",     label: "DCF Calculator",    icon: "🧮", desc: "Discounted cash flow model", color: "#f59e0b", group: "ANALYSIS" },
 
-  // SOVEREIGN v8.1 (GTCRA & NUR AI)
-  { id: "geopolitics",       label: "NUR Earth 3D (GEO)",    icon: "🌐", desc: "Küresel Çatışma, Nükleer Tesisler & Boğazlar Petrol Radarı (Açılış)", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
-  { id: "cyber-radar",       label: "Cyber Radar (CYBER)",   icon: "🛡️", desc: "BGP Hijack, CISA 0-Day & Ransomware", color: "#ef4444", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  // DOCTORAL v5.0 (GTCRA & NUR AI)
+  { id: "geopolitics",       label: "NUR Earth 3D (GEO)",    icon: "🌐", desc: "Global Conflicts, Nuclear Sites & Strategic Chokepoints", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "cyber-radar",       label: "Cyber Radar (CYBER)",   icon: "🛡️", desc: "BGP Hijack, CISA 0-Day & Ransomware Tracker", color: "#ef4444", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "nuclear-radar",     label: "Nuclear & DEFCON",      icon: "☢️", desc: "CTBTO Seismic, NUKEMAP & Space Weather", color: "#f59e0b", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
-  { id: "ai-debate",         label: "4-AI Münazara (DEBATE)", icon: "⚖️", desc: "Bull vs Bear vs Forensic vs Judge", color: "#ec4899", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
-  { id: "gen-ui",            label: "Generative UI (GEN)",   icon: "🧬", desc: "Sıfırdan Ekran & Bot Sentezleyici", color: "#a855f7", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
-  { id: "forensic-quant",    label: "Forensic & SPLC",       icon: "🕵️‍♂️", desc: "Beneish M-Score, 4-Halka Tedarik & Replay", color: "#22d3ee", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
-  { id: "swarm",             label: "AI Swarm Telemetry",    icon: "🧠", desc: "Otonom Alt-Ajan Kuyruğu", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "ai-debate",         label: "4-AI Debate (DEBATE)",  icon: "⚖️", desc: "Bull vs Bear vs Forensic vs Judge", color: "#ec4899", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "gen-ui",            label: "Generative UI (GEN)",   icon: "🧬", desc: "Zero-Shot Workspace & Bot Synthesizer", color: "#a855f7", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "forensic-quant",    label: "Forensic & SPLC",       icon: "🕵️‍♂️", desc: "Beneish M-Score, 4-Tier Supply Chain & Replay", color: "#22d3ee", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "swarm",             label: "AI Swarm Telemetry",    icon: "🧠", desc: "Autonomous Sub-Agent Orchestrator", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "sovereign-v6",      label: "Sovereign v6.5",        icon: "👑", desc: "IASAM Regimes & Sobol CVaR", color: "#f59e0b", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "graphify",          label: "Graphify AST Map",      icon: "🕸️", desc: "Codebase Knowledge Graph", color: "#22d3ee", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
 

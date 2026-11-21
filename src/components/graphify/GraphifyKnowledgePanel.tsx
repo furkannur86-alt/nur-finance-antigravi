@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import EagleCrest from "@/components/ui/EagleCrest";
+import { useIDEStore } from "@/stores/useIDEStore";
 
 interface GraphStats {
   nodes: number;
@@ -35,6 +36,7 @@ const PRESET_PATH_QUERIES = [
 ];
 
 export default function GraphifyKnowledgePanel() {
+  const { locale } = useIDEStore();
   const [stats, setStats] = useState<GraphStats>({
     nodes: 2328,
     edges: 4281,
@@ -43,6 +45,81 @@ export default function GraphifyKnowledgePanel() {
   });
   const [report, setReport] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"visual" | "path" | "query" | "report">("visual");
+
+  const lang = (locale || "en").toLowerCase().slice(0, 2);
+
+  const t = useMemo(() => {
+    switch (lang) {
+      case "de":
+        return {
+          subtitle: "Code-Architektur, Abhängigkeitsnetzwerke & Kognitive Community-Analytik (`GRAPH <GO>`)",
+          nodes: "Knoten: ",
+          edges: "Kanten: ",
+          communities: "Gemeinschaften: ",
+          files: "Dateien: ",
+          rebuilding: "WIRD AKTUALISIERT...",
+          rebuild: "AKTUALISIEREN (AST)",
+          rebuildTitle: "Tree-Sitter AST Kodegraph sofort aktualisieren",
+          tabVisual: "🗺️ INTERAKTIVE KARTE (VIS.JS 3D/2D)",
+          tabPath: "🧭 KÜRZESTER PFAD (PATH FINDER)",
+          tabQuery: "🔍 ARCHITEKTUR-SUCHE IN NATÜRLICHER SPRACHE",
+          tabReport: "📑 ARCHITEKTURBERICHT (GRAPH_REPORT.MD)",
+          tipTitle: "Tipp: ",
+          tipText: "Knoten ziehen, mit dem Mausrad zoomen und über das Suchfeld auf Symbole fokussieren.",
+        };
+      case "tr":
+        return {
+          subtitle: "Kod Mimarisi, Bağımlılık Ağları & Bilişsel Topluluk Analitiği (`GRAPH <GO>`)",
+          nodes: "Düğümler: ",
+          edges: "İlişkiler: ",
+          communities: "Topluluklar: ",
+          files: "Dosyalar: ",
+          rebuilding: "YENİLENİYOR...",
+          rebuild: "YENİLE (AST)",
+          rebuildTitle: "Tree-sitter AST kod grafiğini anında güncelle",
+          tabVisual: "🗺️ İNTERAKTİF GÖRSEL HARİTA (VIS.JS 3D/2D)",
+          tabPath: "🧭 EN KISA YOL & BAĞLANTI (PATH FINDER)",
+          tabQuery: "🔍 DOĞAL DİLLE MİMARİ ARAMA",
+          tabReport: "📑 MİMARİ RAPORU (GRAPH_REPORT.MD)",
+          tipTitle: "İpucu: ",
+          tipText: "Düğümleri sürükleyebilir, fare tekeriyle yakınlaşabilir, sağ paneldeki arama kutusuna sembol yazarak hedefe odaklanabilirsiniz.",
+        };
+      case "es":
+        return {
+          subtitle: "Arquitectura de Código, Redes de Dependencia y Análisis Cognitivo de Comunidades (`GRAPH <GO>`)",
+          nodes: "Nodos: ",
+          edges: "Bordes: ",
+          communities: "Comunidades: ",
+          files: "Archivos: ",
+          rebuilding: "RECONSTRUYENDO...",
+          rebuild: "RECONSTRUIR (AST)",
+          rebuildTitle: "Actualizar grafo AST de Tree-Sitter al instante",
+          tabVisual: "🗺️ MAPA VISUAL INTERACTIVO (VIS.JS 3D/2D)",
+          tabPath: "🧭 RUTA MÁS CORTA (PATH FINDER)",
+          tabQuery: "🔍 BÚSQUEDA DE ARQUITECTURA EN LENGUAJE NATURAL",
+          tabReport: "📑 INFORME DE ARQUITECTURA (GRAPH_REPORT.MD)",
+          tipTitle: "Consejo: ",
+          tipText: "Arrastre nodos, haga zoom con la rueda del ratón y use el cuadro de búsqueda para enfocar símbolos.",
+        };
+      default:
+        return {
+          subtitle: "Code Architecture, Dependency Networks & Cognitive Community Analytics (`GRAPH <GO>`)",
+          nodes: "Nodes: ",
+          edges: "Edges: ",
+          communities: "Communities: ",
+          files: "Files: ",
+          rebuilding: "REBUILDING...",
+          rebuild: "REBUILD (AST)",
+          rebuildTitle: "Instantly update Tree-sitter AST code graph",
+          tabVisual: "🗺️ INTERACTIVE VISUAL MAP (VIS.JS 3D/2D)",
+          tabPath: "🧭 SHORTEST PATH & EDGES (PATH FINDER)",
+          tabQuery: "🔍 NATURAL ARCHITECTURE SEARCH",
+          tabReport: "📑 ARCHITECTURE REPORT (GRAPH_REPORT.MD)",
+          tipTitle: "Tip: ",
+          tipText: "Drag nodes, zoom with mouse wheel, and use the search box to focus on symbols.",
+        };
+    }
+  }, [lang]);
 
   // Path finder state
   const [pathFrom, setPathFrom] = useState("src/components/geopolitics/GeopoliticsPanel.tsx");
@@ -165,7 +242,7 @@ export default function GraphifyKnowledgePanel() {
               </span>
             </div>
             <div className="text-[10px] text-slate-400">
-              Kod Mimarisi, Bağımlılık Ağları &amp; Bilişsel Topluluk Analitiği (`GRAPH &lt;GO&gt;`)
+              {t.subtitle}
             </div>
           </div>
         </div>
@@ -173,29 +250,29 @@ export default function GraphifyKnowledgePanel() {
         {/* Telemetry Stats Pills */}
         <div className="flex items-center gap-2">
           <div className="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-[10px]">
-            <span className="text-slate-400">Düğümler: </span>
+            <span className="text-slate-400">{t.nodes}</span>
             <span className="text-cyan-400 font-bold">{stats.nodes.toLocaleString()}</span>
           </div>
           <div className="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-[10px]">
-            <span className="text-slate-400">İlişkiler: </span>
+            <span className="text-slate-400">{t.edges}</span>
             <span className="text-amber-400 font-bold">{stats.edges.toLocaleString()}</span>
           </div>
           <div className="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-[10px]">
-            <span className="text-slate-400">Topluluklar: </span>
+            <span className="text-slate-400">{t.communities}</span>
             <span className="text-emerald-400 font-bold">{stats.communities}</span>
           </div>
           <div className="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-[10px]">
-            <span className="text-slate-400">Dosyalar: </span>
+            <span className="text-slate-400">{t.files}</span>
             <span className="text-purple-400 font-bold">{stats.files}</span>
           </div>
           <button
             onClick={handleRebuild}
             disabled={rebuilding}
             className="flex items-center gap-1.5 px-3 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-black font-bold text-[10px] transition disabled:opacity-50"
-            title="Tree-sitter AST kod grafiğini anında güncelle"
+            title={t.rebuildTitle}
           >
             <span>{rebuilding ? "⏳" : "⚡"}</span>
-            <span>{rebuilding ? "YENİLENİYOR..." : "YENİLE (AST)"}</span>
+            <span>{rebuilding ? t.rebuilding : t.rebuild}</span>
           </button>
         </div>
       </div>
@@ -204,10 +281,10 @@ export default function GraphifyKnowledgePanel() {
       <div className="flex items-center justify-between px-4 py-1.5 border-b border-slate-800 bg-slate-950/60">
         <div className="flex items-center gap-1">
           {[
-            { id: "visual" as const, label: "🗺️ İNTERAKTİF GÖRSEL HARİTA (VIS.JS 3D/2D)" },
-            { id: "path" as const, label: "🧭 EN KISA YOL & BAĞLANTI (PATH FINDER)" },
-            { id: "query" as const, label: "🔍 DOĞAL DİLLE MİMARİ ARAMA" },
-            { id: "report" as const, label: "📑 MİMARİ RAPORU (GRAPH_REPORT.MD)" },
+            { id: "visual" as const, label: t.tabVisual },
+            { id: "path" as const, label: t.tabPath },
+            { id: "query" as const, label: t.tabQuery },
+            { id: "report" as const, label: t.tabReport },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -238,8 +315,8 @@ export default function GraphifyKnowledgePanel() {
               title="Graphify Interactive Knowledge Graph"
             />
             <div className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-md border border-cyan-500/40 rounded-xl px-3 py-2 text-[10px] text-slate-300 pointer-events-none">
-              <span className="text-cyan-400 font-bold">İpucu: </span>
-              Düğümleri sürükleyebilir, fare tekeriyle yakınlaşabilir, sağ paneldeki arama kutusuna sembol yazarak hedefe odaklanabilirsiniz.
+              <span className="text-cyan-400 font-bold">{t.tipTitle}</span>
+              {t.tipText}
             </div>
           </div>
         )}

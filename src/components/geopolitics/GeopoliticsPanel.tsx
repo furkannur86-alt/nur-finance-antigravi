@@ -290,14 +290,40 @@ function WorldHeatMap({ hotspots }: { hotspots: Hotspot[] }) {
   );
 }
 
-const CATEGORY_OPTIONS: { id: AssetCategory; label: string }[] = [
-  { id: "ALL", label: "🌐 TÜMÜ" },
-  { id: "EQUITIES", label: "📈 BORSALAR" },
-  { id: "COMMODITIES", label: "🛢️ EMTİA" },
-  { id: "CRYPTO", label: "₿ KRİPTO" },
-  { id: "FX_RATES", label: "💱 DÖVİZ / FAİZ" },
-  { id: "CYBER", label: "🛡️ SİBER" },
-];
+const CATEGORY_TRANSLATIONS: Record<string, { id: AssetCategory; label: string }[]> = {
+  en: [
+    { id: "ALL", label: "🌐 ALL" },
+    { id: "EQUITIES", label: "📈 EQUITIES" },
+    { id: "COMMODITIES", label: "🛢️ COMMODITIES" },
+    { id: "CRYPTO", label: "₿ CRYPTO" },
+    { id: "FX_RATES", label: "💱 FX & RATES" },
+    { id: "CYBER", label: "🛡️ CYBER" },
+  ],
+  de: [
+    { id: "ALL", label: "🌐 ALLE" },
+    { id: "EQUITIES", label: "📈 AKTIEN" },
+    { id: "COMMODITIES", label: "🛢️ ROHSTOFFE" },
+    { id: "CRYPTO", label: "₿ KRYPTO" },
+    { id: "FX_RATES", label: "💱 DEVISEN / ZINSEN" },
+    { id: "CYBER", label: "🛡️ CYBER" },
+  ],
+  tr: [
+    { id: "ALL", label: "🌐 TÜMÜ" },
+    { id: "EQUITIES", label: "📈 BORSALAR" },
+    { id: "COMMODITIES", label: "🛢️ EMTİA" },
+    { id: "CRYPTO", label: "₿ KRİPTO" },
+    { id: "FX_RATES", label: "💱 DÖVİZ / FAİZ" },
+    { id: "CYBER", label: "🛡️ SİBER" },
+  ],
+  es: [
+    { id: "ALL", label: "🌐 TODOS" },
+    { id: "EQUITIES", label: "📈 BOLSAS" },
+    { id: "COMMODITIES", label: "🛢️ COMMODITIES" },
+    { id: "CRYPTO", label: "₿ CRIPTO" },
+    { id: "FX_RATES", label: "💱 DIVISAS / TIPOS" },
+    { id: "CYBER", label: "🛡️ CIBER" },
+  ],
+};
 
 export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PRO" }) {
   const {
@@ -312,7 +338,24 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
     setPauseThreeRender,
     activeSymbol,
     setActiveSymbol,
+    locale,
   } = useIDEStore();
+
+  const lang = (locale || "en").toLowerCase().slice(0, 2);
+  const categoryOptions = CATEGORY_TRANSLATIONS[lang] || CATEGORY_TRANSLATIONS.en;
+
+  const tabLabels = useMemo(() => {
+    switch (lang) {
+      case "de":
+        return { sar: "📡 SAR Engpässe", events: "⚔ Ereignisse", assets: "📈 Vermögenswerte", refresh: "Aktualisieren" };
+      case "tr":
+        return { sar: "📡 SAR Boğazlar", events: "⚔ Olaylar", assets: "📈 Varlıklar", refresh: "Yenile" };
+      case "es":
+        return { sar: "📡 SAR Estrechos", events: "⚔ Eventos", assets: "📈 Activos", refresh: "Actualizar" };
+      default:
+        return { sar: "📡 SAR Chokepoints", events: "⚔ Events", assets: "📈 Assets", refresh: "Refresh" };
+    }
+  }, [lang]);
   const [data, setData] = useState<ConflictSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -485,10 +528,10 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
             [
               { id: "google-earth-3d" as const, label: "🛰️ 3D Earth" },
               { id: "earth-3d" as const, label: "🌐 Three.js" },
-              { id: "sar-radar" as const, label: "📡 SAR Boğazlar" },
+              { id: "sar-radar" as const, label: tabLabels.sar },
               { id: "overview" as const, label: "📊 Risk" },
-              { id: "events" as const, label: "⚔ Olaylar" },
-              { id: "assets" as const, label: "📈 Varlıklar" },
+              { id: "events" as const, label: tabLabels.events },
+              { id: "assets" as const, label: tabLabels.assets },
             ] as const
           ).map((tab) => (
             <button
@@ -507,7 +550,7 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
           <button
             onClick={fetchData}
             className="ml-1 p-1 rounded hover:bg-white/5 transition-colors"
-            title="Yenile"
+            title={tabLabels.refresh}
           >
             <svg width="10" height="10" viewBox="0 0 16 16" fill="var(--ag-muted)">
               <path d="M13.65 2.35A8 8 0 1 0 16 8h-2a6 6 0 1 1-1.76-4.24L10 6h6V0l-2.35 2.35z" />
@@ -519,7 +562,7 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
       {/* Asset Category & Auto-Director Control Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1 border-b border-cyan-500/15 bg-[#060911] shrink-0 font-mono text-[10px]">
         <div className="flex flex-wrap items-center gap-1">
-          {CATEGORY_OPTIONS.map((cat) => {
+          {categoryOptions.map((cat) => {
             const active = globeAssetFilter === cat.id;
             return (
               <button

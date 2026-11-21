@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useIDEStore } from "@/stores/useIDEStore";
 import {
   Activity,
   Cpu,
@@ -20,6 +21,7 @@ interface SovereignV6TelemetryProps {
 }
 
 export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: SovereignV6TelemetryProps) {
+  const { locale } = useIDEStore();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<
@@ -31,6 +33,53 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
     | "CLOUD_LOYALTY"
     | "REG_AUDIT"
   >("HAWKES_ALMGREN");
+
+  const lang = (locale || "en").toLowerCase().slice(0, 2);
+
+  const t = useMemo(() => {
+    switch (lang) {
+      case "de":
+        return {
+          loading: "Lade Sovereign v6.5 Quanten-Mikrostruktur, TMS 29, VPIN, NSS-Zinskurve und Multi-Jurisdiktions-Compliance...",
+          title: "NUR SOVEREIGN v6.5 — 7-MODULE INSTITUTIONELLE TELEMETRIE-MATRIX",
+          refresh: "Aktualisieren",
+          tms: "TMS 29 Alpha",
+          nss: "NSS Kurve & DV01",
+          loyalty: "NCC Loyalität",
+          audit: "2026 Regulierung",
+        };
+      case "tr":
+        return {
+          loading: "Sovereign v6.5 Kuantum Mikroyapı, TMS 29, VPIN, NSS Getiri Eğrisi ve Çoklu-Yargı Uyum Denetimi yükleniyor...",
+          title: "NUR SOVEREIGN v6.5 — 7-MODÜL KURUMSAL TELEMETRİ MATRİSİ",
+          refresh: "Yenile",
+          tms: "TMS 29 Alfa",
+          nss: "NSS Eğri & DV01",
+          loyalty: "NCC Sadakat",
+          audit: "2026 Regülasyon",
+        };
+      case "es":
+        return {
+          loading: "Cargando microestructura cuántica Sovereign v6.5, TMS 29, VPIN, curva NSS y auditoría regulatoria...",
+          title: "NUR SOVEREIGN v6.5 — MATRIZ DE TELEMETRÍA INSTITUCIONAL DE 7 MÓDULOS",
+          refresh: "Actualizar",
+          tms: "TMS 29 Alfa",
+          nss: "Curva NSS & DV01",
+          loyalty: "Lealtad NCC",
+          audit: "Regulación 2026",
+        };
+      default:
+        return {
+          loading: "Loading Sovereign v6.5 Microstructure, TMS 29, VPIN, NSS Yield Curve and Multi-Jurisdiction Compliance Audit...",
+          title: "NUR SOVEREIGN v6.5 — 7-MODULE INSTITUTIONAL TELEMETRY MATRIX",
+          refresh: "Refresh",
+          tms: "TMS 29 Alpha",
+          nss: "NSS Curve & DV01",
+          loyalty: "NCC Loyalty",
+          audit: "2026 Regulation",
+        };
+    }
+  }, [lang]);
 
   const fetchTelemetry = useCallback(async () => {
     setLoading(true);
@@ -55,7 +104,7 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
     return (
       <div className="bg-[#0B0F17] border border-slate-800 rounded p-3 text-xs text-slate-400 flex items-center gap-2">
         <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-400" />
-        <span>Sovereign v6.5 Kuantum Mikroyapı, TMS 29, VPIN, NSS Getiri Eğrisi ve Çoklu-Yargı Uyum Denetimi yükleniyor...</span>
+        <span>{t.loading}</span>
       </div>
     );
   }
@@ -81,25 +130,25 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
             SOV6 &lt;GO&gt;
           </span>
           <span className="font-bold text-slate-100">
-            NUR SOVEREIGN v6.5 — 7-MODÜL KURUMSAL TELEMETRİ MATRİSİ ({data.symbol})
+            {t.title} ({data.symbol})
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {[
             { id: "HAWKES_ALMGREN", label: "Hawkes & Almgren", icon: Activity },
-            { id: "TMS29_BIST", label: "TMS 29 Alfa", icon: TrendingUp },
+            { id: "TMS29_BIST", label: t.tms, icon: TrendingUp },
             { id: "CBANK_ARB", label: "Taylor & Basis Arb", icon: Landmark },
             { id: "VPIN_DARKPOOL", label: "VPIN & Dark Pool", icon: Eye },
-            { id: "NSS_CONVEXITY", label: "NSS Eğri & DV01", icon: LineChart },
-            { id: "CLOUD_LOYALTY", label: "NCC Sadakat", icon: Cpu },
-            { id: "REG_AUDIT", label: "2026 Regülasyon", icon: ShieldCheck },
-          ].map((t) => {
-            const Icon = t.icon;
-            const active = activeTab === t.id;
+            { id: "NSS_CONVEXITY", label: t.nss, icon: LineChart },
+            { id: "CLOUD_LOYALTY", label: t.loyalty, icon: Cpu },
+            { id: "REG_AUDIT", label: t.audit, icon: ShieldCheck },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
             return (
               <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id as any)}
+                key={item.id}
+                onClick={() => setActiveTab(item.id as any)}
                 className={`px-2 py-1 rounded flex items-center gap-1 text-[10px] transition ${
                   active
                     ? "bg-amber-500/20 text-amber-300 border border-amber-500/50"
@@ -107,14 +156,14 @@ export default function SovereignV6TelemetryPanel({ symbol = "BIST:THYAO" }: Sov
                 }`}
               >
                 <Icon className="w-3 h-3" />
-                <span>{t.label}</span>
+                <span>{item.label}</span>
               </button>
             );
           })}
           <button
             onClick={fetchTelemetry}
             className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 hover:text-white"
-            title="Yenile"
+            title={t.refresh}
           >
             <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
           </button>

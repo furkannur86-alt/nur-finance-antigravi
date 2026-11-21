@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import EagleCrest from "@/components/ui/EagleCrest";
 import { cyberSound } from "@/lib/audio/sound-synth";
+import { useIDEStore } from "@/stores/useIDEStore";
 
 interface VoiceQuantConciergeProps {
   defaultOpen?: boolean;
@@ -17,6 +18,7 @@ interface Message {
 }
 
 export default function VoiceQuantConcierge({ defaultOpen = false }: VoiceQuantConciergeProps) {
+  const ideLocale = useIDEStore((s) => s.locale);
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [language, setLanguage] = useState<Language>("en");
   const [isListening, setIsListening] = useState(false);
@@ -31,6 +33,13 @@ export default function VoiceQuantConcierge({ defaultOpen = false }: VoiceQuantC
       timestamp: "Just now",
     },
   ]);
+
+  useEffect(() => {
+    const raw = (ideLocale || "en").toLowerCase();
+    if (raw.startsWith("de")) setLanguage("de");
+    else if (raw.startsWith("tr")) setLanguage("tr");
+    else setLanguage("en");
+  }, [ideLocale]);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<any>(null);
@@ -151,22 +160,32 @@ export default function VoiceQuantConcierge({ defaultOpen = false }: VoiceQuantC
       if (lower.includes("kelly")) {
         answer = language === "tr"
           ? "Kesirli Kelly Kriteri (Half-Kelly, kappa=0.5), portföyünüzün iflas olasılığını sıfıra yakın tutarken geometrik büyümeyi maksimize eder. NUR Terminalinde varsayılan 3.0x - 4.0x kaldıraç koridoru uygulanır."
+          : language === "de"
+          ? "Das fraktionale Kelly-Kriterium (Half-Kelly, kappa=0.5) maximiert die geometrische Wachstumsrate des Kapitals und reduziert das Ruinrisiko um 94%."
           : "Fractional Continuous Kelly (Half-Kelly, kappa=0.5) maximizes the geometric growth rate of capital while curtailing ruin probability by 94% compared to full-Kelly leverage.";
       } else if (lower.includes("monte carlo") || lower.includes("var")) {
         answer = language === "tr"
           ? "NUR Monte Carlo motoru Merton Sıçramalı Difüzyon ve GARCH(1,1) vol kümelenmesi kullanarak 10,000 yol simüle eder. Portföyünüz için %95 ve %99 Beklenen Eksiklik (CVaR) hesaplanmıştır."
+          : language === "de"
+          ? "Die NUR Monte-Carlo-Engine simuliert 10.000 Pfade mit Merton Jump-Diffusion und GARCH(1,1), um 95% und 99% Expected Shortfall (CVaR) zu berechnen."
           : "The NUR Monte Carlo engine runs 10,000 forward paths combining Geometric Brownian Motion, Merton jump-diffusion, and GARCH(1,1) clustering to compute 95% and 99% Expected Shortfall (CVaR).";
       } else if (lower.includes("nvda") || lower.includes("nvidia")) {
         answer = language === "tr"
           ? "NVIDIA için 252 günlük yıllıklandırılmış volatilite %38 seviyesinde. 200 günlük DMA üzerinde boğa rejiminde; dealers net gama seviyesi pozitif ve piyasayı dengeleyici konumda."
+          : language === "de"
+          ? "NVIDIA (NVDA) zeigt eine annualisierte historische Volatilität von 38,2%. Die Aktie notiert im zinsbullischen Regime über dem 200-Tage-DMA mit positivem Dealer-Net-GEX."
           : "NVIDIA (NVDA) shows an annualized historical volatility of 38.2%. The asset trades in a bullish regime above the 200-day DMA with dealer net GEX positive, providing price stabilization.";
       } else if (lower.includes("rejim") || lower.includes("regime") || lower.includes("macro")) {
         answer = language === "tr"
           ? "Küresel makro rejim şu anda RISK_ON seviyesindedir. ISM imalat endeksi toparlanma eğiliminde, tahvil getiri eğrisi dikleşmektedir."
+          : language === "de"
+          ? "Das globale makroökonomische Regime wird derzeit als RISK_ON eingestuft. Die Renditekurve versteilt sich bei unterstützenden Liquiditätsimpulsen."
           : "Global macroeconomic regime is currently assessed as RISK_ON. The yield curve is steepening and sovereign liquidity pulses remain supportive of risk assets.";
       } else {
         answer = language === "tr"
           ? `NUR Quant Analiz Raporu: "${prompt}" sorgusu işlendi. Veri akışlarımız, risk matrisi ve istatistiksel modellerimizle uyumludur. Yatırım tavsiyesi içermez.`
+          : language === "de"
+          ? `NUR Quantitative Telemetrie: Anfrage "${prompt}" verarbeitet. Alle Makrosignale, Risikogrenzen und Optionen-Skew-Parameter liegen im institutionellen Normalbereich.`
           : `NUR Quantitative Telemetry: Processed query "${prompt}". All macro signals, risk boundaries, and options skew parameters remain in normal institutional operating bands.`;
       }
 

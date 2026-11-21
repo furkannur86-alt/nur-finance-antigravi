@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import EagleCrest from "@/components/ui/EagleCrest";
 import NurAudioBriefing from "@/components/media/NurAudioBriefing";
+import { useIDEStore } from "@/stores/useIDEStore";
 import {
   CUSTOMER_VIDEO_GALLERY,
   filterCustomerVideos,
@@ -311,10 +312,22 @@ function resolveArcForVideo(vid: CustomerVideoItem): string {
 }
 
 export default function CustomerMediaGallery() {
+  const ideLocale = useIDEStore((s) => s.locale);
   const [selectedLang, setSelectedLang] = useState<"ALL" | MediaLanguageCode>("ALL");
   const [selectedTopic, setSelectedTopic] = useState<"ALL" | MediaTopic>("ALL");
   const [activeVideo, setActiveVideo] = useState<CustomerVideoItem>(CUSTOMER_VIDEO_GALLERY[0]);
   const [showAudioTab, setShowAudioTab] = useState(false);
+
+  const defaultLocaleCode: MediaLanguageCode = useMemo(() => {
+    const raw = (ideLocale || "en").toUpperCase();
+    if (raw.startsWith("DE")) return "DE";
+    if (raw.startsWith("TR")) return "TR";
+    if (raw.startsWith("ES")) return "ES";
+    if (raw.startsWith("ZH")) return "ZH";
+    if (raw.startsWith("JA")) return "JA";
+    if (raw.startsWith("AR")) return "AR";
+    return "EN";
+  }, [ideLocale]);
 
   const visibleVideos = useMemo(
     () => filterCustomerVideos(CUSTOMER_VIDEO_GALLERY, selectedLang, selectedTopic),
@@ -326,9 +339,43 @@ export default function CustomerMediaGallery() {
     visibleVideos[0] ||
     CUSTOMER_VIDEO_GALLERY[0];
 
-  const uiLocale: MediaLanguageCode = selectedLang === "ALL" ? "TR" : selectedLang;
-  const copy = LOCALE_COPY[uiLocale];
+  const uiLocale: MediaLanguageCode = selectedLang === "ALL" ? defaultLocaleCode : selectedLang;
+  const copy = LOCALE_COPY[uiLocale] || LOCALE_COPY.EN;
   const featuredArcId = resolveArcForVideo(featured);
+
+  const allLangLabel = useMemo(() => {
+    switch (defaultLocaleCode) {
+      case "DE":
+        return "🌐 Alle Sprachen";
+      case "TR":
+        return "🌐 Tüm Diller";
+      case "ES":
+        return "🌐 Todos los idiomas";
+      case "ZH":
+        return "🌐 全部语言";
+      case "JA":
+        return "🌐 全言語";
+      case "AR":
+        return "🌐 كل اللغات";
+      default:
+        return "🌐 All Languages";
+    }
+  }, [defaultLocaleCode]);
+
+  const langFilters: Array<{ id: "ALL" | MediaLanguageCode; label: string }> = useMemo(
+    () => [
+      { id: "ALL", label: allLangLabel },
+      { id: "EN", label: "🇺🇸 EN" },
+      { id: "DE", label: "🇩🇪 DE" },
+      { id: "TR", label: "🇹🇷 TR" },
+      { id: "ES", label: "🇲🇽 ES" },
+      { id: "ZH", label: "🇨🇳 ZH" },
+      { id: "HI", label: "🇮🇳 HI" },
+      { id: "JA", label: "🇯🇵 JA" },
+      { id: "AR", label: "🇦🇪 AR" },
+    ],
+    [allLangLabel]
+  );
 
   const topicFilters: Array<{ id: "ALL" | MediaTopic; label: string }> = [
     { id: "ALL", label: copy.allTopics },
@@ -421,7 +468,7 @@ export default function CustomerMediaGallery() {
         {!showAudioTab && (
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
-              {LANG_FILTERS.map((l) => (
+              {langFilters.map((l) => (
                 <button
                   key={l.id}
                   type="button"

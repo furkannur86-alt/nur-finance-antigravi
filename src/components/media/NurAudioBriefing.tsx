@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { RegionId, listAvailableRegionalDesks, detectUserRegion } from "@/lib/market/regional-desks";
 import { cyberSound } from "@/lib/audio/sound-synth";
+import { useIDEStore } from "@/stores/useIDEStore";
 
 interface WordBoundary {
   offsetMs: number;
@@ -30,6 +31,7 @@ interface BriefingData {
 }
 
 export default function NurAudioBriefing() {
+  const ideLocale = useIDEStore((s) => s.locale);
   const [region, setRegion] = useState<RegionId>("en");
   const [gender, setGender] = useState<"female" | "male">("female");
   const [edition, setEdition] = useState<"MORNING" | "CLOSING">("MORNING");
@@ -43,13 +45,63 @@ export default function NurAudioBriefing() {
   const activeWordRef = useRef<HTMLSpanElement | null>(null);
   const availableDesks = listAvailableRegionalDesks();
 
-  // Auto-detect browser locale on mount
+  const lang = (ideLocale || "en").toLowerCase().slice(0, 2);
+
+  // Sync region when IDE locale changes
   useEffect(() => {
-    if (typeof window !== "undefined" && window.navigator) {
-      const detected = detectUserRegion(window.navigator.language);
-      setRegion(detected);
+    const target = ideLocale || (typeof window !== "undefined" && window.navigator ? window.navigator.language : "en");
+    const detected = detectUserRegion(target);
+    setRegion(detected);
+  }, [ideLocale]);
+
+  const t = useMemo(() => {
+    switch (lang) {
+      case "de":
+        return {
+          subtitle: "Perplexity & NotebookLM Audio-First tägliches Börsenbriefing",
+          morning: "☀️ MORGENBRIEFING",
+          closing: "🌙 ABENDSCHLUSS",
+          female: "👩 WEIBLICHE STIMME",
+          male: "👨 MÄNNLICHE STIMME",
+          speed: "TEMPO:",
+          loading: "Briefing wird geladen...",
+          transcriptTitle: "SYNCHRONISIERTER BRIEFING-TEXT",
+        };
+      case "tr":
+        return {
+          subtitle: "Perplexity & NotebookLM modeli ses öncelikli günlük piyasa brifingi",
+          morning: "☀️ SABAH BÜLTENİ",
+          closing: "🌙 AKŞAM KAPANIŞ",
+          female: "👩 KADIN SPİKER",
+          male: "👨 ERKEK SPİKER",
+          speed: "HIZ:",
+          loading: "Brifing yükleniyor...",
+          transcriptTitle: "SENKRONİZE BRİFİNG METNİ",
+        };
+      case "es":
+        return {
+          subtitle: "Briefing diario de mercado orientado a voz estilo Perplexity y NotebookLM",
+          morning: "☀️ SESIÓN MATUTINA",
+          closing: "🌙 CIERRE DE MERCADO",
+          female: "👩 VOZ FEMENINA",
+          male: "👨 VOZ MASCULINA",
+          speed: "VELOCIDAD:",
+          loading: "Cargando briefing...",
+          transcriptTitle: "TRANSCRIPCIÓN SINCRONIZADA",
+        };
+      default:
+        return {
+          subtitle: "Perplexity & NotebookLM audio-first sovereign daily market briefing",
+          morning: "☀️ MORNING BRIEF",
+          closing: "🌙 MARKET CLOSE",
+          female: "👩 FEMALE VOICE",
+          male: "👨 MALE VOICE",
+          speed: "SPEED:",
+          loading: "Loading briefing...",
+          transcriptTitle: "SYNCHRONIZED BRIEFING TRANSCRIPT",
+        };
     }
-  }, []);
+  }, [lang]);
 
   const loadBriefing = useCallback(async (r: RegionId, g: "female" | "male", ed: "MORNING" | "CLOSING") => {
     setLoading(true);
@@ -153,7 +205,7 @@ export default function NurAudioBriefing() {
               </span>
             </h3>
             <p className="text-[10px] text-muted-foreground" style={{ color: "var(--ag-muted)" }}>
-              Perplexity & NotebookLM modeli ses öncelikli günlük piyasa brifingi
+              {t.subtitle}
             </p>
           </div>
         </div>
@@ -193,7 +245,7 @@ export default function NurAudioBriefing() {
               color: edition === "MORNING" ? "#fff" : "var(--ag-muted)",
             }}
           >
-            ☀️ SABAH BÜLTENİ
+            {t.morning}
           </button>
           <button
             onClick={() => setEdition("CLOSING")}
@@ -203,7 +255,7 @@ export default function NurAudioBriefing() {
               color: edition === "CLOSING" ? "#fff" : "var(--ag-muted)",
             }}
           >
-            🌙 AKŞAM KAPANIŞ
+            {t.closing}
           </button>
         </div>
 
@@ -217,7 +269,7 @@ export default function NurAudioBriefing() {
               color: gender === "female" ? "#f472b6" : "var(--ag-muted)",
             }}
           >
-            👩 KADIN SPİKER
+            {t.female}
           </button>
           <button
             onClick={() => setGender("male")}
@@ -227,13 +279,13 @@ export default function NurAudioBriefing() {
               color: gender === "male" ? "#60a5fa" : "var(--ag-muted)",
             }}
           >
-            👨 ERKEK SPİKER
+            {t.male}
           </button>
         </div>
 
         {/* Speed Modifier */}
         <div className="flex items-center gap-1 text-[10px] font-mono">
-          <span className="text-muted mr-1" style={{ color: "var(--ag-muted)" }}>HIZ:</span>
+          <span className="text-muted mr-1" style={{ color: "var(--ag-muted)" }}>{t.speed}</span>
           {[1.0, 1.25, 1.5].map((s) => (
             <button
               key={s}
@@ -282,7 +334,7 @@ export default function NurAudioBriefing() {
             {data?.voiceName} • {data?.edition} EDITION
           </div>
           <div className="font-bold text-sm text-white line-clamp-1">
-            {data?.headline || "Brifing yükleniyor..."}
+            {data?.headline || t.loading}
           </div>
 
           {/* Audio Scrubber & Waveform Simulation */}
@@ -327,7 +379,7 @@ export default function NurAudioBriefing() {
       {/* Transcript with Word-Level Synced Highlighting */}
       <div className="p-3 rounded-lg border bg-black/20 flex flex-col gap-2" style={{ borderColor: "var(--ag-border)" }}>
         <div className="text-[10px] font-bold uppercase tracking-wider text-muted flex items-center justify-between" style={{ color: "var(--ag-muted)" }}>
-          <span>SENKRONİZE BRİFİNG METNİ</span>
+          <span>{t.transcriptTitle}</span>
           <span className="text-[9px] font-mono opacity-60">WORD-BY-WORD HIGHLIGHTING</span>
         </div>
 
