@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "src/components/ai/VoiceQuantConcierge.tsx": {
-    "mtime": 1794432529.0518768,
-    "seen": 1794491988.4725263,
-    "ast_hash": "91efb97a26c49a1f8f9098b69a3210a1",
+    "mtime": 1795276811.9959178,
+    "seen": 1795276904.1396554,
+    "ast_hash": "9102ca744c807adf9639038af61a6a59",
     "semantic_hash": ""
   },
   "src/components/alerts/HUDNotificationSystem.tsx": {
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "src/components/geopolitics/GeopoliticsPanel.tsx": {
-    "mtime": 1794433525.1890674,
-    "seen": 1794491988.4785252,
-    "ast_hash": "04d4df4bf629a79b3c2aae18d5e90053",
+    "mtime": 1795275997.4634416,
+    "seen": 1795276904.170729,
+    "ast_hash": "d83ff5243b48d68312c8d68f5a602822",
     "semantic_hash": ""
   },
   "src/components/geopolitics/GoogleEarth3DMapLibre.tsx": {
@@ -1212,9 +1212,9 @@
     "semantic_hash": ""
   },
   "src/components/geopolitics/NuclearSeismicPanel.tsx": {
-    "mtime": 1794253581.1170738,
-    "seen": 1794299709.2886627,
-    "ast_hash": "1357032c44881cfeed629c0a0a160b77",
+    "mtime": 1795276201.335757,
+    "seen": 1795276904.1737478,
+    "ast_hash": "021902e517f989b4ac152739ad8cace6",
     "semantic_hash": ""
   },
   "src/components/geopolitics/NurEarth3DGlobe.tsx": {
@@ -1266,9 +1266,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/ModuleLauncher.tsx": {
-    "mtime": 1794935260.322819,
-    "seen": 1795268318.0904584,
-    "ast_hash": "a9cb9f7d5c749f6b681a133a03ebbe71",
+    "mtime": 1795276028.9513657,
+    "seen": 1795276904.176736,
+    "ast_hash": "77e9a3ec4a3289c4adadf494bd681e04",
     "semantic_hash": ""
   },
   "src/components/layout/PanelExpander.tsx": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "src/components/quant/SovereignV6TelemetryPanel.tsx": {
-    "mtime": 1794424701.4100142,
-    "seen": 1794426395.1647146,
-    "ast_hash": "67e0ce0b7ba09267b7b04064c8f10e99",
+    "mtime": 1795276276.8686728,
+    "seen": 1795276904.1911469,
+    "ast_hash": "6b6e2eb70961a144eee0d0279d8f9b7f",
     "semantic_hash": ""
   },
   "src/components/screener/ScreenerPanel.tsx": {
@@ -2622,15 +2622,15 @@
     "semantic_hash": ""
   },
   "src/components/graphify/GraphifyKnowledgePanel.tsx": {
-    "mtime": 1794425784.962638,
-    "seen": 1794426395.1479454,
-    "ast_hash": "07f6c9663c1961ae0d853a0bc29a7106",
+    "mtime": 1795276472.267207,
+    "seen": 1795276904.1737478,
+    "ast_hash": "4f1b7c3d1c55b5ff155307452fd72a0e",
     "semantic_hash": ""
   },
   "src/components/layout/WorkspaceNavigation.tsx": {
-    "mtime": 1794433240.5271227,
-    "seen": 1794491988.482025,
-    "ast_hash": "ee0a0b696d48e905961470c56e16159f",
+    "mtime": 1795275939.0920327,
+    "seen": 1795276904.1791277,
+    "ast_hash": "377dabb8d00ab277217b6c73b5e0b3b8",
     "semantic_hash": ""
   },
   "src/components/tv/WebGLStudioBackdrop.tsx": {
@@ -2784,9 +2784,9 @@
     "semantic_hash": ""
   },
   "src/components/media/NurAudioBriefing.tsx": {
-    "mtime": 1794326098.038034,
-    "seen": 1794327453.5336,
-    "ast_hash": "4af7953356cd217b84ad3cb9dabb7761",
+    "mtime": 1795276651.360505,
+    "seen": 1795276904.1838512,
+    "ast_hash": "d53e302ebbeb076803f9523a1801a2a2",
     "semantic_hash": ""
   },
   "src/lib/market/regional-desks.test.ts": {
@@ -3138,9 +3138,9 @@
     "semantic_hash": ""
   },
   "src/components/media/CustomerMediaGallery.tsx": {
-    "mtime": 1794496068.8702738,
-    "seen": 1794496698.0641263,
-    "ast_hash": "0209c55656b9b11d0d2a581283b09a98",
+    "mtime": 1795276757.6675925,
+    "seen": 1795276904.1838512,
+    "ast_hash": "e85a865aadbb012c0e03cda34ced4474",
     "semantic_hash": ""
   },
   "src/lib/media/dailyReportGenerator.ts": {
