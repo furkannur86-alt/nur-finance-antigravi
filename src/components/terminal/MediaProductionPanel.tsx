@@ -9,6 +9,14 @@ import {
 } from "@/lib/media/heygenAvatarRegistry";
 import { estimateDubbingCredits } from "@/lib/media/elevenLabsDubbingClient";
 import {
+  createDeskSession,
+  generateDistributionPlan,
+  estimateSessionCredits,
+  type TradingDeskSession,
+  type TradingDeskStatus,
+  type DeskDistributionPlan,
+} from "@/lib/media/tradingDeskPipeline";
+import {
   Play,
   Square,
   RotateCcw,
@@ -28,6 +36,9 @@ import {
   Layers,
   Activity,
   Zap,
+  Users,
+  Radio,
+  Send,
 } from "lucide-react";
 
 // Official 8 broadcast languages supported across NUR Sovereign Desks
@@ -226,6 +237,13 @@ export default function MediaProductionPanel({
   });
   const [showC2paDetails, setShowC2paDetails] = useState(false);
 
+  // ── Trading Desk Session State ────────────────────────────────────────────
+  const [deskTopic, setDeskTopic] = useState("");
+  const [deskMarketEvent, setDeskMarketEvent] = useState("");
+  const [deskSession, setDeskSession] = useState<TradingDeskSession | null>(null);
+  const [deskDistPlan, setDeskDistPlan] = useState<DeskDistributionPlan | null>(null);
+  const deskTimeoutsRef = useRef<NodeJS.Timeout[]>([]);
+
   // Timer reference for active render simulation
   const renderIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -235,6 +253,7 @@ export default function MediaProductionPanel({
       if (renderIntervalRef.current) {
         clearInterval(renderIntervalRef.current);
       }
+      deskTimeoutsRef.current.forEach(clearTimeout);
     };
   }, []);
 
@@ -361,6 +380,39 @@ export default function MediaProductionPanel({
     setRenderEtaSeconds(0);
     setIsEmergencyJob(false);
   };
+
+  // ── Trading Desk Session Handlers ──────────────────────────────────────────
+  const handleLaunchDeskSession = () => {
+    if (!deskTopic.trim()) return;
+    deskTimeoutsRef.current.forEach(clearTimeout);
+    deskTimeoutsRef.current = [];
+
+    const session = createDeskSession(deskTopic.trim(), deskMarketEvent.trim() || undefined);
+    setDeskSession(session);
+    setDeskDistPlan(generateDistributionPlan(session));
+
+    const stages: TradingDeskStatus[] = ["recording", "editing", "dubbing", "distributing", "published"];
+    stages.forEach((stage, idx) => {
+      const t = setTimeout(() => {
+        setDeskSession((prev) => (prev ? { ...prev, status: stage } : null));
+      }, (idx + 1) * 2500);
+      deskTimeoutsRef.current.push(t);
+    });
+  };
+
+  const handleResetDeskSession = () => {
+    deskTimeoutsRef.current.forEach(clearTimeout);
+    deskTimeoutsRef.current = [];
+    setDeskSession(null);
+    setDeskDistPlan(null);
+    setDeskTopic("");
+    setDeskMarketEvent("");
+  };
+
+  const deskCredits = useMemo(() => {
+    if (!deskSession) return null;
+    return estimateSessionCredits(deskSession);
+  }, [deskSession]);
 
   const handleCopyScript = () => {
     if (navigator?.clipboard) {
@@ -941,6 +993,184 @@ export default function MediaProductionPanel({
                 </span>
               </button>
             </div>
+          </section>
+
+          {/* 4B. TRADING DESK SESSION LAUNCHER */}
+          <section aria-labelledby="desk-session-heading" className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-slate-300">
+                <Users className="w-3.5 h-3.5 text-violet-400" />
+                <h2 id="desk-session-heading" className="font-mono text-[11px] font-semibold tracking-wider text-slate-200 uppercase">
+                  Trading Desk Session
+                </h2>
+              </div>
+              {deskSession && (
+                <button type="button" onClick={handleResetDeskSession} className="flex items-center gap-1 text-[9px] text-slate-400 hover:text-slate-200 font-mono">
+                  <RotateCcw className="w-2.5 h-2.5" />
+                  <span>RESET</span>
+                </button>
+              )}
+            </div>
+
+            {!deskSession ? (
+              <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-3 space-y-2.5">
+                <input
+                  type="text"
+                  placeholder="Session Topic (e.g., Fed Rate Decision)"
+                  value={deskTopic}
+                  onChange={(e) => setDeskTopic(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleLaunchDeskSession()}
+                  className="w-full px-2.5 py-1.5 rounded bg-[#070b14] border border-slate-700 focus:border-violet-400/60 text-slate-200 text-[11px] font-mono placeholder:text-slate-500 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  placeholder="Market Event (optional)"
+                  value={deskMarketEvent}
+                  onChange={(e) => setDeskMarketEvent(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleLaunchDeskSession()}
+                  className="w-full px-2.5 py-1.5 rounded bg-[#070b14] border border-slate-700 focus:border-violet-400/60 text-slate-200 text-[11px] font-mono placeholder:text-slate-500 focus:outline-none"
+                />
+
+                <div className="flex items-center gap-1 text-[9px] font-mono text-slate-400">
+                  <Radio className="w-3 h-3 text-violet-400" />
+                  <span>5-PIP Desk:</span>
+                  {coreAnchors.map((a) => (
+                    <span key={a.id} className="px-1 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">
+                      {a.anchorName.split(" ")[0]}
+                    </span>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleLaunchDeskSession}
+                  disabled={!deskTopic.trim()}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-violet-500/40 bg-gradient-to-r from-violet-950/40 via-[#0e0b20] to-[#0a1525] text-violet-100 hover:border-violet-400 hover:shadow-[0_0_16px_rgba(139,92,246,0.25)] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-left transition-all font-mono group focus-visible:ring-2 focus-visible:ring-violet-400 focus:outline-none"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-md bg-violet-500/20 border border-violet-500/40 flex items-center justify-center text-violet-300 group-hover:scale-105 transition-transform">
+                      <Send className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <div className="font-bold text-[11px] tracking-wide">Launch 5-Person Trading Desk</div>
+                      <div className="text-[9px] text-slate-400 font-sans">
+                        Full pipeline: record &rarr; dub &rarr; clip &rarr; distribute (8 languages)
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-[9px] px-2 py-0.5 rounded bg-violet-500/20 border border-violet-500/40 text-violet-300 font-bold shrink-0">
+                    LAUNCH
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {/* Session Info + Pipeline Stage Tracker */}
+                <div className="rounded-lg border border-violet-500/30 bg-violet-950/10 p-2.5 space-y-2">
+                  <div className="flex items-center justify-between text-[10px] font-mono">
+                    <span className="text-violet-300 font-bold truncate">{deskSession.topic}</span>
+                    <span className="text-[9px] text-slate-400 shrink-0">ID: {deskSession.sessionId.slice(0, 16)}</span>
+                  </div>
+
+                  <div className="flex items-center gap-0.5">
+                    {(["draft", "recording", "editing", "dubbing", "distributing", "published"] as TradingDeskStatus[]).map((stage, idx) => {
+                      const stageLabels: Record<TradingDeskStatus, string> = {
+                        draft: "Draft", recording: "REC", editing: "Edit",
+                        dubbing: "Dub", distributing: "Dist", published: "Live",
+                      };
+                      const allStages: TradingDeskStatus[] = ["draft", "recording", "editing", "dubbing", "distributing", "published"];
+                      const currentIdx = allStages.indexOf(deskSession.status);
+                      const isActive = idx === currentIdx;
+                      const isDone = idx < currentIdx;
+
+                      return (
+                        <React.Fragment key={stage}>
+                          {idx > 0 && (
+                            <div className={`flex-1 h-0.5 rounded ${isDone ? "bg-emerald-400" : "bg-slate-800"}`} />
+                          )}
+                          <div
+                            className={`px-1.5 py-0.5 rounded text-[8px] font-mono font-bold border transition-all ${
+                              isActive
+                                ? "bg-violet-500/30 border-violet-400 text-violet-200 shadow-[0_0_8px_rgba(139,92,246,0.3)] animate-pulse"
+                                : isDone
+                                  ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
+                                  : "bg-slate-900 border-slate-800 text-slate-500"
+                            }`}
+                          >
+                            {stageLabels[stage]}
+                          </div>
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Credit Estimation */}
+                {deskCredits && (
+                  <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-2 grid grid-cols-3 gap-2 text-center font-mono text-[9px]">
+                    <div>
+                      <div className="text-cyan-300 font-bold text-sm">{deskCredits.avatarCredits}</div>
+                      <div className="text-slate-400">HeyGen Cred</div>
+                    </div>
+                    <div>
+                      <div className="text-amber-300 font-bold text-sm">{(deskCredits.dubbingCredits / 1000).toFixed(1)}k</div>
+                      <div className="text-slate-400">Dub Chars</div>
+                    </div>
+                    <div>
+                      <div className="text-emerald-300 font-bold text-sm">{deskDistPlan?.channels.length ?? 0}</div>
+                      <div className="text-slate-400">Channels</div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 5-Anchor Lineup */}
+                <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-2 space-y-1">
+                  <div className="text-[9px] font-mono text-slate-400 uppercase flex items-center gap-1">
+                    <Users className="w-3 h-3 text-violet-400" />
+                    5-PIP Anchor Lineup
+                  </div>
+                  <div className="grid grid-cols-5 gap-1">
+                    {coreAnchors.map((a, idx) => (
+                      <div
+                        key={a.id}
+                        className={`flex flex-col items-center p-1 rounded border text-[8px] font-mono ${
+                          idx === 0
+                            ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-200"
+                            : "bg-slate-900 border-slate-800 text-slate-300"
+                        }`}
+                      >
+                        <div className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] border ${
+                          idx === 0 ? "bg-emerald-500/20 border-emerald-500/40" : "bg-slate-800 border-slate-700"
+                        }`}>
+                          {a.anchorName.slice(0, 1)}
+                        </div>
+                        <span className="truncate w-full text-center mt-0.5">{a.anchorName.split(" ")[0]}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Distribution Waves */}
+                {deskDistPlan && (
+                  <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-2 text-[9px] font-mono space-y-1">
+                    <div className="text-slate-400 uppercase flex items-center gap-1">
+                      <Globe className="w-3 h-3 text-cyan-400" />
+                      Distribution · {deskDistPlan.channels.length} Ch · {deskDistPlan.shortsClips.length} Shorts
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {deskSession.targetLanguages.map((lang) => {
+                        const count = deskDistPlan.channels.filter((c) => c.language === lang).length;
+                        return (
+                          <span key={lang} className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">
+                            {lang}: {count}ch
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </section>
 
           {/* 5. STATUS MONITOR (PROGRESS + DUBBING QUEUE + C2PA MANIFEST) */}
