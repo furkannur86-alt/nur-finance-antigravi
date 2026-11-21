@@ -3708,9 +3708,9 @@
     "semantic_hash": ""
   },
   "src/components/terminal/MediaProductionPanel.tsx": {
-    "mtime": 1794528308.2632222,
-    "seen": 1794528388.8644774,
-    "ast_hash": "b4f283589bce4edc6558a3f0f6cdc519",
+    "mtime": 1795278004.6004717,
+    "seen": 1795278336.30682,
+    "ast_hash": "5bf33a3411c4ae280bc87f88111e12c7",
     "semantic_hash": ""
   },
   "src/lib/media/videoProductionOrchestrator.test.ts": {
