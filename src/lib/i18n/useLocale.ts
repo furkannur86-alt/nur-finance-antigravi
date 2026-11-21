@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Locale, COUNTRY_TO_LOCALE, RTL_LOCALES, t as translate } from "./translations";
+import { Locale, LOCALE_NAMES, COUNTRY_TO_LOCALE, RTL_LOCALES, t as translate } from "./translations";
 
 const STORAGE_KEY = "nur-finance-locale";
 
@@ -31,13 +31,30 @@ export function useLocale() {
   const [country, setCountry] = useState<string | null>(null);
 
   useEffect(() => {
+    // 1. Check URL search param (?lang=de or ?locale=de)
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = (params.get("lang") || params.get("locale"))?.toLowerCase() as Locale | null;
+      if (urlLang && LOCALE_NAMES[urlLang]) {
+        setLocaleState(urlLang);
+        localStorage.setItem(STORAGE_KEY, urlLang);
+        document.documentElement.dir = RTL_LOCALES.includes(urlLang) ? "rtl" : "ltr";
+        document.documentElement.lang = urlLang;
+        return;
+      }
+    }
+
+    // 2. Check local storage
     const stored = localStorage.getItem(STORAGE_KEY) as Locale | null;
-    if (stored) {
+    if (stored && LOCALE_NAMES[stored]) {
       setLocaleState(stored);
+      document.documentElement.dir = RTL_LOCALES.includes(stored) ? "rtl" : "ltr";
+      document.documentElement.lang = stored;
     } else {
       // NUR Finance primary native language is English. Default to 'en' strictly.
       setLocaleState("en");
       localStorage.setItem(STORAGE_KEY, "en");
+      document.documentElement.lang = "en";
     }
   }, []);
 

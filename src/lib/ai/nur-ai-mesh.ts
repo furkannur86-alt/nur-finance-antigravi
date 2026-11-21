@@ -462,8 +462,9 @@ export async function runFourAgentDebateWithAi(
       estimateChatCostUsd,
       hasConfiguredAiProvider,
     } = openrouter;
+    const { hasConfiguredGemini, generateGeminiContent } = await import("./gemini");
 
-    if (!hasConfiguredAiProvider()) {
+    if (!hasConfiguredAiProvider() && !hasConfiguredGemini()) {
       return { ...baseline, aiPowered: false, aiCostUsd: 0 };
     }
 
@@ -525,11 +526,25 @@ Respond ONLY with valid JSON (no markdown fences) written in ${targetLang} match
       openrouter.chat
     );
 
-    if (!res?.content) {
+    let rawJsonContent = res?.content;
+
+    if (!rawJsonContent && hasConfiguredGemini()) {
+      const geminiRes = await generateGeminiContent(prompt, {
+        model: "gemini-2.0-flash",
+        systemInstruction: "You are an institutional quantitative risk committee outputting strict JSON only.",
+        temperature: 0.25,
+        maxOutputTokens: 700,
+      });
+      if (geminiRes?.text && !geminiRes.isMock) {
+        rawJsonContent = geminiRes.text;
+      }
+    }
+
+    if (!rawJsonContent) {
       return { ...baseline, aiPowered: false, aiCostUsd: 0 };
     }
 
-    const cleaned = res.content.replace(/```json\s*|\s*```/gi, "").trim();
+    const cleaned = rawJsonContent.replace(/```json\s*|\s*```/gi, "").trim();
     const parsed = JSON.parse(cleaned) as {
       companyName?: string;
       sector?: string;
@@ -624,8 +639,10 @@ Respond ONLY with valid JSON (no markdown fences) written in ${targetLang} match
         halfKellyAllocationPct: kelly,
       },
       aiPowered: true,
-      aiModel: res.model,
-      aiCostUsd: res.estimatedCostUsd ?? estimateChatCostUsd(res.model, res.tokensIn, res.tokensOut),
+      aiModel: res?.model || (hasConfiguredGemini() ? "gemini-2.0-flash" : "deterministic-quant"),
+      aiCostUsd: res
+        ? (res.estimatedCostUsd ?? estimateChatCostUsd(res.model, res.tokensIn, res.tokensOut))
+        : 0,
     };
   } catch {
     return { ...baseline, aiPowered: false, aiCostUsd: 0 };

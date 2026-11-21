@@ -157,7 +157,7 @@ export async function generateBriefingWithAiEnhancement(
 
   try {
     const { chatWithFallback, hasConfiguredAiProvider } = await import("@/lib/ai/openrouter");
-    if (!hasConfiguredAiProvider()) return baseScript;
+    const { hasConfiguredGemini, generateGeminiContent } = await import("@/lib/ai/gemini");
 
     const desk = getRegionalDesk(regionId);
 
@@ -173,22 +173,41 @@ Raw Data:
 - FX: ${desk.currencyPair.symbol} at ${desk.currencyPair.rateAgainstUsd}
 - Top Movers: ${desk.topSovereignAssets.map((a) => `${a.name}: ${a.price} ${a.currency} (${a.changePct >= 0 ? "+" : ""}${a.changePct}%)`).join(", ")}`;
 
-    const res = await chatWithFallback(
-      [
-        { role: "system", content: "You write crisp, broadcast-ready institutional financial television scripts." },
-        { role: "user", content: prompt },
-      ],
-      {
+    // 1. Prefer direct Google Generative AI (Gemini 2.0 Flash) when configured
+    if (hasConfiguredGemini()) {
+      const geminiRes = await generateGeminiContent(prompt, {
+        model: "gemini-2.0-flash",
+        systemInstruction: "You write crisp, broadcast-ready institutional financial television scripts.",
         temperature: 0.3,
-        maxTokens: 250,
+        maxOutputTokens: 300,
+      });
+      if (geminiRes?.text && geminiRes.text.trim().length > 60 && !geminiRes.isMock) {
+        return {
+          ...baseScript,
+          transcript: geminiRes.text.trim(),
+        };
       }
-    );
+    }
 
-    if (res?.content && res.content.trim().length > 60) {
-      return {
-        ...baseScript,
-        transcript: res.content.trim(),
-      };
+    // 2. Fallback to OpenRouter multi-model gateway
+    if (hasConfiguredAiProvider()) {
+      const res = await chatWithFallback(
+        [
+          { role: "system", content: "You write crisp, broadcast-ready institutional financial television scripts." },
+          { role: "user", content: prompt },
+        ],
+        {
+          temperature: 0.3,
+          maxTokens: 250,
+        }
+      );
+
+      if (res?.content && res.content.trim().length > 60) {
+        return {
+          ...baseScript,
+          transcript: res.content.trim(),
+        };
+      }
     }
   } catch {
     // Graceful fallback to baseline

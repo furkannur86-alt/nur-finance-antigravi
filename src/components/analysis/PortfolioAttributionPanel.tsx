@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import {
   calculateBrinsonAttribution,
   calculateRiskMetrics,
@@ -13,14 +13,16 @@ import {
   type PortfolioHolding,
   type ShockScenario,
 } from "@/lib/analysis/portfolioAttribution";
+import { generatePortfolioCommentary } from "@/lib/ai/gemini";
 
-type TabId = "attribution" | "risk" | "factors" | "whatif";
+type TabId = "attribution" | "risk" | "factors" | "whatif" | "commentary";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "attribution", label: "Brinson Attribution" },
   { id: "risk", label: "Risk Metrics" },
   { id: "factors", label: "Factor Exposure" },
   { id: "whatif", label: "What-If" },
+  { id: "commentary", label: "AI Commentary (PORT)" },
 ];
 
 const SHOCK_PRESETS: { label: string; scenario: ShockScenario[] }[] = [
@@ -49,6 +51,8 @@ export default function PortfolioAttributionPanel() {
   const [activeTab, setActiveTab] = useState<TabId>("attribution");
   const [benchmarkId, setBenchmarkId] = useState<BenchmarkId>("SPX");
   const [selectedShock, setSelectedShock] = useState(0);
+  const [commentaryText, setCommentaryText] = useState<string>("");
+  const [isGeneratingCommentary, setIsGeneratingCommentary] = useState<boolean>(false);
 
   const holdings = useMemo(() => {
     const base = getBenchmarkWeights(benchmarkId);
@@ -60,6 +64,10 @@ export default function PortfolioAttributionPanel() {
   }, [benchmarkId]);
 
   const attribution = useMemo(() => calculateBrinsonAttribution(holdings), [holdings]);
+
+  const totalAllocation = useMemo(() => attribution.reduce((s, a) => s + a.allocationEffect, 0), [attribution]);
+  const totalSelection = useMemo(() => attribution.reduce((s, a) => s + a.selectionEffect, 0), [attribution]);
+  const totalInteraction = useMemo(() => attribution.reduce((s, a) => s + a.interactionEffect, 0), [attribution]);
 
   const riskMetrics = useMemo(() => {
     const n = 252;
@@ -75,6 +83,27 @@ export default function PortfolioAttributionPanel() {
     const benchReturns = Array.from({ length: n }, () => (gen() - 0.48) * 0.018);
     return calculateRiskMetrics(returns, benchReturns);
   }, []);
+
+  const handleGenerateCommentary = useCallback(async () => {
+    setIsGeneratingCommentary(true);
+    try {
+      const summary = {
+        benchmark: benchmarkId,
+        totalReturnPct: riskMetrics.portfolioReturn,
+        benchmarkReturnPct: riskMetrics.benchmarkReturn,
+        activeReturnPct: riskMetrics.activeReturn,
+        allocationEffectPct: totalAllocation,
+        selectionEffectPct: totalSelection,
+        interactionEffectPct: totalInteraction,
+      };
+      const text = await generatePortfolioCommentary(summary);
+      setCommentaryText(text);
+    } catch (err: any) {
+      setCommentaryText("Failed to generate commentary: " + (err?.message || err));
+    } finally {
+      setIsGeneratingCommentary(false);
+    }
+  }, [benchmarkId, riskMetrics, totalAllocation, totalSelection, totalInteraction]);
 
   const factors = useMemo(() => calculateFactorExposures(holdings), [holdings]);
 
@@ -265,6 +294,36 @@ export default function PortfolioAttributionPanel() {
             <div className="mt-4 text-xs text-zinc-600">
               Scenario: {SHOCK_PRESETS[selectedShock].scenario.map((s) => `${s.factor} ${s.changePct > 0 ? "+" : ""}${s.changePct}%`).join(", ")}
             </div>
+          </div>
+        )}
+
+        {activeTab === "commentary" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-3 rounded border border-zinc-800 bg-zinc-900/50">
+              <div>
+                <h4 className="text-xs font-semibold text-zinc-200">PORT AI Performance Attribution Commentary</h4>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Generates domain-grounded attribution narrative combining Brinson effects with sovereign macro risk.
+                </p>
+              </div>
+              <button
+                onClick={handleGenerateCommentary}
+                disabled={isGeneratingCommentary}
+                className="px-3 py-1.5 rounded text-xs font-medium bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white transition-colors"
+              >
+                {isGeneratingCommentary ? "Analyzing..." : "Generate AI Commentary"}
+              </button>
+            </div>
+
+            {commentaryText ? (
+              <div className="p-4 rounded border border-zinc-800 bg-zinc-900/40 text-xs leading-relaxed text-zinc-300 whitespace-pre-line font-sans">
+                {commentaryText}
+              </div>
+            ) : (
+              <div className="text-center py-12 text-zinc-600 text-xs border border-dashed border-zinc-800 rounded">
+                Click &quot;Generate AI Commentary&quot; to synthesize institutional Brinson attribution analysis via Gemini/AI Mesh.
+              </div>
+            )}
           </div>
         )}
       </div>
