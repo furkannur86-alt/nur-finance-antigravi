@@ -732,9 +732,9 @@
     "semantic_hash": ""
   },
   "src/app/api/content/route.ts": {
-    "mtime": 1793630629.1739757,
-    "seen": 1794299709.2876487,
-    "ast_hash": "da8a3659cb4609289e6ad13c99049a48",
+    "mtime": 1795274573.9384673,
+    "seen": 1795275068.943007,
+    "ast_hash": "33b735d2549c4edb465eecc61821b84a",
     "semantic_hash": ""
   },
   "src/app/api/cyber-threats/route.ts": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "src/components/ai/AIDebateRoomPanel.tsx": {
-    "mtime": 1794425787.3124561,
-    "seen": 1794426395.130817,
-    "ast_hash": "9b22af4130de97dcd6b043e53ac6444d",
+    "mtime": 1795274491.6841905,
+    "seen": 1795275068.9951973,
+    "ast_hash": "97b3b95261b16d981b82265a803b0e23",
     "semantic_hash": ""
   },
   "src/components/ai/AIQuantCopilot.tsx": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "src/components/fundamentals/ForensicSupplyReplayPanel.tsx": {
-    "mtime": 1794253676.2306526,
-    "seen": 1794299709.2886627,
-    "ast_hash": "112d553d2ec25902f1c241416ce1a7c6",
+    "mtime": 1795274810.6641319,
+    "seen": 1795275069.0225093,
+    "ast_hash": "7305eedbecd3034aa564ff1c1efdc19e",
     "semantic_hash": ""
   },
   "src/components/fundamentals/FundamentalsPanel.tsx": {
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "src/components/geopolitics/CyberThreatRadarPanel.tsx": {
-    "mtime": 1794253578.7700589,
-    "seen": 1794299709.2886627,
-    "ast_hash": "7c4fd75e41bddb2715f80efa9436fef3",
+    "mtime": 1795274712.3584075,
+    "seen": 1795275069.024509,
+    "ast_hash": "6bd6ea3943bbea1faa65d54f86b5a285",
     "semantic_hash": ""
   },
   "src/components/geopolitics/GeopoliticsPanel.tsx": {
@@ -1296,9 +1296,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/TopBar.tsx": {
-    "mtime": 1794433219.7473435,
-    "seen": 1794491988.482025,
-    "ast_hash": "e273e9594ababf3e37454afce4254d4d",
+    "mtime": 1795274328.3999145,
+    "seen": 1795275069.037508,
+    "ast_hash": "9e261511eb6b02b285f3a983d142df8b",
     "semantic_hash": ""
   },
   "src/components/macro/MacroRiskPanel.tsx": {
@@ -1326,15 +1326,15 @@
     "semantic_hash": ""
   },
   "src/components/news/NewsFeedPanel.tsx": {
-    "mtime": 1794492655.9104674,
-    "seen": 1794493419.4825723,
-    "ast_hash": "80d0dae535c1a5545ab072c21c0400e5",
+    "mtime": 1795274411.3440745,
+    "seen": 1795275069.0415082,
+    "ast_hash": "908c6888890c5e7fe5934c09cc16d351",
     "semantic_hash": ""
   },
   "src/components/nfs/MarketBriefsPanel.tsx": {
-    "mtime": 1794413487.2079382,
-    "seen": 1794413761.763523,
-    "ast_hash": "bd3c52e458f6d24ff052f915a650b890",
+    "mtime": 1795274607.2754369,
+    "seen": 1795275069.0415082,
+    "ast_hash": "068a0d22eed2c58566ebb16db44d3672",
     "semantic_hash": ""
   },
   "src/components/nfs/ResearchPanel.tsx": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "src/lib/content/nfs-content.ts": {
-    "mtime": 1793630629.355541,
-    "seen": 1794299709.2886627,
-    "ast_hash": "c5bc1a8b9fedc2ff61ee5067f3525698",
+    "mtime": 1795274541.9880614,
+    "seen": 1795275069.0728583,
+    "ast_hash": "523b8a2f11b2445c8ddd1362e0a5b5ec",
     "semantic_hash": ""
   },
   "src/lib/crypto/sovereignWallet.ts": {
@@ -1716,9 +1716,9 @@
     "semantic_hash": ""
   },
   "src/lib/i18n/useLocale.ts": {
-    "mtime": 1795269512.174579,
-    "seen": 1795270332.8411489,
-    "ast_hash": "eed939e0f75c0023ce728934583fd4bf",
+    "mtime": 1795274274.5840557,
+    "seen": 1795275069.0887537,
+    "ast_hash": "eeb6c4dd57a67168790264d5d4c5c5ba",
     "semantic_hash": ""
   },
   "src/lib/market/alpha-vantage.ts": {
@@ -2070,9 +2070,9 @@
     "semantic_hash": ""
   },
   "src/stores/useIDEStore.ts": {
-    "mtime": 1794528232.9023685,
-    "seen": 1794528388.9543023,
-    "ast_hash": "fcb171febd1670f1457d051f87523553",
+    "mtime": 1795274256.2378995,
+    "seen": 1795275069.1429107,
+    "ast_hash": "805764308fd90ba397e40023cfce06de",
     "semantic_hash": ""
   },
   "src/types/index.ts": {
@@ -2778,9 +2778,9 @@
     "semantic_hash": ""
   },
   "src/components/markets/RegionalDeskPanel.tsx": {
-    "mtime": 1794326094.673455,
-    "seen": 1794327453.5336,
-    "ast_hash": "30bead3ba04ac089b80879eff6b61916",
+    "mtime": 1795274357.3112414,
+    "seen": 1795275069.0395088,
+    "ast_hash": "f8469e3a03e3c038e01c97235c37d3b5",
     "semantic_hash": ""
   },
   "src/components/media/NurAudioBriefing.tsx": {
@@ -3252,9 +3252,9 @@
     "semantic_hash": ""
   },
   "src/components/briefing/MorningBriefingPanel.tsx": {
-    "mtime": 1794424968.480286,
-    "seen": 1794426395.130817,
-    "ast_hash": "c414ad06d5493b353c44cdc8026b430a",
+    "mtime": 1795274633.3508172,
+    "seen": 1795275069.009515,
+    "ast_hash": "3f0383b75d1c4fc2710349841002fc12",
     "semantic_hash": ""
   },
   "src/lib/config/legalEntity.ts": {

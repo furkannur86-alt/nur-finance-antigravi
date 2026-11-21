@@ -1,17 +1,17 @@
 # Graph Report - nur-finance-antigravi  (2026-11-21)
 
 ## Corpus Check
-- 622 files · ~639,506 words
+- 622 files · ~642,936 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: (none) 4, .log 4, .bat 2)
 
 ## Summary
-- 5821 nodes · 11101 edges · 321 communities (293 shown, 28 thin omitted)
+- 5822 nodes · 11115 edges · 325 communities (295 shown, 30 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 440 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3b253ad8`
+- Built from commit: `6a4e54ba`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -39,7 +39,7 @@
 - ccxt-bridge.ts
 - json
 - vaultBridgeState.ts
-- broadcast.ts
+- cancel/route.ts
 - sovereign-v6-engines.test.ts
 - orchestrator.mjs
 - portrait_animator.py
@@ -69,7 +69,7 @@
 - pool-state.ts
 - marketaux.ts
 - live-snapshot/page.tsx
-- PanelView
+- NUR FINANCE — TERMİNAL PANEL & MODÜL ENVANTERİ
 - ref_fs
 - @sentry/nextjs
 - fix-protocol.ts
@@ -81,7 +81,7 @@
 - §7. GLOBE-NEWSROOM MEDYA İMPARATORLUĞU (`V2 + V3 + V4` BİRLEŞİMİ)
 - NUR Finance — Karakter Ağı & Bireysel Kanal Stratejisi v1.0
 - alpaca.ts
-- next
+- agb/layout.tsx
 - t
 - FundamentalsPanel.tsx
 - youtube-streamer.ts
@@ -119,7 +119,7 @@
 - worldModelSeed.ts
 - NurUnixMiner
 - ncc-engine.ts
-- EagleCrest
+- next
 - financial-database.ts
 - deepl.ts
 - turkey/route.ts
@@ -131,7 +131,7 @@
 - 4.1. MetaTrader 4 Temel Gösterge Seti (25 Gösterge)
 - status/page.tsx
 - NUR FINANCE — BİRLEŞİK PhD PANEL DEĞERLENDİRMESİ & GELİR MODELİ STRATEJİSİ
-- PricingPanel.tsx
+- orbitalData.ts
 - PanelExpander.tsx
 - populate
 - eslint.config.mjs
@@ -140,7 +140,7 @@
 - bridge.ts
 - web3-contract-service.ts
 - NUR FINANCE — AUTONOMOUS OPERATIONS & NIGHT RUN HANDBOOK
-- react
+- AIQuantCopilot.tsx
 - NUR FINANCE — MEDYA MOTORU ÖNERİSİ: HeyGen Pro + ElevenLabs Creator Entegrasyonu
 - NUR FINANCIAL CYBER DEFENSE SUITE (NUR-FCDS) v1.0
 - iasam-signals/route.ts
@@ -150,7 +150,7 @@
 - options-surface.ts
 - institutionalIntelligenceEngine.ts
 - marketClientCache.ts
-- PortfolioManager.tsx
+- mood-engine.ts
 - watchdog.ps1
 - WebGLStudioBackdrop.tsx
 - portfolioAttribution.ts
@@ -170,7 +170,7 @@
 - numberToSpokenWord.ts
 - sovereign-wallets.ts
 - NUR_TERMINAL_BLUEPRINT_CLAUDE_V1.md
-- BacktestPanel.tsx
+- react
 - translations.ts
 - postcss.config.mjs
 - start-unix-miner.sh
@@ -179,11 +179,11 @@
 - MediaLanguageCode
 - BÖLÜM 3 — MİMARİ: PROFESYONEL CHART SİSTEMİ
 - BÖLÜM 5 — PERFORMANS OPTİMİZASYONU
-- legalEntity.ts
+- stripe/route.ts
 - BÖLÜM 7 — VERİ KAYNAĞI ENTEGRASYONLARİ
 - BÖLÜM 9 — KODLAMA VERİMLİLİĞİ & HIZ OPTİMİZASYONU ÖNERİLERİ
 - NUR_TERMINAL_BLUEPRINT_V1.md
-- deepEarthExplorationEngine.ts
+- dailyReportGenerator.ts
 - NUR Finance — Bloomberg & Profesyonel Terminal Derin Analiz Raporu
 - omni-engine.ts
 - §5. OMNI-COMMAND (`omni-engine.ts`), AI MESH, OPENROUTER & 13-DİL TTS
@@ -244,7 +244,7 @@
 - hasDebugData
 - NUR MEDIA TOTAL DOMINANCE V3
 - BÖLÜM 2 — STORY ARC: HABER TAKİBİ SİSTEMİ
-- NuclearSeismicPanel.tsx
+- system-health/route.ts
 - NUR_WEBSITE_BLUEPRINT_V2.md
 - BÖLÜM 3 — ZUCKERBERG WALLED GARDEN: KULLANICI NUR'DAN ASLA ÇIKMASIN
 - BÖLÜM 5 — NUR SOCIAL: TERMİNAL İÇİ SOSYAL KATMAN
@@ -263,7 +263,7 @@
 - NUR FINANCE — MASTER MD GÜNCELLEME ÖNERİSİ v8.3
 - §6. FAZLANDIRILMIŞ WEB SİTESİ MİMARİSİ V2 (`NUR_WEBSITE_BLUEPRINT_V2`)
 - BÖLÜM 7 — GELİR MODELİ (Antigravity V2 üzerine genişletilmiş)
-- 2. NUR Terminal Vizyonu: Bloomberg'i 5 Noktada Geçmek
+- useMarketData.ts
 - 4. Walled Garden Mimari — "Bizsiz Trade Etmeye Cesaret Edemesinler"
 - NUR Finance — 24/7 Autonomous Production Runbook & Remote Command Guide
 - BÖLÜM A — MODÜLER SÜRÜKLE-BIRAK TERMİNAL UI
@@ -290,7 +290,7 @@
 - BÖLÜM 2 — KÜTÜPHANE SEÇİMİ: NEDEN `lightweight-charts`?
 - BÖLÜM 6 — MetaTrader 4 GÖRSEL KALİTE STANDARTLARI
 - BÖLÜM 8 — FAZLI UYGULAMA YOL HARİTASİ
-- CorrelationMatrixPanel.tsx
+- iasam-regime.ts
 - BÖLÜM 4 — PhD QUANT GRUBU: SİNYAL KALİTESİ & CHART DERİNLEŞTİRME
 - BÖLÜM 5 — PhD KAPİTALİST GRUBU: BÜYÜMESTRATEJİSİ & UNIT ECONOMICS
 - BÖLÜM 9 — MASTER.md v5.0 İÇİN ÖNERİLEN TOPLU DEĞİŞİKLİKLER
@@ -306,7 +306,7 @@
 - 1. Bloomberg / Refinitiv / FactSet Latest Innovations (2024-2026)
 - 3.1 r/algotrading & r/quant Consensus (2025-2026)
 - 7. NUR Terminal Codeable Feature List (P0-P2 Priority)
-- loadData
+- TerminalDemoSection.tsx
 - DataIngestPanel.tsx
 - NUR Finance — Extended Fintech Research V2
 - 1.1 Bloomberg Terminal — AI & Agentic Workflows
@@ -314,15 +314,19 @@
 - 4. API-First Platforms (Alpaca, IBKR, Polygon.io, Twelve Data)
 - 5. Tedarik Zinciri Analiz Modülü Tasarım Önerisi
 - ingest/route.ts
-- 6. NUR'a Eklenecek Yeni Modüller (Öncelik Sıralı)
+- 7. Teknik Uygulama Önerileri
 - §1. KIRILMAZ HUKUK ZIRHI, TRİKAMERAL AYRIM VE YASAK TERMİNOLOJİ
-- NUR FINANCE — SOVEREIGN GLOBAL MEDIA EMPIRE & LIVE-TERMINAL BROADCAST ARCHITECTURE (`BLUEPRINT V2`)
+- 9. Hukuk & Regülasyon Kalkanı
+- 1. Birleşik Terminal (`/terminal`) & 6 Kanonik Çalışma Alanı (Workspace UX)
+- screener/route.ts
+- api-log.ts
+- terminal/layout.tsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `next` - 116 edges
 2. `react` - 115 edges
-3. `vitest` - 83 edges
-4. `useIDEStore` - 77 edges
+3. `useIDEStore` - 85 edges
+4. `vitest` - 83 edges
 5. `EagleCrest()` - 60 edges
 6. `FloatingWindowManager()` - 59 edges
 7. `UnifiedTerminalPage()` - 59 edges
@@ -331,8 +335,6 @@
 10. `t()` - 40 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `2.4 AI Mesh & Quant Altyapısı` --references--> `runFourAgentDebateWithAi()`  [INFERRED]
-  docs/NUR_MASTER_EXECUTION_ROADMAP.md → src/lib/ai/nur-ai-mesh.ts
 - `Sprint 2 — Dinamik 3D Küre Auto-Director & Sağ Chart Senkronizasyonu` --references--> `AssetCategory`  [INFERRED]
   NUR_HOLISTIC_ARCHITECTURE_MASTER_V6.md → src/lib/geo/geoFinancialBridge.ts
 - `2.3. Olay → Finansal Nedensellik Motoru (Causal Transmission Graph)` --references--> `GeoFinancialSignal`  [INFERRED]
@@ -341,11 +343,13 @@
   NUR_FINANCE_MASTER.md → src/lib/geo/geoFinancialBridge.ts
 - `11.1 `5` Tek-Kaynak Çekirdek Modülü (İlk Sprintlerde Kurulacak)` --references--> `GeoFinancialSignal`  [INFERRED]
   NUR_FINANCE_MASTER.md → src/lib/geo/geoFinancialBridge.ts
+- `§13. DOĞRULANMIŞ TAM `56` API ROTA KATALOĞU (`51 AKTİF + 5 SİLİNECEK`)` --references--> `GeoFinancialSignal`  [INFERRED]
+  NUR_FINANCE_MASTER.md → src/lib/geo/geoFinancialBridge.ts
 
 ## Import Cycles
 - 2-file cycle: `src/lib/trading/broker-gateway.ts -> src/lib/trading/fix-protocol.ts -> src/lib/trading/broker-gateway.ts`
 
-## Communities (321 total, 28 thin omitted)
+## Communities (325 total, 30 thin omitted)
 
 ### Community 0 - "D.2 MEDYA KÜRESİ — FT Weekend / WSJ Tarzı Üst Huni"
 Cohesion: 0.22
@@ -356,16 +360,16 @@ Cohesion: 0.11
 Nodes (27): msedge-tts@^2.0.7, msedge-tts, buildFrames(), buildSceneSvg(), canvasAvailable(), COLORS, DEFAULT_RES, EncodeArgs (+19 more)
 
 ### Community 2 - "EagleCrest"
-Cohesion: 0.08
-Nodes (32): BASELINE_CYBER_EVENTS, CyberThreatEvent, SUBMARINE_CABLES, SubmarineCableStatus, VENDOR_TO_TICKER, ActiveTab, FreeWebTerminal(), AIDebateRoomPanel() (+24 more)
+Cohesion: 0.07
+Nodes (39): BASELINE_CYBER_EVENTS, CyberThreatEvent, SUBMARINE_CABLES, SubmarineCableStatus, VENDOR_TO_TICKER, ElectronicWarfareZone, EW_GPS_ZONES, NUKEMAP_TARGETS (+31 more)
 
 ### Community 3 - "indicator.worker.ts"
 Cohesion: 0.15
 Nodes (46): 9.1 Doğrulanmış `30` Quant Fonksiyonu (`src/lib/financial/functions.ts`), GET(), ADX(), ATR(), beta(), bollingerBands(), calmarRatio(), correlation() (+38 more)
 
 ### Community 4 - "FloatingWindowManager.tsx"
-Cohesion: 0.06
-Nodes (61): lucide-react@^1.35.0, lucide-react, FloatingWindow(), AIDebateRoomPanel, AIQuantCopilot, AIToolsPanel, BacktestPanel, BacktestResultsPanel (+53 more)
+Cohesion: 0.05
+Nodes (70): AI_TOOLS, AIToolsPanel(), AnalysisResult, ResultDisplay(), DCFCalculatorPanelProps, DCFInputs, PRESETS, TerminalMethod (+62 more)
 
 ### Community 5 - "heygen_integration.py"
 Cohesion: 0.09
@@ -384,8 +388,8 @@ Cohesion: 0.47
 Nodes (5): ALLOWED_LANGUAGES, ALLOWED_MODES, POST(), simulateJS(), simulatePython()
 
 ### Community 9 - "NurEarth3DGlobe.tsx"
-Cohesion: 0.05
-Nodes (49): CHOKEPOINTS, GeoEntity, LIVE_FLIGHTS, LIVE_TANKERS, NUCLEAR_SITES, orbitalAudio, ViewportMode, InstitutionalPillarType (+41 more)
+Cohesion: 0.09
+Nodes (29): CHOKEPOINTS, GeoEntity, LIVE_FLIGHTS, LIVE_TANKERS, NUCLEAR_SITES, orbitalAudio, ViewportMode, fetchLiveISSPosition() (+21 more)
 
 ### Community 10 - "env-validate.mjs"
 Cohesion: 0.05
@@ -408,8 +412,8 @@ Cohesion: 0.01
 Nodes (185): addIndicesForPlacedSymbol(), Ae, ah, Al, am(), angleWith(), angleWithSep(), Ap (+177 more)
 
 ### Community 15 - "isSupabaseAdminConfigured"
-Cohesion: 0.05
-Nodes (70): CancellationType, CancelRequestBody, checkRateLimit(), getClientIp(), isValidEmail(), normalizeCancellationType(), POST(), RATE_LIMIT_BUCKETS (+62 more)
+Cohesion: 0.17
+Nodes (27): lookupIdempotencyRecord(), persistIdempotencyRecord(), allExchanges, GET(), dynamic, GET(), GET(), POST() (+19 more)
 
 ### Community 16 - "with"
 Cohesion: 0.09
@@ -421,7 +425,7 @@ Nodes (28): 1. ANA SAYFA — `/`, 2. MEDYA GALERİSİ — `/media`, 3. RAPORLAR 
 
 ### Community 18 - "useIDEStore.ts"
 Cohesion: 0.07
-Nodes (43): 1. GERÇEKÇİ MÜHENDİSLİK MİMARİSİ VE PERFORMANS BÜTÇESİ, FloatingWindowProps, FileIcon(), Sidebar(), TreeNode(), downloadTextFile(), OMSEMSPanel(), POPULAR_SYMBOLS (+35 more)
+Nodes (45): 1. GERÇEKÇİ MÜHENDİSLİK MİMARİSİ VE PERFORMANS BÜTÇESİ, FloatingWindowProps, FileIcon(), Sidebar(), TreeNode(), legalLinks, viewLabels, downloadTextFile() (+37 more)
 
 ### Community 19 - "tts_engine.py"
 Cohesion: 0.15
@@ -439,13 +443,13 @@ Nodes (10): fetch_latest_qfin_papers(), main(), parse_arxiv_atom(), main(), buil
 Cohesion: 0.18
 Nodes (10): addHours(), BridgeState, bridgeState, LEGACY_DEV_SEQUENCE, recordSweep(), SweepRecord, SweepTrigger, VAULT_BASE_USD (+2 more)
 
-### Community 23 - "broadcast.ts"
-Cohesion: 0.08
-Nodes (28): AudioPackage, audioPackages, BreakingNewsTemplate, breakingNewsTemplates, channels, generateProductionTasks(), generateVideoTasks(), getBroadcastStats() (+20 more)
+### Community 23 - "cancel/route.ts"
+Cohesion: 0.17
+Nodes (16): CancellationType, CancelRequestBody, checkRateLimit(), getClientIp(), isValidEmail(), normalizeCancellationType(), POST(), RATE_LIMIT_BUCKETS (+8 more)
 
 ### Community 24 - "sovereign-v6-engines.test.ts"
-Cohesion: 0.11
-Nodes (32): GET(), CANONICAL_SINGLE_ORDER_CAP_USD, hasProhibitedMarketingCopy(), PROHIBITED_PROMOTIONAL_PATTERNS, RegulatoryAuditReport, runAutonomousRegulatoryAudit(), generateInstantFilingUnboxingShow(), AlphaHyperparameters (+24 more)
+Cohesion: 0.10
+Nodes (33): GET(), CANONICAL_SINGLE_ORDER_CAP_USD, hasProhibitedMarketingCopy(), PROHIBITED_PROMOTIONAL_PATTERNS, RegulatoryAuditReport, runAutonomousRegulatoryAudit(), verifyNccRegulatoryCompliance(), generateInstantFilingUnboxingShow() (+25 more)
 
 ### Community 25 - "orchestrator.mjs"
 Cohesion: 0.18
@@ -460,20 +464,20 @@ Cohesion: 0.06
 Nodes (40): 12.1 İkili Siber Savunma Mimari Katmanı, 12.2 Sentinel Temizliği & `.env.example` Anahtar Hizalaması, §12. SİBER GÜVENLİK (`RetailShield` + `NUR-FCDS`), SENTİNEL VE `.env` DÜZENİ, 1.1 Mevcut Kod Tabanındaki Kritik Açıklar ve Çakışmalar, 1.2 Sıfır-Parçalanma (`Zero-Fragmentation`) Kimlik Politikası, 2.1 Çekirdek Veritabanı Mimarisi (`20261112_nur_social.sql`), 2.2 2-Katmanlı iPhone GPS / EXIF Sıyırma Hattı (Zero Extra Package), 2.3 Şeffaf 4-Modlu Akış (`home`, `following`, `ticker`, `story_arc`) (+32 more)
 
 ### Community 28 - "nfs-content.ts"
-Cohesion: 0.09
-Nodes (32): GET(), withinDateRange(), alertToPost(), ALLOWED_CONTENT_TYPES, ALLOWED_PLATFORMS, briefToPost(), buildPost(), GET() (+24 more)
+Cohesion: 0.11
+Nodes (27): GET(), withinDateRange(), alertToPost(), ALLOWED_CONTENT_TYPES, ALLOWED_PLATFORMS, briefToPost(), buildPost(), GET() (+19 more)
 
 ### Community 29 - "sprint4Verticals.ts"
-Cohesion: 0.05
-Nodes (71): Sprint 4 (`S4` — Hafta 10–12 / Gün 90 Hedefi): Yüksek Marjinli Dikeyler & B2B Başlangıcı, Sprint 3 — Yeraltı Emtia Rezerv Küresi & Egemen OSINT Paketi, BÖLÜM 3 — KANONİK TYPESCRIPT VERİ MODELİ (`CommodityReserveDeposit`), GET(), POST(), fetchLiveEightKSignals(), GET(), MA_TICKERS (+63 more)
+Cohesion: 0.06
+Nodes (68): GET(), POST(), fetchLiveEightKSignals(), GET(), MA_TICKERS, EnterpriseVerticalsPage(), metadata, FCDS_MODULES (+60 more)
 
 ### Community 30 - "dependencies"
-Cohesion: 0.10
-Nodes (20): dependencies, @google/generative-ai@^0.24.1, lightweight-charts@^4.2.2, maplibre-gl@^6.17.0, next@16.3.3, prismjs@^1.30.0, protobufjs@^7.6.6, react@19.2.8 (+12 more)
+Cohesion: 0.08
+Nodes (24): dependencies, @google/generative-ai@^0.24.1, lightweight-charts@^4.2.2, lucide-react@^1.35.0, maplibre-gl@^6.17.0, next@16.3.3, prismjs@^1.30.0, protobufjs@^7.6.6 (+16 more)
 
 ### Community 31 - "metrics.ts"
-Cohesion: 0.26
-Nodes (23): BacktestPayload, dynamic, generateDummyCloses(), POST(), alpha(), annualizedVol(), beta(), cagr() (+15 more)
+Cohesion: 0.22
+Nodes (27): GET(), BacktestPayload, dynamic, generateDummyCloses(), POST(), applyInstitutionalFrictions(), generateCpcvSplits(), alpha() (+19 more)
 
 ### Community 32 - "finnhub.ts"
 Cohesion: 0.15
@@ -508,8 +512,8 @@ Cohesion: 0.24
 Nodes (12): compose_video(), draw_breaking_banner(), draw_data_panel(), draw_lower_third(), draw_ticker(), draw_top_bar(), fonts(), generate_tts() (+4 more)
 
 ### Community 40 - "GeopoliticsPanel.tsx"
-Cohesion: 0.11
-Nodes (29): AssetImpact, AssetImpactRow(), CATEGORY_OPTIONS, ConflictEvent, ConflictSummary, EVENT_ICONS, EventRow(), GeopoliticsPanel() (+21 more)
+Cohesion: 0.07
+Nodes (37): AssetImpact, AssetImpactRow(), CATEGORY_OPTIONS, ConflictEvent, ConflictSummary, EVENT_ICONS, EventRow(), GeopoliticsPanel() (+29 more)
 
 ### Community 41 - "os"
 Cohesion: 0.31
@@ -528,8 +532,8 @@ Cohesion: 0.13
 Nodes (20): downloadCsvFile(), escapeCsvCell(), FreeFinancialToolsPage(), INITIAL_LOTS, parseSafeNumber(), createMulberry32(), nextStandardNormal(), quantile() (+12 more)
 
 ### Community 45 - "terminal/page.tsx"
-Cohesion: 0.06
-Nodes (53): AIDebateRoomPanel, AIQuantCopilot, AIToolsPanel, ALT_VIEW_SHORTCUTS, BacktestPanel, ChartsPanel, CodeEditor, ComputeAndWalletDock (+45 more)
+Cohesion: 0.05
+Nodes (56): AIDebateRoomPanel, AIQuantCopilot, AIToolsPanel, ALT_VIEW_SHORTCUTS, BacktestPanel, ChartsPanel, CodeEditor, ComputeAndWalletDock (+48 more)
 
 ### Community 46 - "keyless-feeds.ts"
 Cohesion: 0.16
@@ -559,9 +563,9 @@ Nodes (12): GET(), NewsArticle, toArticle(), call(), fetchByTicker(), fetchNews(
 Cohesion: 0.20
 Nodes (10): BinanceTicker, dynamic, fetchBinanceBasket(), LiveSnapshotPage(), fetchRecentFilings(), AVQuote, AVResponse, call() (+2 more)
 
-### Community 53 - "PanelView"
-Cohesion: 0.07
-Nodes (30): 10. VERİ KAYNAKLARI (14+ Ücretsiz API), 1. ÇEKİRDEK TERMİNAL PANELLERİ, 2. PİYASA & MAKRO PANELLERİ, 3. BLOOMBERG / FACTSET PARİTESİ ANALİZ PANELLERİ (22 Adet), 4. JEOPOLİTİK & GÜVENLİK PANELLERİ, 5. TİCARET & EMİR YÖNETİMİ PANELLERİ, 6. AI & KUANT PANELLERİ, 7. MEDYA & YAYIN PANELLERİ (+22 more)
+### Community 53 - "NUR FINANCE — TERMİNAL PANEL & MODÜL ENVANTERİ"
+Cohesion: 0.17
+Nodes (11): 10. VERİ KAYNAKLARI (14+ Ücretsiz API), 1. ÇEKİRDEK TERMİNAL PANELLERİ, 2. PİYASA & MAKRO PANELLERİ, 3. BLOOMBERG / FACTSET PARİTESİ ANALİZ PANELLERİ (22 Adet), 4. JEOPOLİTİK & GÜVENLİK PANELLERİ, 5. TİCARET & EMİR YÖNETİMİ PANELLERİ, 6. AI & KUANT PANELLERİ, 7. MEDYA & YAYIN PANELLERİ (+3 more)
 
 ### Community 54 - "ref_fs"
 Cohesion: 0.11
@@ -607,10 +611,6 @@ Nodes (46): 10. Açık Sorular (Onay Gerekli), 1. Yönetici Özeti, 2.1.1 — UM
 Cohesion: 0.27
 Nodes (12): AlpacaAccount, AlpacaPosition, Bar, cancelOrder(), fetchAccount(), fetchBars(), fetchPositions(), headers() (+4 more)
 
-### Community 65 - "next"
-Cohesion: 0.05
-Nodes (16): next, metadata, dynamic, dynamic, GET(), getApiToken(), MOCK_SCREENER, getValidCodes() (+8 more)
-
 ### Community 66 - "t"
 Cohesion: 0.04
 Nodes (77): _a(), aa(), ad(), addImages(), ba(), backfillBorder(), Bh(), bi() (+69 more)
@@ -637,7 +637,7 @@ Nodes (10): context, dockerfile, NODE_ENV, build, command, environment, image, p
 
 ### Community 72 - "eodhd.ts"
 Cohesion: 0.16
-Nodes (27): GET(), INDEX_YAHOO_MAP, MOCK_PRICES, mockQuote(), DEFAULT_SYMBOLS, GET(), COMMODITIES, CRYPTO_PAIRS (+19 more)
+Nodes (26): GET(), INDEX_YAHOO_MAP, MOCK_PRICES, mockQuote(), DEFAULT_SYMBOLS, GET(), COMMODITIES, CRYPTO_PAIRS (+18 more)
 
 ### Community 73 - "electron-main.js"
 Cohesion: 0.29
@@ -652,8 +652,8 @@ Cohesion: 0.18
 Nodes (11): build, appId, directories, linux, mac, productName, win, output (+3 more)
 
 ### Community 76 - "worldModelEngine.ts"
-Cohesion: 0.22
-Nodes (16): 3. OTOMATİK SCRİPT ➔ G29 DİGİTAL TWİN ENJEKSİYON KÖPRÜSÜ, Enjeksiyon Mantığı (`warRoomBriefingEnhancer`):, WarRoomImpactPanel(), clamp(), getArchivedWorldStateTicks(), getG29WorldSnapshot(), getPhase1WorldSnapshot(), propagateShockBFS() (+8 more)
+Cohesion: 0.23
+Nodes (15): 3. OTOMATİK SCRİPT ➔ G29 DİGİTAL TWİN ENJEKSİYON KÖPRÜSÜ, Enjeksiyon Mantığı (`warRoomBriefingEnhancer`):, clamp(), getArchivedWorldStateTicks(), getG29WorldSnapshot(), getPhase1WorldSnapshot(), propagateShockBFS(), recordWorldStateTick() (+7 more)
 
 ### Community 77 - "fred.ts"
 Cohesion: 0.40
@@ -676,8 +676,8 @@ Cohesion: 0.21
 Nodes (13): GET(), POST(), BrokerAccountSummary, executeUnifiedOrder(), ExecutionMode, getUnifiedAccountSummaries(), isNonSandboxExecutionAttempt(), SupportedBroker (+5 more)
 
 ### Community 82 - "NUR_TERMINAL_BLUEPRINT_V2.md"
-Cohesion: 0.18
-Nodes (9): 1. Rekabet Konumlaması: Bloomberg vs. LSEG vs. NUR, 2.1 Tek Sayfa & Rota Konsolidasyonu, 2.2 32 `PanelView` → 6 Kanonik Workspace Haritası, 2. Birleşik Terminal (`/terminal`), Kırık Kablolar & 6 Kanonik Workspace, 3.1 7 Psikolojik Tutundurma Kancası (Regülasyon-Temiz Haliyle), 3.2 Globe ↔ Chart ↔ Newsroom Üçlü Senkronizasyonu (T3), 3. Walled Garden ("Always-Open") & Globe-Newsroom Entegrasyonu, 5. Hukuk Kalkanı & Aşamalı Yetki Modeli (`V2` Web ile %100 Uyumlu) (+1 more)
+Cohesion: 0.14
+Nodes (12): 0.1 Koddan Doğrulanan Teknik Gerçekler (Tahmin Yok, Satır Kanıtı Var), 0.2 Claude `V1`'den Alınan 5 Güçlü Boyut & Düzeltilen 4 Çelişki, 0. Çapraz Kod Doğrulaması & İki Belgenin Mutabakatı, 1. Rekabet Konumlaması: Bloomberg vs. LSEG vs. NUR, 2.1 Tek Sayfa & Rota Konsolidasyonu, 2.2 32 `PanelView` → 6 Kanonik Workspace Haritası, 2. Birleşik Terminal (`/terminal`), Kırık Kablolar & 6 Kanonik Workspace, 3.1 7 Psikolojik Tutundurma Kancası (Regülasyon-Temiz Haliyle) (+4 more)
 
 ### Community 83 - "SmartOrderRouter"
 Cohesion: 0.13
@@ -740,24 +740,24 @@ Cohesion: 0.22
 Nodes (4): FundamentalMetric, OpenBBMcpBridge, openBBMcpBridge, OpenBBQueryOptions
 
 ### Community 99 - "pipeline/route.ts"
-Cohesion: 0.13
-Nodes (29): ARC_STATES, InternalMediaPipelineAdminPage(), PIPELINE_STEPS, PipelineApiSnapshot, GET(), POST(), buildGoogleFlowIngredientLock(), BANNED_SPAM_REPLACEMENTS (+21 more)
+Cohesion: 0.05
+Nodes (57): ARC_STATES, InternalMediaPipelineAdminPage(), PIPELINE_STEPS, PipelineApiSnapshot, GET(), POST(), AudioPackage, audioPackages (+49 more)
 
 ### Community 100 - "NurChart"
-Cohesion: 0.23
-Nodes (7): BÖLÜM 0 — YÖNETİCİ ÖZETİ & JEOLOJİ-FİNANS KÖPRÜSÜ, BÖLÜM 1 — LITE GERÇEKÇİ MİMARİ (TARAYICI BÜTÇESİNE UYGUN JEOFİZİK & UYDU), BÖLÜM 2 — ÜCRETSİZ KURUMSAL JEOLOJİK VERİ BESLEMELERİ ($0 KAMU API), BÖLÜM 4 — 3D KÜRE + UYDU ZOOM + SAĞ CHART ENTEGRASYON AKIŞI, NUR GEO-FINANCIAL INTELLIGENCE — 3D SUBSURFACE & SATELLITE COMMODITY RESERVES GLOBE (v1.0), NurChart(), NurChartEngine
+Cohesion: 0.21
+Nodes (8): BÖLÜM 0 — YÖNETİCİ ÖZETİ & JEOLOJİ-FİNANS KÖPRÜSÜ, BÖLÜM 1 — LITE GERÇEKÇİ MİMARİ (TARAYICI BÜTÇESİNE UYGUN JEOFİZİK & UYDU), BÖLÜM 2 — ÜCRETSİZ KURUMSAL JEOLOJİK VERİ BESLEMELERİ ($0 KAMU API), BÖLÜM 3 — KANONİK TYPESCRIPT VERİ MODELİ (`CommodityReserveDeposit`), BÖLÜM 4 — 3D KÜRE + UYDU ZOOM + SAĞ CHART ENTEGRASYON AKIŞI, NUR GEO-FINANCIAL INTELLIGENCE — 3D SUBSURFACE & SATELLITE COMMODITY RESERVES GLOBE (v1.0), NurChart(), NurChartEngine
 
 ### Community 101 - "worldModelSeed.ts"
-Cohesion: 0.10
-Nodes (24): EVENT_PRESETS, WarRoomImpactPanelProps, CENTRAL_BANKS, COMPANIES, COUNTRIES, CURRENCY_ZONES, SECTORS, SUPPLY_EDGES (+16 more)
+Cohesion: 0.11
+Nodes (22): CENTRAL_BANKS, COMPANIES, COUNTRIES, CURRENCY_ZONES, SECTORS, SUPPLY_EDGES, TRADE_AGREEMENTS, CapitalFlightPressure (+14 more)
 
 ### Community 103 - "ncc-engine.ts"
 Cohesion: 0.12
-Nodes (24): ALLOWED_LOYALTY_TIERS, ALLOWED_TIERS, GET(), parseNonNegInt(), POST(), ComputeAndWalletDock(), connectWeb3Wallet(), EIP712_ORDER_DOMAIN (+16 more)
+Nodes (23): ALLOWED_LOYALTY_TIERS, ALLOWED_TIERS, GET(), parseNonNegInt(), POST(), ComputeAndWalletDock(), connectWeb3Wallet(), EIP712_ORDER_DOMAIN (+15 more)
 
-### Community 104 - "EagleCrest"
-Cohesion: 0.11
-Nodes (26): size(), AboutPage(), metadata, CancellationReceipt, CancellationType, CancelSubscriptionPage(), EarthDemoPage(), NurEarth3DGlobe (+18 more)
+### Community 104 - "next"
+Cohesion: 0.04
+Nodes (69): size(), next, verifyV81AccessControl(), AboutPage(), metadata, metadata, CachedCheckoutOutcome, CheckoutRequest (+61 more)
 
 ### Community 105 - "financial-database.ts"
 Cohesion: 0.25
@@ -776,16 +776,16 @@ Cohesion: 0.18
 Nodes (11): 2.1. Üst Varlık Sınıfı Seçici Çubuğu (Asset-Class Command Ribbon), 2.2. Otonom Reji Modu ("Auto-Director Autopilot") + Akıllı Uydu Zoom, 2.3. Olay → Finansal Nedensellik Motoru (Causal Transmission Graph), 2.4. Sağ Taraf Canlı Finansal Etki & Chart Sidebar'ı, 2.5. Free vs. Pro Katman Sınırları ($0 Müşteri Kazanım Motoru), BÖLÜM 0 — YÖNETİCİ ÖZETİ: NEDEN BU MODÜL?, BÖLÜM 1 — MEVCUT KOD TABANI İLE TAM ENTEGRASYON HARİTASI, BÖLÜM 2 — 5 ÇEKİRDEK ÖZELLİK MİMARİSİ (+3 more)
 
 ### Community 109 - "MacroRiskPanel.tsx"
-Cohesion: 0.23
-Nodes (12): computeCompositeRisk(), COUNTRY_FLAGS, generateCalendar(), generateIndicators(), generateScenarios(), MacroEvent, MacroRiskPanel(), PredictionScenario (+4 more)
+Cohesion: 0.11
+Nodes (23): ClusterGroup, correlationColor(), CorrelationMatrixPanel(), CorrelationMatrixPanelProps, findClusters(), generateCorrelationMatrix(), seededRandom(), textColor() (+15 more)
 
 ### Community 110 - "analyze/route.ts"
 Cohesion: 0.25
 Nodes (15): analyzeSentiment(), computeKurtosis(), computeRiskMetrics(), computeRSI(), computeSkewness(), computeValuation(), ema(), fetchPrices() (+7 more)
 
 ### Community 111 - "vitest"
-Cohesion: 0.10
-Nodes (15): vitest, HeyGenStreamPayload, POST(), TradingDeskAnchorSlot, TradingDeskOverlay(), TradingDeskOverlayProps, convertSpeculativeToQuant(), EVConversionResult (+7 more)
+Cohesion: 0.16
+Nodes (9): vitest, getValidCodes(), POST(), TradingDeskAnchorSlot, TradingDeskOverlay(), TradingDeskOverlayProps, convertSpeculativeToQuant(), EVConversionResult (+1 more)
 
 ### Community 112 - "rss/route.ts"
 Cohesion: 0.43
@@ -803,9 +803,9 @@ Nodes (6): fetchHealth(), HealthResponse, OVERALL_COLORS, ProbeResult, revalidat
 Cohesion: 0.22
 Nodes (9): 7.1. Chart V1 MD'ye Eklenecek Maddeler, 7.2. 3D Geo-Financial V1 MD'ye Eklenecek Maddeler, Bu belgenin 3 temel mesajı:, BÖLÜM 0 — YÖNETİCİ ÖZETİ, BÖLÜM 10 — SONUÇ VE ANTİGRAVİTY'YE MESAJ, BÖLÜM 7 — CHART V1 + 3D GEO V1 İÇİN DÜZELTMELER & EK ÖNERİLER, NUR FINANCE — BİRLEŞİK PhD PANEL DEĞERLENDİRMESİ & GELİR MODELİ STRATEJİSİ, Uzman Grupları (+1 more)
 
-### Community 116 - "PricingPanel.tsx"
+### Community 116 - "orbitalData.ts"
 Cohesion: 0.11
-Nodes (28): @supabase/ssr@^0.12.7, @supabase/ssr, CachedCheckoutOutcome, CheckoutRequest, getAuthenticatedUser(), IDEMPOTENCY_CACHE, POST(), verifySovereignInviteToken() (+20 more)
+Nodes (17): ACTIVE_CONFLICT_THEATERS, AtmosphericEvent, ConflictUnitCluster, EnergyPipeline, GLOBAL_ATMOSPHERIC_EVENTS, GLOBAL_MILITARY_BASES, GLOBAL_STRATEGIC_CITIES, LatLon (+9 more)
 
 ### Community 117 - "PanelExpander.tsx"
 Cohesion: 0.38
@@ -839,9 +839,9 @@ Nodes (5): HTTPS_RPC, NUR_COIN_CONTRACT_ADDRESS, Web3WalletState, WEBSOCKET_RPC,
 Cohesion: 0.18
 Nodes (10): 1. Yönetici Özeti ve Tam Otonom Mod, 2. Aktif Çalışan Arka Plan Servisleri (Daemons), 3. Ajan Mimarisi ve İş Bölümü, 4. Karakter & Yayın Standartları (SSOT), 5. Canlı Erişim Noktaları ve Kullanım, 6. Kullanıcı Döndüğünde Ne Yapmalı?, A. Chief Media QA Sentinel (`research`), B. Video Pipeline Orchestrator Coder (`nur-coder`) (+2 more)
 
-### Community 125 - "react"
-Cohesion: 0.06
-Nodes (27): react, AIQuantCopilot(), PAIR_CANDIDATES, STRESS_SCENARIOS, WISH_DATA, AI_TOOLS, AIToolsPanel(), AnalysisResult (+19 more)
+### Community 125 - "AIQuantCopilot.tsx"
+Cohesion: 0.24
+Nodes (8): AIQuantCopilot(), PAIR_CANDIDATES, STRESS_SCENARIOS, WISH_DATA, AiWatermarkBadge(), AiWatermarkProps, PairTradeCandidate, WISHFrameworkScore
 
 ### Community 126 - "NUR FINANCE — MEDYA MOTORU ÖNERİSİ: HeyGen Pro + ElevenLabs Creator Entegrasyonu"
 Cohesion: 0.06
@@ -856,8 +856,8 @@ Cohesion: 0.40
 Nodes (5): classifyRegime(), dynamic, GET(), IasamSignal, Regime
 
 ### Community 129 - "dailyReportGenerator.ts"
-Cohesion: 0.10
-Nodes (24): 10-DOKTORALI (PhD) MEDYA SAVAŞ KURULU — DENETİM & MİMARİ SENTEZİ, GET(), VALID_REGIONS, MediaGalleryPage(), CustomerMediaGallery(), GalleryLocaleCopy, LANG_FILTERS, LOCALE_COPY (+16 more)
+Cohesion: 0.18
+Nodes (13): MediaGalleryPage(), CustomerMediaGallery(), GalleryLocaleCopy, LANG_FILTERS, LOCALE_COPY, REGION_TO_ARC_ID, resolveArcForVideo(), CUSTOMER_VIDEO_GALLERY (+5 more)
 
 ### Community 130 - "videoRenderer.ts"
 Cohesion: 0.05
@@ -872,16 +872,16 @@ Cohesion: 0.14
 Nodes (20): EXPIRIES_DAYS, generateSurface(), ivColor(), STRIKES_PCT, SurfacePoint, SVI_PARAMS, ViewMode, VolatilitySurfacePanel() (+12 more)
 
 ### Community 133 - "institutionalIntelligenceEngine.ts"
-Cohesion: 0.20
-Nodes (12): 10.2 Doğrulanmış `NurEarth3DGlobe.tsx` Tipleri (`L64, L66`), DOĞRULANMIŞ KOD TABANI TELEMETRİSİ (DİSK ÜZERİNDE BİREBİR SAYIM), 1. BÜTÜNCÜL ÇÖZÜM: BELGELER ARASI ÇELİŞKİLERİN KESİN MUTABAKATI, BÖLÜM 0 — KONUMLANDIRMA & YASAL ÇERÇEVE, BÖLÜM 1 — 4 DİSİPLİN ÜZERİNDE ÇOK-KATMANLI 3D İSTİHBARAT MİMARİSİ, BÖLÜM 2 — KURUMSAL PAKETLEME & DAĞITIM MODELLERİ, BÖLÜM 3 — KOD TABANI BAĞLANTI PLANI (`NurEarth3DGlobe.tsx`), NUR SOVEREIGN & ENTERPRISE 3D INTELLIGENCE SUITE ($25,000–$100,000/YR SPEC v1.0) (+4 more)
+Cohesion: 0.15
+Nodes (15): 10.2 Doğrulanmış `NurEarth3DGlobe.tsx` Tipleri (`L64, L66`), DOĞRULANMIŞ KOD TABANI TELEMETRİSİ (DİSK ÜZERİNDE BİREBİR SAYIM), 1. BÜTÜNCÜL ÇÖZÜM: BELGELER ARASI ÇELİŞKİLERİN KESİN MUTABAKATI, BÖLÜM 0 — KONUMLANDIRMA & YASAL ÇERÇEVE, BÖLÜM 1 — 4 DİSİPLİN ÜZERİNDE ÇOK-KATMANLI 3D İSTİHBARAT MİMARİSİ, BÖLÜM 2 — KURUMSAL PAKETLEME & DAĞITIM MODELLERİ, BÖLÜM 3 — KOD TABANI BAĞLANTI PLANI (`NurEarth3DGlobe.tsx`), NUR SOVEREIGN & ENTERPRISE 3D INTELLIGENCE SUITE ($25,000–$100,000/YR SPEC v1.0) (+7 more)
 
 ### Community 134 - "marketClientCache.ts"
 Cohesion: 0.27
 Nodes (11): buildMarketCacheKey(), CacheEntry, clearMarketCacheKey(), clearMarketClientCache(), fetchMarketCached(), getMarketCacheStats(), INFLIGHT_REQUESTS, isTabHidden() (+3 more)
 
-### Community 135 - "PortfolioManager.tsx"
-Cohesion: 0.17
-Nodes (9): INSIGHTS, MiniSparkLine(), PortfolioIntelligenceBar(), PortfolioIntelligenceBarProps, PortfolioManager(), computeMarketMood(), MarketMood, MOOD_TRACKS (+1 more)
+### Community 135 - "mood-engine.ts"
+Cohesion: 0.25
+Nodes (3): MarketMood, MOOD_TRACKS, MoodTrack
 
 ### Community 138 - "WebGLStudioBackdrop.tsx"
 Cohesion: 0.33
@@ -908,8 +908,8 @@ Cohesion: 0.11
 Nodes (17): 1. STRATEJİK VİZYON VE KONUMLANDIRMA, 2. MEVCUT GÜÇ VE TEKNOLOJİK ENVANTER, 3.1. "Kişisel Yatırım Tavsiyesi Değildir" Kuralı (BaFin §32 KWG / SPK / SEC / ESMA), 3.2. Yapay Zeka Şeffaflığı (EU AI Act Madde 50 Uyum Şartı), 3.3. Çift Kaynak Doğrulama ve Halüsinasyon Kontrolü, 3. EDİTORYAL İLKELER VE YASAL UYUMLULUK (COMPLIANCE), 4.1. Trading Desk Çekirdek Kadro & Bölgesel Moderatörler (Karakter Anayasası), 4.2. Bölgesel Moderatör Kadrosu: (+9 more)
 
 ### Community 144 - "DashboardPanel.tsx"
-Cohesion: 0.10
-Nodes (28): chart.js@^4.5.1, react-chartjs-2@^5.3.1, chart.js, react-chartjs-2, DashboardPanel(), MetricCard(), RiskGauge(), SectionHeader() (+20 more)
+Cohesion: 0.07
+Nodes (36): chart.js@^4.5.1, react-chartjs-2@^5.3.1, chart.js, react-chartjs-2, BacktestPanel(), CATEGORY_COLORS, HISTORICAL_EPOCHS, STRATEGY_LIST (+28 more)
 
 ### Community 145 - "1.3. DETAYLI GELİR KANALI ANALİZLERİ"
 Cohesion: 0.29
@@ -924,8 +924,8 @@ Cohesion: 0.29
 Nodes (7): 2.1. PhD UX Grubu: 4 Kullanıcı Arketipi, 2.2. Cihaz Bazlı UX Adaptasyonu, Arketip A: "Cep Telefonu Yatırımcısı" (Toplam pazarın %55'i), Arketip B: "Masaüstü Aktif Trader" (Toplam pazarın %25'i), Arketip C: "Quant Developer / Algo Trader" (Toplam pazarın %12'si), Arketip D: "Kurumsal Fund Manager / Family Office" (Toplam pazarın %3'ü, gelirin %40'ı), BÖLÜM 2 — KULLANICI SEGMENTLERİ & UX STRATEJİSİ
 
 ### Community 149 - "disclaimers.ts"
-Cohesion: 0.09
-Nodes (33): BÖLÜM 6 — TURN-1 KAPSAMINDA KOD TABANINA İŞLENEN DOĞRUDAN DÜZELTMELER, metadata, BRIEFING_DESKS, BriefingApiResponse, BriefingDeskId, BriefingEdition, formatClock(), MorningBriefingPanel() (+25 more)
+Cohesion: 0.05
+Nodes (48): 1.1 60 Saniyelik Dikey (`9:16` — 1080×1920) Prodüksiyon Akışı, 1.2 180 Saniyelik Yatay (`16:9` — 1920×1080) Yayın Kompozisyonu, 2.1 Algoritma-Güvenli OSINT & Jeo-Piyasa Sözlüğü, 2.2 Haftalık Jeo-Ekonomi Yayın Matrisi (Pazartesi–Cuma), 2.3 Küresel Merkez Bankası & Makro Broadcast Saati (UTC), 4.1 Yasal Sınırlar İçindeki 5 Etik Psikolojik Kanca (İlk 2 Saniye), 4.2 5-Katmanlı Medya İmparatorluğu Gelir Motoru (PHD 9), 5.1 `quark19` Donanım Kısıtları & OOM-Sıfır Mühendislik Planı (+40 more)
 
 ### Community 150 - "NUR FINANCE — CEP TELEFONUNDAN & UZAKTAN ERİŞİM REHBERİ"
 Cohesion: 0.22
@@ -936,8 +936,8 @@ Cohesion: 0.10
 Nodes (19): graph, MetricRow(), OverviewTab(), RelationTable(), RiskBadge(), RiskGauge(), RiskTab(), ShockTab() (+11 more)
 
 ### Community 152 - "§14. BİRLEŞİK ANA UYGULAMA YOL HARİTASI (`SPRINT 0 -> SPRINT 5+`) & 90-GÜN HEDEFİ"
-Cohesion: 0.33
-Nodes (6): §14. BİRLEŞİK ANA UYGULAMA YOL HARİTASI (`SPRINT 0 -> SPRINT 5+`) & 90-GÜN HEDEFİ, Sprint 0 (`S0` — Gün 1–5): Acil Hukuki Temizlik, Tek-Kaynak Configler & Marj/Checkout Sızıntı Onarımı, Sprint 1 (`S1` — Hafta 2–3): Web Sitesi V2, `PricingPanel` Temizliği & Supabase Auth/Stripe Bağlantısı, Sprint 2 (`S2` — Hafta 4–6): Terminal Performans, WebGL Onarımı, `briefing` & Triple-Sync, Sprint 3 (`S3` — Hafta 7–9): `quark19` Globe-Newsroom Medya Fabrikası (V2 QA + V3 Story Arc), Sprint 5+ (`S5+` — Ay 4–12): Faz 2 Genişleme & Faz 3 Sosyal Ağ (`1,000+ MAU` Kapısı)
+Cohesion: 0.29
+Nodes (7): §14. BİRLEŞİK ANA UYGULAMA YOL HARİTASI (`SPRINT 0 -> SPRINT 5+`) & 90-GÜN HEDEFİ, Sprint 0 (`S0` — Gün 1–5): Acil Hukuki Temizlik, Tek-Kaynak Configler & Marj/Checkout Sızıntı Onarımı, Sprint 1 (`S1` — Hafta 2–3): Web Sitesi V2, `PricingPanel` Temizliği & Supabase Auth/Stripe Bağlantısı, Sprint 2 (`S2` — Hafta 4–6): Terminal Performans, WebGL Onarımı, `briefing` & Triple-Sync, Sprint 3 (`S3` — Hafta 7–9): `quark19` Globe-Newsroom Medya Fabrikası (V2 QA + V3 Story Arc), Sprint 4 (`S4` — Hafta 10–12 / Gün 90 Hedefi): Yüksek Marjinli Dikeyler & B2B Başlangıcı, Sprint 5+ (`S5+` — Ay 4–12): Faz 2 Genişleme & Faz 3 Sosyal Ağ (`1,000+ MAU` Kapısı)
 
 ### Community 153 - "numberToSpokenWord.ts"
 Cohesion: 0.21
@@ -949,23 +949,23 @@ Nodes (4): ACCEPTED_SETTLEMENT_RAILS, CRYPTO_WALLET_SETTLEMENT_ENABLED, Settleme
 
 ### Community 156 - "NUR_TERMINAL_BLUEPRINT_CLAUDE_V1.md"
 Cohesion: 0.18
-Nodes (9): 0. Antigravity V1 vs Claude V1 — Bu Belge Neyi Ekliyor?, 10.1 Observer (€0) — Kapıdan İçeri Almak, 10.2 Tier Matrisi, 10. Aşamalı Erişim (Progressive Access), 12. Sonuç: NUR Terminal = Bloomberg UX + Ücretsiz Giriş + Jeopolitik Küre + AI, 9.1 Temel İlke, 9.2 Zorunlu Temizlik Tablosu, 9.3 Gamification Sınırları (+1 more)
+Nodes (9): 0. Antigravity V1 vs Claude V1 — Bu Belge Neyi Ekliyor?, 10.1 Observer (€0) — Kapıdan İçeri Almak, 10.2 Tier Matrisi, 10. Aşamalı Erişim (Progressive Access), 12. Sonuç: NUR Terminal = Bloomberg UX + Ücretsiz Giriş + Jeopolitik Küre + AI, 2.1 Bloomberg'de Olan, Bizde de Olacak 5 Şey, 2.2 Bloomberg'de Olan, Bizde OLMAYACAK 1 Şey, 2.3 Bloomberg'de OLMAYIP Bizde Olacak 5 Şey — Rekabet Avantajımız (+1 more)
 
-### Community 157 - "BacktestPanel.tsx"
-Cohesion: 0.11
-Nodes (21): Language, Message, VoiceQuantConciergeProps, BacktestPanel(), CATEGORY_COLORS, HISTORICAL_EPOCHS, STRATEGY_LIST, StrategyConfig (+13 more)
+### Community 157 - "react"
+Cohesion: 0.06
+Nodes (42): react, Language, Message, VoiceQuantConciergeProps, Props, Stats, BSCallPrice(), BSPutPrice() (+34 more)
 
 ### Community 158 - "translations.ts"
-Cohesion: 0.11
-Nodes (20): LANDING_COPY, LandingPage(), SOVEREIGN_LANGUAGES, KeylessPulseStrip(), DigestPaper, NurQuantResearchCard(), OpenQuantSignals, ar (+12 more)
+Cohesion: 0.15
+Nodes (13): ar, COUNTRY_TO_LOCALE, de, en, getTranslation(), Locale, LOCALE_NAMES, RTL_LOCALES (+5 more)
 
 ### Community 177 - "regions.ts"
 Cohesion: 0.33
 Nodes (5): DEPIN_REGIONS, DePINRegion, getDePINTotals(), listDePINRegions(), ProofOfComputeSubmission
 
 ### Community 178 - "MediaLanguageCode"
-Cohesion: 0.11
-Nodes (28): ALL_CHANNELS, ChannelContentType, getAllChannels(), getChannelsByLanguage(), getChannelsByWave(), getIndividualChannel(), getMainChannels(), INDIVIDUAL_CHANNELS (+20 more)
+Cohesion: 0.13
+Nodes (25): ALL_CHANNELS, ChannelContentType, getAllChannels(), getChannelsByLanguage(), getChannelsByWave(), getIndividualChannel(), getMainChannels(), INDIVIDUAL_CHANNELS (+17 more)
 
 ### Community 179 - "BÖLÜM 3 — MİMARİ: PROFESYONEL CHART SİSTEMİ"
 Cohesion: 0.50
@@ -975,9 +975,9 @@ Nodes (4): 3.1. Dosya Yapısı, 3.2. Veri Akış Mimarisi, 3.3. NurChartEngine �
 Cohesion: 0.50
 Nodes (4): 5.1. Mevcut Performans Sorunları, 5.2. lightweight-charts Performans Avantajları, 5.3. Ek Optimizasyonlar, BÖLÜM 5 — PERFORMANS OPTİMİZASYONU
 
-### Community 181 - "legalEntity.ts"
-Cohesion: 0.12
-Nodes (7): metadata, metadata, metadata, metadata, OfflineFallbackPage(), LEGAL_ENTITY, LegalEntityConfig
+### Community 181 - "stripe/route.ts"
+Cohesion: 0.19
+Nodes (12): AMOUNT_TO_TIER, isEventAlreadyProcessed(), markEventProcessed(), POST(), PROCESSED_EVENTS, resolveTierFromLookupKey(), resolveTierFromSubscription(), StripePriceLike (+4 more)
 
 ### Community 182 - "BÖLÜM 7 — VERİ KAYNAĞI ENTEGRASYONLARİ"
 Cohesion: 0.50
@@ -988,20 +988,20 @@ Cohesion: 0.50
 Nodes (4): 9.1. Mevcut Kodlama Sorunları, 9.2. Genel Proje Hız Optimizasyonları, 9.3. Dynamic Import ile Chart Code Splitting, BÖLÜM 9 — KODLAMA VERİMLİLİĞİ & HIZ OPTİMİZASYONU ÖNERİLERİ
 
 ### Community 184 - "NUR_TERMINAL_BLUEPRINT_V1.md"
-Cohesion: 0.15
-Nodes (11): 0. Yönetici Özeti: 6-PhD Kod Denetimi Terminalde Ne Buldu?, 1.1 Tek Sayfa & Tek Bileşen Konsolidasyonu, 1.2 32 Panelin 6 Kanonik Çalışma Alanına Dağıtımı, 1.3 Komut Paleti (`⌘K`), `nur_terminal_sync_v5` & Mobil Fallback, 1. Birleşik Terminal (`/terminal`) & 6 Kanonik Çalışma Alanı (Workspace UX), 3. $0 Canlı Veri & AI Copilot Gerçeklik Mimarisi, 3.1 Tek Satır / Tek Bağlantı ile Açılan Ücretsiz Canlı Veri, 3.2 Bağlam-Farkında (Context-Injected) AI Copilot ($0 Bütçe) (+3 more)
+Cohesion: 0.18
+Nodes (10): 0. Yönetici Özeti: 6-PhD Kod Denetimi Terminalde Ne Buldu?, 2. Donanım & WebGL Performans Kurtarma Planı (`i5-7200U / 3.7GB RAM`), 3. $0 Canlı Veri & AI Copilot Gerçeklik Mimarisi, 3.1 Tek Satır / Tek Bağlantı ile Açılan Ücretsiz Canlı Veri, 3.2 Bağlam-Farkında (Context-Injected) AI Copilot ($0 Bütçe), 4. Hukuk & Regülasyon Kalkanı (Kodlama Sırası Öncesi Zorunlu Temizlik), 5. Aşamalı Erişim (Progressive Access) & Yetki Matrisi (`V2` Web ile Tam Uyum), 4. Donanım, WebGL & Keyless Veri Kurtarma (`i5-7200U / Intel HD 620 / ~3.7GB Boş RAM`) (+2 more)
 
-### Community 185 - "deepEarthExplorationEngine.ts"
-Cohesion: 0.16
-Nodes (9): CommodityDomain, ExplorationDeposit, SCIENTIFIC_RESEARCH_AI_FEED, ScientificLiteratureFeed, SOVEREIGN_EXPLORATION_DEPOSITS, GEOFINANCIAL_COMMODITY_SHOCKS, GeofinancialCommodityShock, GLOBAL_BOURSES (+1 more)
+### Community 185 - "dailyReportGenerator.ts"
+Cohesion: 0.21
+Nodes (11): 10-DOKTORALI (PhD) MEDYA SAVAŞ KURULU — DENETİM & MİMARİ SENTEZİ, GET(), VALID_REGIONS, ASCII_SUMMARY_FALLBACK, BASE_REPORTS, buildDailyReportPdfBytes(), escapePdfText(), REGION_GOLD_CORR (+3 more)
 
 ### Community 186 - "NUR Finance — Bloomberg & Profesyonel Terminal Derin Analiz Raporu"
 Cohesion: 0.09
 Nodes (21): 1.1 Piyasa Verileri & Fiyatlama, 1.2 Haber & Araştırma, 1.3 Portföy & Risk Yönetimi (PORT, MARS), 1.4 Sabit Gelir & Türev Analizi, 1.5 Tedarik Zinciri Analizi (SPLC), 1.6 ESG & Sürdürülebilirlik, 1.7 Alternatif Veri & Yapay Zeka, 1. Bloomberg Terminal Tam Özellik Haritası (+13 more)
 
 ### Community 187 - "omni-engine.ts"
-Cohesion: 0.09
-Nodes (36): checkAndIncrementTierQuota(), dailyQuotaUsage, GET(), getClientSubject(), POST(), recordBucketCost(), semanticCache, setBoundedCache() (+28 more)
+Cohesion: 0.08
+Nodes (40): 6. Gerçekçi Terminal Sprint Yol Haritası (`T0 → T3`), checkAndIncrementTierQuota(), dailyQuotaUsage, GET(), getClientSubject(), POST(), recordBucketCost(), semanticCache (+32 more)
 
 ### Community 188 - "§5. OMNI-COMMAND (`omni-engine.ts`), AI MESH, OPENROUTER & 13-DİL TTS"
 Cohesion: 0.33
@@ -1016,8 +1016,8 @@ Cohesion: 0.11
 Nodes (20): Av(), ay(), Cv(), Dv(), Ev(), Gv(), iy(), jv() (+12 more)
 
 ### Community 191 - "videoProductionOrchestrator.ts"
-Cohesion: 0.12
-Nodes (27): createDubbingJob(), DubbingCreditEstimate, DubbingJobResult, DubbingLanguageStatus, DubbingStatusResult, estimateDubbingCredits(), getDubbedAudioStream(), getDubbingStatus() (+19 more)
+Cohesion: 0.10
+Nodes (30): createDubbingJob(), DubbingCreditEstimate, DubbingJobParams, DubbingJobResult, DubbingLanguageStatus, DubbingStatusResult, estimateDubbingCredits(), getDubbedAudioStream() (+22 more)
 
 ### Community 192 - "readPackedEnd"
 Cohesion: 0.10
@@ -1041,7 +1041,7 @@ Nodes (12): metadata, NurTvPage(), BroadcastStudioView(), LIVE_TICKER_FEED, NurE
 
 ### Community 197 - "regional-desks.ts"
 Cohesion: 0.08
-Nodes (44): briefingCache, BriefingCacheItem, GET(), synthesizeVoiceWithBoundaries(), GET(), RegionalDeskPanel(), BriefingData, NurAudioBriefing() (+36 more)
+Nodes (43): briefingCache, BriefingCacheItem, GET(), synthesizeVoiceWithBoundaries(), GET(), BriefingData, NurAudioBriefing(), WordBoundary (+35 more)
 
 ### Community 198 - "w"
 Cohesion: 0.06
@@ -1060,8 +1060,8 @@ Cohesion: 0.40
 Nodes (4): 1. Düzeltilen 3 Temel Mimari Hata, 2. 8 Bölgesel Pazar & İçerik Matrisi, 3. Hibrit Rapor Formatı Kararı (PDF + İnteraktif Web), 📡 NUR FINANCE MEDIA — OMNICHANNEL DAĞITIM & `/reports` PDF LEAD-MAGNET MİMARİSİ (`v1.0`)
 
 ### Community 202 - "api/backtest/route.ts"
-Cohesion: 0.31
-Nodes (10): GET(), applyInstitutionalFrictions(), BacktestTrialStats, calculateDeflatedSharpe(), calculateHaircutSharpe(), CpcvSplit, DeflatedSharpeResult, generateCpcvSplits() (+2 more)
+Cohesion: 0.39
+Nodes (6): BacktestTrialStats, calculateDeflatedSharpe(), calculateHaircutSharpe(), CpcvSplit, DeflatedSharpeResult, standardNormalCdf()
 
 ### Community 203 - "1. Rakip Analizi: Bloomberg Neden Yenilmez Sanılıyor?"
 Cohesion: 0.40
@@ -1096,8 +1096,8 @@ Cohesion: 0.05
 Nodes (68): ab(), bS(), Bx(), by(), Cb(), cS(), cy(), dS() (+60 more)
 
 ### Community 211 - "MediaProductionPanel.tsx"
-Cohesion: 0.20
-Nodes (14): HeyGenGeneratePayload, POST(), BROADCAST_LANGUAGES, BroadcastLanguageConfig, C2PAManifestRecord, getDefaultScriptForAnchor(), MediaProductionPanel(), MediaProductionPanelProps (+6 more)
+Cohesion: 0.17
+Nodes (15): HeyGenGeneratePayload, POST(), HeyGenStreamPayload, POST(), BROADCAST_LANGUAGES, BroadcastLanguageConfig, C2PAManifestRecord, getDefaultScriptForAnchor() (+7 more)
 
 ### Community 212 - "BÖLÜM 1 — VİDEO PRODÜKSÜYON: BLOOMBERG KALİTESİ"
 Cohesion: 0.29
@@ -1168,8 +1168,8 @@ Cohesion: 0.50
 Nodes (4): 8. $0 Canlı Veri & AI Copilot Mimarisi, 8.1 Keyless Veri Kaynakları (Mevcut & Çalışan), 8.2 AI Copilot Mimarisi ($0 Bütçe), 8.3 Veri Durum Göstergesi Standardı
 
 ### Community 230 - "syncScheduler.ts"
-Cohesion: 0.21
-Nodes (13): BREAKING_OFFSETS, BreakingNewsOverride, createBreakingNewsConfig(), createDefaultScheduleConfig(), generateScheduledPosts(), getNextWaveTime(), getPostsByWave(), markPostPublished() (+5 more)
+Cohesion: 0.19
+Nodes (14): BREAKING_OFFSETS, BreakingNewsOverride, createBreakingNewsConfig(), createDefaultScheduleConfig(), generateScheduledPosts(), getNextWaveTime(), getPostsByWave(), markPostPublished() (+6 more)
 
 ### Community 231 - "NUR FINANCE (`nurfinans.com`) — SOVEREIGN MASTER BIBLE v8.1"
 Cohesion: 0.12
@@ -1184,8 +1184,8 @@ Cohesion: 0.05
 Nodes (59): A, ag(), anchorPoint(), b(), _calculate(), calculateGlyphDependencies(), cg(), db() (+51 more)
 
 ### Community 234 - "3. UÇTAN UCA KODLAMA YOL HARİTASI (SPRINT 1 → SPRINT 5)"
-Cohesion: 0.25
-Nodes (8): 2. BİLEŞİK 7-MOTORLU BÜYÜME ÇARKI (COMPOUNDING FLYWHEEL), 3. UÇTAN UCA KODLAMA YOL HARİTASI (SPRINT 1 → SPRINT 5), 4. CLAUDE'A SON CROSS-CHECK İÇİN 4 KRİTİK KARAR SORUSU, 🏛️ NUR FINANCE — HOLISTIC UNIFIED ARCHITECTURE MASTER (v6.0 SPEC LOCK), Sprint 1 — Hukuki Temizlik & Canvas2D Chart Tam Migrasyonu, Sprint 2 — Dinamik 3D Küre Auto-Director & Sağ Chart Senkronizasyonu, Sprint 4 — Finansal Siber Savunma (NUR-FCDS) & Prop Challenge Motoru, Sprint 5 — Viral Medya Çift-Döngü, Multi-Chain Ödeme & `$NUR` Sözleşme Ayrımı
+Cohesion: 0.22
+Nodes (9): 2. BİLEŞİK 7-MOTORLU BÜYÜME ÇARKI (COMPOUNDING FLYWHEEL), 3. UÇTAN UCA KODLAMA YOL HARİTASI (SPRINT 1 → SPRINT 5), 4. CLAUDE'A SON CROSS-CHECK İÇİN 4 KRİTİK KARAR SORUSU, 🏛️ NUR FINANCE — HOLISTIC UNIFIED ARCHITECTURE MASTER (v6.0 SPEC LOCK), Sprint 1 — Hukuki Temizlik & Canvas2D Chart Tam Migrasyonu, Sprint 2 — Dinamik 3D Küre Auto-Director & Sağ Chart Senkronizasyonu, Sprint 3 — Yeraltı Emtia Rezerv Küresi & Egemen OSINT Paketi, Sprint 4 — Finansal Siber Savunma (NUR-FCDS) & Prop Challenge Motoru (+1 more)
 
 ### Community 235 - "D.3 FİNANS KÜRESİ — Digital Twin Nöral Ağ"
 Cohesion: 0.25
@@ -1231,9 +1231,9 @@ Nodes (6): BÖLÜM 0 — ANTIGRAVITY V2'NİN EKSİKLERİ VE BU DOKÜMANIN FARKI,
 Cohesion: 0.33
 Nodes (6): 2.1 Felsefe, 2.2 Story Arc Dosya Yapısı, 2.3 Story Yaşam Döngüsü, 2.4 Video Başlık Tutarlılığı (Tüm Platformlarda Aynı), 2.5 Playlist & Hashtag, BÖLÜM 2 — STORY ARC: HABER TAKİBİ SİSTEMİ
 
-### Community 246 - "NuclearSeismicPanel.tsx"
-Cohesion: 0.36
-Nodes (5): ElectronicWarfareZone, EW_GPS_ZONES, NUKEMAP_TARGETS, NukemapFinancialTarget, SeismicNuclearEvent
+### Community 246 - "system-health/route.ts"
+Cohesion: 0.27
+Nodes (12): GET(), probe(), probeAlpaca(), probeAlphaVantage(), probeBinance(), probeFinnhub(), probeFred(), probeMarketaux() (+4 more)
 
 ### Community 247 - "NUR_WEBSITE_BLUEPRINT_V2.md"
 Cohesion: 0.17
@@ -1303,9 +1303,9 @@ Nodes (4): 6.1 Faz 1 — Temiz Çekirdek Rotalar & Zorunlu Yönlendirmeler, 6.2 
 Cohesion: 0.50
 Nodes (4): 7.1 Dönüşüm Hunisi, 7.2 Gelir Projeksiyonu (Antigravity V2 üzerine), 7.3 Platform Bazlı Gelir Katkısı, BÖLÜM 7 — GELİR MODELİ (Antigravity V2 üzerine genişletilmiş)
 
-### Community 265 - "2. NUR Terminal Vizyonu: Bloomberg'i 5 Noktada Geçmek"
-Cohesion: 0.50
-Nodes (4): 2.1 Bloomberg'de Olan, Bizde de Olacak 5 Şey, 2.2 Bloomberg'de Olan, Bizde OLMAYACAK 1 Şey, 2.3 Bloomberg'de OLMAYIP Bizde Olacak 5 Şey — Rekabet Avantajımız, 2. NUR Terminal Vizyonu: Bloomberg'i 5 Noktada Geçmek
+### Community 265 - "useMarketData.ts"
+Cohesion: 0.33
+Nodes (8): usePortfolioData(), fetchLiveData(), useWatchlistData(), WatchlistState, generatePortfolio(), generatePriceHistory(), generateWatchlistPrices(), seededRandom()
 
 ### Community 266 - "4. Walled Garden Mimari — "Bizsiz Trade Etmeye Cesaret Edemesinler""
 Cohesion: 0.50
@@ -1360,7 +1360,7 @@ Cohesion: 0.26
 Nodes (11): dateStr(), EarningsCalendarPanel(), EarningsCalendarPanelProps, EarningsEntry, formatRevenue(), getSurpriseColor(), getSurpriseLabel(), getWeekDates() (+3 more)
 
 ### Community 280 - "SectorHeatmapPanel.tsx"
-Cohesion: 0.21
+Cohesion: 0.23
 Nodes (11): layoutStrip(), performanceColor(), SectorData, SectorHeatmapPanel(), SectorHeatmapPanelProps, SECTORS, SizeBy, squarify() (+3 more)
 
 ### Community 281 - "solarTerminator.ts"
@@ -1411,9 +1411,9 @@ Nodes (4): 6.1. Renk Paleti (MT4-İlham, NUR Marka Uyumlu), 6.2. Tipografi (Meta
 Cohesion: 0.50
 Nodes (4): BÖLÜM 8 — FAZLI UYGULAMA YOL HARİTASİ, Faz 1 — Çekirdek Chart Motoru (1.5 Hafta), Faz 2 — Gerçek Zamanlı Veri & İleri Göstergeler (1.5 Hafta), Faz 3 — Çizim Araçları & İleri UX (2 Hafta)
 
-### Community 293 - "CorrelationMatrixPanel.tsx"
-Cohesion: 0.24
-Nodes (11): ClusterGroup, correlationColor(), CorrelationMatrixPanel(), CorrelationMatrixPanelProps, findClusters(), generateCorrelationMatrix(), seededRandom(), textColor() (+3 more)
+### Community 293 - "iasam-regime.ts"
+Cohesion: 0.32
+Nodes (6): AssetClassTilt, BayesianIasamResult, evaluateBayesianIasamRegime(), gaussianPdf(), MacroIndicatorInput, MacroRegimeId
 
 ### Community 294 - "BÖLÜM 4 — PhD QUANT GRUBU: SİNYAL KALİTESİ & CHART DERİNLEŞTİRME"
 Cohesion: 0.50
@@ -1475,9 +1475,9 @@ Nodes (7): 3.1 r/algotrading & r/quant Consensus (2025-2026), 3.2 Hacker News Tr
 Cohesion: 0.29
 Nodes (7): 7.1 P0 — Critical Path Features, 7.2 P1 — Differentiation Features, 7.3 P2 — Advanced / Institutional Features, 7.4 Effort Key, 7.5 Recommended Sprint Plan, 7. NUR Terminal Codeable Feature List (P0-P2 Priority), Priority Definitions
 
-### Community 309 - "loadData"
-Cohesion: 0.29
-Nodes (7): 2. Donanım & WebGL Performans Kurtarma Planı (`i5-7200U / 3.7GB RAM`), 0.1 Koddan Doğrulanan Teknik Gerçekler (Tahmin Yok, Satır Kanıtı Var), 0.2 Claude `V1`'den Alınan 5 Güçlü Boyut & Düzeltilen 4 Çelişki, 0. Çapraz Kod Doğrulaması & İki Belgenin Mutabakatı, 4. Donanım, WebGL & Keyless Veri Kurtarma (`i5-7200U / Intel HD 620 / ~3.7GB Boş RAM`), loadData(), _startRequestTiming()
+### Community 309 - "TerminalDemoSection.tsx"
+Cohesion: 0.33
+Nodes (4): MOCK_MARKETS, MOCK_NEWS, MOCK_TICKER, Props
 
 ### Community 310 - "DataIngestPanel.tsx"
 Cohesion: 0.33
@@ -1507,37 +1507,49 @@ Nodes (6): 5.1 Veri Kaynakları, 5.2 NUR Digital Twin Entegrasyonu, 5.3 UI/UX Ta
 Cohesion: 0.33
 Nodes (3): activeJobs, dynamic, IngestPayload
 
-### Community 317 - "6. NUR'a Eklenecek Yeni Modüller (Öncelik Sıralı)"
+### Community 317 - "7. Teknik Uygulama Önerileri"
 Cohesion: 0.40
-Nodes (5): 6. NUR'a Eklenecek Yeni Modüller (Öncelik Sıralı), P0 — Kritik (Terminal lansmanı için gerekli), P1 — Önemli (Lansman sonrası 1. ay), P2 — Değerli (2-3. ay), P3 — Uzun Vade (6+ ay)
+Nodes (5): 7.1 Veri Mimarisi, 7.2 Performans & Ölçeklenebilirlik, 7.3 Güvenlik & Uyumluluk, 7.4 nurfinance.com Deployment Yol Haritası, 7. Teknik Uygulama Önerileri
 
 ### Community 318 - "§1. KIRILMAZ HUKUK ZIRHI, TRİKAMERAL AYRIM VE YASAK TERMİNOLOJİ"
 Cohesion: 0.40
 Nodes (5): 1.1 12 Maddelik Hukuki Uyum Matrisi, 1.2 Zehirli Kripto/Madencilik Temizliği vs. Jeolojik Madencilik Ayrımı, 1.3 Trikameral Kurumsal Ayrım (`NUR_UNIFIED_PHD_REVENUE_STRATEGY_V1`), 1.4 Zorunlu Terminoloji Dönüşüm Tablosu, §1. KIRILMAZ HUKUK ZIRHI, TRİKAMERAL AYRIM VE YASAK TERMİNOLOJİ
 
-### Community 320 - "NUR FINANCE — SOVEREIGN GLOBAL MEDIA EMPIRE & LIVE-TERMINAL BROADCAST ARCHITECTURE (`BLUEPRINT V2`)"
-Cohesion: 0.12
-Nodes (16): 1.1 60 Saniyelik Dikey (`9:16` — 1080×1920) Prodüksiyon Akışı, 1.2 180 Saniyelik Yatay (`16:9` — 1920×1080) Yayın Kompozisyonu, 2.1 Algoritma-Güvenli OSINT & Jeo-Piyasa Sözlüğü, 2.2 Haftalık Jeo-Ekonomi Yayın Matrisi (Pazartesi–Cuma), 2.3 Küresel Merkez Bankası & Makro Broadcast Saati (UTC), 4.1 Yasal Sınırlar İçindeki 5 Etik Psikolojik Kanca (İlk 2 Saniye), 4.2 5-Katmanlı Medya İmparatorluğu Gelir Motoru (PHD 9), 5.1 `quark19` Donanım Kısıtları & OOM-Sıfır Mühendislik Planı (+8 more)
+### Community 319 - "9. Hukuk & Regülasyon Kalkanı"
+Cohesion: 0.50
+Nodes (4): 9.1 Temel İlke, 9.2 Zorunlu Temizlik Tablosu, 9.3 Gamification Sınırları, 9. Hukuk & Regülasyon Kalkanı
+
+### Community 320 - "1. Birleşik Terminal (`/terminal`) & 6 Kanonik Çalışma Alanı (Workspace UX)"
+Cohesion: 0.50
+Nodes (4): 1.1 Tek Sayfa & Tek Bileşen Konsolidasyonu, 1.2 32 Panelin 6 Kanonik Çalışma Alanına Dağıtımı, 1.3 Komut Paleti (`⌘K`), `nur_terminal_sync_v5` & Mobil Fallback, 1. Birleşik Terminal (`/terminal`) & 6 Kanonik Çalışma Alanı (Workspace UX)
+
+### Community 321 - "screener/route.ts"
+Cohesion: 0.67
+Nodes (3): GET(), getApiToken(), MOCK_SCREENER
+
+### Community 323 - "api-log.ts"
+Cohesion: 0.67
+Nodes (3): ApiCallRecord, logApiCall(), timed()
 
 ## Knowledge Gaps
-- **40 isolated node(s):** `Day`, `GTC`, `IOC`, `AvgPx`, `BeginString` (+35 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2359 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **40 isolated node(s):** `Day`, `GTC`, `IOC`, `ExecutionReport`, `Heartbeat` (+35 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2360 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `iasam-signals/route.ts`, `dailyReportGenerator.ts`, `EagleCrest`, `indicator.worker.ts`, `videoRenderer.ts`, `FloatingWindowManager.tsx`, `supabase-auth.ts`, `execute/route.ts`, `env-validate.mjs`, `package.json`, `sec.ts`, `isSupabaseAdminConfigured`, `disclaimers.ts`, `sovereign-v6-engines.test.ts`, `cyber-defense/page.tsx`, `nfs-content.ts`, `sprint4Verticals.ts`, `dependencies`, `metrics.ts`, `finnhub.ts`, `translations.ts`, `BacktestPanel.tsx`, `GeopoliticsPanel.tsx`, `tools/page.tsx`, `terminal/page.tsx`, `keyless-feeds.ts`, `alertEngine.ts`, `marketaux.ts`, `legalEntity.ts`, `ref_fs`, `@sentry/nextjs`, `PanelView`, `acled.ts`, `omni-engine.ts`, `broker/route.ts`, `ingest/route.ts`, `onchain.ts`, `BroadcastStudioView.tsx`, `regional-desks.ts`, `eodhd.ts`, `api/backtest/route.ts`, `ChartsPanel.tsx`, `fred.ts`, `broker-gateway.ts`, `MediaProductionPanel.tsx`, `tts/route.ts`, `pipeline/route.ts`, `ncc-engine.ts`, `EagleCrest`, `turkey/route.ts`, `analyze/route.ts`, `vitest`, `rss/route.ts`, `app/layout.tsx`, `status/page.tsx`, `PricingPanel.tsx`, `NuclearSeismicPanel.tsx`?**
-  _High betweenness centrality (0.213) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `iasam-signals/route.ts`, `dailyReportGenerator.ts`, `EagleCrest`, `indicator.worker.ts`, `videoRenderer.ts`, `FloatingWindowManager.tsx`, `supabase-auth.ts`, `execute/route.ts`, `env-validate.mjs`, `package.json`, `sec.ts`, `isSupabaseAdminConfigured`, `useIDEStore.ts`, `disclaimers.ts`, `cancel/route.ts`, `sovereign-v6-engines.test.ts`, `cyber-defense/page.tsx`, `nfs-content.ts`, `sprint4Verticals.ts`, `dependencies`, `metrics.ts`, `finnhub.ts`, `react`, `GeopoliticsPanel.tsx`, `tools/page.tsx`, `terminal/page.tsx`, `keyless-feeds.ts`, `alertEngine.ts`, `marketaux.ts`, `stripe/route.ts`, `ref_fs`, `@sentry/nextjs`, `TerminalDemoSection.tsx`, `dailyReportGenerator.ts`, `acled.ts`, `omni-engine.ts`, `broker/route.ts`, `ingest/route.ts`, `onchain.ts`, `agb/layout.tsx`, `screener/route.ts`, `terminal/layout.tsx`, `regional-desks.ts`, `BroadcastStudioView.tsx`, `eodhd.ts`, `ChartsPanel.tsx`, `fred.ts`, `broker-gateway.ts`, `MediaProductionPanel.tsx`, `tts/route.ts`, `pipeline/route.ts`, `ncc-engine.ts`, `turkey/route.ts`, `analyze/route.ts`, `vitest`, `rss/route.ts`, `app/layout.tsx`, `status/page.tsx`, `system-health/route.ts`?**
+  _High betweenness centrality (0.196) - this node is a cross-community bridge._
 - **What connects `Day`, `GTC`, `IOC` to the rest of the system?**
   _40 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `marketRecapRenderer.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10804597701149425 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `dailyReportGenerator.ts`, `EagleCrest`, `options-surface.ts`, `InsiderTradingPanel.tsx`, `supabase-auth.ts`, `FloatingWindowManager.tsx`, `PortfolioManager.tsx`, `NurEarth3DGlobe.tsx`, `WebGLStudioBackdrop.tsx`, `package.json`, `portfolioAttribution.ts`, `SocialSentimentPanel.tsx`, `DashboardPanel.tsx`, `useIDEStore.ts`, `CompanyCompsPanel.tsx`, `CongressTradingPanel.tsx`, `disclaimers.ts`, `EarningsCalendarPanel.tsx`, `SectorHeatmapPanel.tsx`, `SupplyChainPanel.tsx`, `cyber-defense/page.tsx`, `nfs-content.ts`, `BacktestPanel.tsx`, `translations.ts`, `dependencies`, `YieldCurvePanel.tsx`, `BacktestResultsPanel.tsx`, `sprint4Verticals.ts`, `NURTerminalPanel.tsx`, `CorrelationMatrixPanel.tsx`, `GeopoliticsPanel.tsx`, `tools/page.tsx`, `terminal/page.tsx`, `ChartReplayPanel.tsx`, `CurrencyMatrixPanel.tsx`, `ESGScorePanel.tsx`, `keyless-feeds.ts`, `OnboardingWizard.tsx`, `AudioReactiveAnchor.tsx`, `PanelView`, `DataIngestPanel.tsx`, `@sentry/nextjs`, `omni-engine.ts`, `GoogleEarth3DMapLibre.tsx`, `layoutPresets.ts`, `next`, `StyleBoxPanel.tsx`, `FundamentalsPanel.tsx`, `regional-desks.ts`, `BroadcastStudioView.tsx`, `ChartsPanel.tsx`, `MediaProductionPanel.tsx`, `CockpitFrame.tsx`, `dualGlobeMode.ts`, `DownloadAppModal.tsx`, `ScreenerPanel.tsx`, `EditorialVideoInjectionPanel.tsx`, `pipeline/route.ts`, `worldModelSeed.ts`, `ncc-engine.ts`, `EagleCrest`, `MacroRiskPanel.tsx`, `vitest`, `app/layout.tsx`, `PricingPanel.tsx`, `PanelExpander.tsx`, `NuclearSeismicPanel.tsx`, `EarningsTranscriptPanel.tsx`?**
-  _High betweenness centrality (0.140) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `dailyReportGenerator.ts`, `EagleCrest`, `FloatingWindowManager.tsx`, `InsiderTradingPanel.tsx`, `supabase-auth.ts`, `options-surface.ts`, `NurEarth3DGlobe.tsx`, `WebGLStudioBackdrop.tsx`, `package.json`, `portfolioAttribution.ts`, `SocialSentimentPanel.tsx`, `useMarketData.ts`, `DashboardPanel.tsx`, `useIDEStore.ts`, `CompanyCompsPanel.tsx`, `CongressTradingPanel.tsx`, `disclaimers.ts`, `EarningsCalendarPanel.tsx`, `SectorHeatmapPanel.tsx`, `SupplyChainPanel.tsx`, `cyber-defense/page.tsx`, `nfs-content.ts`, `sprint4Verticals.ts`, `dependencies`, `YieldCurvePanel.tsx`, `translations.ts`, `BacktestResultsPanel.tsx`, `NURTerminalPanel.tsx`, `GeopoliticsPanel.tsx`, `tools/page.tsx`, `terminal/page.tsx`, `ChartReplayPanel.tsx`, `CurrencyMatrixPanel.tsx`, `ESGScorePanel.tsx`, `keyless-feeds.ts`, `OnboardingWizard.tsx`, `AudioReactiveAnchor.tsx`, `TerminalDemoSection.tsx`, `DataIngestPanel.tsx`, `@sentry/nextjs`, `omni-engine.ts`, `GoogleEarth3DMapLibre.tsx`, `layoutPresets.ts`, `StyleBoxPanel.tsx`, `FundamentalsPanel.tsx`, `regional-desks.ts`, `BroadcastStudioView.tsx`, `ChartsPanel.tsx`, `MediaProductionPanel.tsx`, `CockpitFrame.tsx`, `dualGlobeMode.ts`, `DownloadAppModal.tsx`, `ScreenerPanel.tsx`, `EditorialVideoInjectionPanel.tsx`, `pipeline/route.ts`, `ncc-engine.ts`, `next`, `MacroRiskPanel.tsx`, `vitest`, `app/layout.tsx`, `PanelExpander.tsx`, `EarningsTranscriptPanel.tsx`, `AIQuantCopilot.tsx`?**
+  _High betweenness centrality (0.182) - this node is a cross-community bridge._
 - **Should `EagleCrest` be split into smaller, more focused modules?**
-  _Cohesion score 0.07878787878787878 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06531986531986532 - nodes in this community are weakly interconnected._
 - **Why does `t()` connect `t` to `update`, `parse`, `writeTag`, `w`, `pg`, `clone`, `_inverse`, `hx`, `hasDebugData`, `populate`, `n`, `translations.ts`, `mh`, `ay`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
+  _High betweenness centrality (0.148) - this node is a cross-community bridge._
 - **Should `FloatingWindowManager.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.056535504296698326 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04595404595404595 - nodes in this community are weakly interconnected._

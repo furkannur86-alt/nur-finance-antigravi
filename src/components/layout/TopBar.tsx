@@ -43,12 +43,15 @@ export default function TopBar() {
     tickerVisible,
     toggleTickerVisible,
     openFloatingWindow,
+    locale,
+    setLocale,
   } = useIDEStore();
 
   const { user } = useSupabaseAuth();
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [brainMenuOpen, setBrainMenuOpen] = useState(false);
   const [symbolSwitchOpen, setSymbolSwitchOpen] = useState(false);
   const [symbolInput, setSymbolInput] = useState("");
@@ -56,6 +59,20 @@ export default function TopBar() {
   const [showProactiveStrip, setShowProactiveStrip] = useState(false);
   const omniRef = useRef<HTMLInputElement>(null);
   const toolsMenuRef = useRef<HTMLDivElement>(null);
+  const langMenuRef = useRef<HTMLDivElement>(null);
+
+  const SOVEREIGN_LANG_ITEMS = [
+    { code: "en", label: "English", flag: "🇺🇸", short: "EN" },
+    { code: "de", label: "Deutsch", flag: "🇩🇪", short: "DE" },
+    { code: "tr", label: "Türkçe", flag: "🇹🇷", short: "TR" },
+    { code: "es", label: "Español", flag: "🇪🇸", short: "ES" },
+    { code: "ar", label: "العربية", flag: "🇸🇦", short: "AR" },
+    { code: "ja", label: "日本語", flag: "🇯🇵", short: "JA" },
+    { code: "zh", label: "中文", flag: "🇨🇳", short: "ZH" },
+  ] as const;
+
+  const activeLangItem =
+    SOVEREIGN_LANG_ITEMS.find((l) => l.code === locale) || SOVEREIGN_LANG_ITEMS[0];
 
   const currentWorkspace = getWorkspaceForView(activeView);
   const currentBrain =
@@ -68,6 +85,9 @@ export default function TopBar() {
     function handleClickOutside(e: MouseEvent) {
       if (toolsMenuRef.current && !toolsMenuRef.current.contains(e.target as Node)) {
         setToolsMenuOpen(false);
+      }
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -350,6 +370,50 @@ export default function TopBar() {
             <span>🎙️</span>
             <span className="hidden xl:inline text-[11px] font-bold">Sesli Brifing</span>
           </button>
+
+          {/* Sovereign Language Selector Pill */}
+          <div className="relative" ref={langMenuRef}>
+            <button
+              onClick={() => setLangMenuOpen(!langMenuOpen)}
+              className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 hover:text-white text-xs font-mono transition flex items-center gap-1 focus-visible:ring-1 focus-visible:ring-emerald-400 focus-visible:outline-none"
+              title="Change Interface & Market Intelligence Language"
+              aria-label="Select Language"
+              aria-expanded={langMenuOpen}
+            >
+              <span className="text-xs">{activeLangItem.flag}</span>
+              <span className="font-bold text-[11px] text-white">{activeLangItem.short}</span>
+              <span className="text-slate-400 text-[9px]">▼</span>
+            </button>
+
+            {langMenuOpen && (
+              <div className="absolute right-0 top-8 w-44 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl p-1 z-50 text-xs font-mono space-y-0.5">
+                <div className="px-2 py-1 text-[10px] text-slate-500 border-b border-slate-800 uppercase tracking-wider">
+                  SOVEREIGN LANGUAGE
+                </div>
+                {SOVEREIGN_LANG_ITEMS.map((l) => (
+                  <button
+                    key={l.code}
+                    onClick={() => {
+                      setLocale(l.code);
+                      setLangMenuOpen(false);
+                      cyberSound?.playClick?.();
+                    }}
+                    className={`w-full text-left px-2 py-1.5 rounded transition-all flex items-center justify-between ${
+                      locale === l.code
+                        ? "bg-emerald-500/15 text-emerald-300 font-bold border border-emerald-500/30"
+                        : "hover:bg-slate-900 text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span>{l.flag}</span>
+                      <span>{l.label}</span>
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-500">{l.short}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Single Consolidated Utilities Menu ("...") */}
           <div className="relative" ref={toolsMenuRef}>

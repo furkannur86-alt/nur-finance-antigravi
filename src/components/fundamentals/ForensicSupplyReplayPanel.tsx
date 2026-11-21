@@ -91,12 +91,70 @@ export default function ForensicSupplyReplayPanel() {
     forensicSubTab,
     setForensicSubTab,
     executeOmniCommand,
+    locale: currentLocale,
   } = useIDEStore();
 
-  const [symbolInput, setSymbolInput] = useState(activeSymbol || "THYAO");
+  const [symbolInput, setSymbolInput] = useState(activeSymbol || "NVDA");
   const [selectedShockId, setSelectedShockId] = useState(SUPPLY_SHOCK_SCENARIOS[0].id);
   const [selectedCrisisId, setSelectedCrisisId] = useState(CRISIS_EPOCHES[0].id);
   const [counterfactualRateBps, setCounterfactualRateBps] = useState(-150);
+
+  const loc = currentLocale.slice(0, 2);
+  const forensicTitles = {
+    de: {
+      headline: "Forensische Buchhaltung (Beneish M-Score), 4-Stufen Lieferketten-Kaskaden, Krisen-Replay & CEO-Sprachstress",
+      tabs: [
+        { id: "forensic", label: "🕵️‍♂️ Forensische Analyse (FORENSIC)" },
+        { id: "supply-chain", label: "🕸️ 4-Stufen Lieferkette (SPLC)" },
+        { id: "crisis-replay", label: "⏳ Krisen-Zeitmaschine (REPLAY)" },
+        { id: "voice-twin", label: "🎙️ CEO Sprachstress & Verhaltens-Twin (VOICE)" },
+      ],
+      examined: "Analysiertes Unternehmen:",
+      voiceHeader: "Bilanzergebnis-Call CEO Sprachstress & Ausflüchte-Analysator (`VOICE`)",
+      voiceSub: "Misst Stimmzittern (Micro-Tremor / Pitch Jitter) und Ausflüchte (Hedging) in Live-Analystenkonferenzen.",
+      twinHeader: "Selbstlernender Verhaltens-Digital-Twin & Nachtschicht (`TWIN` / `OVERNIGHT`)",
+    },
+    tr: {
+      headline: "Adli Muhasebe (Beneish M-Score), 4-Derece Tedarik Zinciri Bulaşıcılık, Kriz Zaman Makinesi & Ses/Davranış İkizi",
+      tabs: [
+        { id: "forensic", label: "🕵️‍♂️ Adli Muhasebe (FORENSIC)" },
+        { id: "supply-chain", label: "🕸️ 4-Derece Tedarik Zinciri (SPLC)" },
+        { id: "crisis-replay", label: "⏳ Kriz Zaman Makinesi (REPLAY)" },
+        { id: "voice-twin", label: "🎙️ CEO Ses Stresi & Davranış İkizi (VOICE)" },
+      ],
+      examined: "İncelenen Şirket:",
+      voiceHeader: "Bilanço Çağrısı CEO Ses Stresi & Kaçamak Dil Analizörü (`VOICE`)",
+      voiceSub: "Canlı bilanço toplantılarında ve Merkez Bankası basın açıklamalarında ses titremesi ve kaçamak kelimeleri ölçer.",
+      twinHeader: "Kendi Kendini Eğiten Davranışsal İkiz & Gece Vardiyası (`TWIN` / `OVERNIGHT`)",
+    },
+    es: {
+      headline: "Contabilidad Forense (Beneish M-Score), Cascadas de Cadena de Suministro, Replay de Crisis y Estrés Vocal CEO",
+      tabs: [
+        { id: "forensic", label: "🕵️‍♂️ Contabilidad Forense (FORENSIC)" },
+        { id: "supply-chain", label: "🕸️ Cadena de Suministro 4-Tier (SPLC)" },
+        { id: "crisis-replay", label: "⏳ Máquina del Tiempo de Crisis (REPLAY)" },
+        { id: "voice-twin", label: "🎙️ Estrés Vocal del CEO y Gemelo Digital (VOICE)" },
+      ],
+      examined: "Compañía Analizada:",
+      voiceHeader: "Analizador de Estrés Vocal y Evasivas del CEO en Earnings Calls (`VOICE`)",
+      voiceSub: "Mide microtemblores vocales y expresiones evasivas en presentaciones de resultados corporativos.",
+      twinHeader: "Gemelo Digital Conductual y Turno Nocturno (`TWIN` / `OVERNIGHT`)",
+    },
+    en: {
+      headline: "Forensic Accounting (Beneish M-Score), 4-Tier Supply Chain Cascades, Crisis Time-Machine & CEO Voice Stress",
+      tabs: [
+        { id: "forensic", label: "🕵️‍♂️ Forensic Accounting (FORENSIC)" },
+        { id: "supply-chain", label: "🕸️ 4-Tier Supply Chain (SPLC)" },
+        { id: "crisis-replay", label: "⏳ Crisis Time Machine (REPLAY)" },
+        { id: "voice-twin", label: "🎙️ CEO Voice Stress & Behavioral Twin (VOICE)" },
+      ],
+      examined: "Analyzed Asset:",
+      voiceHeader: "Earnings Call CEO Voice Stress & Hedging Language Analyzer (`VOICE`)",
+      voiceSub: "Measures vocal micro-tremors, pitch jitter, and evasive hedging language during live earnings calls.",
+      twinHeader: "Self-Training Behavioral Digital Twin & Overnight Alpha (`TWIN` / `OVERNIGHT`)",
+    },
+  };
+  const ft = (forensicTitles as any)[loc] || forensicTitles.en;
 
   const forensic = computeForensicScorecard(activeSymbol || "THYAO");
   const activeShock =
@@ -130,19 +188,14 @@ export default function ForensicSupplyReplayPanel() {
               </span>
             </div>
             <h1 className="text-lg font-bold text-white mt-1">
-              Adli Muhasebe (Beneish M-Score), 4-Derece Tedarik Zinciri Bulaşıcılık, Kriz Zaman Makinesi & Ses/Davranış İkizi
+              {ft.headline}
             </h1>
           </div>
         </div>
 
         {/* Sub-Tab Selector */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {[
-            { id: "forensic", label: "🕵️‍♂️ Adli Muhasebe (FORENSIC)" },
-            { id: "supply-chain", label: "🕸️ 4-Derece Tedarik Zinciri (SPLC)" },
-            { id: "crisis-replay", label: "⏳ Kriz Zaman Makinesi (REPLAY)" },
-            { id: "voice-twin", label: "🎙️ CEO Ses Stresi & Davranış İkizi (VOICE)" },
-          ].map((t) => (
+          {ft.tabs.map((t: { id: string; label: string }) => (
             <button
               key={t.id}
               onClick={() => setForensicSubTab(t.id)}
@@ -163,8 +216,8 @@ export default function ForensicSupplyReplayPanel() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0b101d] border border-white/10 rounded-xl p-4">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono text-slate-400">İncelenen Şirket:</span>
-              {["THYAO", "ASELS", "NVDA", "CRWD", "GARAN", "TUPRS"].map((sym) => (
+              <span className="text-xs font-mono text-slate-400">{ft.examined}</span>
+              {["NVDA", "AAPL", "MSFT", "THYAO", "CRWD", "SAP"].map((sym) => (
                 <button
                   key={sym}
                   onClick={() => {
@@ -400,10 +453,10 @@ export default function ForensicSupplyReplayPanel() {
           {/* CEO Voice Stress Analyzer */}
           <div className="bg-[#0b101d] border border-white/10 rounded-xl p-4 space-y-3">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <span>🎙️</span> Bilanço Çağrısı CEO Ses Stresi & Kaçamak Dil Analizörü (`VOICE`)
+              <span>🎙️</span> {ft.voiceHeader}
             </h2>
             <p className="text-xs text-slate-400">
-              Canlı bilanço toplantılarında ve Merkez Bankası basın açıklamalarında ses titremesi (micro-tremor / pitch jitter) ve kaçamak kelimeleri (hedging) ölçer.
+              {ft.voiceSub}
             </p>
             <div className="space-y-2.5 text-xs">
               <div className="bg-black/40 border border-emerald-500/30 rounded-lg p-3">
@@ -430,7 +483,7 @@ export default function ForensicSupplyReplayPanel() {
           {/* Behavioral Digital Twin & Overnight Alpha */}
           <div className="bg-[#0b101d] border border-white/10 rounded-xl p-4 space-y-3">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <span>🪞</span> Kendi Kendini Eğiten Davranışsal İkiz & Gece Vardiyası (`TWIN` / `OVERNIGHT`)
+              <span>🪞</span> {ft.twinHeader}
             </h2>
             <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3 text-xs space-y-1">
               <div className="font-mono font-bold text-emerald-300">

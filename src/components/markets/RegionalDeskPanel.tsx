@@ -9,22 +9,25 @@ import {
   detectUserRegion,
 } from "@/lib/market/regional-desks";
 import { cyberSound } from "@/lib/audio/sound-synth";
+import { useIDEStore } from "@/stores/useIDEStore";
 
 export default function RegionalDeskPanel() {
-  const [selectedRegion, setSelectedRegion] = useState<RegionId>("en");
-  const [deskData, setDeskData] = useState<RegionalDeskConfig>(getRegionalDesk("en"));
+  const currentLocale = useIDEStore((s) => s.locale);
+  const targetRegion: RegionId = ["de", "tr", "es", "ja", "zh", "ar"].includes(currentLocale)
+    ? (currentLocale as RegionId)
+    : "en";
+
+  const [selectedRegion, setSelectedRegion] = useState<RegionId>(targetRegion);
+  const [deskData, setDeskData] = useState<RegionalDeskConfig>(getRegionalDesk(targetRegion));
   const [loading, setLoading] = useState(false);
 
   const availableDesks = listAvailableRegionalDesks();
 
-  // Auto-detect browser locale on initial mount
+  // Keep in lockstep with global locale changes
   useEffect(() => {
-    if (typeof window !== "undefined" && window.navigator) {
-      const detected = detectUserRegion(window.navigator.language);
-      setSelectedRegion(detected);
-      setDeskData(getRegionalDesk(detected));
-    }
-  }, []);
+    setSelectedRegion(targetRegion);
+    setDeskData(getRegionalDesk(targetRegion));
+  }, [targetRegion]);
 
   const handleSelectRegion = useCallback(async (regionId: RegionId) => {
     try {
@@ -53,27 +56,66 @@ export default function RegionalDeskPanel() {
   }, []);
 
   const getStanceBadge = (stance: "HAWKISH" | "NEUTRAL" | "DOVISH") => {
+    const loc = currentLocale.slice(0, 2);
+    if (loc === "de") {
+      switch (stance) {
+        case "HAWKISH": return { label: "HAWKISH / ZINSANHEBUNG", bg: "rgba(239, 68, 68, 0.15)", color: "#ef4444" };
+        case "DOVISH": return { label: "DOVISH / ZINSSENKUNG", bg: "rgba(34, 197, 94, 0.15)", color: "#22c55e" };
+        default: return { label: "NEUTRAL", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
+      }
+    }
+    if (loc === "tr") {
+      switch (stance) {
+        case "HAWKISH": return { label: "HAWKISH / ŞAHİN", bg: "rgba(239, 68, 68, 0.15)", color: "#ef4444" };
+        case "DOVISH": return { label: "DOVISH / GÜVERCİN", bg: "rgba(34, 197, 94, 0.15)", color: "#22c55e" };
+        default: return { label: "NEUTRAL / NÖTR", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
+      }
+    }
+    if (loc === "es") {
+      switch (stance) {
+        case "HAWKISH": return { label: "HAWKISH / RESTRICTIVO", bg: "rgba(239, 68, 68, 0.15)", color: "#ef4444" };
+        case "DOVISH": return { label: "DOVISH / ACOMODATICIO", bg: "rgba(34, 197, 94, 0.15)", color: "#22c55e" };
+        default: return { label: "NEUTRAL", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
+      }
+    }
     switch (stance) {
-      case "HAWKISH":
-        return { label: "HAWKISH / ŞAHİN", bg: "rgba(239, 68, 68, 0.15)", color: "#ef4444" };
-      case "DOVISH":
-        return { label: "DOVISH / GÜVERCİN", bg: "rgba(34, 197, 94, 0.15)", color: "#22c55e" };
-      case "NEUTRAL":
-      default:
-        return { label: "NEUTRAL / NÖTR", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
+      case "HAWKISH": return { label: "HAWKISH", bg: "rgba(239, 68, 68, 0.15)", color: "#ef4444" };
+      case "DOVISH": return { label: "DOVISH", bg: "rgba(34, 197, 94, 0.15)", color: "#22c55e" };
+      default: return { label: "NEUTRAL", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
     }
   };
 
   const getDisclosureBadge = (type: string) => {
+    const loc = currentLocale.slice(0, 2);
+    if (loc === "de") {
+      switch (type) {
+        case "MATERIAL_EVENT": return { label: "WESENTLICHES EREIGNIS", bg: "rgba(245, 158, 11, 0.15)", color: "#f59e0b" };
+        case "FINANCIAL_REPORT": return { label: "FINANZBERICHT", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
+        case "DIVIDEND": return { label: "DIVIDENDE", bg: "rgba(16, 185, 129, 0.15)", color: "#10b981" };
+        default: return { label: "MITTEILUNG", bg: "rgba(107, 114, 128, 0.15)", color: "#9ca3af" };
+      }
+    }
+    if (loc === "tr") {
+      switch (type) {
+        case "MATERIAL_EVENT": return { label: "ÖZEL DURUM", bg: "rgba(245, 158, 11, 0.15)", color: "#f59e0b" };
+        case "FINANCIAL_REPORT": return { label: "FİNANSAL RAPOR", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
+        case "DIVIDEND": return { label: "TEMETTÜ", bg: "rgba(16, 185, 129, 0.15)", color: "#10b981" };
+        default: return { label: "BİLDİRİM", bg: "rgba(107, 114, 128, 0.15)", color: "#9ca3af" };
+      }
+    }
+    if (loc === "es") {
+      switch (type) {
+        case "MATERIAL_EVENT": return { label: "HECHO RELEVANTE", bg: "rgba(245, 158, 11, 0.15)", color: "#f59e0b" };
+        case "FINANCIAL_REPORT": return { label: "INFORME FINANCIERO", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
+        case "DIVIDEND": return { label: "DIVIDENDO", bg: "rgba(16, 185, 129, 0.15)", color: "#10b981" };
+        default: return { label: "COMUNICADO", bg: "rgba(107, 114, 128, 0.15)", color: "#9ca3af" };
+      }
+    }
     switch (type) {
-      case "MATERIAL_EVENT":
-        return { label: "ÖZEL DURUM", bg: "rgba(245, 158, 11, 0.15)", color: "#f59e0b" };
-      case "FINANCIAL_REPORT":
-        return { label: "FİNANSAL RAPOR", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
-      case "DIVIDEND":
-        return { label: "TEMETTÜ", bg: "rgba(16, 185, 129, 0.15)", color: "#10b981" };
-      default:
-        return { label: "BİLDİRİM", bg: "rgba(107, 114, 128, 0.15)", color: "#9ca3af" };
+      case "MATERIAL_EVENT": return { label: "MATERIAL EVENT", bg: "rgba(245, 158, 11, 0.15)", color: "#f59e0b" };
+      case "FINANCIAL_REPORT": return { label: "FINANCIAL REPORT", bg: "rgba(59, 130, 246, 0.15)", color: "#3b82f6" };
+      case "DIVIDEND": return { label: "DIVIDEND", bg: "rgba(16, 185, 129, 0.15)", color: "#10b981" };
+      default: return { label: "FILING", bg: "rgba(107, 114, 128, 0.15)", color: "#9ca3af" };
     }
   };
 

@@ -25,10 +25,11 @@ export async function GET(request: NextRequest) {
   const id = searchParams.get("id") || undefined;
   const from = searchParams.get("from") || undefined;
   const to = searchParams.get("to") || undefined;
+  const lang = searchParams.get("lang") || "en";
 
   switch (type) {
     case "briefs": {
-      let briefs: MarketBrief[] = getMarketBriefs(category, limit);
+      let briefs: MarketBrief[] = getMarketBriefs(category, limit, lang);
       briefs = withinDateRange(briefs, from, to);
       if (id) {
         const brief = briefs.find((b) => b.id === id);
@@ -64,7 +65,7 @@ export async function GET(request: NextRequest) {
     }
 
     case "feed": {
-      let briefs: MarketBrief[] = getMarketBriefs(undefined, 5);
+      let briefs: MarketBrief[] = getMarketBriefs(undefined, 5, lang);
       let alerts: RiskAlert[] = getRiskAlerts();
       let notes: ResearchNote[] = getResearchNotes(undefined, 3);
       briefs = withinDateRange(briefs, from, to);

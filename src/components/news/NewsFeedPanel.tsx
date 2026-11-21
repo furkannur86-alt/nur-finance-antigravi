@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useIDEStore } from "@/stores/useIDEStore";
 
 interface NewsArticle {
   title: string;
@@ -11,19 +12,66 @@ interface NewsArticle {
   urlToImage: string | null;
 }
 
-const QUERIES = [
-  { id: "markets", label: "Markets", q: "stock market S&P nasdaq" },
-  { id: "crypto", label: "Crypto", q: "bitcoin ethereum crypto" },
-  { id: "forex", label: "Forex", q: "forex currency exchange rates" },
-  { id: "commodities", label: "Commodities", q: "gold oil commodities" },
-  { id: "economy", label: "Economy", q: "economy GDP inflation interest rates" },
-  { id: "tech", label: "Tech", q: "technology AI semiconductor" },
-];
+const LOCALIZED_QUERIES: Record<string, Array<{ id: string; label: string; q: string }>> = {
+  de: [
+    { id: "markets", label: "Märkte", q: "DAX Aktien Börse EZB Wirtschaft" },
+    { id: "crypto", label: "Krypto", q: "Bitcoin Krypto Ethereum Finanzen" },
+    { id: "forex", label: "Devisen", q: "Euro Dollar Devisen Währung EZB" },
+    { id: "commodities", label: "Rohstoffe", q: "Gold Öl Rohstoffe Energie Gas" },
+    { id: "economy", label: "Wirtschaft", q: "Wirtschaft Inflation Zinsen Deutschland EZB" },
+    { id: "tech", label: "Tech", q: "Technologie KI Halbleiter Software" },
+  ],
+  tr: [
+    { id: "markets", label: "Piyasalar", q: "BIST Borsa İstanbul hisse piyasa" },
+    { id: "crypto", label: "Kripto", q: "Bitcoin kripto para ethereum borsa" },
+    { id: "forex", label: "Döviz", q: "Dolar Euro döviz kuru altın TCMB" },
+    { id: "commodities", label: "Emtia", q: "Altın petrol brent emtia enerji" },
+    { id: "economy", label: "Ekonomi", q: "TCMB enflasyon faiz ekonomi Türkiye" },
+    { id: "tech", label: "Teknoloji", q: "Teknoloji yapay zeka yazılım çip" },
+  ],
+  es: [
+    { id: "markets", label: "Mercados", q: "IBEX 35 bolsa mercados acciones" },
+    { id: "crypto", label: "Cripto", q: "Bitcoin criptomonedas ethereum finanzas" },
+    { id: "forex", label: "Divisas", q: "Euro dólar divisas tipo de cambio" },
+    { id: "commodities", label: "Materias Primas", q: "Oro petróleo materias primas energía" },
+    { id: "economy", label: "Economía", q: "Economía inflación tipos de interés PIB" },
+    { id: "tech", label: "Tecnología", q: "Tecnología inteligencia artificial semiconductores" },
+  ],
+  en: [
+    { id: "markets", label: "Markets", q: "stock market S&P nasdaq" },
+    { id: "crypto", label: "Crypto", q: "bitcoin ethereum crypto" },
+    { id: "forex", label: "Forex", q: "forex currency exchange rates" },
+    { id: "commodities", label: "Commodities", q: "gold oil commodities" },
+    { id: "economy", label: "Economy", q: "economy GDP inflation interest rates" },
+    { id: "tech", label: "Tech", q: "technology AI semiconductor" },
+  ],
+};
 
-function timeAgo(dateStr: string): string {
+function timeAgo(dateStr: string, locale = "en"): string {
   const now = Date.now();
   const then = new Date(dateStr).getTime();
   const diff = Math.floor((now - then) / 1000);
+  const loc = locale.slice(0, 2);
+
+  if (loc === "de") {
+    if (diff < 60) return "gerade eben";
+    if (diff < 3600) return `vor ${Math.floor(diff / 60)}m`;
+    if (diff < 86400) return `vor ${Math.floor(diff / 3600)}h`;
+    return `vor ${Math.floor(diff / 86400)}T`;
+  }
+  if (loc === "tr") {
+    if (diff < 60) return "az önce";
+    if (diff < 3600) return `${Math.floor(diff / 60)}dk önce`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}sa önce`;
+    return `${Math.floor(diff / 86400)}g önce`;
+  }
+  if (loc === "es") {
+    if (diff < 60) return "hace un momento";
+    if (diff < 3600) return `hace ${Math.floor(diff / 60)}m`;
+    if (diff < 86400) return `hace ${Math.floor(diff / 3600)}h`;
+    return `hace ${Math.floor(diff / 86400)}d`;
+  }
+
   if (diff < 60) return "just now";
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
@@ -31,6 +79,12 @@ function timeAgo(dateStr: string): string {
 }
 
 export default function NewsFeedPanel() {
+  const currentLocale = useIDEStore((s) => s.locale);
+  const queries = useMemo(() => {
+    const loc = currentLocale.slice(0, 2);
+    return LOCALIZED_QUERIES[loc] || LOCALIZED_QUERIES.en;
+  }, [currentLocale]);
+
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -44,14 +98,15 @@ export default function NewsFeedPanel() {
     async function load() {
       setLoading(true);
       setError("");
-      const query = QUERIES.find((q) => q.id === activeQuery);
+      const query = queries.find((q) => q.id === activeQuery) || queries[0];
       try {
-        const res = await fetch(`/api/news-feed?q=${encodeURIComponent(query?.q || "finance")}&limit=30`);
+        const langParam = encodeURIComponent(currentLocale.slice(0, 2));
+        const res = await fetch(`/api/news-feed?q=${encodeURIComponent(query.q)}&lang=${langParam}&limit=30`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         let nextArticles: NewsArticle[] = Array.isArray(data.articles) ? data.articles : [];
         if (nextArticles.length === 0) {
-          const rssRes = await fetch(`/api/news/rss?q=${encodeURIComponent(query?.q || "finance")}`);
+          const rssRes = await fetch(`/api/news/rss?q=${encodeURIComponent(query.q)}&lang=${langParam}`);
           if (rssRes.ok) {
             const rssData = await rssRes.json();
             if (Array.isArray(rssData.articles) && rssData.articles.length > 0) {
@@ -62,7 +117,7 @@ export default function NewsFeedPanel() {
         if (!cancelled) setArticles(nextArticles);
       } catch (e) {
         try {
-          const rssRes = await fetch(`/api/news/rss?q=${encodeURIComponent(query?.q || "finance")}`);
+          const rssRes = await fetch(`/api/news/rss?q=${encodeURIComponent(query.q)}`);
           if (rssRes.ok) {
             const rssData = await rssRes.json();
             if (Array.isArray(rssData.articles) && rssData.articles.length > 0) {
@@ -81,7 +136,15 @@ export default function NewsFeedPanel() {
     load();
     const interval = setInterval(load, 5 * 60 * 1000);
     return () => { cancelled = true; clearInterval(interval); };
-  }, [activeQuery, refreshKey]);
+  }, [activeQuery, refreshKey, currentLocale, queries]);
+
+  const getPanelTitle = () => {
+    const loc = currentLocale.slice(0, 2);
+    if (loc === "de") return "Live-Nachrichten-Feed";
+    if (loc === "tr") return "Canlı Haber Akışı";
+    if (loc === "es") return "Canal de Noticias en Vivo";
+    return "Live News Feed";
+  };
 
   return (
     <div className="flex flex-col h-full" style={{ background: "var(--ag-bg)" }}>
@@ -92,14 +155,14 @@ export default function NewsFeedPanel() {
             <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
             <path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z" />
           </svg>
-          <span className="text-sm font-semibold" style={{ color: "var(--ag-text)" }}>Live News Feed</span>
+          <span className="text-sm font-semibold" style={{ color: "var(--ag-text)" }}>{getPanelTitle()}</span>
           <span className="text-[9px] px-1.5 py-0.5 rounded animate-pulse" style={{ background: "rgba(0,212,170,0.15)", color: "var(--ag-accent)" }}>
             LIVE
           </span>
         </div>
 
         <div className="flex items-center gap-1 ml-2">
-          {QUERIES.map((q) => (
+          {queries.map((q) => (
             <button
               key={q.id}
               onClick={() => setActiveQuery(q.id)}
@@ -155,7 +218,7 @@ export default function NewsFeedPanel() {
                   </h3>
                   <div className="flex items-center gap-2 text-[10px]" style={{ color: "var(--ag-muted)" }}>
                     <span className="font-medium" style={{ color: "var(--ag-accent)" }}>{article.source}</span>
-                    <span>{timeAgo(article.publishedAt)}</span>
+                    <span>{timeAgo(article.publishedAt, currentLocale)}</span>
                   </div>
                 </div>
               </div>

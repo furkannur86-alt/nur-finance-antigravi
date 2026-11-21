@@ -28,6 +28,7 @@ import {
   type GeoFinancialSignal,
 } from "@/lib/geo/geoFinancialBridge";
 import type { TierId } from "@/lib/config/tierCatalog";
+import { type Locale, RTL_LOCALES } from "@/lib/i18n/translations";
 
 export interface FocusCoords {
   lat: number;
@@ -266,9 +267,23 @@ interface IDEState {
   clearFloatingWindows: () => void;
   applyLayoutPreset: (presetName: TerminalLayoutPresetName) => void;
   popoutToNativeWindow: (view: PanelView) => void;
+
+  // Sovereign Multi-Language Locale State (Default: English)
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
 }
 
 export const useIDEStore = create<IDEState>((set, get) => ({
+  locale: (typeof window !== "undefined" && (localStorage.getItem("nur-finance-locale") as Locale)) || "en",
+  setLocale: (newLocale: Locale) => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("nur-finance-locale", newLocale);
+      document.documentElement.dir = RTL_LOCALES.includes(newLocale) ? "rtl" : "ltr";
+      document.documentElement.lang = newLocale;
+      window.dispatchEvent(new CustomEvent("nur-locale-change", { detail: { locale: newLocale } }));
+    }
+    set({ locale: newLocale });
+  },
   liveVixLevel: 18.5,
   setLiveVixLevel: (vix: number) => {
     set({ liveVixLevel: vix });

@@ -18,6 +18,7 @@ import {
   getRegionalComplianceNotice,
   type RegionalComplianceLocale,
 } from "@/lib/compliance/disclaimers";
+import { useIDEStore } from "@/stores/useIDEStore";
 
 type BriefingEdition = "MORNING" | "CLOSING";
 type BriefingDeskId = "en" | "de" | "ja" | "zh" | "ar" | "es" | "tr";
@@ -125,10 +126,20 @@ function formatClock(seconds: number): string {
 }
 
 export default function MorningBriefingPanel() {
-  const [desk, setDesk] = useState<BriefingDeskId>("en");
+  const currentLocale = useIDEStore((s) => s.locale);
+  const targetDesk: BriefingDeskId = ["de", "tr", "es", "ja", "zh", "ar"].includes(currentLocale)
+    ? (currentLocale as BriefingDeskId)
+    : "en";
+
+  const [desk, setDesk] = useState<BriefingDeskId>(targetDesk);
   const [edition, setEdition] = useState<BriefingEdition>("MORNING");
-  const [voiceKey, setVoiceKey] = useState<string>("en");
+  const [voiceKey, setVoiceKey] = useState<string>(targetDesk);
   const [speed, setSpeed] = useState<number>(1.0);
+
+  useEffect(() => {
+    setDesk(targetDesk);
+    setVoiceKey(targetDesk);
+  }, [targetDesk]);
 
   const [headline, setHeadline] = useState<string>("NUR Sovereign Morning Wake-Up");
   const [transcript, setTranscript] = useState<string>("");

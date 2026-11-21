@@ -58,11 +58,32 @@ export function useLocale() {
     }
   }, []);
 
+  useEffect(() => {
+    const handleLocaleChange = (e: Event) => {
+      const customEvt = e as CustomEvent<{ locale?: Locale }>;
+      const next = customEvt?.detail?.locale;
+      if (next && LOCALE_NAMES[next]) {
+        setLocaleState(next);
+      }
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("nur-locale-change", handleLocaleChange);
+    }
+    return () => {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("nur-locale-change", handleLocaleChange);
+      }
+    };
+  }, []);
+
   const setLocale = useCallback((newLocale: Locale) => {
     setLocaleState(newLocale);
-    localStorage.setItem(STORAGE_KEY, newLocale);
-    document.documentElement.dir = RTL_LOCALES.includes(newLocale) ? "rtl" : "ltr";
-    document.documentElement.lang = newLocale;
+    if (typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEY, newLocale);
+      document.documentElement.dir = RTL_LOCALES.includes(newLocale) ? "rtl" : "ltr";
+      document.documentElement.lang = newLocale;
+      window.dispatchEvent(new CustomEvent("nur-locale-change", { detail: { locale: newLocale } }));
+    }
   }, []);
 
   const switchToEnglish = useCallback(() => setLocale("en"), [setLocale]);

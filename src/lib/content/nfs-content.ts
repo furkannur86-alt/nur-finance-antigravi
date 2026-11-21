@@ -251,8 +251,108 @@ export const RESEARCH_NOTES: ResearchNote[] = [
   },
 ];
 
-export function getMarketBriefs(category?: string, limit = 10): MarketBrief[] {
+const LOCALIZED_BRIEFS: Record<string, Record<string, { title: string; summary: string; body: string }>> = {
+  de: {
+    "mb-001": {
+      title: "EZB belässt Zinsen stabil, Fed signalisiert Zinssenkung im September",
+      summary: "US-Notenbank hält Zielspanne bei 5,25–5,50%, Powell deutet Zinswende für das dritte Quartal an.",
+      body: "Der Offenmarktausschuss der US-Notenbank beließ die Federal Funds Rate einstimmig bei 5,25–5,50%. Powell betonte die Fortschritte bei der Inflationsbekämpfung in Richtung des 2%-Ziels. Die Renditen zweijähriger US-Staatsanleihen sanken um 12 Basispunkte auf 4,71%. Der DAX und europäische Indizes notieren im Aufwind.",
+    },
+    "mb-002": {
+      title: "NVDA durchbricht 3-Billionen-Dollar-Marke durch KI-Rechenzentrum-Nachfrage",
+      summary: "NVIDIA meldet Rekordumsatz von 30,04 Mrd. Dollar, übertrifft Erwartungen um 18%. Rechenzentren wachsen 154% im Jahresvergleich.",
+      body: "NVIDIA Corporation übertraf die Konsensschätzungen deutlich. Die Datacenter-Sparte erzielte 26,3 Milliarden Dollar Umsatz. Die Bruttomargen stiegen auf 78,4%. Blackwell-Architektur geht in die Großserienfertigung.",
+    },
+    "mb-003": {
+      title: "Bank of Japan strafft Geldpolitik, Yen legt kräftig zu",
+      summary: "BOJ hebt Leitzins auf 0,50% an, Gouverneur Ueda deutet weitere Schritte bei anhaltendem Lohnwachstum an.",
+      body: "Die Bank of Japan hob den Leitzins auf den höchsten Stand seit 2008. USD/JPY fiel um 280 Pips auf 148,20. Die globale Auflösung von Carry Trades belastet die Aktienmärkte in Asien und Europa.",
+    },
+    "mb-004": {
+      title: "Bitcoin übertrifft 75.000 Dollar durch massive ETF-Zuflüsse",
+      summary: "Spot-Bitcoin-ETFs verzeichnen Rekordzufluss von 2,1 Mrd. Dollar an einem Tag. BTC erreicht neues Allzeithoch.",
+      body: "Institutionelle Kapitalströme in BlackRocks IBIT und Fidelitys FBTC treiben den Bitcoin-Kurs auf neue Rekordhöhen. Gesamtes ETF-Volumen übersteigt 80 Milliarden Dollar.",
+    },
+    "mb-005": {
+      title: "Brent-Öl springt nach Verlängerung der OPEC+-Förderkürzungen an",
+      summary: "OPEC+ verlängert Förderbeschränkungen bis Q1. Saudi-Arabien hält an freiwilliger Millionenkürzung fest.",
+      body: "Der Rohölpreis der Sorte Brent stieg um 4,2% auf 86,50 Dollar pro Barrel. Energieaktien und Raffineriemargen legten zu.",
+    },
+  },
+  tr: {
+    "mb-001": {
+      title: "Fed Faizleri Sabit Tuttu, Eylül Ayı İçin İndirim Sinyali Verdi",
+      summary: "Federal Rezerv faiz koridorunu %5.25-5.50'de tuttu; Powell 3. çeyrekte parasal gevşeme döngüsünün başlayabileceğine işaret etti.",
+      body: "FOMC toplantısında politika faizi oybirliğiyle sabit bırakıldı. Powell, enflasyonun %2 hedefine doğru önemli ilerleme kaydettiğini vurguladı. Tahvil getirileri gerilerken BIST ve küresel hisse vadelileri alıcılı seyretti.",
+    },
+    "mb-002": {
+      title: "NVIDIA Yapay Zeka Çip Talebiyle 3 Trilyon Doları Aştı",
+      summary: "NVIDIA 2. çeyrekte 30.04 milyar dolar gelir açıklayarak beklentileri %18 aştı. Veri merkezi segmenti yıllık %154 büyüdü.",
+      body: "H100 ve Blackwell GPU hızlandırıcılarına yönelik kurumsal talep marjları %78.4'e taşıdı. Şirket 3. çeyrek gelir tahminini 32.5 milyar dolara yükseltti.",
+    },
+    "mb-003": {
+      title: "Japonya Merkez Bankası Faiz Artırdı, Yen Güçlendi",
+      summary: "BOJ politika faizini %0.50'ye yükseltti. Ueda, ücret artışlarının sürmesi halinde ek artırımlara açık kapı bıraktı.",
+      body: "BOJ faizi 2008'den bu yana en yüksek seviyeye çıkardı. Dolar/Yen paritesi 148.20'ye geriledi; küresel carry trade çözülmeleri piyasalarda dalgalanma yarattı.",
+    },
+    "mb-004": {
+      title: "Bitcoin Kurumsal ETF Girişleriyle 75.000 Doları Aşarak Rekor Kırdı",
+      summary: "Spot Bitcoin ETF'lerine tek günde 2.1 milyar dolar net giriş gerçekleşti. BTC 75.420 dolarda tüm zamanların zirvesini gördü.",
+      body: "BlackRock IBIT fonu öncülüğünde toplam ETF varlıkları 80 milyar doları aştı. Borsalardaki rezervlerin düşmesi güçlü kurumsal birikime işaret ediyor.",
+    },
+    "mb-005": {
+      title: "Brent Petrol OPEC+ Kesintilerinin Uzatılmasıyla Yükseldi",
+      summary: "OPEC+ üretim kısıntılarını 2025 ilk çeyreğine kadar uzattı. Suudi Arabistan gönüllü 1 milyon varillik kesintiyi koruyor.",
+      body: "Brent ham petrol %4.2 artışla 86.50 dolara tırmandı. Enerji hisseleri ve rafineri marjları yükselişe öncülük etti.",
+    },
+  },
+  es: {
+    "mb-001": {
+      title: "La Fed Mantiene los Tipos Estables y Anticipa Recorte en Septiembre",
+      summary: "La Reserva Federal mantiene el rango en 5,25-5,50%, Powell insinúa el inicio de la relajación monetaria en el 3T.",
+      body: "El FOMC votó por unanimidad mantener los tipos. Powell destacó el progreso hacia el objetivo del 2% de inflación. Los rendimientos de los bonos cayeron y las bolsas abrieron al alza.",
+    },
+    "mb-002": {
+      title: "NVIDIA Supera los 3 Billones Impulsada por la Demanda de IA",
+      summary: "NVIDIA reporta ingresos de 30.040 millones de dólares, superando las estimaciones un 18%. El segmento de centros de datos sube un 154%.",
+      body: "La demanda de aceleradores GPU H100 y Blackwell impulsó los márgenes brutos al 78,4%. La compañía elevó su guía para el próximo trimestre.",
+    },
+    "mb-003": {
+      title: "El Banco de Japón Sube Tipos y el Yen se Fortalece",
+      summary: "El BOJ eleva la tasa de referencia al 0,50%, el gobernador Ueda señala nuevas subidas si los salarios continúan al alza.",
+      body: "El tipo de interés japonés alcanza su nivel más alto desde 2008. El cruce USD/JPY cayó con fuerza, provocando el cierre de posiciones en carry trade global.",
+    },
+    "mb-004": {
+      title: "Bitcoin Rompe los 75.000 Dólares por Fuertes Entradas en ETFs",
+      summary: "Los ETFs de Bitcoin al contado registran un récord de 2.100 millones de dólares en un solo día, alcanzando nuevo máximo histórico.",
+      body: "Los fondos gestionados por BlackRock y Fidelity lideran las entradas institucionales. El patrimonio total de ETFs supera los 80.000 millones.",
+    },
+    "mb-005": {
+      title: "El Crudo Brent se Dispara Tras la Extensión de la OPEP+",
+      summary: "La OPEP+ prolonga los recortes de producción hasta el primer trimestre. Arabia Saudí mantiene su reducción voluntaria.",
+      body: "El barril de crudo Brent repuntó un 4,2% hasta los 86,50 dólares. Los valores energéticos lideran los avances bursátiles.",
+    },
+  },
+};
+
+export function getMarketBriefs(category?: string, limit = 10, lang = "en"): MarketBrief[] {
+  const shortLang = (lang || "en").slice(0, 2).toLowerCase();
+  const langDict = LOCALIZED_BRIEFS[shortLang];
+
   let results = MARKET_BRIEFS;
+  if (langDict) {
+    results = results.map((b) => {
+      const loc = langDict[b.id];
+      if (!loc) return b;
+      return {
+        ...b,
+        title: loc.title,
+        summary: loc.summary,
+        body: loc.body,
+      };
+    });
+  }
+
   if (category) results = results.filter((b) => b.category === category);
   return results.slice(0, limit);
 }

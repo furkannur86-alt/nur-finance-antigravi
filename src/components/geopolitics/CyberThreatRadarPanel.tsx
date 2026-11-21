@@ -5,7 +5,7 @@ import { useIDEStore } from "@/stores/useIDEStore";
 import type { CyberThreatEvent, SubmarineCableStatus } from "@/app/api/cyber-threats/route";
 
 export default function CyberThreatRadarPanel() {
-  const { executeOmniCommand, setActiveSymbol } = useIDEStore();
+  const { executeOmniCommand, setActiveSymbol, locale: currentLocale } = useIDEStore();
   const [loading, setLoading] = useState(true);
   const [filterCat, setFilterCat] = useState<string>("ALL");
   const [cyberDefcon, setCyberDefcon] = useState(2);
@@ -15,6 +15,103 @@ export default function CyberThreatRadarPanel() {
   const [ddosPeak, setDdosPeak] = useState(4.8);
   const [events, setEvents] = useState<CyberThreatEvent[]>([]);
   const [cables, setCables] = useState<SubmarineCableStatus[]>([]);
+
+  const loc = currentLocale.slice(0, 2);
+  const cyberTitles = {
+    de: {
+      headline: "Globale Cyber-Kriegsführung, BGP-Routen-Hijacking & Finanz-Bedrohungsradar",
+      subtitle: "Fängt Cyberangriffe auf Börsen, SWIFT-Netzwerke und börsennotierte Unternehmen vor Nachrichten und SEC 8-K-Mitteilungen ab.",
+      defcon: "CYBER DEFCON",
+      defconLvl: "STUFE",
+      score: "Score:",
+      bgp: "BGP-ANOMALIE (24H)",
+      bgpSub: "Börsen-/Banken-Routen",
+      leaks: "VOR-8-K-LEAKS",
+      leaksSub: "Darknet-Monitor",
+      ddos: "PEAK DDoS-VOLUMEN",
+      ddosSub: "Cloudflare / IODA",
+      tabs: [
+        { id: "ALL", label: "Alle Cyberangriffe" },
+        { id: "CISA_0DAY_KEV", label: "🔥 CISA Aktive 0-Day (KEV)" },
+        { id: "BGP_HIJACK", label: "🌐 BGP-Routen-Hijacking" },
+        { id: "RANSOMWARE_8K_EARLY", label: "💀 Ransomware (Vor-8-K)" },
+        { id: "FIN_DDOS", label: "⚡ Banken / SWIFT DDoS" },
+        { id: "SUBMARINE_CABLE", label: "🌊 Seekabel-Glasfaser" },
+      ],
+      cmdNuke: "☢️ Nuklear-/Seismik-Radar öffnen (CYBER + NUKE)",
+      cmdDebate: "⚖️ Cyber-Security-Aktien-Debatte (DEBATE CRWD)",
+    },
+    tr: {
+      headline: "Küresel Siber Savaş, BGP Rota Ele Geçirme & Kurumsal Hacker Saldırı Radarı",
+      subtitle: "Borsalara, SWIFT ağlarına ve halka açık şirketlere yapılan siber saldırıları haber bültenlerinden ve SEC 8-K bildirimlerinden önce yakalayıp finansal koruma emrine dönüştürür.",
+      defcon: "SİBER DEFCON",
+      defconLvl: "SEVİYE",
+      score: "Skor:",
+      bgp: "BGP ANOMALİ (24S)",
+      bgpSub: "Borsa/Banka Rotası",
+      leaks: "8-K ÖNCESİ SIZINTI",
+      leaksSub: "Darknet İzleyici",
+      ddos: "PİK DDoS HACMİ",
+      ddosSub: "Cloudflare / IODA",
+      tabs: [
+        { id: "ALL", label: "Tüm Siber Saldırılar" },
+        { id: "CISA_0DAY_KEV", label: "🔥 CISA Aktif 0-Day (KEV)" },
+        { id: "BGP_HIJACK", label: "🌐 BGP Rota Ele Geçirme" },
+        { id: "RANSOMWARE_8K_EARLY", label: "💀 Ransomware (8-K Öncesi)" },
+        { id: "FIN_DDOS", label: "⚡ Banka / SWIFT DDoS" },
+        { id: "SUBMARINE_CABLE", label: "🌊 Denizaltı Fiber Kablo" },
+      ],
+      cmdNuke: "☢️ Yan Ekrana Nükleer/Sismik Radar Ekle (CYBER + NUKE)",
+      cmdDebate: "⚖️ Siber Savunma Hissesi Münazarası (DEBATE CRWD)",
+    },
+    es: {
+      headline: "Guerra Cibernética Global, Secuestro de Rutas BGP y Radar de Amenazas Financieras",
+      subtitle: "Intercepta ciberataques contra bolsas, redes SWIFT y empresas cotizadas antes que las noticias y los informes SEC 8-K.",
+      defcon: "DEFCON CIBERNÉTICO",
+      defconLvl: "NIVEL",
+      score: "Puntuación:",
+      bgp: "ANOMALÍA BGP (24H)",
+      bgpSub: "Rutas Bancarias/Bursátiles",
+      leaks: "FILTRACIONES PRE-8-K",
+      leaksSub: "Monitor Darknet",
+      ddos: "PICO DE VOLUMEN DDoS",
+      ddosSub: "Cloudflare / IODA",
+      tabs: [
+        { id: "ALL", label: "Todos los Ciberataques" },
+        { id: "CISA_0DAY_KEV", label: "🔥 0-Day Activo CISA (KEV)" },
+        { id: "BGP_HIJACK", label: "🌐 Secuestro de Rutas BGP" },
+        { id: "RANSOMWARE_8K_EARLY", label: "💀 Ransomware (Pre-8-K)" },
+        { id: "FIN_DDOS", label: "⚡ DDoS a Bancos / SWIFT" },
+        { id: "SUBMARINE_CABLE", label: "🌊 Cable de Fibra Submarino" },
+      ],
+      cmdNuke: "☢️ Añadir Radar Nuclear/Sísmico (CYBER + NUKE)",
+      cmdDebate: "⚖️ Debate Acciones Ciberdefensa (DEBATE CRWD)",
+    },
+    en: {
+      headline: "Global Cyber Warfare, BGP Route Hijacking & Financial Threat Radar",
+      subtitle: "Intercepts cyberattacks against exchanges, SWIFT networks, and public companies before news outlets and SEC 8-K filings.",
+      defcon: "CYBER DEFCON",
+      defconLvl: "LEVEL",
+      score: "Score:",
+      bgp: "BGP ANOMALY (24H)",
+      bgpSub: "Exchange/Bank Routes",
+      leaks: "PRE-8-K LEAKS",
+      leaksSub: "Darknet Monitor",
+      ddos: "PEAK DDoS VOLUME",
+      ddosSub: "Cloudflare / IODA",
+      tabs: [
+        { id: "ALL", label: "All Cyber Attacks" },
+        { id: "CISA_0DAY_KEV", label: "🔥 CISA Active 0-Day (KEV)" },
+        { id: "BGP_HIJACK", label: "🌐 BGP Route Hijacking" },
+        { id: "RANSOMWARE_8K_EARLY", label: "💀 Ransomware (Pre-8-K)" },
+        { id: "FIN_DDOS", label: "⚡ Bank / SWIFT DDoS" },
+        { id: "SUBMARINE_CABLE", label: "🌊 Subsea Fiber Cable" },
+      ],
+      cmdNuke: "☢️ Open Split Nuclear/Seismic Radar (CYBER + NUKE)",
+      cmdDebate: "⚖️ Cyber Defense Equity Debate (DEBATE CRWD)",
+    },
+  };
+  const ct = (cyberTitles as any)[loc] || cyberTitles.en;
 
   useEffect(() => {
     let mounted = true;
@@ -75,10 +172,10 @@ export default function CyberThreatRadarPanel() {
               </span>
             </div>
             <h1 className="text-lg font-bold text-white mt-1">
-              Küresel Siber Savaş, BGP Rota Ele Geçirme & Kurumsal Hacker Saldırı Radarı
+              {ct.headline}
             </h1>
             <p className="text-xs text-slate-400">
-              Borsalara, SWIFT ağlarına ve halka açık şirketlere yapılan siber saldırıları haber bültenlerinden ve SEC 8-K bildirimlerinden önce yakalayıp finansal koruma emrine dönüştürür.
+              {ct.subtitle}
             </p>
           </div>
         </div>
@@ -86,24 +183,24 @@ export default function CyberThreatRadarPanel() {
         {/* Live Telemetry Counters */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div className="bg-black/40 border border-red-500/30 rounded-lg px-3 py-2 text-center">
-            <div className="text-[10px] font-mono text-slate-400">SİBER DEFCON</div>
-            <div className="text-lg font-black font-mono text-red-400">SEVİYE {cyberDefcon}</div>
-            <div className="text-[10px] text-red-300/80">Skor: {riskScore}/100</div>
+            <div className="text-[10px] font-mono text-slate-400">{ct.defcon}</div>
+            <div className="text-lg font-black font-mono text-red-400">{ct.defconLvl} {cyberDefcon}</div>
+            <div className="text-[10px] text-red-300/80">{ct.score} {riskScore}/100</div>
           </div>
           <div className="bg-black/40 border border-amber-500/30 rounded-lg px-3 py-2 text-center">
-            <div className="text-[10px] font-mono text-slate-400">BGP ANOMALİ (24S)</div>
+            <div className="text-[10px] font-mono text-slate-400">{ct.bgp}</div>
             <div className="text-lg font-black font-mono text-amber-400">{bgpCount} ASN</div>
-            <div className="text-[10px] text-slate-400">Borsa/Banka Rotası</div>
+            <div className="text-[10px] text-slate-400">{ct.bgpSub}</div>
           </div>
           <div className="bg-black/40 border border-fuchsia-500/30 rounded-lg px-3 py-2 text-center">
-            <div className="text-[10px] font-mono text-slate-400">8-K ÖNCESİ SIZINTI</div>
-            <div className="text-lg font-black font-mono text-fuchsia-400">{ransomCount} ŞİRKET</div>
-            <div className="text-[10px] text-slate-400">Darknet İzleyici</div>
+            <div className="text-[10px] font-mono text-slate-400">{ct.leaks}</div>
+            <div className="text-lg font-black font-mono text-fuchsia-400">{ransomCount}</div>
+            <div className="text-[10px] text-slate-400">{ct.leaksSub}</div>
           </div>
           <div className="bg-black/40 border border-cyan-500/30 rounded-lg px-3 py-2 text-center">
-            <div className="text-[10px] font-mono text-slate-400">PİK DDoS HACMİ</div>
+            <div className="text-[10px] font-mono text-slate-400">{ct.ddos}</div>
             <div className="text-lg font-black font-mono text-cyan-400">{ddosPeak} Tbps</div>
-            <div className="text-[10px] text-slate-400">Cloudflare / IODA</div>
+            <div className="text-[10px] text-slate-400">{ct.ddosSub}</div>
           </div>
         </div>
       </div>
@@ -111,14 +208,7 @@ export default function CyberThreatRadarPanel() {
       {/* Category Filter Pills */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          {[
-            { id: "ALL", label: "Tüm Siber Saldırılar" },
-            { id: "CISA_0DAY_KEV", label: "🔥 CISA Aktif 0-Day (KEV)" },
-            { id: "BGP_HIJACK", label: "🌐 BGP Rota Ele Geçirme" },
-            { id: "RANSOMWARE_8K_EARLY", label: "💀 Ransomware (8-K Öncesi)" },
-            { id: "FIN_DDOS", label: "⚡ Banka / SWIFT DDoS" },
-            { id: "SUBMARINE_CABLE", label: "🌊 Denizaltı Fiber Kablo" },
-          ].map((tab) => (
+          {ct.tabs.map((tab: { id: string; label: string }) => (
             <button
               key={tab.id}
               onClick={() => setFilterCat(tab.id)}
@@ -138,13 +228,13 @@ export default function CyberThreatRadarPanel() {
             onClick={() => executeOmniCommand("CYBER + NUKE")}
             className="px-3 py-1.5 rounded-lg text-xs font-mono bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-all"
           >
-            ☢️ Yan Ekrana Nükleer/Sismik Radar Ekle (CYBER + NUKE)
+            {ct.cmdNuke}
           </button>
           <button
             onClick={() => executeOmniCommand("DEBATE CRWD")}
             className="px-3 py-1.5 rounded-lg text-xs font-mono bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all"
           >
-            ⚖️ Siber Savunma Hissesi Münazarası (DEBATE CRWD)
+            {ct.cmdDebate}
           </button>
         </div>
       </div>

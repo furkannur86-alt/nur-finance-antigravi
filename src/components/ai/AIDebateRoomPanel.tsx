@@ -19,14 +19,15 @@ export default function AIDebateRoomPanel() {
     setSelectedBrain,
     placeOrder,
     executeOmniCommand,
+    locale: currentLocale,
   } = useIDEStore();
 
-  const [symbolInput, setSymbolInput] = useState(activeSymbol || "THYAO");
+  const [symbolInput, setSymbolInput] = useState(activeSymbol || "NVDA");
   const [orderSubmitted, setOrderSubmitted] = useState<string | null>(null);
   const [showMeshDetails, setShowMeshDetails] = useState(false);
 
   const baselineDebate = useMemo<AiEnhancedDebateResult>(
-    () => ({ ...runFourAgentDebate(activeSymbol || "THYAO"), aiPowered: false }),
+    () => ({ ...runFourAgentDebate(activeSymbol || "NVDA"), aiPowered: false }),
     [activeSymbol]
   );
 
@@ -34,12 +35,12 @@ export default function AIDebateRoomPanel() {
   const [isAiLoading, setIsAiLoading] = useState(false);
 
   useEffect(() => {
-    const sym = activeSymbol || "THYAO";
+    const sym = activeSymbol || "NVDA";
     let cancelled = false;
     setIsAiLoading(true);
     setAiDebate(null);
 
-    fetch(`/api/ai/nur-router?mode=debate&symbol=${encodeURIComponent(sym)}&locale=tr`)
+    fetch(`/api/ai/nur-router?mode=debate&symbol=${encodeURIComponent(sym)}&locale=${encodeURIComponent(currentLocale)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!cancelled && data?.debate) {
@@ -56,9 +57,66 @@ export default function AIDebateRoomPanel() {
     return () => {
       cancelled = true;
     };
-  }, [activeSymbol]);
+  }, [activeSymbol, currentLocale]);
 
   const debate = aiDebate ?? baselineDebate;
+
+  const loc = currentLocale.slice(0, 2);
+  const titles = {
+    de: {
+      code: `CODE: DEBATTE ${debate.symbol} • F12 NUR-COUNCIL`,
+      synthesizing: "⟳ NEURONALER AI-RAT SYNTHETISIERT...",
+      liveCommittee: `🧠 LIVE KI-RAT (${debate.aiModel || "OpenRouter :free / Ollama"})`,
+      freeLayer: "● 6-SCHICHTIGES KOSTENLOSES NUR AI-NETZWERK AKTIV ($0.00)",
+      headline: "4-Agenten-Investitions-Debattengericht & Multi-Modell NUR AI Rat",
+      subtitle: "Um einseitige Verzerrungen zu vermeiden, debattieren Bullen-, Bären-, Forensik- und Chef-Risiko-Agenten mit quantitativen Daten.",
+      placeholder: "Symbol (z.B. NVDA, SAP)",
+      launch: "Debatte Starten →",
+      meshHide: "6-Schichten KI-Netzwerk ausblenden",
+      meshShow: "⚡ Wie funktioniert es kostenlos? (6 Schichten)",
+      quickSym: "Schnellauswahl:",
+    },
+    tr: {
+      code: `KOD: DEBATE ${debate.symbol} • F12 NUR-COUNCIL`,
+      synthesizing: "⟳ OPENROUTER NÖRAL KOMİTE SENTEZLENİYOR...",
+      liveCommittee: `🧠 CANLI AI KOMİTESİ (${debate.aiModel || "OpenRouter :free / Ollama"})`,
+      freeLayer: "● 6-KATMANLI BEDAVA NUR AI ŞEBEKESİ AKTİF ($0.00 API MALİYETİ)",
+      headline: "4-Ajanlı Yatırım Münazara Mahkemesi & Çoklu-Model Bedava NUR AI Konseyi",
+      subtitle: "Tek bir yapay zekanın tek taraflı yanlılığını önlemek için Boğa, Ayı, Adli Muhasebeci ve Baş Risk Yargıcı ajanları aynı hisse üzerinde kanıtlarla tartışır.",
+      placeholder: "Sembol (örn. THYAO, NVDA)",
+      launch: "Münazarayı Başlat →",
+      meshHide: "6-Katmanlı Bedava AI Ağını Gizle",
+      meshShow: "⚡ Nasıl Bedava Çalışıyor? (6 Katman)",
+      quickSym: "Hızlı Sembol:",
+    },
+    es: {
+      code: `CÓDIGO: DEBATE ${debate.symbol} • F12 NUR-COUNCIL`,
+      synthesizing: "⟳ COMITÉ NEURONAL AI SINTETIZANDO...",
+      liveCommittee: `🧠 COMITÉ AI EN VIVO (${debate.aiModel || "OpenRouter :free / Ollama"})`,
+      freeLayer: "● MALLA NUR AI DE 6 CAPAS ACTIVA ($0.00)",
+      headline: "Tribunal de Debate de Inversión de 4 Agentes & Consejo Soberano NUR AI",
+      subtitle: "Para evitar sesgos individuales, agentes Toro, Oso, Forense y Director de Riesgos debaten con evidencia empírica.",
+      placeholder: "Símbolo (ej. NVDA, SAN)",
+      launch: "Iniciar Debate →",
+      meshHide: "Ocultar Malla de 6 Capas",
+      meshShow: "⚡ ¿Cómo Funciona Gratis? (6 Capas)",
+      quickSym: "Símbolos Rápidos:",
+    },
+    en: {
+      code: `CODE: DEBATE ${debate.symbol} • F12 NUR-COUNCIL`,
+      synthesizing: "⟳ OPENROUTER NEURAL COMMITTEE SYNTHESIZING...",
+      liveCommittee: `🧠 LIVE AI COMMITTEE (${debate.aiModel || "OpenRouter :free / Ollama"})`,
+      freeLayer: "● 6-LAYER ZERO-COST NUR AI MESH ACTIVE ($0.00 MARGIN COST)",
+      headline: "4-Agent Investment Debate Court & Multi-Model Sovereign NUR AI Council",
+      subtitle: "To prevent single-model bias, Bull, Bear, Forensic Accountant, and Chief Risk Officer agents debate the same asset with empirical evidence.",
+      placeholder: "Symbol (e.g. NVDA, AAPL)",
+      launch: "Launch Debate →",
+      meshHide: "Hide 6-Layer Free AI Mesh",
+      meshShow: "⚡ How It Operates at $0 Marginal Cost (6 Layers)",
+      quickSym: "Quick Symbols:",
+    },
+  };
+  const t = (titles as any)[loc] || titles.en;
 
   const handleSymbolSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,7 +136,7 @@ export default function AIDebateRoomPanel() {
       timeInForce: "GTC",
     });
     setOrderSubmitted(
-      `${debate.judgeVerdict.suggestedOrderSide} ${debate.judgeVerdict.suggestedQuantity} adet ${debate.symbol} @ ${debate.spotPrice} ${debate.currency} (Half-Kelly: %${debate.judgeVerdict.halfKellyAllocationPct}, Stop: ${debate.judgeVerdict.stopLossPrice}) Paper DMA emir defterine iletildi!`
+      `${debate.judgeVerdict.suggestedOrderSide} ${debate.judgeVerdict.suggestedQuantity} ${debate.symbol} @ ${debate.spotPrice} ${debate.currency} (Half-Kelly: ${debate.judgeVerdict.halfKellyAllocationPct}%, Stop: ${debate.judgeVerdict.stopLossPrice}) DMA Book confirmed.`
     );
   };
 
@@ -93,27 +151,27 @@ export default function AIDebateRoomPanel() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30 font-bold">
-                KOD: DEBATE {debate.symbol} • F12 NUR-COUNCIL
+                {t.code}
               </span>
               {isAiLoading ? (
                 <span className="text-xs font-mono text-amber-300 animate-pulse">
-                  ⟳ OPENROUTER NÖRAL KOMİTE SENTEZLENİYOR...
+                  {t.synthesizing}
                 </span>
               ) : debate.aiPowered ? (
                 <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                  🧠 CANLI AI KOMİTESİ ({debate.aiModel || "OpenRouter :free / Ollama"})
+                  {t.liveCommittee}
                 </span>
               ) : (
                 <span className="text-xs font-mono text-emerald-400">
-                  ● 6-KATMANLI BEDAVA NUR AI ŞEBEKESİ AKTİF ($0.00 API MALİYETİ)
+                  {t.freeLayer}
                 </span>
               )}
             </div>
             <h1 className="text-lg font-bold text-white mt-1">
-              4-Ajanlı Yatırım Münazara Mahkemesi & Çoklu-Model Bedava NUR AI Konseyi
+              {t.headline}
             </h1>
             <p className="text-xs text-slate-400">
-              Tek bir yapay zekanın tek taraflı yanlılığını önlemek için Boğa, Ayı, Adli Muhasebeci ve Baş Risk Yargıcı ajanları aynı hisse üzerinde kanıtlarla tartışır.
+              {t.subtitle}
             </p>
           </div>
         </div>
@@ -124,21 +182,21 @@ export default function AIDebateRoomPanel() {
             type="text"
             value={symbolInput}
             onChange={(e) => setSymbolInput(e.target.value.toUpperCase())}
-            placeholder="Sembol (örn. THYAO, NVDA)"
+            placeholder={t.placeholder}
             className="px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-sm font-mono font-bold text-white w-40 focus:outline-none focus:border-emerald-400"
           />
           <button
             type="submit"
             className="px-4 py-2 rounded-lg text-xs font-mono font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all"
           >
-            Münazarayı Başlat →
+            {t.launch}
           </button>
           <button
             type="button"
             onClick={() => setShowMeshDetails((v) => !v)}
             className="px-3 py-2 rounded-lg text-xs font-mono bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-500/30 transition-all"
           >
-            {showMeshDetails ? "6-Katmanlı Bedava AI Ağını Gizle" : "⚡ Nasıl Bedava Çalışıyor? (6 Katman)"}
+            {showMeshDetails ? t.meshHide : t.meshShow}
           </button>
         </form>
       </div>

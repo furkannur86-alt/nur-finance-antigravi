@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { MarketBrief } from "@/lib/content/nfs-content";
+import { useIDEStore } from "@/stores/useIDEStore";
 
 const CATEGORY_COLORS: Record<string, string> = {
   macro: "#6366f1",
@@ -19,35 +20,93 @@ const SENTIMENT_ICON: Record<string, string> = {
 };
 
 export default function MarketBriefsPanel() {
+  const currentLocale = useIDEStore((s) => s.locale);
   const [briefs, setBriefs] = useState<MarketBrief[]>([]);
   const [filter, setFilter] = useState<string>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
 
+  const loc = currentLocale.slice(0, 2);
+
   useEffect(() => {
     let cancelled = false;
-    const url = filter === "all" ? "/api/content?type=briefs" : `/api/content?type=briefs&category=${filter}`;
+    const shortLang = currentLocale.slice(0, 2);
+    const url =
+      filter === "all"
+        ? `/api/content?type=briefs&lang=${shortLang}`
+        : `/api/content?type=briefs&category=${filter}&lang=${shortLang}`;
+
     fetch(url)
       .then((r) => r.json())
-      .then((d) => { if (!cancelled) setBriefs(d.data || []); });
-    return () => { cancelled = true; };
-  }, [filter]);
+      .then((d) => {
+        if (!cancelled) setBriefs(d.data || []);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [filter, currentLocale]);
 
   const [now] = useState(() => Date.now());
   function timeAgo(iso: string): string {
     const diff = now - new Date(iso).getTime();
     const hours = Math.floor(diff / 3600000);
+    if (loc === "de") {
+      if (hours < 1) return "gerade eben";
+      if (hours < 24) return `vor ${hours} Std.`;
+      return `vor ${Math.floor(hours / 24)} Tagen`;
+    }
+    if (loc === "tr") {
+      if (hours < 1) return "az önce";
+      if (hours < 24) return `${hours} saat önce`;
+      return `${Math.floor(hours / 24)} gün önce`;
+    }
+    if (loc === "es") {
+      if (hours < 1) return "hace un momento";
+      if (hours < 24) return `hace ${hours}h`;
+      return `hace ${Math.floor(hours / 24)}d`;
+    }
     if (hours < 1) return "just now";
     if (hours < 24) return `${hours}h ago`;
     return `${Math.floor(hours / 24)}d ago`;
   }
+
+  const getHeaderTitles = () => {
+    if (loc === "de") {
+      return {
+        title: "Marktberichte & Tägliche PDF-Analysen",
+        subtitle: "Echtzeit-Finanzintelligenz, 8-Märkte-Videoübertragungen & herunterladbare Briefings",
+        loading: "Marktberichte werden geladen...",
+      };
+    }
+    if (loc === "tr") {
+      return {
+        title: "Piyasa Bültenleri & Günlük PDF Raporları",
+        subtitle: "Gerçek zamanlı piyasa istihbaratı, 8 piyasa video yayınları & indirilebilir bültenler",
+        loading: "Piyasa bültenleri yükleniyor...",
+      };
+    }
+    if (loc === "es") {
+      return {
+        title: "Informes de Mercado & Reportes Diarios en PDF",
+        subtitle: "Inteligencia de mercado en tiempo real, transmisiones de video e informes descargables",
+        loading: "Cargando informes de mercado...",
+      };
+    }
+    return {
+      title: "Market Briefs & Daily PDF Reports",
+      subtitle: "Real-time market intelligence, 8-market video broadcasts & downloadable briefings",
+      loading: "Loading market briefs...",
+    };
+  };
+
+  const headers = getHeaderTitles();
 
   return (
     <div className="h-full overflow-y-auto" style={{ background: "var(--ag-bg)", color: "var(--ag-text)" }}>
       <header className="sticky top-0 z-10 border-b px-6 py-4" style={{ borderColor: "var(--ag-border)", background: "var(--ag-surface)" }}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold" style={{ color: "var(--ag-accent2)" }}>Market Briefs &amp; Daily PDF Reports</h1>
-            <p className="text-xs mt-0.5" style={{ color: "var(--ag-muted)" }}>Real-time market intelligence, 8-market video broadcasts &amp; downloadable briefings</p>
+            <h1 className="text-lg font-bold" style={{ color: "var(--ag-accent2)" }}>{headers.title}</h1>
+            <p className="text-xs mt-0.5" style={{ color: "var(--ag-muted)" }}>{headers.subtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <Link
@@ -82,7 +141,7 @@ export default function MarketBriefsPanel() {
       <div className="p-4 flex flex-col gap-2">
         {briefs.length === 0 && (
           <div className="text-center py-12 text-xs" style={{ color: "var(--ag-muted)" }}>
-            Loading market briefs...
+            {headers.loading}
           </div>
         )}
         {briefs.map((brief) => (
