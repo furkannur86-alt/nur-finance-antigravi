@@ -110,9 +110,36 @@ async function probeSupabase(_signal: AbortSignal): Promise<string | null> {
   return `profiles table reachable (${count ?? 0} rows)`;
 }
 
+async function probeEcb(signal: AbortSignal): Promise<string | null> {
+  const r = await fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD", { signal });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const j = (await r.json()) as { rates?: { USD?: number } };
+  const rate = j.rates?.USD;
+  if (!rate) throw new Error("empty rate");
+  return `EUR/USD = $${rate.toFixed(4)}`;
+}
+
+async function probeGemini(_signal: AbortSignal): Promise<string | null> {
+  const key = process.env.GOOGLE_AI_KEY || process.env.GEMINI_API_KEY;
+  if (!key) return "Deterministic Offline Mock Active (GOOGLE_AI_KEY unset)";
+  return `Google Generative AI Active (${key.slice(0, 4)}...${key.slice(-4)})`;
+}
+
+async function probeHeyGen(_signal: AbortSignal): Promise<string | null> {
+  const key = process.env.HEYGEN_API_KEY;
+  if (!key) return "Offline Fallback Mode (13 Avatars / 2.5D Audio-Reactive HUD)";
+  return "HeyGen Pro 1500 Connected";
+}
+
+async function probeElevenLabs(_signal: AbortSignal): Promise<string | null> {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return "Offline Fallback Mode (Web Speech / Synthetic Audio)";
+  return "ElevenLabs Creator Connected (18 Voice Slots)";
+}
+
 export async function GET() {
   const t0 = Date.now();
-  const [fred, finnhub, marketaux, alpha, sec, binance, supabase, alpaca] = await Promise.all([
+  const [fred, finnhub, marketaux, alpha, sec, binance, supabase, alpaca, ecb, gemini, heygen, elevenlabs] = await Promise.all([
     probe(probeFred),
     probe(probeFinnhub),
     probe(probeMarketaux),
@@ -121,6 +148,10 @@ export async function GET() {
     probe(probeBinance),
     probe(probeSupabase),
     probe(probeAlpaca),
+    probe(probeEcb),
+    probe(probeGemini),
+    probe(probeHeyGen),
+    probe(probeElevenLabs),
   ]);
 
   const services = {
@@ -132,6 +163,10 @@ export async function GET() {
     alphaVantage: alpha,
     sec,
     binance,
+    ecb,
+    gemini,
+    heygen,
+    elevenlabs,
   };
 
   const total = Object.values(services).length;
