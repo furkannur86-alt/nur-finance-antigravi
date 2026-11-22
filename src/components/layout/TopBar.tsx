@@ -354,10 +354,10 @@ export default function TopBar() {
             <button
               onClick={() => setSecondarySplitView(null)}
               className="px-2 py-1 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none"
-              title="Bölünmüş Ekranı Kapat"
-              aria-label="Bölünmüş ekranı kapat"
+              title="Close Split View"
+              aria-label="Close split view"
             >
-              ✕ Tek Ekran
+              ✕ Single Screen
             </button>
           )}
 
@@ -365,10 +365,10 @@ export default function TopBar() {
           <button
             onClick={() => openFloatingWindow("briefing", "🎙️ NUR Audio Briefing (7 Sovereign Desks)")}
             className="px-2 py-1 rounded-md bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 hover:text-white text-xs font-mono transition flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
-            title="Günün Sesli Piyasa Brifingi (7 Egemen Dil / Bölge)"
+            title="Daily Audio Market Briefing (7 Sovereign Desks)"
           >
             <span>🎙️</span>
-            <span className="hidden xl:inline text-[11px] font-bold">Sesli Brifing</span>
+            <span className="hidden xl:inline text-[11px] font-bold">Audio Briefing</span>
           </button>
 
           {/* Sovereign Language Selector Pill */}
@@ -420,8 +420,8 @@ export default function TopBar() {
             <button
               onClick={() => setToolsMenuOpen(!toolsMenuOpen)}
               className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-mono transition focus-visible:ring-1 focus-visible:ring-emerald-400 focus-visible:outline-none"
-              title="Araçlar & Modüller"
-              aria-label="Araçlar ve modüller menüsünü aç"
+              title="Tools & Modules"
+              aria-label="Open tools and modules menu"
               aria-expanded={toolsMenuOpen}
             >
               •••
@@ -430,7 +430,7 @@ export default function TopBar() {
             {toolsMenuOpen && (
               <div className="absolute right-0 top-8 w-56 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl p-1.5 z-50 text-xs font-mono space-y-0.5">
                 <div className="px-2 py-1 text-[10px] text-slate-500 border-b border-slate-800">
-                  TERMINAL ARAÇLARI
+                  TERMINAL UTILITIES
                 </div>
                 <button
                   onClick={() => {
@@ -439,8 +439,8 @@ export default function TopBar() {
                   }}
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
                 >
-                  <span>🎙️ Sesli Piyasa Brifingi</span>
-                  <span className="text-[10px] text-emerald-400 font-mono">CANLI</span>
+                  <span>🎙️ Audio Market Briefing</span>
+                  <span className="text-[10px] text-emerald-400 font-mono">LIVE</span>
                 </button>
                 <button
                   onClick={() => {
@@ -449,7 +449,7 @@ export default function TopBar() {
                   }}
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
                 >
-                  <span>🏛️ 7 Egemen Piyasa Masası</span>
+                  <span>🏛️ 7 Sovereign Market Desks</span>
                   <span className="text-[10px] text-indigo-400 font-mono">GLOBAL</span>
                 </button>
                 <button
@@ -460,7 +460,7 @@ export default function TopBar() {
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
                 >
                   <span>🎫 NCC Credits &amp; BYOK Vault</span>
-                  <span className="text-[10px] text-slate-500">{depinDockOpen ? "Açık" : ""}</span>
+                  <span className="text-[10px] text-slate-500">{depinDockOpen ? "Active" : ""}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -469,8 +469,8 @@ export default function TopBar() {
                   }}
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
                 >
-                  <span>⚡ Sovereign v6 Telemetri</span>
-                  <span className="text-[10px] text-slate-500">{sov6DrawerOpen ? "Açık" : ""}</span>
+                  <span>⚡ Sovereign v6 Telemetry</span>
+                  <span className="text-[10px] text-slate-500">{sov6DrawerOpen ? "Active" : ""}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -479,8 +479,8 @@ export default function TopBar() {
                   }}
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
                 >
-                  <span>💡 AI Proaktif Rehber</span>
-                  <span className="text-[10px] text-slate-500">{showProactiveStrip ? "Açık" : ""}</span>
+                  <span>💡 AI Proactive Guide</span>
+                  <span className="text-[10px] text-slate-500">{showProactiveStrip ? "Active" : ""}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -489,15 +489,15 @@ export default function TopBar() {
                   }}
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
                 >
-                  <span>📊 Piyasa Ticker Şeridi</span>
-                  <span className="text-[10px] text-slate-500">{tickerVisible ? "Açık" : "Kapalı"}</span>
+                  <span>📊 Market Ticker Strip</span>
+                  <span className="text-[10px] text-slate-500">{tickerVisible ? "On" : "Off"}</span>
                 </button>
                 <Link
                   href="/media"
                   target="_blank"
                   className="block px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white"
                 >
-                  📺 Canlı Medya &amp; TV Stüdyosu ↗
+                  📺 Live Media &amp; TV Studio ↗
                 </Link>
                 <button
                   onClick={() => {

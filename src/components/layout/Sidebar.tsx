@@ -93,7 +93,7 @@ export default function Sidebar() {
               ? "bg-gradient-to-r from-cyan-900/50 to-blue-900/50 border-cyan-400 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.3)]"
               : "bg-slate-900/80 hover:bg-slate-800/90 border-cyan-500/30 hover:border-cyan-400 text-slate-300"
           }`}
-          title="NUR Earth 3D — Canlı Küresel Çatışma, Nükleer & Boğazlar Radarı (GEO • F5)"
+          title="NUR Earth 3D — Live Global Conflict, Nuclear & Chokepoint Radar (GEO • F5)"
         >
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-base group-hover:scale-110 transition-transform flex-shrink-0">🌍</span>
@@ -102,7 +102,7 @@ export default function Sidebar() {
                 NUR EARTH 3D
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping flex-shrink-0" />
               </span>
-              <span className="text-[9px] text-slate-400 truncate">Çatışma, Nükleer, Petrol</span>
+              <span className="text-[9px] text-slate-400 truncate">Conflicts, Nuclear, Energy</span>
             </div>
           </div>
           <span className="text-[8px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 flex-shrink-0">

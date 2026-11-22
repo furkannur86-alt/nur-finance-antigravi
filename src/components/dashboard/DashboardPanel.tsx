@@ -149,14 +149,14 @@ export default function DashboardPanel() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-cyan-200 font-mono tracking-wide">
-                  NUR EARTH 3D KÜRESEL ÇATIŞMA & BOĞAZLAR RADARI
+                  NUR EARTH 3D GLOBAL CONFLICT & CHOKEPOINTS RADAR
                 </span>
                 <span className="px-1.5 py-0.5 rounded text-[8px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                  CANLI AIS & IAEA
+                  LIVE AIS & IAEA
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Hürmüz (20.5 Mbpd), Babülmendep, Natanz & Zaporijya Nükleer Tesisleri ve Anlık Portföy Hedge Motoru
+                Strait of Hormuz (20.5 Mbpd), Bab el-Mandeb, Natanz & Zaporizhzhia Nuclear Sites & Real-Time Portfolio Hedge Engine
               </p>
             </div>
           </div>
@@ -167,7 +167,7 @@ export default function DashboardPanel() {
             }}
             className="px-4 py-2 rounded-lg text-xs font-mono font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black transition-all shadow-md shadow-cyan-500/25 hover:scale-105 shrink-0 flex items-center gap-2"
           >
-            <span>3D DÜNYAYI AÇ (F5)</span>
+            <span>OPEN 3D GLOBE (F5)</span>
             <span>→</span>
           </button>
         </div>

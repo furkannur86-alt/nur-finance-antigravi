@@ -29,7 +29,7 @@ export interface MaritimeChokepoint {
 export const STRATEGIC_CHOKEPOINTS: MaritimeChokepoint[] = [
   {
     id: "hormuz",
-    name: "Strait of Hormuz (Hürmüz Boğazı)",
+    name: "Strait of Hormuz",
     lat: 26.5667,
     lng: 56.25,
     dailyCrudeThroughputMbpd: 21.0,
@@ -42,7 +42,7 @@ export const STRATEGIC_CHOKEPOINTS: MaritimeChokepoint[] = [
   },
   {
     id: "bab-el-mandeb",
-    name: "Bab el-Mandeb (Kızıldeniz Girişi)",
+    name: "Bab el-Mandeb (Red Sea Entrance)",
     lat: 12.5833,
     lng: 43.3333,
     dailyCrudeThroughputMbpd: 8.8,
@@ -55,7 +55,7 @@ export const STRATEGIC_CHOKEPOINTS: MaritimeChokepoint[] = [
   },
   {
     id: "bosphorus",
-    name: "Turkish Straits (İstanbul & Çanakkale Boğazları)",
+    name: "Turkish Straits (Bosphorus & Dardanelles)",
     lat: 41.1167,
     lng: 29.0833,
     dailyCrudeThroughputMbpd: 3.2,
@@ -68,7 +68,7 @@ export const STRATEGIC_CHOKEPOINTS: MaritimeChokepoint[] = [
   },
   {
     id: "malacca",
-    name: "Strait of Malacca (Malakka Boğazı)",
+    name: "Strait of Malacca",
     lat: 4.25,
     lng: 100.5,
     dailyCrudeThroughputMbpd: 16.0,
@@ -81,7 +81,7 @@ export const STRATEGIC_CHOKEPOINTS: MaritimeChokepoint[] = [
   },
   {
     id: "suez",
-    name: "Suez Canal (Süveyş Kanalı)",
+    name: "Suez Canal",
     lat: 30.705,
     lng: 32.344,
     dailyCrudeThroughputMbpd: 5.5,
@@ -94,7 +94,7 @@ export const STRATEGIC_CHOKEPOINTS: MaritimeChokepoint[] = [
   },
   {
     id: "taiwan-strait",
-    name: "Taiwan Strait (Tayvan Boğazı)",
+    name: "Taiwan Strait",
     lat: 24.0,
     lng: 119.5,
     dailyCrudeThroughputMbpd: 4.0,

@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "src/app/api/nuclear-seismic/route.ts": {
-    "mtime": 1794253659.736442,
-    "seen": 1794299709.2876487,
-    "ast_hash": "98f6a86fec90d5f82ba190844493dc8f",
+    "mtime": 1795352146.0463555,
+    "seen": 1795358254.0930858,
+    "ast_hash": "cd19ec5f2eb9819be76d2df32a74760c",
     "semantic_hash": ""
   },
   "src/app/api/quant/backtest/route.ts": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "src/app/api/system-health/route.ts": {
-    "mtime": 1794433239.9257724,
-    "seen": 1794491988.4606447,
-    "ast_hash": "5e475be1b26873353d7fad1086f75a38",
+    "mtime": 1795291738.1125667,
+    "seen": 1795358254.0930858,
+    "ast_hash": "820681f4fe7bbaa5d569d712aebbdc8a",
     "semantic_hash": ""
   },
   "src/app/api/trading/order/route.ts": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "src/components/dashboard/DashboardPanel.tsx": {
-    "mtime": 1794302896.4979794,
-    "seen": 1794317696.9447534,
-    "ast_hash": "016654bb7e12bc568323235beff7b75b",
+    "mtime": 1795352556.307209,
+    "seen": 1795358254.1411533,
+    "ast_hash": "a78b4ca2a766aa24166795362e401b91",
     "semantic_hash": ""
   },
   "src/components/dashboard/LiveChart.tsx": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "src/components/fundamentals/ForensicSupplyReplayPanel.tsx": {
-    "mtime": 1795274810.6641319,
-    "seen": 1795275069.0225093,
-    "ast_hash": "7305eedbecd3034aa564ff1c1efdc19e",
+    "mtime": 1795352626.930553,
+    "seen": 1795358254.1644008,
+    "ast_hash": "e50a7d85329720e340c2c3f857a92174",
     "semantic_hash": ""
   },
   "src/components/fundamentals/FundamentalsPanel.tsx": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/Sidebar.tsx": {
-    "mtime": 1794302694.0156293,
-    "seen": 1794317696.9467552,
-    "ast_hash": "a66f00f793871974f90cf1fcb4adb9cd",
+    "mtime": 1795352835.5066428,
+    "seen": 1795358254.1742926,
+    "ast_hash": "dcc75efc609e22c6be996939cbd4d946",
     "semantic_hash": ""
   },
   "src/components/layout/StatusBar.tsx": {
@@ -1296,9 +1296,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/TopBar.tsx": {
-    "mtime": 1795274328.3999145,
-    "seen": 1795275069.037508,
-    "ast_hash": "9e261511eb6b02b285f3a983d142df8b",
+    "mtime": 1795352787.803169,
+    "seen": 1795358254.1742926,
+    "ast_hash": "1a3b1e0d9cd70778269955a94361d2f4",
     "semantic_hash": ""
   },
   "src/components/macro/MacroRiskPanel.tsx": {
@@ -1662,9 +1662,9 @@
     "semantic_hash": ""
   },
   "src/lib/geo/maritime-ais.ts": {
-    "mtime": 1794245871.3400612,
-    "seen": 1794299709.2886627,
-    "ast_hash": "536b74d8cfe84c698ec2deaf98009136",
+    "mtime": 1795352264.641725,
+    "seen": 1795358254.219901,
+    "ast_hash": "8c8bf84ea920728b521ff9a12e21712a",
     "semantic_hash": ""
   },
   "src/lib/geo/mineralResources.ts": {
@@ -2646,9 +2646,9 @@
     "semantic_hash": ""
   },
   "src/lib/geo/globalConflictIntelligence.ts": {
-    "mtime": 1794302060.641288,
-    "seen": 1794317696.9624064,
-    "ast_hash": "795539419504caf3c9041dc0867f69b6",
+    "mtime": 1795352418.1166122,
+    "seen": 1795358254.219901,
+    "ast_hash": "6f2e26dbeeb06aff134f318553156a66",
     "semantic_hash": ""
   },
   "src/lib/geo/solarTerminator.test.ts": {
@@ -2844,9 +2844,9 @@
     "semantic_hash": ""
   },
   "src/lib/ai/nur-ai-mesh.test.ts": {
-    "mtime": 1794396853.1806614,
-    "seen": 1794397012.6349466,
-    "ast_hash": "39d5ea4f77167981cd59b164ed7c6002",
+    "mtime": 1795292079.0526109,
+    "seen": 1795358254.1883066,
+    "ast_hash": "0af0c31c1da5d38ab5fb434b60492c4d",
     "semantic_hash": ""
   },
   "src/lib/ai/openrouter.test.ts": {
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "src/lib/geo/geoFinancialBridge.ts": {
-    "mtime": 1794495855.0671637,
-    "seen": 1794496698.0795937,
-    "ast_hash": "ebf3d832cadca6dac25c5fb4ffba4f99",
+    "mtime": 1795352284.8779862,
+    "seen": 1795358254.219901,
+    "ast_hash": "6b8104477dc6b44c2b1795159106b21d",
     "semantic_hash": ""
   },
   "src/lib/quant/chart-indicators.test.ts": {
@@ -4131,6 +4131,12 @@
     "mtime": 1795271868.5450025,
     "seen": 1795272832.639712,
     "ast_hash": "950bd9d741b71de9c51d06d5a85bd073",
+    "semantic_hash": ""
+  },
+  "src/app/api/system-health/system-health.test.ts": {
+    "mtime": 1795291788.5912383,
+    "seen": 1795358254.0930858,
+    "ast_hash": "3e59cd9d451d1a08f2583140b1c6ded7",
     "semantic_hash": ""
   },
   "package-lock.json": {

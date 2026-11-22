@@ -333,7 +333,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
     const isTaiwan = chk.id === "taiwan-strait";
     pushScoredSignal({
       id: `choke-${chk.id}`,
-      title: `${chk.name}: ${chk.dailyCrudeThroughputMbpd}M varil/gün Enerji Darboğazı`,
+      title: `${chk.name}: ${chk.dailyCrudeThroughputMbpd}M bpd Energy Chokepoint`,
       source: "Maritime AIS & JWC War-Risk Feed",
       assetCategory: "COMMODITIES",
       primaryTicker: "BRENT",
@@ -346,7 +346,7 @@ export function buildGeoFinancialSignals(baseTimestampSec: number = NOW_UNIX_FAL
         40,
         Math.min(100, Math.round(45 + chk.insuranceWarRiskPremiumPct * 35 + chk.pctGlobalSeaborneOil * 0.8)),
       ),
-      causalMechanism: `${chk.lastIncidentReport} (Savaş sigorta primi: +%${chk.insuranceWarRiskPremiumPct})`,
+      causalMechanism: `${chk.lastIncidentReport} (War-risk insurance surcharge: +${chk.insuranceWarRiskPremiumPct}%)`,
       historicalCorrelation: "TYPICALLY_UP",
       satelliteMode: "SAR_RADAR",
       timestampSec: baseTimestampSec - (idx + 1) * 2700,
