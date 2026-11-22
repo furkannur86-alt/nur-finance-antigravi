@@ -61,3 +61,12 @@
 [2026-11-19T23:33:52.340Z] [Electron] did-finish-load successfully
 [2026-11-19T23:33:52.343Z] [Electron] Initial load failed, retrying in 2s: ERR_CONNECTION_REFUSED (-102) loading 'http://localhost:3000/terminal/pro?view=geopolitics'
 [2026-11-19T23:33:56.722Z] [Electron] did-finish-load successfully
+[2026-11-22T10:26:53.855Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-11-22T10:26:53.962Z] [Electron] app.whenReady resolved.
+[2026-11-22T10:26:53.967Z] [Electron] Initializing BrowserWindow...
+[2026-11-22T10:26:54.218Z] [Electron] Loading URL: http://localhost:3000/terminal/pro?view=geopolitics
+[2026-11-22T10:26:54.402Z] [Electron] BrowserWindow initialized successfully.
+[2026-11-22T10:26:57.225Z] [Electron] did-finish-load successfully
+[2026-11-22T10:26:57.227Z] [Electron] Initial load failed, retrying in 2s: ERR_CONNECTION_REFUSED (-102) loading 'http://localhost:3000/terminal/pro?view=geopolitics'
+[2026-11-22T10:27:01.623Z] [Electron] did-finish-load successfully
+[2026-11-22T10:29:31.803Z] [Electron] MainWindow closed.
