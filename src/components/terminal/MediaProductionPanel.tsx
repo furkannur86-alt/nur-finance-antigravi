@@ -391,6 +391,18 @@ export default function MediaProductionPanel({
     setDeskSession(session);
     setDeskDistPlan(generateDistributionPlan(session));
 
+    // Dispatch to media pipeline backend
+    fetch("/api/media/pipeline", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "launch_trading_desk",
+        topic: deskTopic.trim(),
+        marketEvent: deskMarketEvent.trim() || undefined,
+        session,
+      }),
+    }).catch(() => {});
+
     const stages: TradingDeskStatus[] = ["recording", "editing", "dubbing", "distributing", "published"];
     stages.forEach((stage, idx) => {
       const t = setTimeout(() => {

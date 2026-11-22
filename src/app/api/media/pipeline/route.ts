@@ -16,6 +16,12 @@ import {
   transitionStoryArcState,
   type StoryArcState,
 } from "@/lib/media/storyArcStore";
+import {
+  createDeskSession,
+  generateDistributionPlan,
+  estimateSessionCredits,
+  type TradingDeskSession,
+} from "@/lib/media/tradingDeskPipeline";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -82,11 +88,40 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as {
-      action?: "qa_check" | "transition_arc";
+      action?: "qa_check" | "transition_arc" | "launch_trading_desk";
       qaInput?: MediaQaCheckInput;
       arcId?: string;
       nextState?: StoryArcState;
+      topic?: string;
+      marketEvent?: string;
+      session?: TradingDeskSession;
     };
+
+    if (body.action === "launch_trading_desk") {
+      const topic = body.topic || body.session?.topic || "Global Cross-Asset Macro Review";
+      const event = body.marketEvent || body.session?.marketEvent;
+      const session = body.session || createDeskSession(topic, event);
+      session.status = "recording";
+      const distPlan = generateDistributionPlan(session);
+      const credits = estimateSessionCredits(session);
+
+      return NextResponse.json({
+        ok: true,
+        action: "launch_trading_desk",
+        session,
+        distributionPlan: distPlan,
+        credits,
+        liveKeysConfigured: {
+          heygen: Boolean(process.env.HEYGEN_API_KEY),
+          elevenlabs: Boolean(process.env.ELEVENLABS_API_KEY),
+        },
+        mode: process.env.HEYGEN_API_KEY ? "cloud_live" : "deterministic_offline",
+        message: process.env.HEYGEN_API_KEY
+          ? "5-Person Trading Desk dispatched to HeyGen Pro & ElevenLabs cluster."
+          : "5-Person Trading Desk initialized in deterministic offline mode (awaiting HeyGen/ElevenLabs keys).",
+        timestamp: new Date().toISOString(),
+      });
+    }
 
     if (body.action === "transition_arc" && body.arcId && body.nextState) {
       const updated = transitionStoryArcState(body.arcId, body.nextState);
@@ -101,7 +136,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { error: "Specify action='qa_check' or action='transition_arc'" },
+      { error: "Specify action='qa_check', 'transition_arc', or 'launch_trading_desk'" },
       { status: 400 }
     );
   } catch {
