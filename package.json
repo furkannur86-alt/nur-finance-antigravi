@@ -83,6 +83,7 @@
     "ethers": "^6.13.0",
     "hardhat": "^2.22.0",
     "mocha": "^10.4.0",
+    "playwright": "^1.65.1",
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
     "typescript": "^5",

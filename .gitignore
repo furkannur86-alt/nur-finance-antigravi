@@ -60,3 +60,12 @@ lintout.txt
 
 # Graphify AST Knowledge Graph artifacts
 graphify-out/
+
+# Playwright MCP artifacts
+.playwright-mcp/
+
+# Temporary broadcast capture
+capture_broadcast.mjs
+capture_multi_scene.mjs
+_nur_frames/
+_nur_capture/
