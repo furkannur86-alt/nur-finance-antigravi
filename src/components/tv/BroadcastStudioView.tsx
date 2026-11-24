@@ -307,7 +307,7 @@ export default function BroadcastStudioView() {
                 <span>{activeStudio.name}</span>
               </div>
               <div className="text-[11px] font-mono text-emerald-400">
-                Spiker: <span className="font-semibold text-slate-200">{activeStudio.currentAnchor}</span>
+                Anchor: <span className="font-semibold text-slate-200">{activeStudio.currentAnchor}</span>
               </div>
             </div>
             <div className="text-xl">{activeStudio.culturalSymbol}</div>

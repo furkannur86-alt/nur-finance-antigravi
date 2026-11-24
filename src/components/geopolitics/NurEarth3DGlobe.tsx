@@ -694,7 +694,7 @@ export default function NurEarth3DGlobe() {
         lon: s.lon,
         riskScore: 20,
         riskLevel: "STABLE",
-        details: `NUR Finans Küresel Canlı Yayın Stüdyosu | Dil: ${s.language} | Baş Spiker: ${s.currentAnchor} | Kültürel Simge: ${s.culturalSymbol} | Canlı Kuşak: ${s.dailyBroadcastWindow} | Bağlı Borsa: ${s.linkedBourseId} | ${s.description}`,
+        details: `NUR Finance Global Live Broadcast Studio | Language: ${s.language} | Lead Anchor: ${s.currentAnchor} | Bureau Icon: ${s.culturalSymbol} | Live Window: ${s.dailyBroadcastWindow} | Bourse: ${s.linkedBourseId} | ${s.description}`,
         correlatedAssets: [s.linkedBourseId, `${s.language} FX Desk`, "NUR TV Broadcast Feed"],
       });
     });
