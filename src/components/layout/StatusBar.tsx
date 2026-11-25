@@ -42,6 +42,7 @@ const viewLabels: Record<PanelView, string> = {
   "warroom-losers": "WAR-ROOM ▼",
   "warroom-editorial": "DESK BRIEF",
   "media-production": "MEDIA STUDIO",
+  "media-library": "MEDIA LIBRARY",
   "portfolio-attribution": "PORT ATTRIBUTION",
   "supply-chain": "SUPPLY CHAIN",
   "yield-curve": "YIELD CURVE",

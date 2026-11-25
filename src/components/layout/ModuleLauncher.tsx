@@ -76,6 +76,7 @@ const MODULES: Module[] = [
   { id: "alerts",            label: "Alerts",           icon: "🔔", desc: "Risk alert system",           color: "#e879f9", group: "NFS" },
   { id: "research",          label: "Research",         icon: "🔬", desc: "Deep-dive research reports", color: "#e879f9", group: "NFS" },
   { id: "pricing",           label: "Plans & Pricing",  icon: "💎", desc: "Subscription tiers",         color: "#e879f9", group: "NFS" },
+  { id: "media-library",     label: "Media Library",    icon: "🎬", desc: "Master broadcast MP4 assets", color: "#e879f9", group: "NFS" },
 ];
 
 const GROUP_ORDER = ["DOCTORAL v5.0 (GTCRA & NUR AI)", "CORE", "MARKETS", "TRADING", "ANALYSIS", "NFS"];

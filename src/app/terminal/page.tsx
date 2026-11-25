@@ -68,6 +68,7 @@ const AIDebateRoomPanel = dynamic(() => import("@/components/ai/AIDebateRoomPane
 const GenerativeUIPanel = dynamic(() => import("@/components/ai/GenerativeUIPanel"), { ssr: false, loading: PanelFallback });
 const ForensicSupplyReplayPanel = dynamic(() => import("@/components/fundamentals/ForensicSupplyReplayPanel"), { ssr: false, loading: PanelFallback });
 const FloatingPiPTV = dynamic(() => import("@/components/media/FloatingPiPTV"), { ssr: false });
+const BackgroundGlobe = dynamic(() => import("@/components/geopolitics/BackgroundGlobe"), { ssr: false });
 const MorningBriefingPanel = dynamic(() => import("@/components/briefing/MorningBriefingPanel"), { ssr: false, loading: PanelFallback });
 const SovereignV6TelemetryPanel = dynamic(() => import("@/components/quant/SovereignV6TelemetryPanel"), { ssr: false, loading: PanelFallback });
 const GraphifyKnowledgePanel = dynamic(() => import("@/components/graphify/GraphifyKnowledgePanel"), { ssr: false, loading: PanelFallback });
@@ -75,6 +76,7 @@ const RegionalDeskPanel = dynamic(() => import("@/components/markets/RegionalDes
 const WarRoomImpactPanel = dynamic(() => import("@/components/terminal/WarRoomImpactPanel"), { ssr: false, loading: PanelFallback });
 const EditorialVideoInjectionPanel = dynamic(() => import("@/components/terminal/EditorialVideoInjectionPanel"), { ssr: false, loading: PanelFallback });
 const MediaProductionPanel = dynamic(() => import("@/components/terminal/MediaProductionPanel"), { ssr: false, loading: PanelFallback });
+const MediaLibraryPanel = dynamic(() => import("@/components/media/MediaLibraryPanel"), { ssr: false, loading: PanelFallback });
 const VerificationPanel = dynamic(() => import("@/components/pricing/VerificationPanel"), { ssr: false, loading: PanelFallback });
 const PortfolioAttributionPanel = dynamic(() => import("@/components/analysis/PortfolioAttributionPanel"), { ssr: false, loading: PanelFallback });
 const SupplyChainPanel = dynamic(() => import("@/components/analysis/SupplyChainPanel"), { ssr: false, loading: PanelFallback });
@@ -115,7 +117,7 @@ const FULLSCREEN_VIEWS = [
   "macro-risk", "oms-ems", "quant-copilot", "swarm",
   "cyber-radar", "nuclear-radar", "ai-debate", "gen-ui", "forensic-quant",
   "sovereign-v6", "graphify", "briefing", "sovereign-desk",
-  "warroom-gainers", "warroom-losers", "warroom-editorial", "media-production",
+  "warroom-gainers", "warroom-losers", "warroom-editorial", "media-production", "media-library",
   "portfolio-attribution", "supply-chain", "yield-curve", "sector-heatmap",
   "earnings-calendar", "congress-trading", "correlation-matrix", "volatility-surface",
   "backtest-results", "insider-trading", "esg-score", "currency-matrix",
@@ -402,6 +404,8 @@ export default function UnifiedTerminalPage() {
         return <EditorialVideoInjectionPanel />;
       case "media-production":
         return <MediaProductionPanel />;
+      case "media-library":
+        return <MediaLibraryPanel />;
       case "terminal":
         return <NURTerminalPanel />;
       case "portfolio-attribution":
@@ -555,9 +559,10 @@ export default function UnifiedTerminalPage() {
         </div>
       )}
 
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-h-0 relative">
+        {activeView !== "geopolitics" && <BackgroundGlobe />}
         {sidebarOpen && <Sidebar />}
-        <div className="flex flex-col flex-1 min-w-0">
+        <div className="flex flex-col flex-1 min-w-0 relative z-10">
           {secondarySplitView ? (
             <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 divide-x divide-emerald-500/25 overflow-hidden">
               <div className="h-full min-h-0 overflow-auto relative">

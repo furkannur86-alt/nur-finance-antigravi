@@ -439,6 +439,7 @@ export const PANEL_ENTITLEMENT_MAP: Record<string, TierId> = {
   "cyber-radar": "quant_pro",
   "sovereign-desk": "quant_pro",
   graphify: "quant_pro",
+  "media-library": "observer",
 };
 
 export function getRequiredTierForPanel(panel: string): TierId {

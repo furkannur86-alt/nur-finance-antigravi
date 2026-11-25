@@ -107,6 +107,7 @@ export type PanelView =
   | "warroom-losers"
   | "warroom-editorial"
   | "media-production"
+  | "media-library"
   | "portfolio-attribution"
   | "supply-chain"
   | "yield-curve"
