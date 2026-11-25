@@ -37,8 +37,6 @@ export default function TopBar() {
     userTier,
     setUserTier,
     updateVerification,
-    depinDockOpen,
-    toggleDePINDock,
     sov6DrawerOpen,
     toggleSov6Drawer,
     tickerVisible,
@@ -454,16 +452,6 @@ export default function TopBar() {
                 >
                   <span>🏛️ 7 Sovereign Market Desks</span>
                   <span className="text-[10px] text-indigo-400 font-mono">GLOBAL</span>
-                </button>
-                <button
-                  onClick={() => {
-                    toggleDePINDock();
-                    setToolsMenuOpen(false);
-                  }}
-                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white flex items-center justify-between"
-                >
-                  <span>🎫 NCC Credits &amp; BYOK Vault</span>
-                  <span className="text-[10px] text-slate-500">{depinDockOpen ? "Active" : ""}</span>
                 </button>
                 <button
                   onClick={() => {

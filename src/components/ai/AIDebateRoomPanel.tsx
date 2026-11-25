@@ -250,14 +250,14 @@ export default function AIDebateRoomPanel() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-cyan-300">
-                🌐 6-Katmanlı Sıfır Maliyetli &quot;Bedava NUR AI&quot; Şebeke Mimarisi (Canlı Telemetri)
+                🌐 6-Layer Deterministic NUR AI Mesh Architecture (Live Telemetry)
               </h2>
               <p className="text-xs text-slate-400">
-                Masaüstü DePIN kullanıcılarının boş ekran kartları, tarayıcı içi WebGPU, semantik önbellek ve ücretsiz bulut şelalesi birleşerek tüm kullanıcılara $0.00 maliyetle kurumsal AI sunar.
+                Local WebGPU inference, semantic embedding cache, and multi-tier LLM routing provide enterprise-grade financial intelligence at maximum throughput.
               </p>
             </div>
             <span className="text-xs font-mono font-bold px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-              Kullanıcı & Platform Maliyeti: $0.00 / Ay
+              User &amp; Platform Cost: $0.00 / Mo
             </span>
           </div>
 

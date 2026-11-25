@@ -7,7 +7,6 @@ import NewsFeedPanel from "@/components/news/NewsFeedPanel";
 import AIQuantCopilot from "@/components/ai/AIQuantCopilot";
 import GlobalMarketsPanel from "@/components/markets/GlobalMarketsPanel";
 import Quantum2126Ticker from "@/components/layout/Quantum2126Ticker";
-import ComputeAndWalletDock from "@/components/compute/ComputeAndWalletDock";
 import ComplianceBanner from "@/components/compliance/ComplianceBanner";
 import VoiceQuantConcierge from "@/components/ai/VoiceQuantConcierge";
 import KeyboardShortcutsModal from "@/components/layout/KeyboardShortcutsModal";
@@ -33,7 +32,6 @@ type ActiveTab =
 export default function FreeWebTerminal() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("earth3d");
   const [copilotOpen, setCopilotOpen] = useState(false);
-  const [depinOpen, setDepinOpen] = useState(false);
   const [omniQuery, setOmniQuery] = useState("");
   const {
     activeSymbol,
@@ -130,17 +128,6 @@ export default function FreeWebTerminal() {
           >
             🛡️ Cyber
           </Link>
-          <button
-            onClick={() => setDepinOpen(!depinOpen)}
-            className={`px-2 py-0.5 rounded text-[11px] font-mono border transition-all ${
-              depinOpen
-                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                : "bg-white/5 text-slate-400 border-white/10 hover:text-white"
-            }`}
-            title="NCC Closed-Loop Credit & Read-Only Wallet Panel"
-          >
-            🎫 NCC
-          </button>
 
           <button
             onClick={() => setCopilotOpen(!copilotOpen)}
@@ -200,20 +187,6 @@ export default function FreeWebTerminal() {
         )}
       </div>
 
-      {/* ── ON-DEMAND NCC CLOSED-LOOP CREDITS & WEB3 VAULT DOCK ── */}
-      {depinOpen && (
-        <div className="border-b border-emerald-500/30 bg-[#080d16] shrink-0 animate-in slide-in-from-top-2 duration-150">
-          <div className="flex justify-end px-3 py-1 bg-black/40 border-b border-white/5">
-            <button
-              onClick={() => setDepinOpen(false)}
-              className="text-[10px] font-mono text-slate-400 hover:text-white"
-            >
-              ▲ Kapat
-            </button>
-          </div>
-          <ComputeAndWalletDock />
-        </div>
-      )}
 
       {/* ── MAIN WORKSPACE ── */}
       <main className="flex-1 flex min-h-0 relative">

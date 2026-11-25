@@ -333,7 +333,7 @@ class AntiGraviEngine:
     path: "/NUR_FINANCE_MASTER.md",
     type: "file",
     language: "markdown",
-    content: `# NUR Finance — Sovereign Quant Terminal & DePIN Ecosystem
+    content: `# NUR Finance — Sovereign Quant Terminal & Multi-Asset Intelligence
 AntiGravi IDE is a web-based development environment designed for
 quantitative finance research, algorithmic trading strategy development,
 and real-time market analysis.

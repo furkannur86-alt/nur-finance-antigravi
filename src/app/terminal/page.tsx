@@ -57,7 +57,6 @@ const ResearchPanel = dynamic(() => import("@/components/nfs/ResearchPanel"), { 
 const NURTerminalPanel = dynamic(() => import("@/components/terminal/NURTerminalPanel"), { ssr: false, loading: PanelFallback });
 const OMSEMSPanel = dynamic(() => import("@/components/trading/OMSEMSPanel"), { ssr: false, loading: PanelFallback });
 const AIQuantCopilot = dynamic(() => import("@/components/ai/AIQuantCopilot"), { ssr: false, loading: PanelFallback });
-const ComputeAndWalletDock = dynamic(() => import("@/components/compute/ComputeAndWalletDock"), { ssr: false, loading: PanelFallback });
 const SwarmTelemetryPanel = dynamic(
   () => import("@/components/swarm/SwarmTelemetryPanel").then((m) => m.SwarmTelemetryPanel),
   { ssr: false, loading: PanelFallback }
@@ -137,8 +136,6 @@ export default function UnifiedTerminalPage() {
     userTier,
     setUserTier,
     sidebarOpen,
-    depinDockOpen,
-    toggleDePINDock,
     sov6DrawerOpen,
     toggleSov6Drawer,
     tickerVisible,
@@ -527,21 +524,6 @@ export default function UnifiedTerminalPage() {
       <ComplianceBanner compact={true} defaultDismissed={true} />
       <TopBar />
       <WorkspaceSubNav />
-
-      {depinDockOpen && (
-        <div className="z-50 relative border-b border-emerald-500/40 shadow-2xl bg-[#080c14]/98 backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center justify-between px-3 py-1 bg-emerald-950/40 border-b border-emerald-500/20 text-[10px] font-mono">
-            <span className="text-emerald-400 font-bold">🎫 NCC CLOSED-LOOP LOYALTY CREDITS &amp; BYOK VAULT</span>
-            <button
-              onClick={toggleDePINDock}
-              className="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold"
-            >
-              ✕ Kapat
-            </button>
-          </div>
-          <ComputeAndWalletDock />
-        </div>
-      )}
 
       {sov6DrawerOpen && (
         <div className="z-50 relative border-b border-amber-500/40 shadow-2xl bg-[#05080D]/98 backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">

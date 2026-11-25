@@ -79,12 +79,12 @@ import {
 } from "@/lib/verticals/sprint4Verticals";
 
 export type SensorMode = "TRUE_COLOR" | "FLIR_THERMAL" | "CYBER_NIGHT" | "DEFCON_WAR_ROOM";
-export type ViewportMode = "3D_GLOBE" | "GOOGLE_EARTH_3D" | "2D_TACTICAL_MAP" | "STARSHIP_BRIDGE";
+export type ViewportMode = "3D_GLOBE" | "GOOGLE_EARTH_3D" | "2D_TACTICAL_MAP";
 export type CommandIntelligenceLayer = "PHYSICAL_DEFENSE" | "FINANCIAL_MATRIX" | "CYBER_WARFARE" | "SOVEREIGN_INSTITUTIONAL";
 
 export interface GeoEntity {
   id: string;
-  type: "FLIGHT" | "TANKER" | "HOTSPOT" | "CHOKEPOINT" | "FIBER" | "NUCLEAR" | "MILITARY" | "PIPELINE" | "SEISMIC" | "STORM" | "ISS" | "SATELLITE" | "ASTEROID" | "CITY" | "MILITARY_UNIT" | "MINERAL" | "COUNTRY" | "OSINT_EVENT" | "SIGINT_AIRCRAFT" | "BOURSE" | "STUDIO" | "CYBER_ATTACK";
+  type: "FLIGHT" | "TANKER" | "HOTSPOT" | "CHOKEPOINT" | "FIBER" | "NUCLEAR" | "MILITARY" | "PIPELINE" | "SEISMIC" | "STORM" | "ISS" | "SATELLITE" | "CITY" | "MILITARY_UNIT" | "MINERAL" | "COUNTRY" | "OSINT_EVENT" | "SIGINT_AIRCRAFT" | "BOURSE" | "STUDIO" | "CYBER_ATTACK";
   name: string;
   code: string;
   lat: number;
@@ -1863,14 +1863,6 @@ export default function NurEarth3DGlobe() {
               >
                 🗺️ 2D WAR MAP
               </button>
-              <button
-                onClick={() => handleViewportChange("STARSHIP_BRIDGE")}
-                className={`px-2.5 py-1 rounded transition-all ${
-                  viewportMode === "STARSHIP_BRIDGE" ? "bg-amber-500 text-black font-bold shadow-md" : "text-amber-300 hover:text-white"
-                }`}
-              >
-                🚀 STARSHIP COCKPIT
-              </button>
             </div>
 
             {/* Satellite Constellation Button */}
@@ -2054,7 +2046,7 @@ export default function NurEarth3DGlobe() {
       </div>
 
       {/* ── VIEWPORT 1: 3D THREE.JS WEBGL GLOBE ───────────────────────────── */}
-      {(viewportMode === "3D_GLOBE" || viewportMode === "STARSHIP_BRIDGE") && (
+      {viewportMode === "3D_GLOBE" && (
         <div
           className="flex-1 relative cursor-grab active:cursor-grabbing overflow-hidden"
           onMouseDown={handleMouseDown}
@@ -2066,29 +2058,6 @@ export default function NurEarth3DGlobe() {
           onWheel={handleWheel}
         >
           <div ref={mountRef} className="w-full h-full" />
-
-          {/* Starship Cockpit Glass Canopy Frame Overlay */}
-          {viewportMode === "STARSHIP_BRIDGE" && (
-            <div className="absolute inset-0 pointer-events-none border-[16px] border-slate-950/90 shadow-[inset_0_0_80px_rgba(0,0,0,0.95)] flex flex-col justify-between p-6 z-10">
-              <div className="flex justify-between items-center text-[10px] font-mono text-cyan-400 bg-black/60 px-4 py-2 rounded-xl border border-cyan-500/30 backdrop-blur-md">
-                <span>🚀 SOVEREIGN STARSHIP BRIDGE CANOPY • REINFORCED QUANTUM GLASS</span>
-                <span>EARTH ORBIT VELOCITY: 7.66 KM/S • ALTITUDE: 420 KM LEO</span>
-                <span>ATTITUDE: STABILIZED • SHIELD: 100%</span>
-              </div>
-              <div className="flex justify-between items-end">
-                <div className="p-3 rounded-xl bg-black/70 border border-white/10 text-[9px] font-mono text-slate-300 space-y-1">
-                  <div className="text-amber-300 font-bold">LEFT VIEWPORT: DEEP SPACE NEBULA</div>
-                  <div>Solar Radiation: Normal</div>
-                  <div>Interstellar Guidance: Locked</div>
-                </div>
-                <div className="p-3 rounded-xl bg-black/70 border border-white/10 text-[9px] font-mono text-slate-300 space-y-1 text-right">
-                  <div className="text-emerald-300 font-bold">RIGHT VIEWPORT: PLANETARY HORIZON</div>
-                  <div>Atmospheric Limb: Glowing</div>
-                  <div>Magnetic Field: 45 µT</div>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Telemetry Pill */}
           <div className="absolute top-3 left-3 pointer-events-none text-[9px] font-mono text-slate-300 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/15 flex items-center gap-3 z-10">

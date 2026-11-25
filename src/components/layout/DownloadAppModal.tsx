@@ -17,21 +17,19 @@ const OS_INFO: Record<OS, { label: string; icon: string; ext: string; size: stri
 
 const FEATURE_ROWS = [
   { icon: "📊", label: "All 38 Modules", sub: "Dashboard, OMS/EMS, Quant Copilot, NUR TV + more" },
-  { icon: "🤖", label: "AI Quant Strategist", sub: "On-device AI signals, WISH Framework, pair trades" },
+  { icon: "🤖", label: "AI Quant Strategist", sub: "On-device AI signals, pair trades, factor models" },
   { icon: "⚡", label: "OMS / EMS Full Suite", sub: "TWAP, VWAP, ICEBERG, DOM order book simulation" },
   { icon: "🌐", label: "NUR Earth 3D Globe", sub: "Oil basins, nuclear sites, conflict hotspots, live overlays" },
   { icon: "📺", label: "NUR TV Live",  sub: "24/7 financial broadcast channel" },
-  { icon: "💎", label: "Institutional Suite", sub: "7-pillar sovereign intelligence (€7.2K/mo value)" },
-  { icon: "⛏️", label: "Resource Intelligence", sub: "Oil, gold, critical minerals (€27K/mo value)" },
-  { icon: "🔐", label: "Web3 Wallet Gateway", sub: "Multi-chain non-custodial wallet, PSD2 Art. 3(k) NCC credits" },
+  { icon: "💎", label: "Institutional Suite", sub: "Sovereign macro intelligence and risk models" },
+  { icon: "⛏️", label: "Resource Intelligence", sub: "Oil, gold, critical minerals & supply chains" },
+  { icon: "🔐", label: "Secure Data Feeds", sub: "Direct exchange feeds, low-latency WebSocket connection" },
 ];
 
 const TIERS = [
-  { label: "Browser Free",    price: "€0",      color: "#6b7280", note: "Real-time keyless feeds + 3D globe" },
-  { label: "Pro Terminal",    price: "€49/mo",  color: "#00d4aa", note: "25+ indicators, VIX Guard, alerts" },
-  { label: "Desktop Dual-UI", price: "Included",color: "#f59e0b", note: "Multi-monitor Electron shell (no background mining)", highlight: true },
-  { label: "Institutional",   price: "€499/mo", color: "#38bdf8", note: "FIX 4.4 / DORA 2025 / Enterprise" },
-  { label: "Sovereign Tier I",price: "$25K/yr", color: "#a78bfa", note: "OSINT ADS-B / AIS / CDS desk" },
+  { label: "Retail Terminal",    price: "€29/mo",  color: "#6b7280", note: "Real-time keyless feeds + 3D globe" },
+  { label: "Pro Terminal",       price: "€199/mo", color: "#00d4aa", note: "Level 2 DOM, Options Greeks, VIX Guard", highlight: true },
+  { label: "Institutional",      price: "€999/mo", color: "#38bdf8", note: "FIX 4.4 / Enterprise API / Multi-seat" },
 ];
 
 const SPECS = [
@@ -221,14 +219,14 @@ export default function DownloadAppModal({ open, onClose }: Props) {
                 </button>
 
                 <p className="text-[10px] mt-2 text-center" style={{ color: "rgba(255,255,255,0.25)" }}>
-                  Requires explicit mining consent during first launch · Beta launch Q1 2027
+                  Native Electron 44 Workstation · Multi-monitor enabled · Zero lag
                 </p>
               </div>
 
               {/* What you get */}
               <div>
                 <p className="text-[10px] font-bold tracking-widest mb-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-                  INCLUDED — ALL FREE VIA COMPUTE SHARING
+                  INCLUDED PROFESSIONAL WORKSTATION FEATURES
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {FEATURE_ROWS.map((f) => (
@@ -303,9 +301,9 @@ export default function DownloadAppModal({ open, onClose }: Props) {
                     color: "#00d4aa",
                   },
                   {
-                    icon: "🎫",
-                    title: "NCC Closed-Loop Terminal Credits (PSD2 Art. 3(k))",
-                    body: "Unlock Pro analytics and media quotas using prepaid NUR Compute Credits (NCC)—strictly closed-loop utility credits with zero background cryptomining or fiat withdrawal complexity.",
+                    icon: "⚡",
+                    title: "Low-Latency Execution Engine",
+                    body: "Direct TCP/WebSocket connection to exchange order gateways with sub-millisecond local order routing and real-time execution reporting.",
                     color: "#f59e0b",
                   },
                   {
@@ -351,9 +349,8 @@ export default function DownloadAppModal({ open, onClose }: Props) {
                 className="p-4 rounded-xl text-center"
                 style={{ background: "rgba(0,212,170,0.05)", border: "1px solid rgba(0,212,170,0.15)" }}
               >
-                <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.4)" }}>
-                  Compute sharing is always <strong style={{ color: "#00d4aa" }}>explicit</strong> — shown during first launch,
-                  visible in dashboard, pauseable anytime. Mining 100% powers NUR Finance&apos;s treasury and trading.
+                <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.7)" }}>
+                  <strong style={{ color: "#00d4aa" }}>Zero Background Mining.</strong> NUR Finance is an institutional-grade financial terminal delivering pure market data, 60 FPS charts, and deterministic risk analytics.
                 </p>
               </div>
             </div>
@@ -364,7 +361,7 @@ export default function DownloadAppModal({ open, onClose }: Props) {
             <div className="mt-4 space-y-4">
               <div className="space-y-2">
                 <p className="text-[10px] font-bold tracking-widest" style={{ color: "rgba(255,255,255,0.3)" }}>
-                  MINIMUM REQUIREMENTS
+                  RECOMMENDED HARDWARE SPECIFICATIONS
                 </p>
                 {SPECS.map((s) => (
                   <div
@@ -381,44 +378,14 @@ export default function DownloadAppModal({ open, onClose }: Props) {
                 ))}
               </div>
 
-              <div className="space-y-2">
-                <p className="text-[10px] font-bold tracking-widest" style={{ color: "rgba(255,255,255,0.3)" }}>
-                  GPU HASHRATE ESTIMATES (MONTHLY → NUR FINANCE)
-                </p>
-                {[
-                  { gpu: "GTX 1060 (6GB)",      rate: "18 MH/s", monthly: "~€8–12/mo" },
-                  { gpu: "RTX 3060 (12GB)",     rate: "49 MH/s", monthly: "~€14–18/mo" },
-                  { gpu: "RTX 3080 (10GB)",     rate: "101 MH/s", monthly: "~€28–35/mo" },
-                  { gpu: "RTX 4070 Ti (12GB)",  rate: "130 MH/s", monthly: "~€35–45/mo" },
-                  { gpu: "RTX 4090 (24GB)",     rate: "200 MH/s", monthly: "~€55–70/mo" },
-                  { gpu: "AMD RX 6700 (10GB)",  rate: "46 MH/s", monthly: "~€12–16/mo" },
-                  { gpu: "Apple M2 Pro",         rate: "13 MH/s", monthly: "~€6–9/mo" },
-                ].map((g) => (
-                  <div
-                    key={g.gpu}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg"
-                    style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.04)" }}
-                  >
-                    <span className="text-[11px] font-mono" style={{ color: "rgba(255,255,255,0.55)" }}>{g.gpu}</span>
-                    <div className="flex items-center gap-4 text-right">
-                      <span className="text-[10px] font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>{g.rate}</span>
-                      <span className="text-[11px] font-bold font-mono" style={{ color: "#f59e0b" }}>{g.monthly}</span>
-                    </div>
-                  </div>
-                ))}
-                <p className="text-[9px] mt-1" style={{ color: "rgba(255,255,255,0.2)" }}>
-                  Estimates based on smart-mining schedule (DE: 14h/day off-peak). 100% revenue → NUR Finance treasury.
-                </p>
-              </div>
-
               <div className="p-4 rounded-xl space-y-2" style={{ background: "rgba(0,212,170,0.05)", border: "1px solid rgba(0,212,170,0.15)" }}>
-                <p className="text-[12px] font-bold" style={{ color: "#00d4aa" }}>Transparency Commitment</p>
+                <p className="text-[12px] font-bold" style={{ color: "#00d4aa" }}>Enterprise Architecture Commitment</p>
                 <ul className="text-[11px] space-y-1 leading-relaxed" style={{ color: "rgba(255,255,255,0.5)" }}>
-                  <li>• Mining starts only after explicit user consent during setup</li>
-                  <li>• Real-time hashrate, earnings, and power draw shown in dashboard</li>
-                  <li>• Stop mining anytime — terminal suspends (switch to paid plan to keep access)</li>
-                  <li>• No data collection beyond hardware performance metrics</li>
-                  <li>• Open-source mining module (GitHub MIT) — auditable by anyone</li>
+                  <li>• Pure client-side charting and execution with zero telemetry leakage</li>
+                  <li>• Hardware acceleration via DirectX 12 / Metal WebGPU for 60 FPS rendering</li>
+                  <li>• Multi-monitor workspace synchronization via high-speed IPC bus</li>
+                  <li>• Zero third-party tracker scripts or background mining</li>
+                  <li>• Strict compliance with EU DORA &amp; financial data security standards</li>
                 </ul>
               </div>
             </div>

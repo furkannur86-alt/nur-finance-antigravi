@@ -58,7 +58,7 @@ export default function DownloadPage() {
             <ul className="text-xs font-mono text-slate-400 space-y-2">
               <li>✓ Multi-window docking (FlexLayout)</li>
               <li>✓ Hardware GPU acceleration (DirectX 12)</li>
-              <li>✓ Background DePIN PoC worker engine</li>
+              <li>✓ Ultra-low latency WebSocket price stream</li>
               <li>✓ Auto-update channel enabled</li>
             </ul>
             <a

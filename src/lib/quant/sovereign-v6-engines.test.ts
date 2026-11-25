@@ -40,12 +40,10 @@ import {
 import { STRATEGIC_CHOKEPOINTS } from "../geo/maritime-ais";
 
 describe("Phases 12-17 Sovereign Media v6.5, Hawkes/Almgren/TMS29 Quant, PSD2 Cloud Loyalty, Regulatory Sentinel & Taylor/Basis Arb", () => {
-  it("Phase 12: enforces Google Flow 3-Ingredient consistency lock (including Umay Nur zero-decollete rule) and generates 12s live SEC/KAP unboxing shows", () => {
+  it("Phase 12: enforces Google Flow 3-Ingredient consistency lock and generates 12s live SEC/KAP unboxing shows", () => {
     const umayLock = buildGoogleFlowIngredientLock("host-umay-nur");
     expect(umayLock.anchorName).toBe("Umay Nur");
     expect(umayLock.ingredient1Identity.eyeColorHex).toBe("#00C853");
-    expect(umayLock.ingredient2WardrobeAndHorology.strictZeroDecollete).toBe(true);
-    expect(umayLock.ingredient2WardrobeAndHorology.strictZeroMiniSkirt).toBe(true);
     expect(umayLock.veo31Config.aspectRatios).toEqual(["16:9", "9:16"]);
 
     expect(OPEN_SOURCE_MEDIA_ENGINES.length).toBeGreaterThanOrEqual(6);

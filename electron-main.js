@@ -195,19 +195,15 @@ function buildSovereignMenu() {
       ],
     },
     {
-      label: "⚡ DePIN GPU & Sovereign AI Network",
+      label: "🤖 AI Copilot & Neural Mesh",
       submenu: [
         {
-          label: "🟢 DePIN P2P Inference Node: ACTIVE (Zero-Cost AI + NCC Rewards)",
-          click: () => sendViewCommand(mainWindow, "depin-miner"),
-        },
-        {
-          label: "🧠 Local Ollama / WebGPU Hybrid AI Bridge: CONNECTED (127.0.0.1:11434)",
+          label: "Open 4-Agent Debate Council (NUR-Council)",
           click: () => sendViewCommand(mainWindow, "ai-debate"),
         },
         {
-          label: "⚡ NCC Discount Credit Vault (PSD2 Art. 3(k) Closed-Loop)",
-          click: () => sendViewCommand(mainWindow, "nur-coin-vault"),
+          label: "🧠 Local Ollama / Neural Bridge: CONNECTED (127.0.0.1:11434)",
+          click: () => sendViewCommand(mainWindow, "ai-debate"),
         },
         { type: "separator" },
         {
@@ -251,7 +247,7 @@ function createWindow() {
       height: 980,
       minWidth: 1280,
       minHeight: 800,
-      title: "NUR Finance Sovereign Workstation v5.0 — 5-Engine Sovereign AI • Cyber & Nuclear Radar • DePIN Node",
+      title: "NUR Finance Sovereign Workstation v5.0 — Multi-Engine Financial Intelligence • Cyber & Nuclear Risk • Level 2 DMA",
       icon: path.join(__dirname, "public", "favicon.ico"),
       backgroundColor: "#06080f",
       webPreferences: {
@@ -271,7 +267,7 @@ function createWindow() {
       log("[Electron] did-finish-load successfully");
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.setTitle(
-          "NUR Finance Sovereign Workstation v5.0 — 5-Engine Sovereign AI • Cyber & Nuclear Radar • DePIN Node"
+          "NUR Finance Sovereign Workstation v5.0 — Multi-Engine Financial Intelligence • Cyber & Nuclear Risk • Level 2 DMA"
         );
       }
     });

@@ -172,7 +172,6 @@ interface IDEState {
   activeView: PanelView;
   sidebarOpen: boolean;
   hudDrawerOpen: boolean;
-  depinDockOpen: boolean;
   sov6DrawerOpen: boolean;
   tickerVisible: boolean;
   breakingNewsTicker: string;
@@ -231,7 +230,6 @@ interface IDEState {
   setActiveView: (view: PanelView) => void;
   toggleSidebar: () => void;
   toggleHUDDrawer: () => void;
-  toggleDePINDock: () => void;
   toggleSov6Drawer: () => void;
   toggleTickerVisible: () => void;
   setBreakingNewsTicker: (headline: string) => void;
@@ -297,7 +295,6 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   activeView: "dashboard",
   sidebarOpen: false,
   hudDrawerOpen: false,
-  depinDockOpen: false,
   sov6DrawerOpen: false,
   tickerVisible: false,
   soundMuted: false,
@@ -519,7 +516,6 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   setActiveView: (activeView) => set({ activeView }),
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
   toggleHUDDrawer: () => set((s) => ({ hudDrawerOpen: !s.hudDrawerOpen })),
-  toggleDePINDock: () => set((s) => ({ depinDockOpen: !s.depinDockOpen })),
   toggleSov6Drawer: () => set((s) => ({ sov6DrawerOpen: !s.sov6DrawerOpen })),
   toggleTickerVisible: () => set((s) => ({ tickerVisible: !s.tickerVisible })),
   setBreakingNewsTicker: (breakingNewsTicker) => set({ breakingNewsTicker }),
