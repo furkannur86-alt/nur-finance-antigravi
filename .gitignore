@@ -69,3 +69,7 @@ capture_broadcast.mjs
 capture_multi_scene.mjs
 _nur_frames/
 _nur_capture/
+
+# Local agent task logs & payloads
+.kilo/
+.kilocode/

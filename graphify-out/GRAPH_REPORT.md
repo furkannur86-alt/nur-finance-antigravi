@@ -1,17 +1,17 @@
 # Graph Report - nur-finance-antigravi  (2026-11-25)
 
 ## Corpus Check
-- 633 files · ~655,266 words
+- 651 files · ~679,836 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 17 file(s) not represented in the graph (top: (none) 4, .log 4, .bat 2)
+- Unclassified: 18 file(s) not represented in the graph (top: (none) 4, .log 4, .bat 2)
 
 ## Summary
-- 5912 nodes · 11285 edges · 339 communities (311 shown, 28 thin omitted)
+- 5912 nodes · 11284 edges · 339 communities (311 shown, 28 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 444 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `10dc4808`
+- Built from commit: `8b96b53b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -342,8 +342,8 @@
 3. `useIDEStore` - 97 edges
 4. `vitest` - 85 edges
 5. `UnifiedTerminalPage()` - 78 edges
-6. `EagleCrest()` - 58 edges
-7. `FloatingWindowManager()` - 58 edges
+6. `FloatingWindowManager()` - 58 edges
+7. `EagleCrest()` - 57 edges
 8. `constructor()` - 54 edges
 9. `n()` - 46 edges
 10. `t()` - 40 edges
@@ -351,13 +351,13 @@
 ## Surprising Connections (you probably didn't know these)
 - `Sprint 2 — Dinamik 3D Küre Auto-Director & Sağ Chart Senkronizasyonu` --references--> `AssetCategory`  [INFERRED]
   NUR_HOLISTIC_ARCHITECTURE_MASTER_V6.md → src/lib/geo/geoFinancialBridge.ts
-- `A.2 Mevcut Kodla Entegrasyon` --references--> `FloatingWindowConfig`  [INFERRED]
-  docs/UPDATE_PROPOSAL_GLOBE_AND_MODULAR_UI.md → src/types/index.ts
 - `2.3. Olay → Finansal Nedensellik Motoru (Causal Transmission Graph)` --references--> `GeoFinancialSignal`  [INFERRED]
   NUR_DYNAMIC_3D_GEO_FINANCIAL_V1.md → src/lib/geo/geoFinancialBridge.ts
 - `10.1 `GeoFinancialSignal` Omurgası ve Dinamik 3D Auto-Direktör` --references--> `GeoFinancialSignal`  [INFERRED]
   NUR_FINANCE_MASTER.md → src/lib/geo/geoFinancialBridge.ts
 - `11.1 `5` Tek-Kaynak Çekirdek Modülü (İlk Sprintlerde Kurulacak)` --references--> `GeoFinancialSignal`  [INFERRED]
+  NUR_FINANCE_MASTER.md → src/lib/geo/geoFinancialBridge.ts
+- `§13. DOĞRULANMIŞ TAM `56` API ROTA KATALOĞU (`51 AKTİF + 5 SİLİNECEK`)` --references--> `GeoFinancialSignal`  [INFERRED]
   NUR_FINANCE_MASTER.md → src/lib/geo/geoFinancialBridge.ts
 
 ## Import Cycles
@@ -1618,7 +1618,7 @@ Nodes (3): allExchanges, GET(), fetchExchangeSymbols()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `iasam-signals/route.ts`, `PanelView`, `indicator.worker.ts`, `videoRenderer.ts`, `FloatingWindowManager.tsx`, `supabase-auth.ts`, `EagleCrest`, `execute/route.ts`, `env-validate.mjs`, `package.json`, `sec.ts`, `disclaimers.ts`, `isSupabaseAdminConfigured`, `useIDEStore.ts`, `cancel/route.ts`, `NuclearSeismicPanel.tsx`, `sovereign-v6-engines.test.ts`, `cyber-defense/page.tsx`, `nfs-content.ts`, `sprint4Verticals.ts`, `dependencies`, `metrics.ts`, `finnhub.ts`, `app/layout.tsx`, `app/page.tsx`, `GeopoliticsPanel.tsx`, `tools/page.tsx`, `terminal/page.tsx`, `keyless-feeds.ts`, `alertEngine.ts`, `marketaux.ts`, `stripe/route.ts`, `ref_fs`, `@sentry/nextjs`, `dailyReportGenerator.ts`, `acled.ts`, `useIDEStore`, `broker/route.ts`, `ref_crypto`, `onchain.ts`, `BroadcastStudioView.tsx`, `regional-desks.ts`, `eodhd.ts`, `fred.ts`, `MarketBriefsPanel.tsx`, `broker-gateway.ts`, `exchange-stocks/route.ts`, `tts/route.ts`, `pipeline/route.ts`, `ChartsPanel.tsx`, `ncc-engine.ts`, `PricingPanel.tsx`, `ohlcv/route.ts`, `turkey/route.ts`, `analyze/route.ts`, `rss/route.ts`, `status/page.tsx`, `omnichannelCatalog.ts`, `system-health/route.ts`, `getAvatarProfile`?**
-  _High betweenness centrality (0.187) - this node is a cross-community bridge._
+  _High betweenness centrality (0.189) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `UnifiedTerminalPage()` (e.g. with `onMove()` and `onUp()`) actually correct?**
   _`UnifiedTerminalPage()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Day`, `GTC`, `IOC` to the rest of the system?**
@@ -1626,8 +1626,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `marketRecapRenderer.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.09879032258064516 - nodes in this community are weakly interconnected._
 - **Why does `t()` connect `t` to `ay`, `update`, `writeTag`, `w`, `l`, `clone`, `_inverse`, `hx`, `mh`, `populate`, `n`, `app/page.tsx`, `hasDebugData`?**
-  _High betweenness centrality (0.152) - this node is a cross-community bridge._
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
 - **Should `PanelView` be split into smaller, more focused modules?**
   _Cohesion score 0.07547169811320754 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `PanelView`, `FloatingWindowManager.tsx`, `CorrelationMatrixPanel.tsx`, `supabase-auth.ts`, `EagleCrest`, `InsiderTradingPanel.tsx`, `options-surface.ts`, `NurEarth3DGlobe.tsx`, `package.json`, `portfolioAttribution.ts`, `SocialSentimentPanel.tsx`, `WebGLStudioBackdrop.tsx`, `disclaimers.ts`, `DashboardPanel.tsx`, `useIDEStore.ts`, `CompanyCompsPanel.tsx`, `CongressTradingPanel.tsx`, `BacktestPanel.tsx`, `EarningsCalendarPanel.tsx`, `SupplyChainPanel.tsx`, `NuclearSeismicPanel.tsx`, `cyber-defense/page.tsx`, `app/layout.tsx`, `app/page.tsx`, `dependencies`, `YieldCurvePanel.tsx`, `RiskAlertsPanel.tsx`, `BacktestResultsPanel.tsx`, `sprint4Verticals.ts`, `NURTerminalPanel.tsx`, `GeopoliticsPanel.tsx`, `PanelExpander.tsx`, `tools/page.tsx`, `terminal/page.tsx`, `ChartReplayPanel.tsx`, `CurrencyMatrixPanel.tsx`, `OnboardingWizard.tsx`, `PortfolioManager.tsx`, `DataIngestPanel.tsx`, `@sentry/nextjs`, `useIDEStore`, `ESGScorePanel.tsx`, `GoogleEarth3DMapLibre.tsx`, `NewsFeedPanel.tsx`, `layoutPresets.ts`, `next`, `StyleBoxPanel.tsx`, `FundamentalsPanel.tsx`, `BroadcastStudioView.tsx`, `MarketBriefsPanel.tsx`, `MediaProductionPanel.tsx`, `CockpitFrame.tsx`, `OptionsPanel.tsx`, `AudioReactiveAnchor.tsx`, `dualGlobeMode.ts`, `DownloadAppModal.tsx`, `ScreenerPanel.tsx`, `EditorialVideoInjectionPanel.tsx`, `pipeline/route.ts`, `ChartsPanel.tsx`, `worldModelSeed.ts`, `ncc-engine.ts`, `PricingPanel.tsx`, `MacroRiskPanel.tsx`, `AIQuantCopilot.tsx`, `vitest`, `MorningBriefingPanel.tsx`, `omnichannelCatalog.ts`, `EarningsTranscriptPanel.tsx`?**
-  _High betweenness centrality (0.146) - this node is a cross-community bridge._
+  _High betweenness centrality (0.144) - this node is a cross-community bridge._
