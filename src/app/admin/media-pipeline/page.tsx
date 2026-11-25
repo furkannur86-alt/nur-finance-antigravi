@@ -40,22 +40,22 @@ interface PipelineApiSnapshot {
 const PIPELINE_STEPS = [
   {
     step: "01",
-    title: "Zero-Key Veri Çekimi (06:00 UTC)",
+    title: "Zero-Key Data Ingestion (06:00 UTC)",
     detail: "Frankfurter ECB FX, Binance Public, Yahoo Chart v8, World Bank & Mathematica 13.2 latest.json",
   },
   {
     step: "02",
-    title: "Google Flow B-Roll + Pillow Sayısal Kilitleme",
-    detail: "Değişmeli stüdyo planları üzerinde %100 deterministik fiyat ve endeks overlay grafikleri",
+    title: "Google Flow B-Roll + Quantitative Overlay Stamping",
+    detail: "100% deterministic live price and market index overlay graphics across dynamic studio sets",
   },
   {
     step: "03",
-    title: "8 Bölgesel Seslendirme (edge-tts) + FFmpeg split=3",
-    detail: "Tek üretimden 1080×1920 (9:16), 1920×1080 (16:9) ve 1080×1080 (1:1) çıktı + QR/URL /reports yönlendirmesi",
+    title: "8 Regional Dubbing Tracks (edge-tts) + FFmpeg Split Engine",
+    detail: "Single pipeline generating 1080×1920 (9:16), 1920×1080 (16:9), and 1080×1080 (1:1) renders + QR/URL routing",
   },
   {
     step: "04",
-    title: "Çoklu Platform Dağıtımı + Günlük PDF Üretimi",
+    title: "Omnichannel Multi-Platform Distribution + Daily PDF Digest",
     detail: "YouTube, TikTok, LinkedIn, Reels, X, Douyin/Bilibili, ShareChat/Moj, LINE VOOM & Snapchat + /api/reports/daily PDF",
   },
 ];
@@ -433,17 +433,17 @@ export default function InternalMediaPipelineAdminPage() {
 
         <section className="rounded-xl border border-white/10 bg-[#0a0f1a] p-5 space-y-4 overflow-x-auto">
           <h2 className="text-sm font-bold text-white">
-            8 Bölgesel Pazar Çoklu Platform &amp; Ses Matrisi
+            8 Regional Markets Multi-Platform &amp; Audio Voice Matrix
           </h2>
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-white/10 text-slate-400">
-                <th className="py-2 pr-4">Pazar</th>
-                <th className="py-2 pr-4">Dil</th>
-                <th className="py-2 pr-4">Yerel Varlıklar</th>
-                <th className="py-2 pr-4">Dağıtım Platformları</th>
-                <th className="py-2 pr-4">Formatlar</th>
-                <th className="py-2">Dahili Ses Motoru (edge-tts)</th>
+                <th className="py-2 pr-4">Market</th>
+                <th className="py-2 pr-4">Language</th>
+                <th className="py-2 pr-4">Regional Assets</th>
+                <th className="py-2 pr-4">Distribution Platforms</th>
+                <th className="py-2 pr-4">Formats</th>
+                <th className="py-2">Internal Voice Engine (edge-tts)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">

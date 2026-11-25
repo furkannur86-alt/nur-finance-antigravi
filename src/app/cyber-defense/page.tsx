@@ -89,11 +89,11 @@ export default function CyberDefenseHybridPage() {
     const cleanOrg = orgName.trim();
     const cleanEmail = contactEmail.trim();
     if (cleanOrg.length < 2) {
-      setFormError("Lütfen geçerli bir kurum / masa adı girin.");
+      setFormError("Please enter a valid institution / desk name.");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setFormError("Lütfen geçerli bir kurumsal e-posta adresi girin.");
+      setFormError("Please enter a valid corporate email address.");
       return;
     }
     setFormError(null);
@@ -130,22 +130,22 @@ export default function CyberDefenseHybridPage() {
               CISA KEV • RIPE ATLAS BGP • TELEGEOGRAPHY SUBMARINE CORRIDORS
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Finansal Kurumlar, Hedge Fonlar ve Kripto Yatırımcıları İçin Siber Savunma Merkezi
+              Cyber Defense &amp; Threat Intelligence Center for Financial Institutions
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Kurumsal müşteriler için olay triyajı, BGP rota anomalisi takibi ve denizaltı fiber koridor izleme; bireysel yatırımcılar için ücretsiz anlık Borsa Güvenlik Puanı, Kimlik Avı Tarayıcı ve Karşı Taraf Yoğunlaşma Testi.
+              Institutional incident triage, BGP route leak telemetry, and submarine fiber cable corridor surveillance; retail real-time Exchange Safety Score, Phishing Scanner, and Counterparty Concentration Stress Tests.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3 font-mono text-xs shrink-0 w-full lg:w-auto">
             <div className="p-3 rounded-xl bg-black/50 border border-cyan-500/20">
-              <div className="text-slate-400">TELEMETRİ</div>
+              <div className="text-slate-400">TELEMETRY</div>
               <div className="text-lg font-bold text-cyan-300">RIPE + KEV</div>
-              <div className="text-[10px] text-slate-500">Kamusal + API Akışı</div>
+              <div className="text-[10px] text-slate-500">Public + API Feed</div>
             </div>
             <div className="p-3 rounded-xl bg-black/50 border border-amber-500/20">
-              <div className="text-slate-400">KURUMSAL TRİYAJ</div>
-              <div className="text-lg font-bold text-amber-300">24 Saat</div>
-              <div className="text-[10px] text-slate-500">Öncelikli İnceleme</div>
+              <div className="text-slate-400">INSTITUTIONAL TRIAGE</div>
+              <div className="text-lg font-bold text-amber-300">24 Hours</div>
+              <div className="text-[10px] text-slate-500">Priority Response</div>
             </div>
           </div>
         </section>
@@ -156,8 +156,8 @@ export default function CyberDefenseHybridPage() {
           <div className="lg:col-span-6 bg-[#0b101b] border border-white/10 rounded-xl p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold font-mono text-cyan-300">1. BORSA &amp; ARACI KURUM GÜVENLİK PUANI</h2>
-                <p className="text-[11px] text-slate-400">8 katmanlı kurumsal saklama &amp; 2FA denetimi</p>
+                <h2 className="text-sm font-bold font-mono text-cyan-300">1. EXCHANGE &amp; BROKER SECURITY AUDIT</h2>
+                <p className="text-[11px] text-slate-400">8-layer institutional custody &amp; 2FA audit</p>
               </div>
               <div className="text-right font-mono">
                 <div className="text-2xl font-extrabold text-white">
@@ -171,12 +171,12 @@ export default function CyberDefenseHybridPage() {
               {(
                 [
                   ["hardwareFido2Enforced", "Hardware FIDO2 / YubiKey 2FA"],
-                  ["withdrawalAddressWhitelist", "24h Çekim Adresi Whitelist"],
-                  ["apiKeysReadOnlyAndIpBound", "API Salt-Okunur + IP Kısıtı"],
-                  ["antiPhishingCodeSet", "Anti-Phishing E-posta Kodu"],
-                  ["uniquePasswordManagerUsed", "24+ Krk. Benzersiz Şifre"],
-                  ["dedicatedFinanceEmailAlias", "İzole Finans E-posta Takma Adı"],
-                  ["sessionTimeoutUnder30Min", "<30 dk Oturum Zaman Aşımı"],
+                  ["withdrawalAddressWhitelist", "24h Withdrawal Address Whitelist"],
+                  ["apiKeysReadOnlyAndIpBound", "API Read-Only + IP Binding"],
+                  ["antiPhishingCodeSet", "Anti-Phishing Email Passcode"],
+                  ["uniquePasswordManagerUsed", "24+ Char Unique Password"],
+                  ["dedicatedFinanceEmailAlias", "Isolated Finance Email Alias"],
+                  ["sessionTimeoutUnder30Min", "<30 min Session Timeout"],
                 ] as const
               ).map(([key, label]) => (
                 <label key={key} className="flex items-center gap-2 p-2 rounded bg-slate-900/70 border border-slate-800 cursor-pointer">
@@ -190,7 +190,7 @@ export default function CyberDefenseHybridPage() {
                 </label>
               ))}
               <label className="p-2 rounded bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2">
-                <span>Soğuk Cüzdan %</span>
+                <span>Cold Vault %</span>
                 <input
                   type="number"
                   min={0}
@@ -209,7 +209,7 @@ export default function CyberDefenseHybridPage() {
 
             {securityAudit.remediationSteps.length > 0 && (
               <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-500/25 text-[11px] space-y-1 text-amber-200">
-                <div className="font-mono font-bold">ÖNCELİKLİ SERTLEŞTİRME ADIMLARI:</div>
+                <div className="font-mono font-bold">PRIORITY HARDENING ACTIONS:</div>
                 {securityAudit.remediationSteps.map((s, i) => (
                   <div key={i}>• {s}</div>
                 ))}
@@ -220,7 +220,7 @@ export default function CyberDefenseHybridPage() {
           {/* 2. Phishing Scanner + Exposure */}
           <div className="lg:col-span-6 space-y-5">
             <div className="bg-[#0b101b] border border-white/10 rounded-xl p-5 space-y-3">
-              <h2 className="text-sm font-bold font-mono text-amber-300">2. KİMLİK AVI (PHISHING) &amp; TYPOSQUATTING TARAYICI</h2>
+              <h2 className="text-sm font-bold font-mono text-amber-300">2. PHISHING &amp; TYPOSQUATTING SCANNER</h2>
               <input
                 value={scanUrl}
                 onChange={(e) => setScanUrl(e.target.value)}
@@ -229,7 +229,7 @@ export default function CyberDefenseHybridPage() {
               />
               <div className="flex items-center justify-between text-xs font-mono">
                 <span>
-                  Sonuç:{" "}
+                  Result:{" "}
                   <strong
                     className={
                       phishingResult.verdict === "SAFE_VERIFIED"
@@ -242,7 +242,7 @@ export default function CyberDefenseHybridPage() {
                     {phishingResult.verdict}
                   </strong>
                 </span>
-                <span className="text-slate-400">Risk Puanı: {phishingResult.riskScore}/100</span>
+                <span className="text-slate-400">Risk Score: {phishingResult.riskScore}/100</span>
               </div>
               <ul className="text-[11px] text-slate-300 space-y-1">
                 {phishingResult.findings.map((f, i) => (
@@ -253,10 +253,10 @@ export default function CyberDefenseHybridPage() {
 
             <div className="bg-[#0b101b] border border-white/10 rounded-xl p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold font-mono text-emerald-300">3. KARŞI TARAF BORSA YOĞUNLAŞMA DENETİMİ</h2>
+                <h2 className="text-sm font-bold font-mono text-emerald-300">3. COUNTERPARTY CONCENTRATION AUDIT</h2>
                 <div className="flex items-center gap-2 font-mono text-xs">
                   <span className={allocationMismatch ? "text-rose-400" : "text-emerald-400"}>
-                    Toplam: %{totalAllocationPct.toFixed(0)}
+                    Total: {totalAllocationPct.toFixed(0)}%
                   </span>
                   <span className="text-amber-300">Risk: {exposureAudit.concentrationRiskScore}/100</span>
                 </div>
@@ -264,7 +264,7 @@ export default function CyberDefenseHybridPage() {
 
               {allocationMismatch && (
                 <div className="text-[11px] text-amber-300 bg-amber-950/30 border border-amber-500/30 rounded p-2 font-mono">
-                  ⚠ Portföy dağılım toplamı %{totalAllocationPct.toFixed(1)} (hedef: %100). Tutarlı yoğunlaşma denetimi için payları %100&apos;e tamamlayın.
+                  ⚠ Portfolio allocation total is {totalAllocationPct.toFixed(1)}% (target: 100%). Align allocations to 100% for consistent concentration stress testing.
                 </div>
               )}
 
@@ -275,7 +275,7 @@ export default function CyberDefenseHybridPage() {
                       <input
                         value={alloc.venue}
                         onChange={(e) => updateAllocation(idx, { venue: e.target.value })}
-                        placeholder="Mekan / Borsa adı"
+                        placeholder="Venue / Exchange Name"
                         className="col-span-5 px-2 py-1 rounded bg-black border border-slate-700 font-mono text-xs"
                       />
                       <select
@@ -305,7 +305,7 @@ export default function CyberDefenseHybridPage() {
                         disabled={allocations.length <= 1}
                         onClick={() => setAllocations((prev) => prev.filter((_, i) => i !== idx))}
                         className="col-span-1 text-slate-500 hover:text-rose-400 disabled:opacity-30 font-mono text-xs"
-                        title="Sil"
+                        title="Delete"
                       >
                         ✕
                       </button>
@@ -319,7 +319,7 @@ export default function CyberDefenseHybridPage() {
                         }
                         className="accent-emerald-400"
                       />
-                      <span>Bağımsız Proof-of-Reserves (PoR) / Denetim Doğrulandı</span>
+                      <span>Independent Proof-of-Reserves (PoR) / Audit Verified</span>
                     </label>
                   </div>
                 ))}
@@ -329,7 +329,7 @@ export default function CyberDefenseHybridPage() {
                 <input
                   value={newVenueName}
                   onChange={(e) => setNewVenueName(e.target.value)}
-                  placeholder="Yeni Borsa / Cüzdan"
+                  placeholder="New Exchange / Wallet"
                   className="col-span-4 px-2 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
                 />
                 <select
@@ -350,7 +350,7 @@ export default function CyberDefenseHybridPage() {
                   onChange={(e) => setNewVenuePct(parseSafePct(e.target.value, 0))}
                   className="col-span-2 px-1.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono text-right"
                 />
-                <label className="col-span-1 flex items-center justify-center text-[10px] text-slate-400" title="PoR Doğrulandı">
+                <label className="col-span-1 flex items-center justify-center text-[10px] text-slate-400" title="PoR Verified">
                   <input
                     type="checkbox"
                     checked={newVenuePor}
@@ -363,7 +363,7 @@ export default function CyberDefenseHybridPage() {
                   type="submit"
                   className="col-span-2 py-1.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold hover:bg-emerald-500/30"
                 >
-                  + Ekle
+                  + Add
                 </button>
               </form>
 
@@ -381,10 +381,10 @@ export default function CyberDefenseHybridPage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <h3 className="text-sm font-bold font-mono text-white">
-                KURUMSAL FİNANS SİBER GÜVENLİK &amp; TELEMETRİ DEĞERLENDİRMESİ
+                INSTITUTIONAL CYBER SECURITY &amp; TELEMETRY ASSESSMENT
               </h3>
               <p className="text-xs text-slate-400">
-                Bankalar, aracı kurumlar ve fon masaları için olay triyajı + canlı BGP/RPKI &amp; CISA KEV terminal entegrasyonu.
+                Incident triage + live BGP/RPKI &amp; CISA KEV terminal integration for banks, brokerages, and fund desks.
               </p>
             </div>
             {!intakeRefId && (
@@ -393,7 +393,7 @@ export default function CyberDefenseHybridPage() {
                 onClick={() => setShowAssessmentForm((prev) => !prev)}
                 className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold shrink-0 cursor-pointer"
               >
-                {showAssessmentForm ? "Formu Kapat" : "Kurumsal Değerlendirme Talep Et"}
+                {showAssessmentForm ? "Close Form" : "Request Institutional Assessment"}
               </button>
             )}
           </div>
@@ -401,10 +401,10 @@ export default function CyberDefenseHybridPage() {
           {intakeRefId ? (
             <div className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-emerald-300">
               <span>
-                ✓ Kurumsal değerlendirme talebi kaydedildi (Ref: <strong>{intakeRefId}</strong> — {orgName}, {assessmentScope}).
+                ✓ Institutional assessment request logged (Ref: <strong>{intakeRefId}</strong> — {orgName}, {assessmentScope}).
               </span>
               <Link href="/terminal?view=cyber-radar" className="px-3 py-1 rounded bg-cyan-500 text-black font-bold">
-                Live Cyber Radar&apos;ı Aç ➔
+                Open Live Cyber Radar ➔
               </Link>
             </div>
           ) : (
@@ -413,7 +413,7 @@ export default function CyberDefenseHybridPage() {
                 <input
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
-                  placeholder="Kurum / Masa Adı"
+                  placeholder="Organization / Desk Name"
                   className="sm:col-span-4 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono"
                   required
                 />
@@ -421,7 +421,7 @@ export default function CyberDefenseHybridPage() {
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder="kurumsal@sirket.com"
+                  placeholder="institutional@company.com"
                   className="sm:col-span-3 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono"
                   required
                 />
@@ -438,7 +438,7 @@ export default function CyberDefenseHybridPage() {
                   type="submit"
                   className="sm:col-span-2 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold cursor-pointer"
                 >
-                  Talebi Gönder
+                  Submit Request
                 </button>
                 {formError && (
                   <div className="sm:col-span-12 text-rose-400 font-mono text-[11px]">{formError}</div>
