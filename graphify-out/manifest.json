@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "electron-main.js": {
-    "mtime": 1795609008.2489865,
-    "seen": 1795609439.0579638,
-    "ast_hash": "3449754b4773095da096d1c7ca962b5d",
+    "mtime": 1795619094.3261507,
+    "seen": 1795621299.0573065,
+    "ast_hash": "1819f1310e8d434eccc3ef5b3d3c47bf",
     "semantic_hash": ""
   },
   "electron/main.ts": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "src/components/dashboard/DashboardPanel.tsx": {
-    "mtime": 1795352556.307209,
-    "seen": 1795358254.1411533,
-    "ast_hash": "a78b4ca2a766aa24166795362e401b91",
+    "mtime": 1795621214.5096023,
+    "seen": 1795621299.283844,
+    "ast_hash": "cafb65976b45edb23e2735149f09613e",
     "semantic_hash": ""
   },
   "src/components/dashboard/LiveChart.tsx": {
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "src/components/geopolitics/GeopoliticsPanel.tsx": {
-    "mtime": 1795275997.4634416,
-    "seen": 1795276904.170729,
-    "ast_hash": "d83ff5243b48d68312c8d68f5a602822",
+    "mtime": 1795620452.8723452,
+    "seen": 1795621299.2888432,
+    "ast_hash": "d427eee822b1ecdd818d12a218b3c282",
     "semantic_hash": ""
   },
   "src/components/geopolitics/GoogleEarth3DMapLibre.tsx": {
@@ -1296,9 +1296,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/TopBar.tsx": {
-    "mtime": 1795602496.3586895,
-    "seen": 1795603531.9703543,
-    "ast_hash": "e8421bc2134480e67c712f9d15cbbc7e",
+    "mtime": 1795626469.4176598,
+    "seen": 1795626626.7428825,
+    "ast_hash": "e15940daf98f2257b9d4669d0c67c08c",
     "semantic_hash": ""
   },
   "src/components/macro/MacroRiskPanel.tsx": {
@@ -2070,9 +2070,9 @@
     "semantic_hash": ""
   },
   "src/stores/useIDEStore.ts": {
-    "mtime": 1795605988.3757436,
-    "seen": 1795606741.870522,
-    "ast_hash": "dfd6872b4a34310d36eac7e71c518cbf",
+    "mtime": 1795620331.3991673,
+    "seen": 1795621299.4374175,
+    "ast_hash": "c091e493efc4673027f6a55bf1b1d59c",
     "semantic_hash": ""
   },
   "src/types/index.ts": {
@@ -3246,9 +3246,9 @@
     "semantic_hash": ""
   },
   "src/app/terminal/page.tsx": {
-    "mtime": 1795606331.1829064,
-    "seen": 1795606741.7779717,
-    "ast_hash": "059efd433826e6d5767da94b1aef08af",
+    "mtime": 1795620792.1723244,
+    "seen": 1795621299.2617567,
+    "ast_hash": "8f74015891aab4b2763e2fbdddd7e1cd",
     "semantic_hash": ""
   },
   "src/components/briefing/MorningBriefingPanel.tsx": {
@@ -4194,9 +4194,9 @@
     "semantic_hash": ""
   },
   "src/components/geopolitics/BackgroundGlobe.tsx": {
-    "mtime": 1795606026.3145566,
-    "seen": 1795606741.7871401,
-    "ast_hash": "117d2f8589a33a07cb5bda1c4f4d6ce2",
+    "mtime": 1795626221.2781901,
+    "seen": 1795626626.729872,
+    "ast_hash": "71baa5b9ae6e470b53c0a3c3b49ed9a9",
     "semantic_hash": ""
   },
   "src/components/media/MediaLibraryPanel.tsx": {
@@ -4209,114 +4209,6 @@
     "mtime": 1795609348.8175995,
     "seen": 1795609439.2667432,
     "ast_hash": "be83b75837d38760f7ff47e8c23a8c18",
-    "semantic_hash": ""
-  },
-  ".kilocode/task_history.json": {
-    "mtime": 1795615423.9087048,
-    "seen": 1795615688.9049227,
-    "ast_hash": "450d1864674e137169442c6a21cdf69a",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/api_conversation_history.json": {
-    "mtime": 1795610273.2968655,
-    "seen": 1795615688.9049227,
-    "ast_hash": "1791c76503d2afc5cbbc1dad76800ba3",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T12-40-17-958Z-attempt-0-udivph.json": {
-    "mtime": 1795610417.9695761,
-    "seen": 1795615688.9049227,
-    "ast_hash": "7134d718868e7269ccbae7e939004ca0",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T12-42-42-907Z-attempt-1-hh76zj.json": {
-    "mtime": 1795610562.9146261,
-    "seen": 1795615688.9049227,
-    "ast_hash": "b9eeab3d119e10b5158b155b334aa25f",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T12-45-08-797Z-attempt-2-4clat7.json": {
-    "mtime": 1795610708.801615,
-    "seen": 1795615688.9049227,
-    "ast_hash": "4a3c7845787a2b474756256df13d57d0",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T12-47-36-631Z-attempt-3-ustwq9.json": {
-    "mtime": 1795610856.6396053,
-    "seen": 1795615688.9049227,
-    "ast_hash": "fa141bb31d890b2b1b1d84b09f56927a",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T12-50-08-023Z-attempt-4-c5riat.json": {
-    "mtime": 1795611008.0297809,
-    "seen": 1795615688.9049227,
-    "ast_hash": "fe37ab85ab0772abb36d640fca155763",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T12-52-47-648Z-attempt-5-xvt01z.json": {
-    "mtime": 1795611167.6570358,
-    "seen": 1795615688.9049227,
-    "ast_hash": "d0bad23b1ea9ddf775005b540962e302",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T12-55-43-454Z-attempt-6-xt1qw7.json": {
-    "mtime": 1795611343.4629838,
-    "seen": 1795615688.9049227,
-    "ast_hash": "4b2a4f5f14f1fc904d458ad044957769",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T12-59-11-322Z-attempt-7-4ve17f.json": {
-    "mtime": 1795611551.3376598,
-    "seen": 1795615688.9049227,
-    "ast_hash": "176a5fffe828d0eb83e2b7047ca3cf76",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T13-03-44-476Z-attempt-8-cldzkc.json": {
-    "mtime": 1795611824.4851727,
-    "seen": 1795615688.9049227,
-    "ast_hash": "f9eb290d15ace6b997eed70ddf9e627d",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T13-13-32-120Z-attempt-9-chp6c8.json": {
-    "mtime": 1795612421.0481892,
-    "seen": 1795615688.9049227,
-    "ast_hash": "87364f89416c69ce3acdeb8976a38d1e",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T13-29-22-485Z-attempt-10-ii1q1x.json": {
-    "mtime": 1795613362.49473,
-    "seen": 1795615688.9049227,
-    "ast_hash": "0d3c60dc30e3ba5208f6766ae6b3e0b0",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T13-41-51-965Z-attempt-11-nrexab.json": {
-    "mtime": 1795614111.9751694,
-    "seen": 1795615688.9049227,
-    "ast_hash": "6a3186429267f05e8643979eca35a181",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T13-53-17-933Z-attempt-12-zki98p.json": {
-    "mtime": 1795614797.9454813,
-    "seen": 1795615688.9049227,
-    "ast_hash": "7966f31bd59bc9bbc45bd83cf27594b1",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_2026-11-25T14-03-39-851Z-attempt-13-ky0ggy.json": {
-    "mtime": 1795615419.8647988,
-    "seen": 1795615688.9049227,
-    "ast_hash": "58ed48a12b39c140a325460e23706048",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/raw_api_payload_latest.json": {
-    "mtime": 1795615419.876186,
-    "seen": 1795615688.9049227,
-    "ast_hash": "58ed48a12b39c140a325460e23706048",
-    "semantic_hash": ""
-  },
-  ".kilocode/tasks/bae1ef63-fea0-42d2-85ea-99f48cc8318f/ui_messages.json": {
-    "mtime": 1795615420.3924234,
-    "seen": 1795615688.9049227,
-    "ast_hash": "c309bd6245c225f392f8222d4cc351c0",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -46,12 +46,14 @@ export default function TopBar() {
     openFloatingWindow,
     locale,
     setLocale,
+    applyLayoutPreset,
   } = useIDEStore();
 
   const { user } = useSupabaseAuth();
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const [layoutsMenuOpen, setLayoutsMenuOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [brainMenuOpen, setBrainMenuOpen] = useState(false);
   const [symbolSwitchOpen, setSymbolSwitchOpen] = useState(false);
@@ -507,7 +509,96 @@ export default function TopBar() {
                   }}
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-300 hover:text-white"
                 >
-                  ⊞ Tüm 32 Modül Kataloğu (` tuşu)
+                  ⊞ All 48 Modules Catalog (Press `)
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Layout Presets Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                setLayoutsMenuOpen(!layoutsMenuOpen);
+                setToolsMenuOpen(false);
+              }}
+              className={`px-2 py-1 rounded text-xs font-mono transition flex items-center gap-1 border ${
+                layoutsMenuOpen
+                  ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/50"
+                  : "bg-slate-900/60 hover:bg-slate-800 border-slate-700/60 text-slate-300"
+              }`}
+              title="Institutional Layout Presets & Workspace Memory"
+            >
+              <span>📐</span>
+              <span className="hidden sm:inline font-bold">Layouts</span>
+              <span className="text-[9px] text-slate-400">▾</span>
+            </button>
+
+            {layoutsMenuOpen && (
+              <div className="absolute right-0 top-8 w-64 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl p-1.5 z-50 text-xs font-mono space-y-0.5">
+                <div className="px-2 py-1 text-[10px] text-slate-400 border-b border-slate-800 font-bold flex justify-between items-center">
+                  <span>SOVEREIGN WORKSPACE PRESETS</span>
+                  <span className="text-cyan-400 font-mono">12-COL</span>
+                </div>
+                <button
+                  onClick={() => {
+                    applyLayoutPreset("trading");
+                    setLayoutsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-200 hover:text-white flex items-center justify-between"
+                >
+                  <span>📈 Trading Desk (Charts + DOM)</span>
+                  <span className="text-[9px] text-emerald-400 font-mono">EXEC</span>
+                </button>
+                <button
+                  onClick={() => {
+                    applyLayoutPreset("research");
+                    setLayoutsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-200 hover:text-white flex items-center justify-between"
+                >
+                  <span>🔬 Quant Research &amp; Attribution</span>
+                  <span className="text-[9px] text-cyan-400 font-mono">ALPHA</span>
+                </button>
+                <button
+                  onClick={() => {
+                    applyLayoutPreset("war-room");
+                    setLayoutsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-200 hover:text-white flex items-center justify-between"
+                >
+                  <span>🛡️ War Room Defense (Cyber &amp; Nuke)</span>
+                  <span className="text-[9px] text-rose-400 font-mono">DEFCON</span>
+                </button>
+                <button
+                  onClick={() => {
+                    applyLayoutPreset("media-tv");
+                    setLayoutsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-200 hover:text-white flex items-center justify-between"
+                >
+                  <span>📺 5-PIP Broadcast Studio</span>
+                  <span className="text-[9px] text-amber-400 font-mono">MEDIA</span>
+                </button>
+                <button
+                  onClick={() => {
+                    applyLayoutPreset("dual-globe");
+                    setLayoutsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-200 hover:text-white flex items-center justify-between"
+                >
+                  <span>🌐 Dual Globe Macro System</span>
+                  <span className="text-[9px] text-indigo-400 font-mono">GEO</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setActiveView("dashboard");
+                    setLayoutsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-900 text-slate-200 hover:text-white flex items-center justify-between border-t border-slate-800 pt-1"
+                >
+                  <span>🗖 Reset to Triple-Column Desk</span>
+                  <span className="text-[9px] text-emerald-400 font-mono">DEFAULT</span>
                 </button>
               </div>
             )}
@@ -517,7 +608,7 @@ export default function TopBar() {
           <button
             onClick={toggleHUDDrawer}
             className="relative p-1.5 rounded-md hover:bg-slate-900 text-slate-400 hover:text-white transition"
-            title="Uyarı Merkezi"
+            title="Alerts Center"
           >
             <span>🔔</span>
             {unreadAlertsCount > 0 && (
@@ -546,7 +637,7 @@ export default function TopBar() {
         <div className="absolute top-11 left-4 right-4 z-50 bg-slate-950/95 backdrop-blur-xl border border-emerald-500/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xl animate-in fade-in slide-in-from-top-1 duration-150">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold shrink-0">
-              {currentBrain.icon} {currentBrain.shortLabel} REHBERİ
+              {currentBrain.icon} {currentBrain.shortLabel} GUIDE
             </span>
             <span className="text-slate-200 text-[11px] truncate max-w-xl">
               {lastChoreographyPlan?.summaryResponse ||
