@@ -294,7 +294,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   activeTabId: null,
   consoleMessages: [],
   isRunning: false,
-  activeView: "geopolitics",
+  activeView: "dashboard",
   sidebarOpen: false,
   hudDrawerOpen: false,
   depinDockOpen: false,

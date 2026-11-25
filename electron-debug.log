@@ -237,3 +237,23 @@
 [2026-11-25T13:05:55.093Z] [Electron] BrowserWindow initialized successfully.
 [2026-11-25T13:05:56.291Z] [Electron] did-finish-load successfully
 [2026-11-25T13:09:52.300Z] [Electron] MainWindow closed.
+[2026-11-25T14:49:50.914Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-11-25T14:49:50.977Z] [Electron] app.whenReady resolved.
+[2026-11-25T14:49:50.980Z] [Electron] Initializing BrowserWindow...
+[2026-11-25T14:49:51.384Z] [Electron] Loading URL: http://localhost:3000/terminal/pro?view=geopolitics
+[2026-11-25T14:49:51.447Z] [Electron] BrowserWindow initialized successfully.
+[2026-11-25T14:49:53.972Z] [Electron] did-finish-load successfully
+[2026-11-25T14:50:04.374Z] [Electron] MainWindow closed.
+[2026-11-25T15:11:05.295Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-11-25T15:11:05.421Z] [Electron] app.whenReady resolved.
+[2026-11-25T15:11:05.424Z] [Electron] Initializing BrowserWindow...
+[2026-11-25T15:11:05.746Z] [Electron] Loading URL: http://localhost:3000/terminal?plan=b
+[2026-11-25T15:11:05.879Z] [Electron] BrowserWindow initialized successfully.
+[2026-11-25T15:11:08.566Z] [Electron] did-finish-load successfully
+[2026-11-25T15:17:32.435Z] [Electron] MainWindow closed.
+[2026-11-25T15:35:14.743Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-11-25T15:35:14.811Z] [Electron] app.whenReady resolved.
+[2026-11-25T15:35:14.814Z] [Electron] Initializing BrowserWindow...
+[2026-11-25T15:35:14.940Z] [Electron] Loading URL: http://localhost:3000/terminal?plan=b
+[2026-11-25T15:35:15.087Z] [Electron] BrowserWindow initialized successfully.
+[2026-11-25T15:35:17.159Z] [Electron] did-finish-load successfully

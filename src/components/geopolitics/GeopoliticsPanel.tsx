@@ -339,6 +339,7 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
     activeSymbol,
     setActiveSymbol,
     locale,
+    setActiveView,
   } = useIDEStore();
 
   const lang = (locale || "en").toLowerCase().slice(0, 2);
@@ -423,6 +424,17 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
     }, autoDirectorIntervalSec * 1000);
     return () => clearInterval(timer);
   }, [autopilotPaused, activeTab, filteredSignals, activeGeoEvent, setActiveGeoEvent, autoDirectorIntervalSec]);
+
+  // Allow ESC key to quickly exit full 3D Earth back to the 3-column Markets & Charts workspace
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveView("dashboard");
+      }
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [setActiveView]);
 
   const currentSignal: GeoFinancialSignal | null = activeGeoEvent ?? filteredSignals[0] ?? null;
   const chartSymbol = currentSignal
@@ -555,6 +567,23 @@ export default function GeopoliticsPanel({ tier = "PRO" }: { tier?: "FREE" | "PR
             <svg width="10" height="10" viewBox="0 0 16 16" fill="var(--ag-muted)">
               <path d="M13.65 2.35A8 8 0 1 0 16 8h-2a6 6 0 1 1-1.76-4.24L10 6h6V0l-2.35 2.35z" />
             </svg>
+          </button>
+          <div className="h-4 w-px bg-white/10 mx-1" />
+          <button
+            onClick={() => setActiveView("dashboard")}
+            className="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/10 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 flex items-center gap-1 transition-all"
+            title="Minimize 3D Earth into background shadow mode"
+          >
+            <span>🗕</span>
+            <span className="hidden sm:inline">Minimize</span>
+          </button>
+          <button
+            onClick={() => setActiveView("dashboard")}
+            className="px-2 py-0.5 rounded text-[10px] font-mono bg-red-500/15 hover:bg-red-500/30 text-red-300 border border-red-500/40 flex items-center gap-1 transition-all font-bold"
+            title="Close 3D Earth and return to World Markets & Charts (ESC)"
+          >
+            <span>✖</span>
+            <span className="hidden sm:inline">Close</span>
           </button>
         </div>
       </div>

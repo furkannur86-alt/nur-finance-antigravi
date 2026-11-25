@@ -28,8 +28,8 @@ log("[Electron] Starting NUR Finance Sovereign Workstation v5.0...");
 
 function sendViewCommand(win, view, splitView = null) {
   if (!win || win.isDestroyed()) return;
-  const baseUrl = "http://localhost:3000/terminal/pro";
-  const url = splitView ? `${baseUrl}?view=${view}&split=${splitView}` : `${baseUrl}?view=${view}`;
+  const baseUrl = "http://localhost:3000/terminal?plan=b";
+  const url = splitView ? `${baseUrl}&view=${view}&split=${splitView}` : `${baseUrl}&view=${view}`;
   win.loadURL(url).catch((e) => log("[Electron] Nav error:", e.message));
 }
 
@@ -53,7 +53,7 @@ function spawnSecondaryMonitorWindow(initialView = "cyber-radar", titleSuffix = 
       show: true,
     });
 
-    const url = `http://localhost:3000/terminal/pro?view=${initialView}`;
+    const url = `http://localhost:3000/terminal?plan=b&view=${initialView}`;
     secWin.loadURL(url).catch((err) => log("[Electron] Secondary load error:", err.message));
     secWin.focus();
 
@@ -229,11 +229,11 @@ function buildSovereignMenu() {
         },
         {
           label: "Pro Sovereign Terminal View",
-          click: () => mainWindow && mainWindow.loadURL("http://localhost:3000/terminal/pro"),
+          click: () => mainWindow && mainWindow.loadURL("http://localhost:3000/terminal?plan=b"),
         },
         {
           label: "Open in External Browser",
-          click: () => shell.openExternal("http://localhost:3000/terminal/pro"),
+          click: () => shell.openExternal("http://localhost:3000/terminal?plan=b"),
         },
       ],
     },
@@ -264,7 +264,7 @@ function createWindow() {
       show: true,
     });
 
-    const startUrl = process.env.ELECTRON_START_URL || "http://localhost:3000/terminal/pro?view=geopolitics";
+    const startUrl = process.env.ELECTRON_START_URL || "http://localhost:3000/terminal?plan=b";
     log("[Electron] Loading URL:", startUrl);
 
     mainWindow.webContents.on("did-finish-load", () => {
