@@ -78,7 +78,7 @@ export default function FreeWebTerminal() {
             </span>
           </Link>
           <span className="hidden md:inline text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-            BEDAVA NUR AI ($0.00) • {activeSymbol}
+            FREE NUR AI ($0.00) • {activeSymbol}
           </span>
         </div>
 
@@ -91,11 +91,11 @@ export default function FreeWebTerminal() {
             value={selectedBrain}
             onChange={(e) => setSelectedBrain(e.target.value as NurAiBrainId)}
             className="h-7 px-2 rounded-lg bg-black/70 border border-emerald-500/30 text-[10px] font-mono text-emerald-300 focus:outline-none"
-            title="Bedava NUR AI Beyni Seçin"
+            title="Select Free NUR AI Brain"
           >
             {NUR_AI_BRAINS.map((b) => (
               <option key={b.id} value={b.id} className="bg-[#0b101d] text-white">
-                {b.icon} {b.shortLabel} (Bedava)
+                {b.icon} {b.shortLabel} (Free)
               </option>
             ))}
           </select>
@@ -104,7 +104,7 @@ export default function FreeWebTerminal() {
               type="text"
               value={omniQuery}
               onChange={(e) => setOmniQuery(e.target.value)}
-              placeholder='Komut: "EARTH", "THYAO GP", "CYBER", "NUKE", "DEBATE ASELS"...'
+              placeholder='Command: "EARTH", "NVDA GP", "CYBER", "NUKE", "DEBATE AAPL"...'
               className="w-full h-7 pl-3 pr-12 rounded bg-black/60 border border-white/15 focus:border-emerald-400 text-xs font-mono text-white placeholder-slate-500 focus:outline-none"
             />
             <button
@@ -137,7 +137,7 @@ export default function FreeWebTerminal() {
                 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                 : "bg-white/5 text-slate-400 border-white/10 hover:text-white"
             }`}
-            title="NCC Kapalı Devre Kredi & Read-Only Cüzdan Paneli"
+            title="NCC Closed-Loop Credit & Read-Only Wallet Panel"
           >
             🎫 NCC
           </button>
@@ -167,13 +167,13 @@ export default function FreeWebTerminal() {
         <div className="flex flex-wrap items-center gap-1">
           {[
             { id: "earth3d", label: "🌍 NUR EARTH 3D", highlight: true },
-            { id: "charts", label: "📊 Canlı Grafik (GP)" },
-            { id: "markets", label: "🌐 Küresel Piyasalar (WEI)" },
-            { id: "debate", label: "⚖️ 4-AI Münazara (DEBATE)" },
-            { id: "cyber", label: "🛡️ Siber Savaş (CYBER)" },
-            { id: "nuclear", label: "☢️ Nükleer & Sismik (NUKE)" },
-            { id: "gen-ui", label: "🧬 Ekran Kodlayıcı (GEN)" },
-            { id: "news", label: "📰 Canlı Haber (TOP)" },
+            { id: "charts", label: "📊 Live Charts (GP)" },
+            { id: "markets", label: "🌐 Global Markets (WEI)" },
+            { id: "debate", label: "⚖️ 4-AI Debate (DEBATE)" },
+            { id: "cyber", label: "🛡️ Cyber Warfare (CYBER)" },
+            { id: "nuclear", label: "☢️ Nuclear & Seismic (NUKE)" },
+            { id: "gen-ui", label: "🧬 UI Synthesizer (GEN)" },
+            { id: "news", label: "📰 Live News (TOP)" },
           ].map((t) => (
             <button
               key={t.id}
@@ -195,7 +195,7 @@ export default function FreeWebTerminal() {
 
         {lastChoreographyPlan && (
           <div className="hidden lg:flex items-center gap-2 text-[10px] font-mono text-emerald-300">
-            <span>🎓 Kısayol: <strong>{lastChoreographyPlan.taughtShortcutCode}</strong></span>
+            <span>🎓 Shortcut: <strong>{lastChoreographyPlan.taughtShortcutCode}</strong></span>
           </div>
         )}
       </div>
@@ -236,7 +236,7 @@ export default function FreeWebTerminal() {
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                 <span className="font-mono text-xs font-bold tracking-wider text-amber-300">
-                  BEDAVA NUR AI QUANT COPILOT
+                  FREE NUR AI QUANT COPILOT
                 </span>
               </div>
               <button

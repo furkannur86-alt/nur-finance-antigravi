@@ -87,7 +87,7 @@ describe("NUR AI Mesh — 4-Agent Committee & Forensics", () => {
 
   it("falls back safely to baseline deterministic debate when OpenRouter fails", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "sk-test-123");
-    vi.spyOn(openrouter, "chat").mockResolvedValueOnce(null);
+    vi.spyOn(openrouter, "chat").mockResolvedValue(null);
     vi.spyOn(gemini, "hasConfiguredGemini").mockReturnValue(false);
 
     const result = await runFourAgentDebateWithAi("ASELS", "tr");

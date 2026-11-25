@@ -44,6 +44,14 @@ The terminal enforces strict runtime tier gating with zero-configuration demo mo
 
 ---
 
+## 🌍 3D Background Shadow Globe (`BackgroundGlobe.tsx`)
+
+Following sovereign design principles, the 3D Earth functions across dual modes:
+- **Ambient Shadow Mode (`z-0`):** Lightweight Canvas 3D particle sphere rotating at `0.0006 rad/frame` behind active workspace panels. Zero distraction, minimal GPU load, providing an institutional geopolitical backdrop.
+- **Top 5 High-Alpha Macro HUD:** Translucent news card in the bottom-right corner cycling through verified market-moving headlines (WSJ, Bloomberg, Reuters, FT, BBC) with asset price impact and a 1-click **`🌍 Expand 3D Earth`** transition button.
+
+---
+
 ## 🧭 8 Sidebar Navigation Groups
 
 The left sidebar features a collapsible accordion with instant search filtering across all 8 strategic categories:
@@ -108,6 +116,7 @@ The left sidebar features a collapsible accordion with instant search filtering 
    - `warroom-losers` — Capital flight losers shock desk
    - `warroom-editorial` — Breaking news editorial injection
    - `media-production` — 5-PIP Studio Pipeline & Trading Desk Launcher
+   - `media-library` — Master Media & Video Production Library (C2PA Provenance, 6 Desktop 1080p/9:16 Assets)
 
 7. **NFS INTELLIGENCE & TIERS**:
    - `terminal` — Command-line interface with 41 canonical omni-commands

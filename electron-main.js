@@ -33,7 +33,7 @@ function sendViewCommand(win, view, splitView = null) {
   win.loadURL(url).catch((e) => log("[Electron] Nav error:", e.message));
 }
 
-function spawnSecondaryMonitorWindow(initialView = "cyber-radar", titleSuffix = "Monitör #2 (NUR-SYNC-BUS)") {
+function spawnSecondaryMonitorWindow(initialView = "cyber-radar", titleSuffix = "Monitor #2 (NUR-SYNC-BUS)") {
   try {
     const secWin = new BrowserWindow({
       width: 1360,
@@ -69,36 +69,36 @@ function spawnSecondaryMonitorWindow(initialView = "cyber-radar", titleSuffix = 
 function buildSovereignMenu() {
   const template = [
     {
-      label: "🖥️ Çoklu-Monitör & Masaüstü",
+      label: "🖥️ Multi-Monitor & Desktop",
       submenu: [
         {
-          label: "Yeni Senkronize Monitör Penceresi Aç (NUR-SYNC-BUS)",
+          label: "Open Synchronized Monitor Window (NUR-SYNC-BUS)",
           accelerator: "CmdOrCtrl+Shift+N",
-          click: () => spawnSecondaryMonitorWindow("charts", "Monitör #2 — 60 FPS Grafik & DOM"),
+          click: () => spawnSecondaryMonitorWindow("charts", "Monitor #2 — 60 FPS Charts & DOM"),
         },
         {
-          label: "2. Ekranda Siber Savaş & BGP Radarını Aç (CYBER)",
+          label: "Open Cyber Warfare & BGP Radar on Secondary Display (CYBER)",
           accelerator: "CmdOrCtrl+Shift+C",
-          click: () => spawnSecondaryMonitorWindow("cyber-radar", "Monitör #2 — Küresel Siber Savaş Radarı"),
+          click: () => spawnSecondaryMonitorWindow("cyber-radar", "Monitor #2 — Global Cyber Warfare Radar"),
         },
         {
-          label: "2. Ekranda CTBTO Nükleer & Sismik Radarı Aç (NUKE)",
+          label: "Open CTBTO Nuclear & Seismic Radar on Secondary Display (NUKE)",
           accelerator: "CmdOrCtrl+Shift+U",
-          click: () => spawnSecondaryMonitorWindow("nuclear-radar", "Monitör #2 — CTBTO Nükleer & EMP Radarı"),
+          click: () => spawnSecondaryMonitorWindow("nuclear-radar", "Monitor #2 — CTBTO Nuclear & EMP Radar"),
         },
         {
-          label: "2. Ekranda NUR Earth 3D Küresel Çatışma & Boğazlar Radarı Aç (GEO)",
+          label: "Open NUR Earth 3D Geopolitical Radar on Secondary Display (GEO)",
           accelerator: "CmdOrCtrl+Shift+G",
-          click: () => spawnSecondaryMonitorWindow("geopolitics", "Monitör #2 — NUR Earth 3D & Boğazlar Radarı"),
+          click: () => spawnSecondaryMonitorWindow("geopolitics", "Monitor #2 — NUR Earth 3D & Maritime Chokepoints"),
         },
         {
-          label: "2. Ekranda 7 Bölge Sesli Piyasa Brifingi & Stüdyoyu Aç (BRIEFING)",
+          label: "Open 7-Region Audio Briefing & Studio on Secondary Display (BRIEFING)",
           accelerator: "CmdOrCtrl+Shift+T",
           click: () => {
             const tvWin = new BrowserWindow({
               width: 1440,
               height: 900,
-              title: "NUR Media — 7 Bölge Sesli Piyasa Brifingi & WebGL Küre Stüdyosu",
+              title: "NUR Media — 7-Region Audio Briefing & WebGL Studio",
               icon: path.join(__dirname, "public", "favicon.ico"),
               backgroundColor: "#05070e",
               autoHideMenuBar: false,
@@ -109,14 +109,14 @@ function buildSovereignMenu() {
         },
         { type: "separator" },
         {
-          label: "Tam Ekran Modu (Bloomberg Workstation)",
+          label: "Full Screen Mode (Bloomberg Workstation)",
           accelerator: "F11",
           click: () => {
             if (mainWindow) mainWindow.setFullScreen(!mainWindow.isFullScreen());
           },
         },
         {
-          label: "Yenile (Hard Reload)",
+          label: "Reload (Hard Reload)",
           accelerator: "CmdOrCtrl+R",
           click: () => {
             if (mainWindow) mainWindow.reload();
@@ -124,115 +124,115 @@ function buildSovereignMenu() {
         },
         { type: "separator" },
         {
-          label: "Çıkış",
+          label: "Exit",
           accelerator: "Alt+F4",
           click: () => app.quit(),
         },
       ],
     },
     {
-      label: "⌨️ Bloomberg & NUR Fonksiyon Tuşları (F2-F10)",
+      label: "⌨️ Bloomberg & NUR Function Keys (F2-F12)",
       submenu: [
         {
-          label: "F2 — GP: 60 FPS Kurumsal Grafik",
+          label: "F2 — GP: 60 FPS Institutional Charts",
           accelerator: "F2",
           click: () => sendViewCommand(mainWindow, "charts"),
         },
         {
-          label: "F3 — FA: SEC EDGAR XBRL Bilanço & Çarpanlar",
+          label: "F3 — FA: SEC EDGAR XBRL Financials & Ratios",
           accelerator: "F3",
           click: () => sendViewCommand(mainWindow, "fundamentals"),
         },
         {
-          label: "F4 — OVME: Opsiyon Zinciri & SVI Volatilite Yüzeyi",
+          label: "F4 — OVME: Options Chains & SVI Volatility Surface",
           accelerator: "F4",
           click: () => sendViewCommand(mainWindow, "options"),
         },
         {
-          label: "F5 — GEO: NUR Earth 3D (Küresel Çatışma, Nükleer & Boğazlar Radar)",
+          label: "F5 — GEO: NUR Earth 3D (Conflicts, Nuclear & Chokepoints)",
           accelerator: "F5",
           click: () => sendViewCommand(mainWindow, "geopolitics"),
         },
         {
-          label: "F6 — EMSX: L2 Emir Defteri (DOM) & Çoklu-Broker DMA",
+          label: "F6 — EMSX: L2 Order Book (DOM) & Multi-Broker DMA",
           accelerator: "F6",
           click: () => sendViewCommand(mainWindow, "oms-ems"),
         },
         { type: "separator" },
         {
-          label: "F7 — DEBATE: 4-Ajanlı Münazara Mahkemesi (NUR-Council)",
+          label: "F7 — DEBATE: 4-Agent Debate Council (NUR-Council)",
           accelerator: "F7",
           click: () => sendViewCommand(mainWindow, "ai-debate"),
         },
         {
-          label: "F8 — CYBER: Küresel Siber Savaş, BGP & 0-Day Radarı",
+          label: "F8 — CYBER: Global Cyber Warfare, BGP & 0-Day Radar",
           accelerator: "F8",
           click: () => sendViewCommand(mainWindow, "cyber-radar"),
         },
         {
-          label: "F9 — NUKE: CTBTO Nükleer Sismik, Radyasyon & NUKEMAP",
+          label: "F9 — NUKE: CTBTO Nuclear Seismic, Radiation & NUKEMAP",
           accelerator: "F9",
           click: () => sendViewCommand(mainWindow, "nuclear-radar"),
         },
         {
-          label: "F10 — GEN: Sıfırdan Ekran Kodlayan Generative UI",
+          label: "F10 — GEN: Real-Time Generative UI Synthesizer",
           accelerator: "F10",
           click: () => sendViewCommand(mainWindow, "gen-ui"),
         },
         {
-          label: "F12 — BRIEFING: 7 Bölge Sesli Piyasa Brifingi",
+          label: "F12 — BRIEFING: 7-Region Neural Audio Briefing",
           accelerator: "F12",
           click: () => sendViewCommand(mainWindow, "briefing"),
         },
         {
-          label: "DESK: Küresel Egemen Bölge Masaları (7 Bölge)",
+          label: "DESK: Global Sovereign Regional Desks (7 Regions)",
           click: () => sendViewCommand(mainWindow, "sovereign-desk"),
         },
         {
-          label: "FORENSIC: Beneish M-Score Hile Tespiti & Kriz Zaman Makinesi",
+          label: "FORENSIC: Beneish M-Score Detection & Forensic Replay",
           click: () => sendViewCommand(mainWindow, "forensic-quant"),
         },
       ],
     },
     {
-      label: "⚡ DePIN Atıl GPU & Bedava NUR AI Ağı",
+      label: "⚡ DePIN GPU & Sovereign AI Network",
       submenu: [
         {
-          label: "🟢 DePIN P2P AI Çıkarım Düğümü: AKTİF ($0.00 Bedava AI + NCC Ödülü)",
+          label: "🟢 DePIN P2P Inference Node: ACTIVE (Zero-Cost AI + NCC Rewards)",
           click: () => sendViewCommand(mainWindow, "depin-miner"),
         },
         {
-          label: "🧠 Yerel Ollama / WebGPU Hibrit AI Köprüsü: BAĞLI (127.0.0.1:11434)",
+          label: "🧠 Local Ollama / WebGPU Hybrid AI Bridge: CONNECTED (127.0.0.1:11434)",
           click: () => sendViewCommand(mainWindow, "ai-debate"),
         },
         {
-          label: "⚡ NCC İndirim Kredisi Kasası (PSD2 Madde 3(k) Kapalı Döngü)",
+          label: "⚡ NCC Discount Credit Vault (PSD2 Art. 3(k) Closed-Loop)",
           click: () => sendViewCommand(mainWindow, "nur-coin-vault"),
         },
         { type: "separator" },
         {
-          label: "🔔 Sabah Piyasa Brifingi Bildirimini Göster",
+          label: "🔔 Show Morning Market Briefing Notification",
           click: () => notifyBriefingReady("MORNING"),
         },
       ],
     },
     {
-      label: "🌐 Web & Canlı TV",
+      label: "🌐 Web & Live TV",
       submenu: [
         {
-          label: "Ana Web Portalını Aç (Landing Page)",
+          label: "Open Main Web Portal (Landing Page)",
           click: () => mainWindow && mainWindow.loadURL("http://localhost:3000/"),
         },
         {
-          label: "Free Web Terminal Görünümü",
+          label: "Free Web Terminal View",
           click: () => mainWindow && mainWindow.loadURL("http://localhost:3000/terminal/free"),
         },
         {
-          label: "Pro 38-Panel Terminal Görünümü",
+          label: "Pro Sovereign Terminal View",
           click: () => mainWindow && mainWindow.loadURL("http://localhost:3000/terminal/pro"),
         },
         {
-          label: "Harici Tarayıcıda Aç",
+          label: "Open in External Browser",
           click: () => shell.openExternal("http://localhost:3000/terminal/pro"),
         },
       ],
@@ -251,7 +251,7 @@ function createWindow() {
       height: 980,
       minWidth: 1280,
       minHeight: 800,
-      title: "NUR Finance Sovereign Workstation v5.0 — Bedava 5-Beyinli NUR AI • Siber & Nükleer Radar • DePIN GPU Düğümü",
+      title: "NUR Finance Sovereign Workstation v5.0 — 5-Engine Sovereign AI • Cyber & Nuclear Radar • DePIN Node",
       icon: path.join(__dirname, "public", "favicon.ico"),
       backgroundColor: "#06080f",
       webPreferences: {
@@ -271,7 +271,7 @@ function createWindow() {
       log("[Electron] did-finish-load successfully");
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.setTitle(
-          "NUR Finance Sovereign Workstation v5.0 — Bedava 5-Beyinli NUR AI • Siber & Nükleer Radar • DePIN GPU Düğümü"
+          "NUR Finance Sovereign Workstation v5.0 — 5-Engine Sovereign AI • Cyber & Nuclear Radar • DePIN Node"
         );
       }
     });
@@ -313,9 +313,9 @@ function notifyBriefingReady(edition = "MORNING") {
     const isMorning = edition === "MORNING";
     const n = new Notification({
       title: isMorning
-        ? "🎙️ NUR Finance — Sabah Piyasa Brifingi Hazır"
-        : "🎙️ NUR Finance — Kapanış Piyasa Özeti Hazır",
-      body: "7 Egemen Bölge ve Merkez Bankası analizi msedge-tts nöral ses ile dinlemeye hazır. Açmak için tıklayın.",
+        ? "🎙️ NUR Finance — Morning Market Briefing Ready"
+        : "🎙️ NUR Finance — Market Close Briefing Ready",
+      body: "7 Sovereign Regions and Central Bank analysis ready with neural audio synthesis. Click to listen.",
       icon: path.join(__dirname, "public", "favicon.ico"),
     });
     n.on("click", () => {
@@ -339,7 +339,7 @@ app.whenReady()
 
     try {
       globalShortcut.register("CommandOrControl+Shift+N", () => {
-        spawnSecondaryMonitorWindow("cyber-radar", "Monitör #2 (NUR-SYNC-BUS)");
+        spawnSecondaryMonitorWindow("cyber-radar", "Monitor #2 (NUR-SYNC-BUS)");
       });
       globalShortcut.register("CommandOrControl+Shift+B", () => {
         if (mainWindow) {
