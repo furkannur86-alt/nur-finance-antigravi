@@ -318,6 +318,15 @@ export const PRICING_ZONES: Record<PricingZoneId, PricingZoneSpec> = {
 export function resolveTierId(raw: string | undefined | null): TierId | null {
   if (!raw) return null;
   const normalized = raw.trim().toLowerCase();
+
+  // Direct shortcuts for NUR Finance B (Bloomberg tier - Sovereign) and R (Reuters tier - Institutional)
+  if (normalized === "b" || normalized === "bloomberg" || normalized === "nur-b" || normalized === "nur_b") {
+    return "sovereign";
+  }
+  if (normalized === "r" || normalized === "reuters" || normalized === "nur-r" || normalized === "nur_r") {
+    return "institutional";
+  }
+
   if (normalized in TIER_CATALOG) {
     return normalized as TierId;
   }

@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1794949736.9984465,
-    "seen": 1795268318.0308387,
-    "ast_hash": "f2148d250d7fb1d55d64a0e11dbaff88",
+    "mtime": 1795448792.656376,
+    "seen": 1795531766.0794797,
+    "ast_hash": "ef95f0f2ebbc5141ec97f0ff2b42ea46",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "src/app/api/media/pipeline/route.ts": {
-    "mtime": 1794427441.0847769,
-    "seen": 1794427659.7093678,
-    "ast_hash": "5d8a351820fd3cd7c9a8aff51d5adc52",
+    "mtime": 1795358647.211051,
+    "seen": 1795531766.092602,
+    "ast_hash": "b98fc4f0471a0834813f7982fec07d89",
     "semantic_hash": ""
   },
   "src/app/api/news-feed/route.ts": {
@@ -1218,9 +1218,9 @@
     "semantic_hash": ""
   },
   "src/components/geopolitics/NurEarth3DGlobe.tsx": {
-    "mtime": 1794527328.505841,
-    "seen": 1794527501.286392,
-    "ast_hash": "eced6669f555a61c1cf317d46d6657c2",
+    "mtime": 1795534870.1291158,
+    "seen": 1795540023.1719224,
+    "ast_hash": "b064c4a12500ee420f9c6f267eb79911",
     "semantic_hash": ""
   },
   "src/components/ingest/DataIngestPanel.tsx": {
@@ -3582,9 +3582,9 @@
     "semantic_hash": ""
   },
   "src/components/tv/BroadcastStudioView.tsx": {
-    "mtime": 1794528491.8477168,
-    "seen": 1794528617.9796367,
-    "ast_hash": "c0a399e7c13dadf56e0009c48612e7f5",
+    "mtime": 1795534868.8142636,
+    "seen": 1795540023.1873164,
+    "ast_hash": "a6e855bb9d0d3bb091b4520b827f4d3d",
     "semantic_hash": ""
   },
   "src/lib/audio/broadcastThemeEngine.test.ts": {
@@ -3708,9 +3708,9 @@
     "semantic_hash": ""
   },
   "src/components/terminal/MediaProductionPanel.tsx": {
-    "mtime": 1795278004.6004717,
-    "seen": 1795278336.30682,
-    "ast_hash": "5bf33a3411c4ae280bc87f88111e12c7",
+    "mtime": 1795358659.908845,
+    "seen": 1795531766.1547866,
+    "ast_hash": "6c59ced94839bb3c1b26a335aaf824a8",
     "semantic_hash": ""
   },
   "src/lib/media/videoProductionOrchestrator.test.ts": {
@@ -4139,10 +4139,28 @@
     "ast_hash": "3e59cd9d451d1a08f2583140b1c6ded7",
     "semantic_hash": ""
   },
+  "src/app/api/media/pipeline/pipeline.test.ts": {
+    "mtime": 1795358675.8005831,
+    "seen": 1795531766.092602,
+    "ast_hash": "56fc449f330e1707632bb9c9d573997c",
+    "semantic_hash": ""
+  },
+  "public/abigail_office.mp4": {
+    "mtime": 1795447262.4414842,
+    "seen": 1795531766.2814367,
+    "ast_hash": "eb29fb851235b3059f62e0961d4efb90",
+    "semantic_hash": ""
+  },
+  "public/albert_office.mp4": {
+    "mtime": 1795447263.0722249,
+    "seen": 1795531766.2814367,
+    "ast_hash": "18e333d68e0906d5bc34bbe085fdd30c",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1794949738.1861005,
-    "seen": 1795268318.207335,
-    "ast_hash": "42a1e3f1aa6e9dfbaa9447b8b87525d9",
+    "mtime": 1795448794.849918,
+    "seen": 1795531766.2844374,
+    "ast_hash": "fb6227f1fd21eb92f5bb6b2b3d40f66d",
     "semantic_hash": ""
   }
 }

@@ -75,6 +75,25 @@ const RegionalDeskPanel = dynamic(() => import("@/components/markets/RegionalDes
 const WarRoomImpactPanel = dynamic(() => import("@/components/terminal/WarRoomImpactPanel"), { ssr: false, loading: PanelFallback });
 const EditorialVideoInjectionPanel = dynamic(() => import("@/components/terminal/EditorialVideoInjectionPanel"), { ssr: false, loading: PanelFallback });
 const MediaProductionPanel = dynamic(() => import("@/components/terminal/MediaProductionPanel"), { ssr: false, loading: PanelFallback });
+const VerificationPanel = dynamic(() => import("@/components/pricing/VerificationPanel"), { ssr: false, loading: PanelFallback });
+const PortfolioAttributionPanel = dynamic(() => import("@/components/analysis/PortfolioAttributionPanel"), { ssr: false, loading: PanelFallback });
+const SupplyChainPanel = dynamic(() => import("@/components/analysis/SupplyChainPanel"), { ssr: false, loading: PanelFallback });
+const YieldCurvePanel = dynamic(() => import("@/components/analysis/YieldCurvePanel"), { ssr: false, loading: PanelFallback });
+const SectorHeatmapPanel = dynamic(() => import("@/components/analysis/SectorHeatmapPanel"), { ssr: false, loading: PanelFallback });
+const EarningsCalendarPanel = dynamic(() => import("@/components/analysis/EarningsCalendarPanel"), { ssr: false, loading: PanelFallback });
+const CongressTradingPanel = dynamic(() => import("@/components/analysis/CongressTradingPanel"), { ssr: false, loading: PanelFallback });
+const CorrelationMatrixPanel = dynamic(() => import("@/components/analysis/CorrelationMatrixPanel"), { ssr: false, loading: PanelFallback });
+const VolatilitySurfacePanel = dynamic(() => import("@/components/analysis/VolatilitySurfacePanel"), { ssr: false, loading: PanelFallback });
+const BacktestResultsPanel = dynamic(() => import("@/components/analysis/BacktestResultsPanel"), { ssr: false, loading: PanelFallback });
+const InsiderTradingPanel = dynamic(() => import("@/components/analysis/InsiderTradingPanel"), { ssr: false, loading: PanelFallback });
+const ESGScorePanel = dynamic(() => import("@/components/analysis/ESGScorePanel"), { ssr: false, loading: PanelFallback });
+const CurrencyMatrixPanel = dynamic(() => import("@/components/analysis/CurrencyMatrixPanel"), { ssr: false, loading: PanelFallback });
+const SocialSentimentPanel = dynamic(() => import("@/components/analysis/SocialSentimentPanel"), { ssr: false, loading: PanelFallback });
+const EarningsTranscriptPanel = dynamic(() => import("@/components/analysis/EarningsTranscriptPanel"), { ssr: false, loading: PanelFallback });
+const ChartReplayPanel = dynamic(() => import("@/components/analysis/ChartReplayPanel"), { ssr: false, loading: PanelFallback });
+const CompanyCompsPanel = dynamic(() => import("@/components/analysis/CompanyCompsPanel"), { ssr: false, loading: PanelFallback });
+const StyleBoxPanel = dynamic(() => import("@/components/analysis/StyleBoxPanel"), { ssr: false, loading: PanelFallback });
+const DCFCalculatorPanel = dynamic(() => import("@/components/analysis/DCFCalculatorPanel"), { ssr: false, loading: PanelFallback });
 
 const ALT_VIEW_SHORTCUTS: Record<string, PanelView> = {
   "1": "geopolitics",
@@ -97,6 +116,11 @@ const FULLSCREEN_VIEWS = [
   "cyber-radar", "nuclear-radar", "ai-debate", "gen-ui", "forensic-quant",
   "sovereign-v6", "graphify", "briefing", "sovereign-desk",
   "warroom-gainers", "warroom-losers", "warroom-editorial", "media-production",
+  "portfolio-attribution", "supply-chain", "yield-curve", "sector-heatmap",
+  "earnings-calendar", "congress-trading", "correlation-matrix", "volatility-surface",
+  "backtest-results", "insider-trading", "esg-score", "currency-matrix",
+  "social-sentiment", "earnings-transcript", "chart-replay", "company-comps",
+  "style-box", "dcf-calculator",
 ];
 
 export default function UnifiedTerminalPage() {
@@ -197,9 +221,12 @@ export default function UnifiedTerminalPage() {
       const splitParam = urlParams.get("split");
       const symParam = urlParams.get("symbol");
       const arcParam = urlParams.get("arc");
-      const tierParam = resolveTierId(urlParams.get("tier"));
+      const planParam = urlParams.get("plan") || urlParams.get("tier");
+      const tierParam = resolveTierId(planParam);
       if (tierParam) {
         setUserTier(tierParam);
+      } else if (planParam && (planParam.toLowerCase() === "free" || planParam.toLowerCase() === "observer")) {
+        setUserTier("observer");
       }
       if (symParam) {
         setActiveSymbol(symParam);
@@ -377,6 +404,42 @@ export default function UnifiedTerminalPage() {
         return <MediaProductionPanel />;
       case "terminal":
         return <NURTerminalPanel />;
+      case "portfolio-attribution":
+        return <PortfolioAttributionPanel />;
+      case "supply-chain":
+        return <SupplyChainPanel />;
+      case "yield-curve":
+        return <YieldCurvePanel />;
+      case "sector-heatmap":
+        return <SectorHeatmapPanel />;
+      case "earnings-calendar":
+        return <EarningsCalendarPanel />;
+      case "congress-trading":
+        return <CongressTradingPanel />;
+      case "correlation-matrix":
+        return <CorrelationMatrixPanel />;
+      case "volatility-surface":
+        return <VolatilitySurfacePanel />;
+      case "backtest-results":
+        return <BacktestResultsPanel />;
+      case "insider-trading":
+        return <InsiderTradingPanel />;
+      case "esg-score":
+        return <ESGScorePanel />;
+      case "currency-matrix":
+        return <CurrencyMatrixPanel />;
+      case "social-sentiment":
+        return <SocialSentimentPanel />;
+      case "earnings-transcript":
+        return <EarningsTranscriptPanel />;
+      case "chart-replay":
+        return <ChartReplayPanel />;
+      case "company-comps":
+        return <CompanyCompsPanel />;
+      case "style-box":
+        return <StyleBoxPanel />;
+      case "dcf-calculator":
+        return <DCFCalculatorPanel />;
       case "editor":
       default:
         return (

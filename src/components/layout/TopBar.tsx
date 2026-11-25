@@ -34,6 +34,7 @@ export default function TopBar() {
     executeOmniCommand,
     toggleHUDDrawer,
     notifications,
+    userTier,
     setUserTier,
     updateVerification,
     depinDockOpen,
@@ -524,15 +525,17 @@ export default function TopBar() {
             )}
           </button>
 
-          {/* User Account */}
+          {/* User Account / Sovereign Tier Display */}
           <button
             onClick={() => setAccountModalOpen(true)}
-            className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-mono text-slate-300 hover:text-white transition flex items-center gap-1"
-            title="Hesap"
+            className="px-2.5 py-1 rounded-md bg-gradient-to-r from-amber-950/60 to-slate-900 hover:from-amber-900/70 border border-amber-500/40 text-[11px] font-mono text-amber-200 transition flex items-center gap-1.5 shadow-sm"
+            title="Sovereign Terminal Account (Click to Manage)"
           >
-            <span className={user ? "text-emerald-400" : "text-slate-400"}>👤</span>
-            <span className="hidden md:inline font-bold">
-              {user ? user.email?.split("@")[0] : "Giriş"}
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="font-extrabold text-amber-300 tracking-wider">FURKAN</span>
+            <span className="text-slate-500">|</span>
+            <span className="text-emerald-400 font-bold">
+              {userTier === "institutional" ? "NUR Finance R" : "NUR Finance B"}
             </span>
           </button>
         </div>
