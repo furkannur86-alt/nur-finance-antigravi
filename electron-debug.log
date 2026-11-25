@@ -229,3 +229,4 @@
 [2026-11-25T12:21:50.921Z] [Electron] Loading URL: http://localhost:3000/terminal/pro?view=geopolitics
 [2026-11-25T12:21:51.023Z] [Electron] BrowserWindow initialized successfully.
 [2026-11-25T12:21:53.294Z] [Electron] did-finish-load successfully
+[2026-11-25T12:35:53.387Z] [Electron] MainWindow closed.
