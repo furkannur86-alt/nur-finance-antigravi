@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "src/app/terminal/free/page.tsx": {
-    "mtime": 1795685763.9841068,
-    "seen": 1795692533.2044134,
-    "ast_hash": "95ac5779f4ffe9f07882363c0d02ff02",
+    "mtime": 1795699557.848913,
+    "seen": 1795699845.161047,
+    "ast_hash": "41c55e6f6cc22e163940f34f36978dfc",
     "semantic_hash": ""
   },
   "src/app/terminal/pro/page.tsx": {
@@ -3174,9 +3174,9 @@
     "semantic_hash": ""
   },
   "src/app/terminal/page.tsx": {
-    "mtime": 1795636681.011356,
-    "seen": 1795639894.704027,
-    "ast_hash": "1672399f633f2f1396ca54d3a25b3a4d",
+    "mtime": 1795699559.4623468,
+    "seen": 1795699845.1630602,
+    "ast_hash": "4bd956454285174b992f40d425846d1b",
     "semantic_hash": ""
   },
   "src/components/briefing/MorningBriefingPanel.tsx": {

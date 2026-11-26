@@ -237,7 +237,7 @@ export default function UnifiedTerminalPage() {
       } else if (viewParam) {
         setActiveView(viewParam as PanelView);
       } else {
-        setActiveView("geopolitics");
+        setActiveView("dashboard");
       }
       if (splitParam) {
         setSecondarySplitView(splitParam as PanelView);
