@@ -61,7 +61,7 @@ export function SwarmTelemetryPanel() {
       health: 98,
     },
     {
-      id: "depin-04",
+      id: "credit-04",
       name: "ncc-credit-agent",
       role: "NCC Compute Credits & Token Verification",
       status: "running",

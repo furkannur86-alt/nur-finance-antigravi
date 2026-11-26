@@ -136,7 +136,7 @@ export class YouTubeUploader {
             snippet: {
               title: metadata.title.slice(0, 100),
               description: fullDescription,
-              tags: metadata.tags ?? ["NUR Finance", "Quant", "DePIN", "Bloomberg Terminal"],
+              tags: metadata.tags ?? ["NUR Finance", "Quant", "Macro", "Bloomberg Terminal"],
               categoryId: metadata.categoryId ?? "25",
             },
             status: {
@@ -257,7 +257,7 @@ export function generateVideoMetadata(params: {
 Template: ${params.template}
 Market Sentiment: ${params.marketMood || "Neutral"}
 Date: ${d}`,
-    tags: ["NUR Finance", "Quant", "DePIN", "Bloomberg", "Trading", "Financial Markets"],
+    tags: ["NUR Finance", "Quant", "Macro Intelligence", "Bloomberg", "Trading", "Financial Markets"],
     categoryId: "25",
     privacy: "public",
   };

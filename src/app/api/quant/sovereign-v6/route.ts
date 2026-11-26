@@ -6,7 +6,7 @@ import {
 } from "@/lib/quant/hawkes-almgren-tms29";
 import {
   verifyNccRegulatoryCompliance,
-} from "@/lib/depin/ncc-engine";
+} from "@/lib/credits/ncc-engine";
 import {
   runAutonomousRegulatoryAudit,
 } from "@/lib/compliance/regulatory-audit-sentinel";

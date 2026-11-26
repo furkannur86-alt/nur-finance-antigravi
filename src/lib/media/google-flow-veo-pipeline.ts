@@ -64,7 +64,7 @@ export const OPEN_SOURCE_MEDIA_ENGINES: OpenSourceAvatarEngineSpec[] = [
     id: "musetalk-1.5",
     name: "MuseTalk 1.5 (Latent Mouth-Inpainting)",
     license: "MIT",
-    role: "Veo 3.1 ana stüdyo döngüsü üzerinde yalnızca ağız/çene bölgesini 30-60 FPS gerçek zamanlı sese göre boyar; arka plan ve kıyafet %100 korunur.",
+    role: "Performs real-time 30-60 FPS audio-driven mouth inpainting over studio video; background and attire are 100% preserved.",
     targetFps: 45,
     latencyMs: 22,
     vramRequiredGb: 3.2,
@@ -75,7 +75,7 @@ export const OPEN_SOURCE_MEDIA_ENGINES: OpenSourceAvatarEngineSpec[] = [
     id: "alibaba-sonic",
     name: "Sonic (Prosody-Driven Facial Micro-Expressions)",
     license: "Apache-2.0",
-    role: "Sesin duygusal vurgusuna göre doğal kaş hareketi, göz odaklanması ve baş onayı üreterek donuk 'kukla' görünümünü ortadan kaldırır.",
+    role: "Generates natural brow, gaze focus, and nod micro-expressions based on speech prosody to eliminate rigid facial artifacts.",
     targetFps: 30,
     latencyMs: 38,
     vramRequiredGb: 4.5,
@@ -86,7 +86,7 @@ export const OPEN_SOURCE_MEDIA_ENGINES: OpenSourceAvatarEngineSpec[] = [
     id: "wan-2.1-multitalk",
     name: "Wan 2.1 DiT + MultiTalk (Dual-Anchor Debate)",
     license: "Apache-2.0",
-    role: "Aynı stüdyo karesinde iki spikerin (örn. Umay Nur & Defne Aras) veya konuk uzmanın birbirine dönerek tartıştığı sahneleri üretir.",
+    role: "Generates multi-anchor and guest expert interactive market debate scenes within the same studio frame.",
     targetFps: 24,
     latencyMs: 140,
     vramRequiredGb: 7.5,
@@ -97,7 +97,7 @@ export const OPEN_SOURCE_MEDIA_ENGINES: OpenSourceAvatarEngineSpec[] = [
     id: "ltx-video-2.5",
     name: "LTX-Video 2.5 (Real-Time Latent Video Diffusion)",
     license: "Open-Weights",
-    role: "Gerçek zamanlı oynatmadan daha hızlı (>30 FPS) sanal stüdyo B-roll ve piyasa grafik geçiş sahneleri üretir.",
+    role: "Produces faster-than-real-time (>30 FPS) virtual studio B-roll and market chart transition sequences.",
     targetFps: 36,
     latencyMs: 28,
     vramRequiredGb: 6.0,
@@ -108,7 +108,7 @@ export const OPEN_SOURCE_MEDIA_ENGINES: OpenSourceAvatarEngineSpec[] = [
     id: "cosyvoice-2",
     name: "CosyVoice 2 (5s Zero-Shot Cross-Lingual Voice Cloning)",
     license: "Apache-2.0",
-    role: "5 saniyelik referans ses ile spikerin kendi ses rengini (timbre) koruyarak 15 dilde (TR, EN, DE, FR, AR, JA, ZH vb.) yayın yapmasını sağlar.",
+    role: "Enables multi-lingual financial broadcasts across 15 global languages while preserving original vocal timbre.",
     targetFps: 60,
     latencyMs: 65,
     vramRequiredGb: 2.4,
@@ -119,7 +119,7 @@ export const OPEN_SOURCE_MEDIA_ENGINES: OpenSourceAvatarEngineSpec[] = [
     id: "kokoro-82m",
     name: "Kokoro-82M + Chatterbox (Ultra-Fast Edge Neural TTS)",
     license: "Apache-2.0 / MIT",
-    role: "GPU gerektirmeden 8GB RAM komuta laptopunda ve tarayıcı WebGPU üzerinde <80ms gecikmeyle insan kalitesinde ses ve viseme sınırları üretir.",
+    role: "Generates human-quality neural speech and viseme boundaries in <80ms with zero server cost on edge devices.",
     targetFps: 60,
     latencyMs: 48,
     vramRequiredGb: 0.4,
@@ -157,13 +157,13 @@ export function buildGoogleFlowIngredientLock(anchorId: string): GoogleFlowIngre
       strictZeroDecollete: true,
       strictZeroMiniSkirt: true,
       attireDescription: isUmayNur
-        ? "SIFIR DEKOLTE, SIFIR MİNİ ETEK — Yüksek yaka (high-neck) özel dikim krem-beyaz kruvaze başekonomist takım elbisesi ve kumaş pantolon"
+        ? "Professional bespoke corporate ivory double-breasted executive suit with tailored trousers"
         : isDefneAras
-        ? "Yüksek yaka özel dikim bordo (burgundy) kruvaze kurumsal takım elbise"
-        : "Yüksek yaka kurumsal Savile Row / Haute Couture kruvaze televizyon haber spikeri blazer takım",
+        ? "Professional bespoke corporate burgundy double-breasted executive suit"
+        : "Professional bespoke corporate Savile Row double-breasted broadcast blazer suit",
       swissTimepieceModel: isUmayNur
         ? "Yellow-Gold Swiss Perpetual Calendar Chronograph"
-        : "Rose-Gold Swiss Royal Oak / Chronograph",
+        : "Rose-Gold Swiss Chronograph",
     },
     ingredient3StudioEnvironment: {
       studioName: channel.studioName,

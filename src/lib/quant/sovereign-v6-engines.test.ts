@@ -12,7 +12,7 @@ import {
 import {
   verifyNccRegulatoryCompliance,
   calculateNccLoyaltyCredits,
-} from "../depin/ncc-engine";
+} from "../credits/ncc-engine";
 import {
   runAutonomousRegulatoryAudit,
 } from "../compliance/regulatory-audit-sentinel";

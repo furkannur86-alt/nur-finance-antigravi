@@ -230,7 +230,7 @@ export default function FreeWebTerminal() {
       <footer className="h-7 border-t border-white/10 bg-[#05070b] px-4 flex items-center justify-between text-[10px] font-mono text-slate-400 shrink-0">
         <div className="flex items-center gap-4">
           <span className="text-emerald-400">● 6-LAYER FREE NUR AI MESH: ONLINE ($0.00)</span>
-          <span className="hidden sm:inline">DEPIN COMPUTE-FOR-ACCESS: READY</span>
+          <span className="hidden sm:inline">NUR CLOUD INTELLIGENCE: READY</span>
           <span className="hidden md:inline">CISA KEV + CTBTO + BGP RADAR: ACTIVE</span>
         </div>
         <div className="flex items-center gap-4">

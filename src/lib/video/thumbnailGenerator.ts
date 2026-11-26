@@ -4,7 +4,7 @@
  * Generates broadcast-grade 1280x720 thumbnails with:
  * - High-contrast Bloomberg/Reuters dark palette (#07090E, gold #F5A623, cyber blue #00D4FF, green #00C896, red #FF4D6A)
  * - Dynamic ticker badges (e.g. BTC +4.2%, NVDA -1.8%, XAU $2,780)
- * - Category banner (DAILY BRIEF, DEEP DIVE, DEPIN METRICS, BREAKING FLASH)
+ * - Category banner (DAILY BRIEF, DEEP DIVE, MACRO PULSE, BREAKING FLASH)
  * - Official NUR Finance Eagle Crest watermark
  * - EU AI Act Article 50 transparent synthetic disclosure tag
  */
@@ -18,7 +18,7 @@ export interface ThumbnailBadge {
 export interface ThumbnailConfig {
   title: string;
   subtitle?: string;
-  category: "DAILY BRIEF" | "DEEP DIVE" | "DEPIN METRICS" | "BREAKING FLASH" | "QUANT LAB";
+  category: "DAILY BRIEF" | "DEEP DIVE" | "MACRO PULSE" | "BREAKING FLASH" | "QUANT LAB";
   anchorName?: string;
   badges: ThumbnailBadge[];
   marketMood?: "bullish" | "bearish" | "neutral" | "breaking";
@@ -43,7 +43,7 @@ export function generateThumbnailSvg(config: ThumbnailConfig): string {
   const accentColor =
     category === "BREAKING FLASH"
       ? "#FF3B30"
-      : category === "DEPIN METRICS"
+      : category === "MACRO PULSE"
       ? "#00D4FF"
       : marketMood === "bullish"
       ? "#00C896"

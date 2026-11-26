@@ -84,12 +84,12 @@ export default function FloatingPiPTV() {
             href="/tv"
             className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30"
           >
-            Tam Stüdyo ↗
+            Full Studio ↗
           </Link>
           <button
             onClick={() => setMinimized(true)}
             className="text-xs font-mono text-slate-400 hover:text-white px-1.5"
-            title="Küçült"
+            title="Minimize"
           >
             —
           </button>
@@ -135,7 +135,7 @@ export default function FloatingPiPTV() {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-mono text-amber-400 font-bold">
-                CANLI ODAK: ${activeSymbol}
+                LIVE FOCUS: ${activeSymbol}
               </span>
               <span className="text-[8px] font-mono text-emerald-400/80 bg-emerald-950/60 px-1 py-0.2 rounded border border-emerald-500/20">
                 AI ART.50
@@ -143,9 +143,9 @@ export default function FloatingPiPTV() {
             </div>
             <div className="text-[10px] text-slate-300">
               {channelId === "nur-global"
-                ? "Global Lead: Umay Nur"
+                ? "Chief Anchor: Umay Nur"
                 : channelId === "nur-turkey"
-                ? "Moderatör: Defne Aras"
+                ? "Anchor: Defne Aras"
                 : channelId === "nur-deutsch"
                 ? "Anchor: Elena Richter"
                 : "Anchor: Victoria Ashworth"}
@@ -156,7 +156,7 @@ export default function FloatingPiPTV() {
               onClick={speakQuickBrief}
               className="px-2 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-[10px]"
             >
-              {speaking ? "🔊..." : "🔊 Sesli Özet"}
+              {speaking ? "🔊..." : "🔊 Audio Brief"}
             </button>
             <button
               onClick={() => executeOmniCommand(`DEBATE ${activeSymbol}`)}

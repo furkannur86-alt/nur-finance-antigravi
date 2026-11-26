@@ -20,7 +20,7 @@ export interface AuditLogEntry {
     | "VIP_INVITE_VERIFIED"
     | "TIER_UPGRADE"
     | "SECRET_ROTATED"
-    | "DEPIN_SETTLEMENT_REQUESTED";
+    | "CREDIT_SETTLEMENT_REQUESTED";
   resourceType: string;
   resourceId?: string;
   payload: Record<string, unknown>;

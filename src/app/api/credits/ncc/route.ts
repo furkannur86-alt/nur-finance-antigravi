@@ -6,7 +6,7 @@ import {
   NccAccountBalance,
   NccLoyaltyTier,
   NccRedeemableTier,
-} from "@/lib/depin/ncc-engine";
+} from "@/lib/credits/ncc-engine";
 
 const ALLOWED_TIERS: readonly NccRedeemableTier[] = [
   "pro",
