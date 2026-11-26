@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
-    "mtime": 1794492688.2712388,
-    "seen": 1794493419.4213688,
-    "ast_hash": "207bb9cfea10746d917e3baf9c36c0d4",
+    "mtime": 1795697066.0131452,
+    "seen": 1795697364.1268106,
+    "ast_hash": "806e0e9ad681d27c473a19edf314f6a0",
     "semantic_hash": ""
   },
   "src/app/live-snapshot/page.tsx": {
@@ -2037,12 +2037,6 @@
     "mtime": 1795606196.499983,
     "seen": 1795606741.870522,
     "ast_hash": "0221ebae1149098e9c0db8f3b9b64913",
-    "semantic_hash": ""
-  },
-  "test/NurCoin.test.ts": {
-    "mtime": 1794410539.407961,
-    "seen": 1794412987.0547159,
-    "ast_hash": "9c17cbc579b7f846c626faa0126062f9",
     "semantic_hash": ""
   },
   "tsconfig.json": {
