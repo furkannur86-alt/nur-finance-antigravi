@@ -258,3 +258,9 @@
 [2026-11-25T15:35:15.087Z] [Electron] BrowserWindow initialized successfully.
 [2026-11-25T15:35:17.159Z] [Electron] did-finish-load successfully
 [2026-11-25T15:41:36.989Z] [Electron] MainWindow closed.
+[2026-11-26T13:35:02.531Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-11-26T13:35:02.635Z] [Electron] app.whenReady resolved.
+[2026-11-26T13:35:02.639Z] [Electron] Initializing BrowserWindow...
+[2026-11-26T13:35:02.794Z] [Electron] Loading URL: http://localhost:3000/terminal?plan=b
+[2026-11-26T13:35:02.970Z] [Electron] BrowserWindow initialized successfully.
+[2026-11-26T13:35:05.361Z] [Electron] did-finish-load successfully
