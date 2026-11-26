@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1795269838.9179952,
-    "seen": 1795270332.6904752,
-    "ast_hash": "352511f1df5d68530d7583dd69d9d543",
+    "mtime": 1795700726.1374319,
+    "seen": 1795700935.8081355,
+    "ast_hash": "b326a289412797d0a4361632b2c43f54",
     "semantic_hash": ""
   },
   "src/app/robots.ts": {
@@ -4155,6 +4155,12 @@
     "mtime": 1794424665.5726616,
     "seen": 1795692533.2896457,
     "ast_hash": "d9e320c87d3718978774cc30e544a8fd",
+    "semantic_hash": ""
+  },
+  "src/app/landing/page.tsx": {
+    "mtime": 1795269838.9179952,
+    "seen": 1795700935.8081355,
+    "ast_hash": "352511f1df5d68530d7583dd69d9d543",
     "semantic_hash": ""
   },
   "package-lock.json": {
