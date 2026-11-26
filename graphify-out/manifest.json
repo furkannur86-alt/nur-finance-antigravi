@@ -2610,9 +2610,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/WorkspaceNavigation.tsx": {
-    "mtime": 1795275939.0920327,
-    "seen": 1795276904.1791277,
-    "ast_hash": "377dabb8d00ab277217b6c73b5e0b3b8",
+    "mtime": 1795640864.9567485,
+    "seen": 1795641072.8406954,
+    "ast_hash": "d59a5aa5b1f8f20d0edd16e9f421813a",
     "semantic_hash": ""
   },
   "src/components/tv/WebGLStudioBackdrop.tsx": {

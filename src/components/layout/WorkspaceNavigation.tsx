@@ -1,9 +1,106 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useState } from "react";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { PanelView } from "@/types";
 import { cyberSound } from "@/lib/audio/sound-synth";
+
+export type NavCategory = "MARKETS" | "TRADING" | "ANALYSIS" | "RISK" | "MEDIA" | "INTELLIGENCE";
+
+export interface NavItem {
+  id: PanelView;
+  label: string;
+  icon: string;
+  shortcut?: string;
+  hotkeyTag?: string;
+}
+
+export interface NavGroup {
+  id: NavCategory;
+  label: string;
+  icon: string;
+  color: string;
+  views: NavItem[];
+}
+
+export const BLOOMBERG_NAV_GROUPS: NavGroup[] = [
+  {
+    id: "MARKETS",
+    label: "Markets",
+    icon: "📊",
+    color: "#38bdf8",
+    views: [
+      { id: "dashboard", label: "Workstation", icon: "🖥️", shortcut: "F1", hotkeyTag: "TOP" },
+      { id: "global-markets", label: "World Bourses", icon: "🌐", hotkeyTag: "WEI" },
+      { id: "economic-data", label: "FRED Macro", icon: "🏦", shortcut: "F6", hotkeyTag: "ECO" },
+      { id: "currency-matrix", label: "FX Matrix", icon: "💱", hotkeyTag: "FXC" },
+    ],
+  },
+  {
+    id: "TRADING",
+    label: "Trading",
+    icon: "⚡",
+    color: "#00d4aa",
+    views: [
+      { id: "charts", label: "Candlestick 60FPS", icon: "📈", shortcut: "F8", hotkeyTag: "GP" },
+      { id: "options", label: "Options & Greeks", icon: "⚙️", shortcut: "F10", hotkeyTag: "OMON" },
+      { id: "oms-ems", label: "Order Bridge DMA", icon: "⚡", shortcut: "F4", hotkeyTag: "EMSX" },
+      { id: "volatility-surface", label: "Vol Surface", icon: "🌊", hotkeyTag: "VOL" },
+      { id: "portfolio", label: "Portfolio P&L", icon: "💼", shortcut: "F3", hotkeyTag: "PORT" },
+      { id: "backtest", label: "Backtester", icon: "⏪", hotkeyTag: "BT" },
+    ],
+  },
+  {
+    id: "ANALYSIS",
+    label: "Analysis",
+    icon: "🔬",
+    color: "#a78bfa",
+    views: [
+      { id: "fundamentals", label: "Financials (FA)", icon: "📋", hotkeyTag: "FA" },
+      { id: "screener", label: "Stock Screener", icon: "🔍", hotkeyTag: "EQS" },
+      { id: "yield-curve", label: "Yield Curve", icon: "📉", hotkeyTag: "YCRV" },
+      { id: "dcf-calculator", label: "DCF Valuation", icon: "🧮", hotkeyTag: "DCF" },
+      { id: "sector-heatmap", label: "Sector Treemap", icon: "🗺️", hotkeyTag: "MAP" },
+      { id: "supply-chain", label: "Supply Chain", icon: "⛓️", hotkeyTag: "SPLC" },
+    ],
+  },
+  {
+    id: "RISK",
+    label: "Risk & Security",
+    icon: "🛡️",
+    color: "#f43f5e",
+    views: [
+      { id: "macro-risk", label: "Tail Risk & VaR", icon: "⚠️", shortcut: "F2", hotkeyTag: "VAR" },
+      { id: "cyber-radar", label: "Cyber Warfare", icon: "🛡️", shortcut: "F7", hotkeyTag: "CYBR" },
+      { id: "nuclear-radar", label: "CTBTO Nuclear", icon: "☢️", hotkeyTag: "NUKE" },
+      { id: "geopolitics", label: "3D Earth Globe", icon: "🌍", shortcut: "F5", hotkeyTag: "GEO" },
+    ],
+  },
+  {
+    id: "MEDIA",
+    label: "Media & News",
+    icon: "📰",
+    color: "#fbbf24",
+    views: [
+      { id: "news", label: "Institutional Wire", icon: "📰", hotkeyTag: "NW" },
+      { id: "briefing", label: "Morning Audio Briefing", icon: "🎙️", shortcut: "F12", hotkeyTag: "BRF" },
+      { id: "media-library", label: "Media Studio", icon: "📺", hotkeyTag: "TV" },
+      { id: "research", label: "Research Desk", icon: "📑", hotkeyTag: "RCH" },
+    ],
+  },
+  {
+    id: "INTELLIGENCE",
+    label: "Intelligence",
+    icon: "👥",
+    color: "#10b981",
+    views: [
+      { id: "congress-trading", label: "Congress Trades", icon: "🏛️", hotkeyTag: "CAP" },
+      { id: "insider-trading", label: "Insider Blotter", icon: "🕵️", hotkeyTag: "INS" },
+      { id: "social-sentiment", label: "Sentiment Index", icon: "💬", hotkeyTag: "SENT" },
+      { id: "ai-debate", label: "4-Agent Council", icon: "⚖️", shortcut: "F11", hotkeyTag: "AI" },
+    ],
+  },
+];
 
 export type CanonicalWorkspace = "INTELLIGENCE" | "MARKETS" | "EXECUTION";
 
@@ -20,287 +117,182 @@ export interface WorkspaceGroup {
   }>;
 }
 
-const WORKSPACE_TRANSLATIONS: Record<string, Record<CanonicalWorkspace, { label: string; views: Record<string, string> }>> = {
-  en: {
-    INTELLIGENCE: {
-      label: "Global Intelligence",
-      views: {
-        geopolitics: "3D Earth Globe",
-        "cyber-radar": "Cyber Warfare",
-        "nuclear-radar": "Nuclear / CTBTO",
-        "macro-risk": "Tail Risk",
-      },
-    },
-    MARKETS: {
-      label: "Markets & Financials",
-      views: {
-        charts: "Charts (GP)",
-        fundamentals: "XBRL Financials (FA)",
-        screener: "Stock Screener (EQS)",
-        options: "Options & GEX",
-        "economic-data": "FRED Macro (ECO)",
-        "global-markets": "World Indices",
-      },
-    },
-    EXECUTION: {
-      label: "Quant & Execution",
-      views: {
-        "oms-ems": "Order Bridge (EMSX)",
-        "quant-copilot": "AI Copilot",
-        "ai-debate": "4-Agent Debate",
-        backtest: "DSR Backtester",
-        portfolio: "Portfolio & Kelly",
-        "gen-ui": "Generative UI",
-      },
-    },
-  },
-  de: {
-    INTELLIGENCE: {
-      label: "Globale Aufklärung",
-      views: {
-        geopolitics: "3D Weltkugel",
-        "cyber-radar": "Cyber-Radar",
-        "nuclear-radar": "Nuklear / CTBTO",
-        "macro-risk": "Tail-Risiko",
-      },
-    },
-    MARKETS: {
-      label: "Märkte & Bilanzen",
-      views: {
-        charts: "Charts (GP)",
-        fundamentals: "XBRL Bilanzen (FA)",
-        screener: "Aktien-Screener (EQS)",
-        options: "Optionen & GEX",
-        "economic-data": "FRED Makro (ECO)",
-        "global-markets": "Weltindizes",
-      },
-    },
-    EXECUTION: {
-      label: "Quant & Ausführung",
-      views: {
-        "oms-ems": "Orderbrücke (EMSX)",
-        "quant-copilot": "KI-Copilot",
-        "ai-debate": "4-Agenten-Debatte",
-        backtest: "DSR Backtester",
-        portfolio: "Portfolio & Kelly",
-        "gen-ui": "Generative UI",
-      },
-    },
-  },
-  tr: {
-    INTELLIGENCE: {
-      label: "Küresel İstihbarat",
-      views: {
-        geopolitics: "3D Dünya Küresi",
-        "cyber-radar": "Siber Harp",
-        "nuclear-radar": "Nükleer / CTBTO",
-        "macro-risk": "Kuyruk Riski",
-      },
-    },
-    MARKETS: {
-      label: "Piyasa & Bilanço",
-      views: {
-        charts: "Grafikler (GP)",
-        fundamentals: "XBRL Bilanço (FA)",
-        screener: "Hisse Tarama (EQS)",
-        options: "Opsiyon & GEX",
-        "economic-data": "FRED Makro (ECO)",
-        "global-markets": "Dünya Endeksleri",
-      },
-    },
-    EXECUTION: {
-      label: "Quant & İcra",
-      views: {
-        "oms-ems": "Emir Köprüsü (EMSX)",
-        "quant-copilot": "AI Copilot",
-        "ai-debate": "4-Ajan Münazara",
-        backtest: "DSR Backtester",
-        portfolio: "Portföy & Kelly",
-        "gen-ui": "Generative UI",
-      },
-    },
-  },
-  es: {
-    INTELLIGENCE: {
-      label: "Inteligencia Global",
-      views: {
-        geopolitics: "Globo Terráqueo 3D",
-        "cyber-radar": "Guerra Cibernética",
-        "nuclear-radar": "Nuclear / CTBTO",
-        "macro-risk": "Riesgo de Cola",
-      },
-    },
-    MARKETS: {
-      label: "Mercados y Balances",
-      views: {
-        charts: "Gráficos (GP)",
-        fundamentals: "Balances XBRL (FA)",
-        screener: "Filtro de Acciones (EQS)",
-        options: "Opciones y GEX",
-        "economic-data": "FRED Macro (ECO)",
-        "global-markets": "Índices Globales",
-      },
-    },
-    EXECUTION: {
-      label: "Quant y Ejecución",
-      views: {
-        "oms-ems": "Puente de Órdenes (EMSX)",
-        "quant-copilot": "Copiloto IA",
-        "ai-debate": "Debate de 4 Agentes",
-        backtest: "Backtester DSR",
-        portfolio: "Cartera y Kelly",
-        "gen-ui": "UI Generativa",
-      },
-    },
-  },
-};
-
-const BASE_WORKSPACES: WorkspaceGroup[] = [
+export const CANONICAL_WORKSPACES: WorkspaceGroup[] = [
   {
-    id: "INTELLIGENCE",
-    label: "Global Intelligence",
-    icon: "🌍",
-    primaryView: "geopolitics",
+    id: "MARKETS",
+    label: "Markets",
+    icon: "📊",
+    primaryView: "dashboard",
     views: [
-      { id: "geopolitics", label: "3D Earth Globe", icon: "🌐", shortcut: "F5" },
-      { id: "cyber-radar", label: "Cyber Warfare", icon: "🛡️", shortcut: "F7" },
-      { id: "nuclear-radar", label: "Nuclear / CTBTO", icon: "☢️" },
-      { id: "macro-risk", label: "Tail Risk", icon: "⚠️", shortcut: "F2" },
+      { id: "dashboard", label: "Workstation", icon: "🖥️", shortcut: "F1" },
+      { id: "global-markets", label: "World Bourses", icon: "🌐" },
+      { id: "charts", label: "Charts 60 FPS", icon: "📈", shortcut: "F8" },
+      { id: "options", label: "Options & Greeks", icon: "⚙️", shortcut: "F10" },
     ],
   },
   {
-    id: "MARKETS",
-    label: "Markets & Financials",
-    icon: "📈",
-    primaryView: "charts",
+    id: "INTELLIGENCE",
+    label: "Risk & Intel",
+    icon: "🛡️",
+    primaryView: "macro-risk",
     views: [
-      { id: "charts", label: "Charts (GP)", icon: "📈", shortcut: "F8" },
-      { id: "fundamentals", label: "XBRL Financials (FA)", icon: "📋" },
-      { id: "screener", label: "Stock Screener (EQS)", icon: "🔍" },
-      { id: "options", label: "Options & GEX", icon: "⚙️", shortcut: "F10" },
-      { id: "economic-data", label: "FRED Macro (ECO)", icon: "🏦", shortcut: "F6" },
-      { id: "global-markets", label: "World Indices", icon: "🌐" },
+      { id: "macro-risk", label: "Tail Risk", icon: "⚠️", shortcut: "F2" },
+      { id: "cyber-radar", label: "Cyber Warfare", icon: "🛡️", shortcut: "F7" },
+      { id: "nuclear-radar", label: "Nuclear CTBTO", icon: "☢️" },
+      { id: "geopolitics", label: "3D Earth Globe", icon: "🌍", shortcut: "F5" },
     ],
   },
   {
     id: "EXECUTION",
-    label: "Quant & Execution",
+    label: "Execution",
     icon: "⚡",
     primaryView: "oms-ems",
     views: [
-      { id: "oms-ems", label: "Order Bridge (EMSX)", icon: "⚡", shortcut: "F4" },
-      { id: "quant-copilot", label: "AI Copilot", icon: "🤖" },
-      { id: "ai-debate", label: "4-Agent Debate", icon: "⚖️", shortcut: "F12" },
-      { id: "backtest", label: "DSR Backtester", icon: "⏪" },
-      { id: "portfolio", label: "Portfolio & Kelly", icon: "💼", shortcut: "F3" },
-      { id: "gen-ui", label: "Generative UI", icon: "🧬" },
+      { id: "oms-ems", label: "Order Bridge DMA", icon: "⚡", shortcut: "F4" },
+      { id: "portfolio", label: "Portfolio P&L", icon: "💼", shortcut: "F3" },
+      { id: "ai-debate", label: "4-Agent Council", icon: "⚖️", shortcut: "F11" },
+      { id: "briefing", label: "Audio Briefing", icon: "🎙️", shortcut: "F12" },
     ],
   },
 ];
 
-export const CANONICAL_WORKSPACES = BASE_WORKSPACES;
-
 export function getWorkspaceForView(view: PanelView): CanonicalWorkspace {
-  if (["geopolitics", "cyber-radar", "nuclear-radar", "macro-risk", "alerts"].includes(view)) {
+  if (
+    [
+      "macro-risk",
+      "cyber-radar",
+      "nuclear-radar",
+      "geopolitics",
+      "congress-trading",
+      "insider-trading",
+      "social-sentiment",
+    ].includes(view)
+  ) {
     return "INTELLIGENCE";
   }
   if (
     [
-      "charts",
-      "fundamentals",
-      "screener",
-      "options",
-      "economic-data",
-      "global-markets",
-      "news-feed",
-      "data-ingest",
-      "sovereign-desk",
-      "briefing",
-      "news",
-      "research",
+      "oms-ems",
+      "portfolio",
+      "backtest",
+      "ai-debate",
+      "gen-ui",
+      "quant-copilot",
     ].includes(view)
   ) {
-    return "MARKETS";
+    return "EXECUTION";
   }
-  return "EXECUTION";
+  return "MARKETS";
 }
 
-/**
- * Clean, modern Progressive Disclosure Sub-Navigation Bar (Height: 30px)
- * Displays only the focused sub-tools for the active workspace with dynamic multi-language adaptation.
- */
+function findCategoryForView(view: PanelView): NavCategory {
+  for (const group of BLOOMBERG_NAV_GROUPS) {
+    if (group.views.some((v) => v.id === view)) {
+      return group.id;
+    }
+  }
+  return "MARKETS";
+}
+
 export default function WorkspaceSubNav() {
-  const { activeView, setActiveView, locale } = useIDEStore();
-  const currentWorkspace = getWorkspaceForView(activeView);
+  const { activeView, setActiveView } = useIDEStore();
+  const currentCategory = findCategoryForView(activeView);
+  const [selectedCategory, setSelectedCategory] = useState<NavCategory>(currentCategory);
 
-  const lang = (locale || "en").toLowerCase().slice(0, 2);
-  const dict = WORKSPACE_TRANSLATIONS[lang] || WORKSPACE_TRANSLATIONS.en;
-
-  const localizedWorkspaces = useMemo<WorkspaceGroup[]>(() => {
-    return BASE_WORKSPACES.map((group) => {
-      const gTrans = dict[group.id];
-      return {
-        ...group,
-        label: gTrans?.label || group.label,
-        views: group.views.map((v) => ({
-          ...v,
-          label: gTrans?.views[v.id] || v.label,
-        })),
-      };
-    });
-  }, [dict]);
+  // Sync selectedCategory when activeView changes from external events
+  React.useEffect(() => {
+    setSelectedCategory(findCategoryForView(activeView));
+  }, [activeView]);
 
   const activeGroup =
-    localizedWorkspaces.find((g) => g.id === currentWorkspace) || localizedWorkspaces[0];
-
-  const quickNavLabel = lang === "de" ? "Schnellmenü" : lang === "tr" ? "Kısayol Menüsü" : lang === "es" ? "Menú Rápido" : "Command Menu";
-  const liveLabel = lang === "de" ? "● Live-Feed" : lang === "tr" ? "● Canlı Akış" : lang === "es" ? "● En Vivo" : "● Live Feed";
-  const navAria = lang === "de" ? "Arbeitsbereich-Tools" : lang === "tr" ? "Çalışma Alanı Alt Araçları" : lang === "es" ? "Herramientas de Espacio de Trabajo" : "Workspace Sub-Tools";
+    BLOOMBERG_NAV_GROUPS.find((g) => g.id === selectedCategory) || BLOOMBERG_NAV_GROUPS[0];
 
   return (
     <nav
-      aria-label={navAria}
-      className="h-7 px-3 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between text-xs select-none backdrop-blur-md shrink-0"
+      aria-label="Bloomberg Workstation Categorized Navigation"
+      className="bg-[#050810]/95 border-b border-slate-800/90 text-xs select-none backdrop-blur-md shrink-0 z-30"
     >
-      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist">
-        <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider mr-1.5 hidden sm:inline">
-          {activeGroup.label}:
+      {/* Category Level Bar */}
+      <div className="h-7 px-3 flex items-center justify-between border-b border-white/[0.04] overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 shrink-0">
+          {BLOOMBERG_NAV_GROUPS.map((group) => {
+            const isCategoryActive = selectedCategory === group.id;
+            return (
+              <button
+                key={group.id}
+                onClick={() => {
+                  cyberSound.playClick();
+                  setSelectedCategory(group.id);
+                  // Also switch to primary view if not currently in this category
+                  if (findCategoryForView(activeView) !== group.id && group.views.length > 0) {
+                    setActiveView(group.views[0].id);
+                  }
+                }}
+                className={`px-2.5 py-0.5 rounded text-[11px] font-mono font-bold tracking-wide transition-all flex items-center gap-1.5 ${
+                  isCategoryActive
+                    ? "bg-white/10 text-white shadow-sm border border-white/20"
+                    : "text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent"
+                }`}
+                style={isCategoryActive ? { color: group.color, borderColor: `${group.color}40` } : {}}
+              >
+                <span className="text-xs">{group.icon}</span>
+                <span>{group.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="hidden lg:flex items-center gap-3 text-[10px] font-mono text-slate-400 shrink-0">
+          <span>
+            Quick Switch: <kbd className="text-emerald-400 font-bold">⌘K</kbd>
+          </span>
+          <span className="flex items-center gap-1 text-emerald-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            60 FPS STREAMING
+          </span>
+        </div>
+      </div>
+
+      {/* Sub-Views Level Bar */}
+      <div className="h-6 px-3 bg-[#03060d]/90 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <span
+          className="text-[9px] font-mono font-bold tracking-widest uppercase mr-2 shrink-0"
+          style={{ color: activeGroup.color }}
+        >
+          {activeGroup.id} &gt;
         </span>
+
         {activeGroup.views.map((v) => {
           const isActive = activeView === v.id;
           return (
             <button
               key={v.id}
-              role="tab"
-              aria-selected={isActive}
-              aria-label={`${v.label}${v.shortcut ? ` (${v.shortcut})` : ""}`}
               onClick={() => {
                 cyberSound.playClick();
                 setActiveView(v.id);
               }}
-              className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono font-medium transition-all flex items-center gap-1.5 focus-visible:ring-1 focus-visible:ring-emerald-400 focus-visible:outline-none ${
+              className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all flex items-center gap-1 shrink-0 ${
                 isActive
-                  ? "bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 shadow-sm"
-                  : "text-slate-300 hover:text-white hover:bg-white/5 border border-transparent"
+                  ? "bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40 shadow-xs"
+                  : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent"
               }`}
             >
-              <span className="text-xs" aria-hidden="true">{v.icon}</span>
-              <span className="whitespace-nowrap">{v.label}</span>
+              <span>{v.icon}</span>
+              <span>{v.label}</span>
+              {v.hotkeyTag && (
+                <span className="text-[8px] px-1 py-0.2 rounded bg-black/40 text-slate-400 border border-white/10">
+                  {v.hotkeyTag}
+                </span>
+              )}
               {v.shortcut && (
-                <span className="text-[9px] text-slate-400 border border-slate-700/80 rounded px-1 hidden md:inline">
-                  {v.shortcut}
+                <span className="text-[8px] text-amber-400 font-bold">
+                  [{v.shortcut}]
                 </span>
               )}
             </button>
           );
         })}
       </div>
-
-      <div className="text-[10px] font-mono text-slate-400 hidden xl:flex items-center gap-3">
-        <span>{quickNavLabel}: <kbd className="text-slate-300">⌘K</kbd></span>
-        <span className="text-emerald-400">{liveLabel}</span>
-      </div>
     </nav>
   );
 }
-
