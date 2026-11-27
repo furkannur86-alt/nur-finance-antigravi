@@ -67,7 +67,6 @@ const AIDebateRoomPanel = dynamic(() => import("@/components/ai/AIDebateRoomPane
 const GenerativeUIPanel = dynamic(() => import("@/components/ai/GenerativeUIPanel"), { ssr: false, loading: PanelFallback });
 const ForensicSupplyReplayPanel = dynamic(() => import("@/components/fundamentals/ForensicSupplyReplayPanel"), { ssr: false, loading: PanelFallback });
 const FloatingPiPTV = dynamic(() => import("@/components/media/FloatingPiPTV"), { ssr: false });
-const BackgroundGlobe = dynamic(() => import("@/components/geopolitics/BackgroundGlobe"), { ssr: false });
 const MorningBriefingPanel = dynamic(() => import("@/components/briefing/MorningBriefingPanel"), { ssr: false, loading: PanelFallback });
 const SovereignV6TelemetryPanel = dynamic(() => import("@/components/quant/SovereignV6TelemetryPanel"), { ssr: false, loading: PanelFallback });
 const GraphifyKnowledgePanel = dynamic(() => import("@/components/graphify/GraphifyKnowledgePanel"), { ssr: false, loading: PanelFallback });
@@ -543,7 +542,6 @@ export default function UnifiedTerminalPage() {
       )}
 
       <div className="flex flex-1 min-h-0 relative">
-        {activeView !== "geopolitics" && <BackgroundGlobe />}
         {sidebarOpen && <Sidebar />}
         <div className="flex flex-col flex-1 min-w-0 relative z-10">
           {secondarySplitView ? (

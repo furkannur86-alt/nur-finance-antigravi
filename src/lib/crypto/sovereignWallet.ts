@@ -154,7 +154,7 @@ function initInitialTransactions(address: string) {
   const initialTxs: WalletTransaction[] = [
     {
       id: "tx-init-01",
-      txHash: "0x54751113a8f92b7c4d1e893f44e789a0b12c3d4e5f6a7b8c9d0e1f2a3b4c5d6e",
+      txHash: "0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b",
       type: "COMPUTE_REWARD",
       amountNUR: 250.0,
       amountUSD: 460.0,

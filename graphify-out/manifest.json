@@ -89,330 +89,6 @@
     "ast_hash": "fdb9c2e44184a61978bff7176e73ba79",
     "semantic_hash": ""
   },
-  "artifacts/@openzeppelin/contracts/access/Ownable.sol/Ownable.dbg.json": {
-    "mtime": 1794242088.1613083,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/access/Ownable.sol/Ownable.json": {
-    "mtime": 1794242088.1613083,
-    "seen": 1794299709.2876487,
-    "ast_hash": "f460d63adc879635ee0ecb1de8747cd1",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/interfaces/IERC5267.sol/IERC5267.dbg.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/interfaces/IERC5267.sol/IERC5267.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "94eb0369e637623fb4dce258df19196e",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/interfaces/draft-IERC6093.sol/IERC1155Errors.dbg.json": {
-    "mtime": 1794242088.194641,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/interfaces/draft-IERC6093.sol/IERC1155Errors.json": {
-    "mtime": 1794242088.194641,
-    "seen": 1794299709.2876487,
-    "ast_hash": "6916f0291e5f2745c6526a8a172b53af",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/interfaces/draft-IERC6093.sol/IERC20Errors.dbg.json": {
-    "mtime": 1794242088.2455425,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/interfaces/draft-IERC6093.sol/IERC20Errors.json": {
-    "mtime": 1794242088.2455425,
-    "seen": 1794299709.2876487,
-    "ast_hash": "ef314d948d529ee6bf2280de1887941e",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/interfaces/draft-IERC6093.sol/IERC721Errors.dbg.json": {
-    "mtime": 1794242088.2455425,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/interfaces/draft-IERC6093.sol/IERC721Errors.json": {
-    "mtime": 1794242088.2455425,
-    "seen": 1794299709.2876487,
-    "ast_hash": "ff77839f6b23b399ea6d3ba8f560ccc2",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/ERC20.sol/ERC20.dbg.json": {
-    "mtime": 1794242088.2946632,
-    "seen": 1794299709.2876487,
-    "ast_hash": "123a2deaf0861aaa6f9792cacf5eac7c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/ERC20.sol/ERC20.json": {
-    "mtime": 1794242088.2946632,
-    "seen": 1794299709.2876487,
-    "ast_hash": "6c176dddd73b1908a82a4ecd6248f942",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/IERC20.sol/IERC20.dbg.json": {
-    "mtime": 1794242088.194641,
-    "seen": 1794299709.2876487,
-    "ast_hash": "123a2deaf0861aaa6f9792cacf5eac7c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/IERC20.sol/IERC20.json": {
-    "mtime": 1794242088.194641,
-    "seen": 1794299709.2876487,
-    "ast_hash": "a412cf7937a418f7f7740525788694f5",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol/ERC20Burnable.dbg.json": {
-    "mtime": 1794242088.3113635,
-    "seen": 1794299709.2876487,
-    "ast_hash": "08ea07deb546d5a4d25feb585b9a2ebd",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol/ERC20Burnable.json": {
-    "mtime": 1794242088.3113635,
-    "seen": 1794299709.2876487,
-    "ast_hash": "f9df886c7c86c4589686d5ab2859306a",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol/ERC20Permit.dbg.json": {
-    "mtime": 1794242088.3113635,
-    "seen": 1794299709.2876487,
-    "ast_hash": "08ea07deb546d5a4d25feb585b9a2ebd",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol/ERC20Permit.json": {
-    "mtime": 1794242088.3113635,
-    "seen": 1794299709.2876487,
-    "ast_hash": "ddad53da4425412dfb4a98a992586e2c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol/IERC20Metadata.dbg.json": {
-    "mtime": 1794242088.1613083,
-    "seen": 1794299709.2876487,
-    "ast_hash": "08ea07deb546d5a4d25feb585b9a2ebd",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol/IERC20Metadata.json": {
-    "mtime": 1794242088.1613083,
-    "seen": 1794299709.2876487,
-    "ast_hash": "d0fb117fdc1d8c300aa7ecdb6c4eb05e",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol/IERC20Permit.dbg.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "08ea07deb546d5a4d25feb585b9a2ebd",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol/IERC20Permit.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "a20fff442f9cd84f995803d8d1600391",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Bytes.sol/Bytes.dbg.json": {
-    "mtime": 1794242088.3113635,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Bytes.sol/Bytes.json": {
-    "mtime": 1794242088.3113635,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e4e6a553dc0ec028fb6ff583150e3181",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Context.sol/Context.dbg.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Context.sol/Context.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "16b12b0c39829f64ca065bf8a0776cc5",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Nonces.sol/Nonces.dbg.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Nonces.sol/Nonces.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "1ccb151ad867243b4ece621b8f0258da",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Panic.sol/Panic.dbg.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Panic.sol/Panic.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "0aff42b1ad1a85f9d365d367150f4e88",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Pausable.sol/Pausable.dbg.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Pausable.sol/Pausable.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "1f71b946608c73c64c546e9e45b11cc1",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/ReentrancyGuard.sol/ReentrancyGuard.dbg.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/ReentrancyGuard.sol/ReentrancyGuard.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "b176685472a430bc3251084feb2e044d",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/ShortStrings.sol/ShortStrings.dbg.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/ShortStrings.sol/ShortStrings.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "b2b4a93bbb8f557d3ab32fa9707b7675",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/StorageSlot.sol/StorageSlot.dbg.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/StorageSlot.sol/StorageSlot.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "55a69ee5c4d87e6d52a48b931c31f6c2",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Strings.sol/Strings.dbg.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "e8d4acf3a5c77d2130b674d987b82e8c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/Strings.sol/Strings.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "7e19132de7a9d23b163654e041af41f9",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/cryptography/ECDSA.sol/ECDSA.dbg.json": {
-    "mtime": 1794242088.1780562,
-    "seen": 1794299709.2876487,
-    "ast_hash": "123a2deaf0861aaa6f9792cacf5eac7c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/cryptography/ECDSA.sol/ECDSA.json": {
-    "mtime": 1794242088.1780562,
-    "seen": 1794299709.2876487,
-    "ast_hash": "2b1fae323ee332ebbb9cedefe2806a8e",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/cryptography/EIP712.sol/EIP712.dbg.json": {
-    "mtime": 1794242088.2290697,
-    "seen": 1794299709.2876487,
-    "ast_hash": "123a2deaf0861aaa6f9792cacf5eac7c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/cryptography/EIP712.sol/EIP712.json": {
-    "mtime": 1794242088.226462,
-    "seen": 1794299709.2876487,
-    "ast_hash": "173ea4498cbcef85d1642daa4a30f378",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol/MessageHashUtils.dbg.json": {
-    "mtime": 1794242088.2290697,
-    "seen": 1794299709.2876487,
-    "ast_hash": "123a2deaf0861aaa6f9792cacf5eac7c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol/MessageHashUtils.json": {
-    "mtime": 1794242088.2290697,
-    "seen": 1794299709.2876487,
-    "ast_hash": "4977e21552e2328bdd38fbe5ac700d42",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/math/Math.sol/Math.dbg.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "123a2deaf0861aaa6f9792cacf5eac7c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/math/Math.sol/Math.json": {
-    "mtime": 1794242088.211451,
-    "seen": 1794299709.2876487,
-    "ast_hash": "6d7f5dd3ce7b5526bd72a368c4797413",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/math/SafeCast.sol/SafeCast.dbg.json": {
-    "mtime": 1794242088.2290697,
-    "seen": 1794299709.2876487,
-    "ast_hash": "123a2deaf0861aaa6f9792cacf5eac7c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/math/SafeCast.sol/SafeCast.json": {
-    "mtime": 1794242088.2290697,
-    "seen": 1794299709.2876487,
-    "ast_hash": "5eb0f71081e3d57befc7734fab8f39af",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/math/SignedMath.sol/SignedMath.dbg.json": {
-    "mtime": 1794242088.3113635,
-    "seen": 1794299709.2876487,
-    "ast_hash": "123a2deaf0861aaa6f9792cacf5eac7c",
-    "semantic_hash": ""
-  },
-  "artifacts/@openzeppelin/contracts/utils/math/SignedMath.sol/SignedMath.json": {
-    "mtime": 1794242088.2290697,
-    "seen": 1794299709.2876487,
-    "ast_hash": "63db54cb3275751b97df4adfa1ccf3fd",
-    "semantic_hash": ""
-  },
-  "artifacts/contracts/NurCoin.sol/NurCoin.dbg.json": {
-    "mtime": 1794242088.1281517,
-    "seen": 1794299709.2876487,
-    "ast_hash": "1c3dccc67f118c5e765224e1ecc66bc9",
-    "semantic_hash": ""
-  },
-  "artifacts/contracts/NurCoin.sol/NurCoin.json": {
-    "mtime": 1794242088.1281517,
-    "seen": 1794299709.2876487,
-    "ast_hash": "59950a9b10309ffe2881ac7805e0e553",
-    "semantic_hash": ""
-  },
   "cache/solidity-files-cache.json": {
     "mtime": 1794243892.212804,
     "seen": 1794299709.2876487,
@@ -519,12 +195,6 @@
     "mtime": 1793630628.7683444,
     "seen": 1794299709.2876487,
     "ast_hash": "481fac0fdecd70e1821cc30b86030c1a",
-    "semantic_hash": ""
-  },
-  "public/fleet-data.json": {
-    "mtime": 1793630628.8313584,
-    "seen": 1794299709.2876487,
-    "ast_hash": "827b4d50769903fc64d3c7df07713b8a",
     "semantic_hash": ""
   },
   "scratch/test_edge_tts.mjs": {
@@ -1205,12 +875,6 @@
     "ast_hash": "afb5bd011763d1a841ff4b0940de4e60",
     "semantic_hash": ""
   },
-  "src/components/layout/CockpitFrame.tsx": {
-    "mtime": 1794072538.6798742,
-    "seen": 1794299709.2886627,
-    "ast_hash": "82e812cb9f1a18a3fcda6328f5141172",
-    "semantic_hash": ""
-  },
   "src/components/layout/CommandPalette.tsx": {
     "mtime": 1795615196.6464448,
     "seen": 1795615689.0513587,
@@ -1548,15 +1212,15 @@
     "semantic_hash": ""
   },
   "src/lib/crypto/sovereignWallet.ts": {
-    "mtime": 1793630629.355541,
-    "seen": 1794299709.2886627,
-    "ast_hash": "f8be451312142395bc9695ee1d921619",
+    "mtime": 1795731511.7714906,
+    "seen": 1795768326.4454353,
+    "ast_hash": "5c757913fdbff6ca6a35f6b330cf6e96",
     "semantic_hash": ""
   },
   "src/lib/crypto/wallet-gateway.ts": {
-    "mtime": 1794063536.3066823,
-    "seen": 1794299709.2886627,
-    "ast_hash": "6cb3b98babdb46d6278cefec12c55b4d",
+    "mtime": 1795731512.452942,
+    "seen": 1795768326.4454353,
+    "ast_hash": "4354be13c5a0ad203b045cc47dd1dcee",
     "semantic_hash": ""
   },
   "src/lib/data/broadcast.ts": {
@@ -2063,22 +1727,10 @@
     "ast_hash": "f5d08ece45e601b208c224c145b33c5a",
     "semantic_hash": ""
   },
-  "public/galactic-fleet.html": {
-    "mtime": 1794072574.8519835,
-    "seen": 1794299709.2896628,
-    "ast_hash": "52098a040210fc3a371706d030fd4f73",
-    "semantic_hash": ""
-  },
   "public/nur-tv-broadcast.html": {
     "mtime": 1793630628.9478726,
     "seen": 1794299709.2896628,
     "ast_hash": "a4816702b1ba7d9e93977dc029c097cb",
-    "semantic_hash": ""
-  },
-  "public/orbital-command.html": {
-    "mtime": 1794072572.1975677,
-    "seen": 1794299709.2896628,
-    "ast_hash": "8e176c9b297b600a1f2231fa1fdd6710",
     "semantic_hash": ""
   },
   "ARCHIVE_ESK\u0130_MEDYA/old_characters_images/boss_nur.jpg": {
@@ -2107,216 +1759,6 @@
   },
   "ARCHIVE_ESK\u0130_MEDYA/old_characters_images/umay_nur.jpg": {
     "mtime": 1793630628.7353225,
-    "seen": 1794299709.2896628,
-    "ast_hash": "fabdceecc6ccbfd807f0e26efdd9c003",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-aisha.png": {
-    "mtime": 1793630628.8013542,
-    "seen": 1794299709.2896628,
-    "ast_hash": "16d6cbf0a4c8a26597256c7a727a24ab",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-amara.png": {
-    "mtime": 1793630628.8013542,
-    "seen": 1794299709.2896628,
-    "ast_hash": "4b53c67dbd9a539725669e237b9fa19b",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-ananya.png": {
-    "mtime": 1793630628.808866,
-    "seen": 1794299709.2896628,
-    "ast_hash": "ba7ceb734cba24e5027301149c611be4",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-camille.png": {
-    "mtime": 1793630628.808866,
-    "seen": 1794299709.2896628,
-    "ast_hash": "5f6b630a664c0248c907734b34592b8b",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-carolina.png": {
-    "mtime": 1793630628.808866,
-    "seen": 1794299709.2896628,
-    "ast_hash": "3851401b79e5988da44cf8bd32d8edbf",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-dana.png": {
-    "mtime": 1793630628.808866,
-    "seen": 1794299709.2896628,
-    "ast_hash": "7a06a84514a5d5e94d545fb6455cb532",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-defne.png": {
-    "mtime": 1793630628.808866,
-    "seen": 1794299709.2896628,
-    "ast_hash": "7c5fa11cc3f77bfad620e8646e1733cd",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-elena.png": {
-    "mtime": 1793630628.808866,
-    "seen": 1794299709.2896628,
-    "ast_hash": "5f6b630a664c0248c907734b34592b8b",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-eloise.png": {
-    "mtime": 1793630628.808866,
-    "seen": 1794299709.2896628,
-    "ast_hash": "59dcd7e31cc2b6e6c15512e143e98f80",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-fatima.png": {
-    "mtime": 1793630628.808866,
-    "seen": 1794299709.2896628,
-    "ast_hash": "49f6aa6fdb42b0f24fe9a26606745f12",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-isabella.png": {
-    "mtime": 1793630628.8137617,
-    "seen": 1794299709.2896628,
-    "ast_hash": "ec1755f8a993039fb5a0d3a9f80acc51",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-jiwon.png": {
-    "mtime": 1793630628.8137617,
-    "seen": 1794299709.2896628,
-    "ast_hash": "5f6b630a664c0248c907734b34592b8b",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-katharina.png": {
-    "mtime": 1793630628.8147652,
-    "seen": 1794299709.2896628,
-    "ast_hash": "f7162b73985df371f2c5202d43d32752",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-lena.png": {
-    "mtime": 1793630628.8147652,
-    "seen": 1794299709.2896628,
-    "ast_hash": "dab155742723dd6aba4813284478332f",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-lucia.png": {
-    "mtime": 1793630628.815763,
-    "seen": 1794299709.2896628,
-    "ast_hash": "49f6aa6fdb42b0f24fe9a26606745f12",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-maya.png": {
-    "mtime": 1793630628.815763,
-    "seen": 1794299709.2896628,
-    "ast_hash": "49f6aa6fdb42b0f24fe9a26606745f12",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-mei-lin.png": {
-    "mtime": 1793630628.816761,
-    "seen": 1794299709.2896628,
-    "ast_hash": "754c95f8765346292fa60a703512dd0c",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-mingyu.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "754c95f8765346292fa60a703512dd0c",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-mio.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "521bbc64902d132dd8191bbccd602d74",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-misaki.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "754c95f8765346292fa60a703512dd0c",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-nadia.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "7c5fa11cc3f77bfad620e8646e1733cd",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-nurul.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "ec1755f8a993039fb5a0d3a9f80acc51",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-priya.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "a534b9e49d9a509fa56c21d66cd7ab12",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-sarah.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "3a730df16e64b368f67c76e835c88bb5",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-soyeon.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "0cff6c25c04a7cfc7e5b9d39bcd34580",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-valentina.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "7c5fa11cc3f77bfad620e8646e1733cd",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-victoria.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "10a2fe3ebd7525db45d476f97064c395",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-yuhan.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "521bbc64902d132dd8191bbccd602d74",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-zara.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "15400ef234b74e9aaebd50ffd24999e5",
-    "semantic_hash": ""
-  },
-  "public/assets/characters/host-zeynep.png": {
-    "mtime": 1793630628.8186965,
-    "seen": 1794299709.2896628,
-    "ast_hash": "242e4526ddd5c75656fea080674ba9bd",
-    "semantic_hash": ""
-  },
-  "public/images/characters/boss_nur.jpg": {
-    "mtime": 1793630628.8356512,
-    "seen": 1794299709.2896628,
-    "ast_hash": "dd342b4b9bfe0ae759e29981814073d6",
-    "semantic_hash": ""
-  },
-  "public/images/characters/elena_vance.jpg": {
-    "mtime": 1793630628.8469887,
-    "seen": 1794299709.2896628,
-    "ast_hash": "4abfa79c520cd5c934e1ef627e52f0f1",
-    "semantic_hash": ""
-  },
-  "public/images/characters/elif_nur.jpg": {
-    "mtime": 1793630628.855252,
-    "seen": 1794299709.2896628,
-    "ast_hash": "fabdceecc6ccbfd807f0e26efdd9c003",
-    "semantic_hash": ""
-  },
-  "public/images/characters/marcus_sterling.jpg": {
-    "mtime": 1793630628.863666,
-    "seen": 1794299709.2896628,
-    "ast_hash": "dd342b4b9bfe0ae759e29981814073d6",
-    "semantic_hash": ""
-  },
-  "public/images/characters/umay_nur.jpg": {
-    "mtime": 1793630628.868365,
     "seen": 1794299709.2896628,
     "ast_hash": "fabdceecc6ccbfd807f0e26efdd9c003",
     "semantic_hash": ""
@@ -3174,9 +2616,9 @@
     "semantic_hash": ""
   },
   "src/app/terminal/page.tsx": {
-    "mtime": 1795699559.4623468,
-    "seen": 1795699845.1630602,
-    "ast_hash": "4bd956454285174b992f40d425846d1b",
+    "mtime": 1795720131.1247063,
+    "seen": 1795721795.8763468,
+    "ast_hash": "dcc1eb0cf18c97379622e308e9cc1171",
     "semantic_hash": ""
   },
   "src/components/briefing/MorningBriefingPanel.tsx": {
@@ -3414,9 +2856,9 @@
     "semantic_hash": ""
   },
   "public/sw.js": {
-    "mtime": 1794492710.1540542,
-    "seen": 1794493419.370584,
-    "ast_hash": "5a0755fafb44bcfe854dd5e8e8260832",
+    "mtime": 1795712497.3685236,
+    "seen": 1795721795.8025534,
+    "ast_hash": "33c227833c974f67f8ce524f1a63a509",
     "semantic_hash": ""
   },
   "public/workers/maplibre-gl-worker.mjs": {
@@ -3426,9 +2868,9 @@
     "semantic_hash": ""
   },
   "src/components/pwa/ServiceWorkerRegister.tsx": {
-    "mtime": 1794492721.5852828,
-    "seen": 1794493419.4862192,
-    "ast_hash": "99920f65dea42e6baddef8204fa7e720",
+    "mtime": 1795712498.0837843,
+    "seen": 1795721795.9303856,
+    "ast_hash": "0e811d4976e2420086275b8e6d8d154e",
     "semantic_hash": ""
   },
   "src/components/terminal/EditorialVideoInjectionPanel.tsx": {

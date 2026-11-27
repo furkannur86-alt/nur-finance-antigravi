@@ -22,7 +22,7 @@ export const EIP712_ORDER_DOMAIN = {
   name: "NUR Sovereign Quantitative Settlement",
   version: "1",
   chainId: 1, // Ethereum Mainnet / Arbitrum
-  verifyingContract: "0x5475111300000000000000000000000000000000",
+  verifyingContract: "0x0000000000000000000000000000000000000000",
 };
 
 export const EIP712_ORDER_TYPES = {
