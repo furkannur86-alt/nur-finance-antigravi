@@ -313,3 +313,24 @@
 [2026-11-27T18:51:33.481Z] [Electron] Loading URL: http://localhost:3000/terminal?plan=b
 [2026-11-27T18:51:33.527Z] [Electron] BrowserWindow initialized successfully.
 [2026-11-27T18:51:35.352Z] [Electron] did-finish-load successfully
+[2026-11-27T19:10:15.526Z] [Electron] MainWindow closed.
+[2026-11-27T19:23:32.839Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-11-27T19:23:32.948Z] [Electron] app.whenReady resolved.
+[2026-11-27T19:23:32.951Z] [Electron] Initializing BrowserWindow...
+[2026-11-27T19:23:33.316Z] [Electron] Loading URL: http://localhost:3000/terminal?plan=b
+[2026-11-27T19:23:33.451Z] [Electron] BrowserWindow initialized successfully.
+[2026-11-27T19:23:35.987Z] [Electron] did-finish-load successfully
+[2026-11-27T19:23:44.557Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-11-27T19:23:44.995Z] [Electron] app.whenReady resolved.
+[2026-11-27T19:23:44.999Z] [Electron] Initializing BrowserWindow...
+[2026-11-27T19:23:45.248Z] [Electron] Loading URL: http://localhost:3000/terminal?plan=b
+[2026-11-27T19:23:45.839Z] [Electron] BrowserWindow initialized successfully.
+[2026-11-27T19:23:51.310Z] [Electron] did-finish-load successfully
+[2026-11-27T19:41:40.245Z] [Electron] MainWindow closed.
+[2026-11-27T19:41:54.936Z] [Electron] MainWindow closed.
+[2026-11-27T19:43:22.535Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-11-27T19:43:22.587Z] [Electron] app.whenReady resolved.
+[2026-11-27T19:43:22.591Z] [Electron] Initializing BrowserWindow...
+[2026-11-27T19:43:23.009Z] [Electron] Loading URL: http://localhost:3000/terminal?plan=b
+[2026-11-27T19:43:23.091Z] [Electron] BrowserWindow initialized successfully.
+[2026-11-27T19:43:26.804Z] [Electron] did-finish-load successfully
