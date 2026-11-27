@@ -7,6 +7,8 @@ export interface GlobeHeadline {
   source: string;
   impact: "HIGH" | "MEDIUM" | "CRITICAL";
   location?: string;
+  lat?: number;
+  lon?: number;
 }
 
 interface MetallicGlobeProps {
@@ -15,14 +17,16 @@ interface MetallicGlobeProps {
   size?: number;
   themeColor?: string;
   title?: string;
+  targetCoords?: { lat: number; lon: number; label: string } | null;
+  autoSatellite?: boolean;
 }
 
 const DEFAULT_HEADLINES: GlobeHeadline[] = [
-  { title: "FOMC Rate Cut Projections Shift Terminal Rate to 3.75%", source: "FedWatch", impact: "HIGH", location: "Washington DC" },
-  { title: "BIST 100 Foreign Liquidity Inflow Touches Multi-Month Peak", source: "Borsa Istanbul", impact: "MEDIUM", location: "Istanbul" },
-  { title: "Brent Crude Backwardation Deepens on Strait Transit Caution", source: "ICE London", impact: "HIGH", location: "Strait of Hormuz" },
-  { title: "Gold Safe-Haven Demand Solidifies Above Key Quant Pivot", source: "COMEX NY", impact: "MEDIUM", location: "New York" },
-  { title: "ECB Signals Faster Quantitative Tightening Balance Wind-down", source: "Frankfurt", impact: "HIGH", location: "Frankfurt" },
+  { title: "FOMC Rate Cut Projections Shift Terminal Rate to 3.75%", source: "FedWatch", impact: "HIGH", location: "Washington DC", lat: 38.9, lon: -77.0 },
+  { title: "BIST 100 Foreign Liquidity Inflow Touches Multi-Month Peak", source: "Borsa Istanbul", impact: "MEDIUM", location: "Istanbul", lat: 41.0, lon: 29.0 },
+  { title: "Brent Crude Backwardation Deepens on Strait Transit Caution", source: "ICE London", impact: "HIGH", location: "Strait of Hormuz", lat: 26.5, lon: 56.2 },
+  { title: "Gold Safe-Haven Demand Solidifies Above Key Quant Pivot", source: "COMEX NY", impact: "MEDIUM", location: "New York", lat: 40.7, lon: -74.0 },
+  { title: "ECB Signals Faster Quantitative Tightening Balance Wind-down", source: "Frankfurt", impact: "HIGH", location: "Frankfurt", lat: 50.1, lon: 8.6 },
 ];
 
 export default function MetallicGlobe({
@@ -31,9 +35,21 @@ export default function MetallicGlobe({
   size = 220,
   themeColor = "#00c896",
   title = "GLOBAL INTELLIGENCE",
+  targetCoords = null,
+  autoSatellite = false,
 }: MetallicGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const targetAngleRef = useRef<number | null>(null);
+
+  // When targetCoords changes, compute target longitude angle for smooth auto-rotation
+  useEffect(() => {
+    if (targetCoords) {
+      targetAngleRef.current = (-targetCoords.lon * Math.PI) / 180;
+    } else {
+      targetAngleRef.current = null;
+    }
+  }, [targetCoords]);
 
   // Slow headline transition (~25 seconds per headline)
   useEffect(() => {
@@ -44,7 +60,7 @@ export default function MetallicGlobe({
     return () => clearInterval(interval);
   }, [headlines]);
 
-  // Canvas Wireframe 3D Sphere Renderer (Extremely low CPU/GPU cost, ~0.1% CPU)
+  // Canvas Wireframe 3D Sphere Renderer
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -55,7 +71,14 @@ export default function MetallicGlobe({
     let angle = 0;
 
     const render = () => {
-      angle += rotationSpeed * 0.015;
+      if (targetAngleRef.current !== null) {
+        // Smoothly interpolate towards target longitude
+        const diff = targetAngleRef.current - angle;
+        angle += diff * 0.08;
+      } else {
+        angle += rotationSpeed * 0.015;
+      }
+
       ctx.clearRect(0, 0, size, size);
 
       const cx = size / 2;
@@ -93,7 +116,7 @@ export default function MetallicGlobe({
         ctx.stroke();
       }
 
-      // Parallels (Equator and Tropics)
+      // Parallels
       const parallels = [-0.6, -0.3, 0, 0.3, 0.6];
       parallels.forEach((p) => {
         const yOffset = p * r;
@@ -107,84 +130,135 @@ export default function MetallicGlobe({
 
       // Key Financial Centers (Nodes)
       const nodes = [
-        { lat: 0.4, lon: 0.1, label: "NYC" },
-        { lat: 0.5, lon: 0.7, label: "LDN" },
-        { lat: 0.41, lon: 1.1, label: "IST" },
-        { lat: 0.35, lon: 2.1, label: "TYO" },
-        { lat: -0.3, lon: 2.5, label: "SYD" },
+        { lat: 0.71, lon: -1.29, label: "NYC" },
+        { lat: 0.89, lon: -0.02, label: "LDN" },
+        { lat: 0.71, lon: 0.50, label: "IST" },
+        { lat: 0.62, lon: 2.43, label: "TYO" },
+        { lat: 0.87, lon: 0.15, label: "FRA" },
       ];
 
       nodes.forEach((n) => {
         const nodeAngle = angle + n.lon;
-        const x = cx + Math.cos(nodeAngle) * Math.cos(n.lat) * r;
+        const x = cx + Math.sin(nodeAngle) * Math.cos(n.lat) * r;
         const y = cy - Math.sin(n.lat) * r;
-        const isVisible = Math.sin(nodeAngle) > -0.2;
+        const isVisible = Math.cos(nodeAngle) > -0.1;
 
         if (isVisible) {
           ctx.fillStyle = "#00c896";
           ctx.beginPath();
-          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+          ctx.arc(x, y, 2.2, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
           ctx.font = "8px monospace";
           ctx.fillText(n.label, x + 4, y - 2);
         }
       });
+
+      // Locked Target Reticle (when user clicks a news story)
+      if (targetCoords) {
+        const latRad = (targetCoords.lat * Math.PI) / 180;
+        const lonRad = (targetCoords.lon * Math.PI) / 180;
+        const nodeAngle = angle + lonRad;
+        const tx = cx + Math.sin(nodeAngle) * Math.cos(latRad) * r;
+        const ty = cy - Math.sin(latRad) * r;
+
+        // Pulsing Target Crosshair
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 7, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(tx - 11, ty);
+        ctx.lineTo(tx + 11, ty);
+        ctx.moveTo(tx, ty - 11);
+        ctx.lineTo(tx, ty + 11);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.arc(tx, ty, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 9px monospace";
+        ctx.fillText(targetCoords.label.toUpperCase(), tx + 9, ty - 6);
+      }
 
       animId = requestAnimationFrame(render);
     };
 
     render();
     return () => cancelAnimationFrame(animId);
-  }, [rotationSpeed, size, themeColor]);
+  }, [rotationSpeed, size, themeColor, targetCoords]);
 
   const currentHeadline = headlines[activeIdx] || headlines[0];
 
   return (
-    <div className="flex flex-col items-center p-3 rounded-lg border border-slate-800 bg-[#070b12]/95 shadow-xl select-none">
+    <div className="flex flex-col items-center p-3 rounded-lg border border-slate-800 bg-[#070b12]/95 shadow-xl select-none w-full">
       <div className="w-full flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80">
         <span className="text-[10px] font-mono tracking-wider text-[#d4af37] font-semibold flex items-center gap-1.5">
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#00c896] animate-pulse" />
-          {title}
+          {targetCoords ? `LOCKED: ${targetCoords.label.toUpperCase()}` : title}
         </span>
         <span className="text-[9px] font-mono text-slate-500">
-          {(activeIdx + 1).toString().padStart(2, "0")}/{headlines.length.toString().padStart(2, "0")}
+          {targetCoords ? `${targetCoords.lat.toFixed(2)}°, ${targetCoords.lon.toFixed(2)}°` : `${(activeIdx + 1).toString().padStart(2, "0")}/${headlines.length.toString().padStart(2, "0")}`}
         </span>
       </div>
 
-      {/* 3D Wireframe Globe */}
-      <div className="relative my-1">
-        <canvas
-          ref={canvasRef}
-          width={size}
-          height={size}
-          className="rounded-full drop-shadow-[0_0_15px_rgba(0,200,150,0.15)]"
-        />
+      <div className={`w-full flex ${autoSatellite && targetCoords ? "flex-row items-center justify-around gap-2" : "flex-col items-center"}`}>
+        {/* 3D Wireframe Globe */}
+        <div className="relative my-1 shrink-0">
+          <canvas
+            ref={canvasRef}
+            width={size}
+            height={size}
+            className="rounded-full drop-shadow-[0_0_15px_rgba(0,200,150,0.15)]"
+          />
+        </div>
+
+        {/* Automatic Live Satellite Map View when targetCoords locked */}
+        {autoSatellite && targetCoords && (
+          <div className="flex-1 min-w-[140px] h-[160px] rounded-lg overflow-hidden border border-rose-500/40 bg-black relative">
+            <iframe
+              title={`Satellite Telemetry: ${targetCoords.label}`}
+              src={`https://www.openstreetmap.org/export/embed.html?bbox=${targetCoords.lon - 0.8}%2C${targetCoords.lat - 0.6}%2C${targetCoords.lon + 0.8}%2C${targetCoords.lat + 0.6}&layer=mapnik&marker=${targetCoords.lat}%2C${targetCoords.lon}`}
+              className="w-full h-full border-0 filter invert hue-rotate-180 contrast-125 brightness-75 saturate-50"
+              loading="lazy"
+            />
+            <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/80 border border-rose-500/50 text-[8px] font-mono text-rose-400 font-bold">
+              SAT-LINK: {targetCoords.label.toUpperCase()}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Majestic Slow Headline Ticker */}
-      <div className="w-full mt-2 pt-2 border-t border-slate-800/60 min-h-[58px] flex flex-col justify-center">
-        <div className="flex items-center justify-between text-[9px] font-mono mb-1">
-          <span className="text-slate-400 font-medium truncate max-w-[140px]">
-            {currentHeadline?.location || "GLOBAL SATELLITE FEED"}
-          </span>
-          <span
-            className={`px-1 rounded text-[8px] font-bold ${
-              currentHeadline?.impact === "CRITICAL"
-                ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
-                : currentHeadline?.impact === "HIGH"
-                ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-            }`}
-          >
-            {currentHeadline?.impact}
-          </span>
+      {!targetCoords && (
+        <div className="w-full mt-2 pt-2 border-t border-slate-800/60 min-h-[54px] flex flex-col justify-center">
+          <div className="flex items-center justify-between text-[9px] font-mono mb-1">
+            <span className="text-slate-400 font-medium truncate max-w-[140px]">
+              {currentHeadline?.location || "GLOBAL SATELLITE FEED"}
+            </span>
+            <span
+              className={`px-1 rounded text-[8px] font-bold ${
+                currentHeadline?.impact === "CRITICAL"
+                  ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
+                  : currentHeadline?.impact === "HIGH"
+                  ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                  : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+              }`}
+            >
+              {currentHeadline?.impact}
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-200 line-clamp-2 leading-tight font-sans transition-all duration-700">
+            {currentHeadline?.title}
+          </p>
         </div>
-        <p className="text-[11px] text-slate-200 line-clamp-2 leading-tight font-sans transition-all duration-700">
-          {currentHeadline?.title}
-        </p>
-      </div>
+      )}
     </div>
   );
 }

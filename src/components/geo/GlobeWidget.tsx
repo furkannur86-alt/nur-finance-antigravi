@@ -10,6 +10,8 @@ interface GlobeWidgetProps {
   size?: number;
   themeColor?: string;
   className?: string;
+  targetCoords?: { lat: number; lon: number; label: string } | null;
+  autoSatellite?: boolean;
 }
 
 export default function GlobeWidget({
@@ -19,6 +21,8 @@ export default function GlobeWidget({
   size = 200,
   themeColor = "#00c896",
   className = "",
+  targetCoords = null,
+  autoSatellite = false,
 }: GlobeWidgetProps) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isClosed, setIsClosed] = useState(false);
@@ -62,6 +66,8 @@ export default function GlobeWidget({
           rotationSpeed={rotationSpeed}
           size={size}
           themeColor={themeColor}
+          targetCoords={targetCoords}
+          autoSatellite={autoSatellite}
         />
       ) : (
         <div className="p-2 border border-slate-800 bg-[#070b12] rounded flex items-center justify-between text-[10px] font-mono text-slate-400">
