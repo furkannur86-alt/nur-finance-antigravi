@@ -4,6 +4,7 @@ import React from "react";
 
 interface EagleCrestProps {
   size?: number;
+  animate?: boolean;
   className?: string;
   showMottoBadge?: boolean;
 }
