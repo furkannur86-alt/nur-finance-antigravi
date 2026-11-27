@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "src/components/ai/AIDebateRoomPanel.tsx": {
-    "mtime": 1795637462.3223019,
-    "seen": 1795639894.7050319,
-    "ast_hash": "e01098fa5792c2aa11c9b5a96b23de04",
+    "mtime": 1795783952.182375,
+    "seen": 1795784089.2232869,
+    "ast_hash": "210bf81c12fe11080f8fa6fbdd301117",
     "semantic_hash": ""
   },
   "src/components/ai/AIQuantCopilot.tsx": {
@@ -3570,9 +3570,9 @@
     "semantic_hash": ""
   },
   "src/components/media/MediaLibraryPanel.tsx": {
-    "mtime": 1795606276.5101357,
-    "seen": 1795606741.796878,
-    "ast_hash": "f150774a8a429cbe9aef9e5844fd1c40",
+    "mtime": 1795782705.0958996,
+    "seen": 1795782807.124757,
+    "ast_hash": "6abf8f284b1dadb50a56df5152096163",
     "semantic_hash": ""
   },
   "NUR_FINAL_COMPLETION_MASTER.md": {
@@ -3606,15 +3606,15 @@
     "semantic_hash": ""
   },
   "src/components/geo/GlobeWidget.tsx": {
-    "mtime": 1795778139.1053522,
-    "seen": 1795782342.4123683,
-    "ast_hash": "3a1543fe1a979646dd465504d7f7d8e9",
+    "mtime": 1795782544.455356,
+    "seen": 1795782807.1090436,
+    "ast_hash": "7b543724951b26ffd28ad3634485fe86",
     "semantic_hash": ""
   },
   "src/components/geo/MetallicGlobe.tsx": {
-    "mtime": 1795778122.0215604,
-    "seen": 1795782342.4123683,
-    "ast_hash": "b32e178036d58aa4ac850b7f077c13e9",
+    "mtime": 1795782522.1091218,
+    "seen": 1795782807.1090436,
+    "ast_hash": "062ec1085651af8b98763a61a2923825",
     "semantic_hash": ""
   },
   ".agents/skills/ARTIFACTS/SKILL.md": {
