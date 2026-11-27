@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import GlobeWidget from "@/components/geo/GlobeWidget";
+import type { GlobeHeadline } from "@/components/geo/MetallicGlobe";
 
 interface RiskIndicator {
   id: string;
@@ -268,6 +270,30 @@ export default function MacroRiskPanel() {
     ? indicators.filter((i) => i.category === selectedCategory)
     : indicators;
 
+  const globeHeadlines = useMemo<GlobeHeadline[]>(() => {
+    if (activeTab === "scenarios") {
+      return [
+        { title: "Soft Landing Trajectory Holds at 48% Quant Confidence Interval", source: "Macro Risk", impact: "MEDIUM", location: "Global" },
+        { title: "Stagflation Tail-Risk Pricing Re-emerges on Persistent Services Inflation", source: "FOMC / ECB", impact: "HIGH", location: "North America" },
+        { title: "Sovereign Debt Spread Volatility Elevates Emerging Market Refinancing Risk", source: "BIS Basel", impact: "HIGH", location: "EM Desk" },
+      ];
+    }
+    if (activeTab === "calendar") {
+      return [
+        { title: "FOMC Rate Decision & Dot Plot Calibration Scheduled Wednesday", source: "Federal Reserve", impact: "CRITICAL", location: "Washington DC" },
+        { title: "Eurozone Flash HICP Harmonized Inflation Metric Due Next Session", source: "Eurostat", impact: "HIGH", location: "Luxembourg" },
+        { title: "Bank of Japan Yield Curve Flexibility Assessment in Focus", source: "BOJ Tokyo", impact: "HIGH", location: "Tokyo" },
+      ];
+    }
+    return [
+      { title: "FOMC Rate Cut Projections Shift Terminal Rate to 3.75%", source: "FedWatch", impact: "HIGH", location: "Washington DC" },
+      { title: "BIST 100 Foreign Liquidity Inflow Touches Multi-Month Peak", source: "Borsa Istanbul", impact: "MEDIUM", location: "Istanbul" },
+      { title: "Brent Crude Backwardation Deepens on Strait Transit Caution", source: "ICE London", impact: "HIGH", location: "Strait of Hormuz" },
+      { title: "Gold Safe-Haven Demand Solidifies Above Key Quant Pivot", source: "COMEX NY", impact: "MEDIUM", location: "New York" },
+      { title: "ECB Signals Faster Quantitative Tightening Balance Wind-down", source: "Frankfurt", impact: "HIGH", location: "Frankfurt" },
+    ];
+  }, [activeTab]);
+
   return (
     <div className="h-full flex flex-col" style={{ background: "var(--ag-bg)" }}>
       {/* Header */}
@@ -305,7 +331,8 @@ export default function MacroRiskPanel() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 overflow-y-auto p-3">
         {activeTab === "dashboard" && (
           <div className="space-y-4">
             {/* Composite Risk Gauge */}
@@ -488,6 +515,18 @@ export default function MacroRiskPanel() {
             </div>
           </div>
         )}
+        </div>
+
+        {/* Right Sidebar Globe Monitor */}
+        <div className="w-[260px] p-3 border-l border-white/10 hidden xl:flex flex-col gap-3 shrink-0 bg-[#070b12]/80 overflow-y-auto">
+          <GlobeWidget
+            title={activeTab === "dashboard" ? "MACRO RISK RADAR" : activeTab === "scenarios" ? "SCENARIO SATELLITE" : "CALENDAR SATELLITE"}
+            headlines={globeHeadlines}
+            rotationSpeed={0.035}
+            size={200}
+            themeColor="#00d4aa"
+          />
+        </div>
       </div>
     </div>
   );

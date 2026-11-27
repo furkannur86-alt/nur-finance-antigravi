@@ -6,6 +6,7 @@ import { cyberSound } from "@/lib/audio/sound-synth";
 import EagleCrest from "@/components/ui/EagleCrest";
 import ChartsPanel from "./ChartsPanel";
 import NewsFeedPanel from "@/components/news/NewsFeedPanel";
+import GlobeWidget from "@/components/geo/GlobeWidget";
 
 interface WorldMarketItem {
   symbol: string;
@@ -70,7 +71,7 @@ export default function DashboardPanel() {
   const { activeSymbol, setActiveSymbol, userTier, setActiveView } = useIDEStore();
   const [marketFilter, setMarketFilter] = useState<"ALL" | "INDICES" | "COMMODITIES" | "FOREX" | "CRYPTO">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
-  const [rightTab, setRightTab] = useState<"NEWS" | "DMA" | "RISK">("NEWS");
+  const [rightTab, setRightTab] = useState<"NEWS" | "DMA" | "RISK" | "GLOBE">("NEWS");
   const [time, setTime] = useState(new Date());
 
   // Clock tick
@@ -257,6 +258,16 @@ export default function DashboardPanel() {
               );
             })}
           </div>
+
+          {/* Bottom Left Metallic Globe Widget */}
+          <div className="p-2 border-t border-white/10 shrink-0 hidden lg:block">
+            <GlobeWidget
+              title="GLOBAL MARKETS SATELLITE"
+              rotationSpeed={0.035}
+              size={170}
+              themeColor="#00c896"
+            />
+          </div>
         </div>
 
         {/* ── COLUMN 2: REAL-TIME INTERACTIVE LIVE CHART (5.5 / 12 ~ 46%) ── */}
@@ -273,6 +284,7 @@ export default function DashboardPanel() {
                 { id: "NEWS" as const, label: "📰 WIRE", icon: "📰" },
                 { id: "DMA" as const, label: "⚡ DMA TICKET", icon: "⚡" },
                 { id: "RISK" as const, label: "🛡️ RISK", icon: "🛡️" },
+                { id: "GLOBE" as const, label: "🌐 GLOBE", icon: "🌐" },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -388,6 +400,18 @@ export default function DashboardPanel() {
               >
                 OPEN FULL 10-FACTOR RISK RADAR →
               </button>
+            </div>
+          )}
+
+          {/* Tab 4: 3D Global Intelligence Monitor */}
+          {rightTab === "GLOBE" && (
+            <div className="flex-1 overflow-y-auto p-3 flex flex-col items-center justify-center">
+              <GlobeWidget
+                title="TOP PROFIT / MARKET DRIVERS"
+                rotationSpeed={0.035}
+                size={220}
+                themeColor="#00c896"
+              />
             </div>
           )}
         </div>

@@ -3,6 +3,16 @@
 import React, { useEffect, useState } from "react";
 import { useIDEStore } from "@/stores/useIDEStore";
 import type { CyberThreatEvent, SubmarineCableStatus } from "@/app/api/cyber-threats/route";
+import GlobeWidget from "@/components/geo/GlobeWidget";
+import type { GlobeHeadline } from "@/components/geo/MetallicGlobe";
+
+const CYBER_GLOBE_HEADLINES: GlobeHeadline[] = [
+  { title: "APT29 Foreign Intelligence Active Reconnaissance on NATO Allied Networks", source: "CISA / NATO", impact: "CRITICAL", location: "Brussels / Berlin" },
+  { title: "Lazarus Group Targeted Spearfishing on Cross-Border SWIFT Settlement Gateways", source: "FinCEN Telemetry", impact: "HIGH", location: "Singapore / Seoul" },
+  { title: "Sandworm Threat Cluster Probing European High-Voltage Grid SCADA Controllers", source: "ENISA", impact: "CRITICAL", location: "Frankfurt / Kyiv" },
+  { title: "Red Sea Submarine Cable Segment Optical Degradation Induces +18ms Routing Latency", source: "TeleGeography", impact: "HIGH", location: "Suez / Bab-el-Mandeb" },
+  { title: "SEC 8-K Pre-Disclosure Leak Detected on Tier-1 Defense Contractor Darknet Repository", source: "DarkOwl Intel", impact: "HIGH", location: "Washington DC" },
+];
 
 export default function CyberThreatRadarPanel() {
   const { executeOmniCommand, setActiveSymbol, locale: currentLocale } = useIDEStore();
@@ -309,8 +319,16 @@ export default function CyberThreatRadarPanel() {
           })}
         </div>
 
-        {/* Right Column: Submarine Fiber Cables & Financial Backbone */}
+        {/* Right Column: Globe Intelligence, Submarine Fiber Cables & Financial Backbone */}
         <div className="space-y-4">
+          <GlobeWidget
+            title="CYBER DEFCON SATELLITE MONITOR"
+            headlines={CYBER_GLOBE_HEADLINES}
+            rotationSpeed={0.035}
+            size={190}
+            themeColor="#ff4d6a"
+          />
+
           <div className="bg-[#0b101d] border border-white/10 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
