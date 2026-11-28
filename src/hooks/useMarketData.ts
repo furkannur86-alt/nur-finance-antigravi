@@ -59,8 +59,10 @@ export function usePortfolioData(): MarketDataState {
     }
 
     fetchLiveData();
+    const interval = setInterval(fetchLiveData, 30_000);
     return () => {
       cancelled = true;
+      clearInterval(interval);
     };
   }, []);
 
@@ -99,7 +101,11 @@ export function useWatchlistData(): WatchlistState {
       }
     }
     load();
-    return () => { cancelled = true; };
+    const interval = setInterval(load, 30_000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, []);
 
   return state;
