@@ -334,3 +334,4 @@
 [2026-11-27T19:43:23.009Z] [Electron] Loading URL: http://localhost:3000/terminal?plan=b
 [2026-11-27T19:43:23.091Z] [Electron] BrowserWindow initialized successfully.
 [2026-11-27T19:43:26.804Z] [Electron] did-finish-load successfully
+[2026-11-28T07:52:44.964Z] [Electron] MainWindow closed.
