@@ -128,7 +128,11 @@ export default function GlobalMarketsPanel() {
   }, [selectedCountry, stockPage, stockSearch]);
 
   useEffect(() => {
-    if (activeTab !== "stocks") fetchData();
+    if (activeTab !== "stocks") {
+      fetchData();
+      const timer = setInterval(fetchData, 60_000);
+      return () => clearInterval(timer);
+    }
   }, [activeTab, region, fetchData]);
 
   useEffect(() => {

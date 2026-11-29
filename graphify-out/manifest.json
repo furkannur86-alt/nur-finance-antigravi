@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "src/components/markets/GlobalMarketsPanel.tsx": {
-    "mtime": 1794325987.9736004,
-    "seen": 1794327453.5336,
-    "ast_hash": "19d7424514c8c304bad8a72fc810782d",
+    "mtime": 1795944991.314253,
+    "seen": 1795945265.399477,
+    "ast_hash": "e46261c90d4b98529686b5c89398bdfa",
     "semantic_hash": ""
   },
   "src/components/media/FloatingPiPTV.tsx": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useMarketData.ts": {
-    "mtime": 1793630629.3388603,
-    "seen": 1794299709.2886627,
-    "ast_hash": "bac2f656791ac36152bf35aa487872c3",
+    "mtime": 1795868747.568375,
+    "seen": 1795945265.4170845,
+    "ast_hash": "cb090ac1eff499406646bc03e64abf5d",
     "semantic_hash": ""
   },
   "src/hooks/useSupabaseAuth.ts": {
@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "src/lib/market/eodhd.ts": {
-    "mtime": 1793630629.4002833,
-    "seen": 1794299709.2886627,
-    "ast_hash": "a18ffc7bfbd3f95c863f3248fd9946f3",
+    "mtime": 1795944961.5387201,
+    "seen": 1795945265.4472575,
+    "ast_hash": "e5a494f8358f5d23e52352194f57e356",
     "semantic_hash": ""
   },
   "src/lib/market/finnhub.ts": {
