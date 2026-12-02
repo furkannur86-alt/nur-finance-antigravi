@@ -64,6 +64,7 @@ const StyleBoxPanel = dynamic(() => import("@/components/analysis/StyleBoxPanel"
 const DCFCalculatorPanel = dynamic(() => import("@/components/analysis/DCFCalculatorPanel"), { ssr: false });
 const SovereignVerticalsPanel = dynamic(() => import("@/components/verticals/SovereignVerticalsPanel"), { ssr: false });
 const NurFcdsCommandPanel = dynamic(() => import("@/components/security/NurFcdsCommandPanel"), { ssr: false });
+const OmnichannelDistributionPanel = dynamic(() => import("@/components/media/OmnichannelDistributionPanel"), { ssr: false });
 const EditorTabs = dynamic(() => import("@/components/editor/EditorTabs"), { ssr: false });
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -132,6 +133,8 @@ export default function FloatingWindowManager() {
         return <SovereignVerticalsPanel />;
       case "fcds-command":
         return <NurFcdsCommandPanel />;
+      case "social-distribution":
+        return <OmnichannelDistributionPanel />;
       case "nuclear-radar":
         return <NuclearSeismicPanel />;
       case "ai-debate":

@@ -63,6 +63,7 @@ const viewLabels: Record<PanelView, string> = {
   "dcf-calculator": "DCF VALUATION",
   "sovereign-verticals": "SOVEREIGN VERTICALS",
   "fcds-command": "NUR-FCDS DEFENSE",
+  "social-distribution": "SOCIAL DISTRIBUTION",
 };
 
 const legalLinks = [

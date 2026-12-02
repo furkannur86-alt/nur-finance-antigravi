@@ -87,6 +87,7 @@ export const BLOOMBERG_NAV_GROUPS: NavGroup[] = [
       { id: "news", label: "Institutional Wire", icon: "📰", hotkeyTag: "NW" },
       { id: "briefing", label: "Morning Audio Briefing", icon: "🎙️", shortcut: "F12", hotkeyTag: "BRF" },
       { id: "media-library", label: "Media Studio", icon: "📺", hotkeyTag: "TV" },
+      { id: "social-distribution", label: "YT · TikTok Hub", icon: "📡", hotkeyTag: "SOC" },
       { id: "research", label: "Research Desk", icon: "📑", hotkeyTag: "RCH" },
     ],
   },

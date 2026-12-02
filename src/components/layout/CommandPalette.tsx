@@ -80,6 +80,7 @@ const views: { id: PanelView; label: string; num?: number; shortcut?: string; gr
   { id: "warroom-losers", label: "Capital Flight Losers Shock Desk", group: "War Room & Media" },
   { id: "warroom-editorial", label: "Breaking News Editorial Injection", group: "War Room & Media" },
   { id: "media-production", label: "5-PIP Studio Pipeline & Trading Desk Launcher", group: "War Room & Media" },
+  { id: "social-distribution", label: "Omnichannel Social Distribution — YouTube 28-Ch, TikTok, Reels, X, LinkedIn & Telegram", group: "War Room & Media" },
   { id: "media-library", label: "Master Media & Video Production Library", group: "War Room & Media" },
 
   // 7. NFS & PLANS

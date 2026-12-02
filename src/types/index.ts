@@ -127,7 +127,8 @@ export type PanelView =
   | "style-box"
   | "dcf-calculator"
   | "sovereign-verticals"
-  | "fcds-command";
+  | "fcds-command"
+  | "social-distribution";
 
 export interface FloatingWindowConfig {
   id: string;

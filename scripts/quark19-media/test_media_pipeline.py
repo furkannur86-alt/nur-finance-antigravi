@@ -10,6 +10,7 @@ from PIL import Image
 import arxiv_digest
 import daily_shorts
 import generate_quant_visuals
+import social_packager
 import youtube_uploader
 
 
@@ -111,6 +112,30 @@ class TestBootstrapMediaPipeline(unittest.TestCase):
         self.assertEqual(len(papers), 1)
         self.assertEqual(papers[0]["title"], "Stochastic Volatility Jump Regimes")
         self.assertEqual(papers[0]["categories"], ["q-fin.RM"])
+
+    def test_social_packager_bundle_and_sanitization(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            fake_mp4 = os.path.join(tmpdir, "nur_daily_tr.mp4")
+            meta_json = os.path.join(tmpdir, "meta_tr.json")
+            out_dir = os.path.join(tmpdir, "bundle")
+            with open(fake_mp4, "wb") as vf:
+                vf.write(b"ftypmp42")
+            meta = {
+                "lang": "tr",
+                "title": "BIST 100 Guaranteed 100x Alert — THYAO",
+                "description": "This is not financial advice; institutional BIST liquidity summary.",
+                "tags": ["NURFinance", "BIST100", "THYAO"],
+            }
+            with open(meta_json, "w", encoding="utf-8") as mf:
+                json.dump(meta, mf)
+            res = social_packager.export_bundle_to_disk(fake_mp4, meta_json, out_dir, copy_video=False)
+            self.assertTrue(os.path.exists(res["manifestPath"]))
+            self.assertIn("tiktok", res["packages"])
+            self.assertIn("youtube_shorts", res["packages"])
+            self.assertIn("telegram", res["packages"])
+            self.assertLessEqual(len(res["packages"]["x_twitter"]["caption"]), 280)
+            self.assertNotIn("guaranteed", res["packages"]["tiktok"]["caption"].lower())
+            self.assertTrue(res["packages"]["tiktok"]["tiktokApiV2InitPayload"]["post_info"]["is_aigc"])
 
 
 if __name__ == "__main__":

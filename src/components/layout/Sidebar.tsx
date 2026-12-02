@@ -112,6 +112,7 @@ const SIDEBAR_GROUPS: NavGroup[] = [
       { id: "warroom-losers", label: "Losers Impact Desk", icon: "🔴" },
       { id: "warroom-editorial", label: "Editorial Broadcast", icon: "📡" },
       { id: "media-production", label: "5-PIP Studio Pipeline", icon: "🎙️", badge: "TV", badgeColor: "bg-rose-500/20 text-rose-300" },
+      { id: "social-distribution", label: "YouTube · TikTok · Social", icon: "📡", badge: "28 CH", badgeColor: "bg-fuchsia-500/20 text-fuchsia-300" },
       { id: "media-library", label: "Media Master Library", icon: "🎬", badge: "6 VID", badgeColor: "bg-rose-500/20 text-rose-300" },
     ],
   },

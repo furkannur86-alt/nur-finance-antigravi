@@ -442,6 +442,7 @@ export const PANEL_ENTITLEMENT_MAP: Record<string, TierId> = {
   "fcds-command": "institutional",
   graphify: "quant_pro",
   "media-library": "observer",
+  "social-distribution": "pro",
 };
 
 export function getRequiredTierForPanel(panel: string): TierId {
