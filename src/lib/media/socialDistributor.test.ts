@@ -77,3 +77,4 @@ describe("Omnichannel Multi-Platform Social Distributor", () => {
     expect(readiness.every((r) => r.mode === "LIVE_READY" || r.mode === "DRY_RUN_READY")).toBe(true);
   });
 });
+

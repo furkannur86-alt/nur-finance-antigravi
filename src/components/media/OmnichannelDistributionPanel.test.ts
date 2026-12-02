@@ -29,3 +29,4 @@ describe("OmnichannelDistributionPanel Component & Wiring", () => {
     expect(PANEL_ENTITLEMENT_MAP["social-distribution"]).toBe("pro");
   });
 });
+

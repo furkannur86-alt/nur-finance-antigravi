@@ -1,0 +1,36 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Broadcast,Arial,38,&H00FFFFFF,&H0000D4AA,&H0008101E,&HB0040814,-1,0,0,0,100,100,0,0,3,8,0,2,48,48,984,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.25,0:00:03.22,Broadcast,,0,0,0,,Good morning, and welcome to NUR Finance.
+Dialogue: 0,0:00:03.22,0:00:05.84,Broadcast,,0,0,0,,I'm Abigail Vance, live from our New
+Dialogue: 0,0:00:05.84,0:00:08.74,Broadcast,,0,0,0,,York desk, bringing you a real-time look
+Dialogue: 0,0:00:08.74,0:00:11.21,Broadcast,,0,0,0,,inside the NUR Sovereign Terminal.
+Dialogue: 0,0:00:11.63,0:00:14.28,Broadcast,,0,0,0,,Starting on our three-D orbital NUR Earth
+Dialogue: 0,0:00:14.28,0:00:16.47,Broadcast,,0,0,0,,globe on the left. We are actively
+Dialogue: 0,0:00:16.47,0:00:20.02,Broadcast,,0,0,0,,tracking maritime shipping lanes and war-risk insurance
+Dialogue: 0,0:00:20.02,0:00:22.54,Broadcast,,0,0,0,,spreads across the Strait of Hormuz and
+Dialogue: 0,0:00:22.54,0:00:26.74,Broadcast,,0,0,0,,Bab-el-Mendeb, feeding geopolitical shock telemetry directly into
+Dialogue: 0,0:00:26.74,0:00:28.80,Broadcast,,0,0,0,,global energy and equity models.
+Dialogue: 0,0:00:29.25,0:00:31.35,Broadcast,,0,0,0,,Now shift your eye to our live
+Dialogue: 0,0:00:31.35,0:00:35.61,Broadcast,,0,0,0,,sixty-frame-per-second candlestick chart on the right. Inside
+Dialogue: 0,0:00:35.61,0:00:38.76,Broadcast,,0,0,0,,the NUR Terminal, you can track institutional
+Dialogue: 0,0:00:38.76,0:00:41.14,Broadcast,,0,0,0,,order flow on NVIDIA in real time,
+Dialogue: 0,0:00:41.14,0:00:45.47,Broadcast,,0,0,0,,combining twenty and fifty-period exponential moving averages,
+Dialogue: 0,0:00:45.47,0:00:48.82,Broadcast,,0,0,0,,Bollinger bands, and Wilder RSI momentum without
+Dialogue: 0,0:00:48.82,0:00:50.50,Broadcast,,0,0,0,,leaving a single screen.
+Dialogue: 0,0:00:50.95,0:00:53.69,Broadcast,,0,0,0,,And with our new Sovereign Verticals and
+Dialogue: 0,0:00:53.69,0:00:57.66,Broadcast,,0,0,0,,Cyber Defense suites, analysts pair Sentinel-Two satellite
+Dialogue: 0,0:00:57.66,0:01:01.43,Broadcast,,0,0,0,,port activity, supply chain bottlenecks, and parametric
+Dialogue: 0,0:01:01.43,0:01:04.58,Broadcast,,0,0,0,,risk pricing in one unified workspace. Explore
+Dialogue: 0,0:01:04.58,0:01:07.32,Broadcast,,0,0,0,,the live terminal today at nurfinans dot
+Dialogue: 0,0:01:07.32,0:01:11.15,Broadcast,,0,0,0,,com. Informational analytics only, not financial advice.

@@ -1,0 +1,83 @@
+1
+00:00:00,200 --> 00:00:02,921
+Guten Tag und herzlich willkommen bei NUR
+
+2
+00:00:02,921 --> 00:00:05,841
+Finance aus unserem Studio in Frankfurt. Ich
+
+3
+00:00:05,841 --> 00:00:08,496
+bin Katharina Vogt und zeige Ihnen heute
+
+4
+00:00:08,496 --> 00:00:12,412
+live, wie unser Sovereign Terminal Satellitendaten, globale
+
+5
+00:00:12,412 --> 00:00:16,526
+Märkte und institutionelle Chart-Analysen auf einem Bildschirm
+
+6
+00:00:16,526 --> 00:00:17,057
+vereint.
+
+7
+00:00:17,507 --> 00:00:20,153
+Werfen wir zuerst einen Blick links auf
+
+8
+00:00:20,153 --> 00:00:25,377
+unsere dreidimensionale NUR-Earth-Satellitenkugel. In Echtzeit überwachen wir
+
+9
+00:00:25,377 --> 00:00:28,295
+kritische Seewege wie die Straße von Hormus
+
+10
+00:00:28,295 --> 00:00:32,366
+und den Suezkanal und verknüpfen geopolitische Risikoprämien
+
+11
+00:00:32,366 --> 00:00:35,487
+direkt mit Rohöl-, Anleihe- und Aktienmärkten.
+
+12
+00:00:35,937 --> 00:00:39,712
+Rechts sehen Sie unseren Live-Candlestick-Chart direkt aus
+
+13
+00:00:39,712 --> 00:00:41,990
+dem NUR Terminal — hier am Beispiel
+
+14
+00:00:41,990 --> 00:00:44,269
+von SAP im DAX. Mit sechzig Bildern
+
+15
+00:00:44,269 --> 00:00:49,020
+pro Sekunde verfolgen Analysten gleitende Durchschnitte, Bollinger-Bänder
+
+16
+00:00:49,020 --> 00:00:52,015
+und den Wilder-RSI-Indikator ohne Verzögerung.
+
+17
+00:00:52,465 --> 00:00:56,063
+In unseren neuen Sovereign Verticals verbinden wir
+
+18
+00:00:56,063 --> 00:01:03,908
+EU-Taxonomie, DORA-Konformität, Frankfurter Immobilien-Spitzenrenditen sowie Sentinel-Zwei-Satellitendaten an
+
+19
+00:01:03,908 --> 00:01:06,858
+einem Ort. Entdecken Sie das Terminal auf
+
+20
+00:01:06,858 --> 00:01:11,105
+nurfinans Punkt com. Hinweis: Reine Marktinformation, keine
+
+21
+00:01:11,105 --> 00:01:12,184
+Anlageberatung.
