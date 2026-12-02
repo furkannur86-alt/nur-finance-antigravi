@@ -227,32 +227,17 @@ def make_9x16_hud_de(out_png: Path):
     img.save(str(out_png), "PNG")
 
 
-def build_animated_anchor_clip(portrait_jpg: Path, out_mp4: Path, w: int, h: int, dur: float):
-    """Creates ultra-smooth cinema camera breathing/drift motion from our photorealistic green-eyed anchor portrait."""
-    # Pre-scale high-res portrait cleanly with chest-to-head framing (top bias so face & emerald eyes stay center-upper)
-    src = Image.open(portrait_jpg).convert("RGB")
-    sw, sh = src.size
-    target_ratio = w / h
-    crop_w = sw
-    crop_h = int(sw / target_ratio)
-    if crop_h > sh:
-        crop_h = sh
-        crop_w = int(sh * target_ratio)
-    x0 = (sw - crop_w) // 2
-    y0 = max(0, int((sh - crop_h) * 0.14))  # Keep face & emerald eyes nicely framed near upper-third
-    cropped = src.crop((x0, y0, x0 + crop_w, y0 + crop_h)).resize((w * 2, h * 2), Image.LANCZOS)
-    prepped = WORK / f"anchor_prepped_{w}x{h}.png"
-    cropped.save(str(prepped), "PNG")
-
-    total_frames = int(dur * 30) + 30
-    # Smooth sine breathing zoom (1.00 -> 1.045 -> 1.00 over 12s cycle) for broadcast studio camera feel
+def build_pingpong_talking_anchor(src_mp4: Path, out_mp4: Path, crop_expr: str, w: int, h: int):
+    """Builds a seamless forward+reverse real talking human video loop (real lips, blinking, head & hand motion)."""
     cmd = [
         "ffmpeg", "-y",
-        "-loop", "1", "-i", str(prepped),
-        "-vf",
-        f"zoompan=z='1.02+0.025*sin(on*2*PI/360)':x='iw/2-(iw/zoom/2)+sin(on*2*PI/480)*10':y='ih/2-(ih/zoom/2)':d={total_frames}:s={w}x{h}:fps=30",
-        "-t", f"{dur:.2f}",
-        "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
+        "-i", str(src_mp4),
+        "-filter_complex",
+        f"[0:v]trim=start=0.10:end=5.00,setpts=PTS-STARTPTS,fps=30,{crop_expr},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}[fwd];"
+        f"[0:v]trim=start=0.10:end=5.00,setpts=PTS-STARTPTS,reverse,fps=30,{crop_expr},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}[rev];"
+        "[fwd][rev]concat=n=2:v=1:a=0[v]",
+        "-map", "[v]",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
         str(out_mp4),
     ]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -282,7 +267,7 @@ def render_16x9_de(anchor_mp4: Path, earth_mp4: Path, charts_mp4: Path, vert_mp4
 
     cmd = [
         "ffmpeg", "-y",
-        "-i", str(anchor_mp4),
+        "-stream_loop", "-1", "-i", str(anchor_mp4),
         "-stream_loop", "-1", "-i", str(earth_mp4),
         "-stream_loop", "-1", "-i", str(charts_mp4),
         "-stream_loop", "-1", "-i", str(vert_mp4),
@@ -345,7 +330,7 @@ def render_9x16_de(anchor_mp4: Path, earth_mp4: Path, charts_mp4: Path, vert_mp4
 
     cmd = [
         "ffmpeg", "-y",
-        "-i", str(anchor_mp4),
+        "-stream_loop", "-1", "-i", str(anchor_mp4),
         "-stream_loop", "-1", "-i", str(earth_mp4),
         "-stream_loop", "-1", "-i", str(charts_mp4),
         "-stream_loop", "-1", "-i", str(vert_mp4),
@@ -388,16 +373,16 @@ def render_9x16_de(anchor_mp4: Path, earth_mp4: Path, charts_mp4: Path, vert_mp4
 
 def main():
     timeline = json.loads((AUDIO_DIR / "timeline_de.json").read_text(encoding="utf-8"))
-    dur = float(timeline["totalDurationSec"])
     master_wav = AUDIO_DIR / "katharina_de_master.wav"
     srt_path = AUDIO_DIR / "katharina_de.srt"
-    portrait = ROOT / "public" / "images" / "studio" / "elena_vance.jpg"
+    anchor_video = ROOT / "public" / "katharina_office.mp4"
 
-    anch_16x9 = WORK / "anchor_de_16x9.mp4"
-    anch_9x16 = WORK / "anchor_de_9x16.mp4"
-    print("[1/4] Building cinema studio motion clips for emerald-eyed anchor...")
-    build_animated_anchor_clip(portrait, anch_16x9, 580, 654, dur)
-    build_animated_anchor_clip(portrait, anch_9x16, 1032, 720, dur)
+    anch_16x9 = WORK / "anchor_de_talking_16x9.mp4"
+    anch_9x16 = WORK / "anchor_de_talking_9x16.mp4"
+    print("[1/4] Building seamless real talking blonde anchor loops (moving lips, head & hands)...")
+    # In katharina_office.mp4 (1920x1080), Katharina sits centered around x=1140 -> center her cleanly in frame!
+    build_pingpong_talking_anchor(anchor_video, anch_16x9, "crop=960:1080:660:0", 580, 654)
+    build_pingpong_talking_anchor(anchor_video, anch_9x16, "crop=1540:1080:380:0", 1032, 720)
 
     out_16x9 = DESKTOP / "NUR_Bloomberg_Live_Terminal_Demo_DE_16x9.mp4"
     out_9x16 = DESKTOP / "NUR_Bloomberg_Live_Terminal_Demo_DE_9x16.mp4"
