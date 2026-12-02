@@ -1,8 +1,3 @@
 {
-  "crons": [
-    {
-      "path": "/api/cron/vault-sweep",
-      "schedule": "0 */6 * * *"
-    }
-  ]
+  "framework": "nextjs"
 }

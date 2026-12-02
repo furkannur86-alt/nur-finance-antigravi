@@ -73,3 +73,14 @@ _nur_capture/
 # Local agent task logs & payloads
 .kilo/
 .kilocode/
+
+# Local Studio video/audio render artifacts & facebox caches
+scripts/studio/work_series/
+scripts/studio/work_series_en/
+scripts/studio/audio_series/
+scripts/studio/audio_series_en/
+scripts/studio/captures_series/
+scripts/studio/work_de/*.mp4
+public/*.faceboxes.json
+public/*_office.mp4
+
