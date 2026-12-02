@@ -20,6 +20,8 @@ interface Command {
 const views: { id: PanelView; label: string; num?: number; shortcut?: string; group: string }[] = [
   // 1. DOCTORAL v5.0 (AI & DEF)
   { id: "geopolitics", label: "NUR Earth 3D — Conflicts & Chokepoints Radar", num: 5, shortcut: "F5", group: "Doctoral v5.0 (AI & DEF)" },
+  { id: "sovereign-verticals", label: "Sovereign Verticals — ESG, RegTech, Subsurface Lite, 6 Straits, Satellite & Insurance", group: "Doctoral v5.0 (AI & DEF)" },
+  { id: "fcds-command", label: "NUR-FCDS Cyber Defense — SWIFT/FIX IDS, EU DORA, AI Firewall, BGP/RPKI & Wallet Shield", group: "Doctoral v5.0 (AI & DEF)" },
   { id: "cyber-radar", label: "Cyber Threat Radar — BGP Hijack & 0-Day Tracker", shortcut: "F8", group: "Doctoral v5.0 (AI & DEF)" },
   { id: "nuclear-radar", label: "Nuclear & Seismic Radar — CTBTO & DEFCON", shortcut: "F9", group: "Doctoral v5.0 (AI & DEF)" },
   { id: "ai-debate", label: "4-Agent Investment Debate Council", shortcut: "F7", group: "Doctoral v5.0 (AI & DEF)" },

@@ -438,6 +438,8 @@ export const PANEL_ENTITLEMENT_MAP: Record<string, TierId> = {
   swarm: "quant_pro",
   "cyber-radar": "quant_pro",
   "sovereign-desk": "quant_pro",
+  "sovereign-verticals": "quant_pro",
+  "fcds-command": "institutional",
   graphify: "quant_pro",
   "media-library": "observer",
 };

@@ -94,6 +94,8 @@ const ChartReplayPanel = dynamic(() => import("@/components/analysis/ChartReplay
 const CompanyCompsPanel = dynamic(() => import("@/components/analysis/CompanyCompsPanel"), { ssr: false, loading: PanelFallback });
 const StyleBoxPanel = dynamic(() => import("@/components/analysis/StyleBoxPanel"), { ssr: false, loading: PanelFallback });
 const DCFCalculatorPanel = dynamic(() => import("@/components/analysis/DCFCalculatorPanel"), { ssr: false, loading: PanelFallback });
+const SovereignVerticalsPanel = dynamic(() => import("@/components/verticals/SovereignVerticalsPanel"), { ssr: false, loading: PanelFallback });
+const NurFcdsCommandPanel = dynamic(() => import("@/components/security/NurFcdsCommandPanel"), { ssr: false, loading: PanelFallback });
 
 const ALT_VIEW_SHORTCUTS: Record<string, PanelView> = {
   "1": "geopolitics",
@@ -121,7 +123,7 @@ const FULLSCREEN_VIEWS = [
   "earnings-calendar", "congress-trading", "correlation-matrix", "volatility-surface",
   "backtest-results", "insider-trading", "esg-score", "currency-matrix",
   "social-sentiment", "earnings-transcript", "chart-replay", "company-comps",
-  "style-box", "dcf-calculator",
+  "style-box", "dcf-calculator", "sovereign-verticals", "fcds-command",
 ];
 
 export default function UnifiedTerminalPage() {
@@ -441,6 +443,10 @@ export default function UnifiedTerminalPage() {
         return <StyleBoxPanel />;
       case "dcf-calculator":
         return <DCFCalculatorPanel />;
+      case "sovereign-verticals":
+        return <SovereignVerticalsPanel />;
+      case "fcds-command":
+        return <NurFcdsCommandPanel />;
       case "editor":
       default:
         return (

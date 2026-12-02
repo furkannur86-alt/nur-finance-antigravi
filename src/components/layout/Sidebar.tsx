@@ -27,6 +27,8 @@ const SIDEBAR_GROUPS: NavGroup[] = [
     icon: "🌐",
     items: [
       { id: "geopolitics", label: "NUR Earth 3D (GEO)", icon: "🌍", badge: "HOT", badgeColor: "bg-cyan-500/20 text-cyan-300" },
+      { id: "sovereign-verticals", label: "Sovereign Verticals (10x)", icon: "🛰️", badge: "NEW", badgeColor: "bg-emerald-500/20 text-emerald-300" },
+      { id: "fcds-command", label: "NUR-FCDS Cyber Defense", icon: "🔐", badge: "5 MOD", badgeColor: "bg-rose-500/20 text-rose-300" },
       { id: "cyber-radar", label: "Cyber Radar (CYBER)", icon: "🛡️" },
       { id: "nuclear-radar", label: "Nuclear & DEFCON", icon: "☢️" },
       { id: "ai-debate", label: "4-AI Council Debate", icon: "⚖️" },

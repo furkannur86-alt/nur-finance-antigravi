@@ -71,6 +71,8 @@ export const BLOOMBERG_NAV_GROUPS: NavGroup[] = [
     color: "#f43f5e",
     views: [
       { id: "macro-risk", label: "Tail Risk & VaR", icon: "⚠️", shortcut: "F2", hotkeyTag: "VAR" },
+      { id: "fcds-command", label: "NUR-FCDS Defense", icon: "🔐", hotkeyTag: "FCDS" },
+      { id: "sovereign-verticals", label: "Sovereign Verticals", icon: "🛰️", hotkeyTag: "VERT" },
       { id: "cyber-radar", label: "Cyber Warfare", icon: "🛡️", shortcut: "F7", hotkeyTag: "CYBR" },
       { id: "nuclear-radar", label: "CTBTO Nuclear", icon: "☢️", hotkeyTag: "NUKE" },
       { id: "geopolitics", label: "3D Earth Globe", icon: "🌍", shortcut: "F5", hotkeyTag: "GEO" },
@@ -161,6 +163,8 @@ export function getWorkspaceForView(view: PanelView): CanonicalWorkspace {
     [
       "macro-risk",
       "cyber-radar",
+      "fcds-command",
+      "sovereign-verticals",
       "nuclear-radar",
       "geopolitics",
       "congress-trading",

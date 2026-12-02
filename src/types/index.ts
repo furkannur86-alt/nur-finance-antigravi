@@ -125,7 +125,9 @@ export type PanelView =
   | "chart-replay"
   | "company-comps"
   | "style-box"
-  | "dcf-calculator";
+  | "dcf-calculator"
+  | "sovereign-verticals"
+  | "fcds-command";
 
 export interface FloatingWindowConfig {
   id: string;

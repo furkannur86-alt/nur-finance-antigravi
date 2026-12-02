@@ -61,6 +61,8 @@ const viewLabels: Record<PanelView, string> = {
   "company-comps": "COMPS BUILDER",
   "style-box": "STYLE BOX",
   "dcf-calculator": "DCF VALUATION",
+  "sovereign-verticals": "SOVEREIGN VERTICALS",
+  "fcds-command": "NUR-FCDS DEFENSE",
 };
 
 const legalLinks = [

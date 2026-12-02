@@ -61,6 +61,8 @@ const MODULES: Module[] = [
 
   // DOCTORAL v5.0 (GTCRA & NUR AI)
   { id: "geopolitics",       label: "NUR Earth 3D (GEO)",    icon: "🌐", desc: "Global Conflicts, Nuclear Sites & Strategic Chokepoints", color: "#00d4ff", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "sovereign-verticals", label: "Sovereign Verticals", icon: "🛰️", desc: "ESG/CSRD, RegTech, Real Estate, SEC 8-K, Subsurface, Satellite & Parametric Insurance", color: "#10b981", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
+  { id: "fcds-command",      label: "NUR-FCDS Defense",      icon: "🔐", desc: "SWIFT/FIX IDS, EU DORA Art. 19, AI Firewall, BGP/RPKI & Wallet Drainer Shield", color: "#f43f5e", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "cyber-radar",       label: "Cyber Radar (CYBER)",   icon: "🛡️", desc: "BGP Hijack, CISA 0-Day & Ransomware Tracker", color: "#ef4444", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "nuclear-radar",     label: "Nuclear & DEFCON",      icon: "☢️", desc: "CTBTO Seismic, NUKEMAP & Space Weather", color: "#f59e0b", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
   { id: "ai-debate",         label: "4-AI Debate (DEBATE)",  icon: "⚖️", desc: "Bull vs Bear vs Forensic vs Judge", color: "#ec4899", group: "DOCTORAL v5.0 (GTCRA & NUR AI)" },
