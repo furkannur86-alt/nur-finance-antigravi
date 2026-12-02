@@ -244,11 +244,12 @@ export default function OmnichannelDistributionPanel() {
   const [thumbStyle, setThumbStyle] = useState<ThumbnailStyle>("shorts");
 
   const factoryCommand = useMemo(() => {
-    const aspectFlag = factoryAspect === "all" ? "--all-aspects" : `--aspect ${factoryAspect}`;
+    const formatFlag = factoryAspect === "all" ? "both" : factoryAspect;
+    const today = new Date().toISOString().slice(0, 10);
     return [
-      `python scripts/quark19-media/daily_shorts.py --langs ${factoryLang} ${aspectFlag}`,
-      `python scripts/quark19-media/social_packager.py --video "$env:USERPROFILE\\nur-media\\nur_daily_${factoryLang}.mp4" --meta "$env:USERPROFILE\\nur-media\\meta_${factoryLang}.json"`,
-      `python scripts/quark19-media/youtube_uploader.py --video "$env:USERPROFILE\\nur-media\\nur_daily_${factoryLang}.mp4" --meta "$env:USERPROFILE\\nur-media\\meta_${factoryLang}.json" --lang ${factoryLang}`,
+      `python scripts/quark19-media/daily_shorts.py --lang ${factoryLang} --format ${formatFlag}`,
+      `python scripts/quark19-media/social_packager.py --video "$env:USERPROFILE\\nur-media\\video\\${today}\\nur_short_${factoryLang}.mp4" --meta "$env:USERPROFILE\\nur-media\\video\\${today}\\meta_${factoryLang}.json"`,
+      `python scripts/quark19-media/youtube_uploader.py --video "$env:USERPROFILE\\nur-media\\video\\${today}\\nur_short_${factoryLang}.mp4" --meta "$env:USERPROFILE\\nur-media\\video\\${today}\\meta_${factoryLang}.json" --lang ${factoryLang}`,
     ].join("\n");
   }, [factoryLang, factoryAspect]);
 
@@ -869,3 +870,4 @@ export default function OmnichannelDistributionPanel() {
     </PanelShell>
   );
 }
+
