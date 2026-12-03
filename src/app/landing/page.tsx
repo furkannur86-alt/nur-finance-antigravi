@@ -1355,7 +1355,7 @@ export default function LandingPage() {
                 <li><Link href="/auth/register" className="hover:text-white transition-colors">{locale === "tr" ? "Hesap Aç / Kayıt Ol" : "Create Account / Register"}</Link></li>
                 <li><Link href="/auth/login" className="hover:text-white transition-colors">{locale === "tr" ? "Kurumsal Giriş" : "Institutional Login"}</Link></li>
                 <li><span>Support: {LEGAL_ENTITY.supportEmail}</span></li>
-                <li><span>Official Web: nurfinans.com</span></li>
+                <li><span>Official Web: nurfinance.com</span></li>
               </ul>
             </div>
 

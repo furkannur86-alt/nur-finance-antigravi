@@ -281,7 +281,7 @@ export function buildOmnichannelBundle(input: OmnichannelContentInput): Omnichan
   const tickerTag = cleanTickerTag(input.ticker);
   const disclosure = LANG_DISCLOSURES[input.language] ?? LANG_DISCLOSURES.EN;
   const baseTags = LANG_HASHTAGS[input.language] ?? LANG_HASHTAGS.EN;
-  const terminalLink = input.terminalUrl || "https://nurfinans.com/terminal";
+  const terminalLink = input.terminalUrl || "https://nurfinance.com/terminal";
 
   const selectedSpecs = SOCIAL_PLATFORM_SPECS.filter((s) => input.platforms.includes(s.id));
   const activeSpecs = selectedSpecs.length > 0 ? selectedSpecs : SOCIAL_PLATFORM_SPECS.slice(0, 5);

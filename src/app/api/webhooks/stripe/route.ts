@@ -338,7 +338,7 @@ export async function POST(req: NextRequest) {
           try {
             await logAuditEvent({
               actorId: userId,
-              actorEmail: customerEmail || "stripe-webhook@nurfinans.com",
+              actorEmail: customerEmail || "stripe-webhook@nurfinance.com",
               actionType: "RISK_BREACH",
               resourceType: "stripe_subscription",
               resourceId: obj.id,
@@ -377,7 +377,7 @@ export async function POST(req: NextRequest) {
       try {
         await logAuditEvent({
           actorId: userId,
-          actorEmail: customerEmail || "stripe-webhook@nurfinans.com",
+          actorEmail: customerEmail || "stripe-webhook@nurfinance.com",
           actionType: "RISK_BREACH",
           resourceType: "stripe_invoice",
           resourceId: obj.id,

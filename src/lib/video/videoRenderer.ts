@@ -447,7 +447,7 @@ function renderComputeTelemetry(
   renderLogo(ctx, w, p, t);
 
   drawText(ctx, "QUARK-19 SERVER CLUSTER TELEMETRY", p, 140, PALETTE.accent, 42, "700");
-  drawText(ctx, "Server-Side Monte Carlo, GARCH & C2PA Render Pipeline · nurfinans.com", p, 176, PALETTE.textSub, 20, "400");
+  drawText(ctx, "Server-Side Monte Carlo, GARCH & C2PA Render Pipeline · nurfinance.com", p, 176, PALETTE.textSub, 20, "400");
 
   drawLine(ctx, p, 200, w - p, 200, PALETTE.border, 1);
 

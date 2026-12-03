@@ -35,7 +35,7 @@ export async function generateMetadata({
     return { title: "Report Not Found | NUR Finance" };
   }
   const report = generateDailyReport(region, date);
-  const canonicalUrl = `https://nurfinans.com/reports/${region}/${date}`;
+  const canonicalUrl = `https://nurfinance.com/reports/${region}/${date}`;
   return {
     title: `${report.title} (${date}) | NUR Finance Research`,
     description: report.executiveSummary,
@@ -71,7 +71,7 @@ export default async function ProgrammaticDailyReportPage({
     publisher: {
       "@type": "Organization",
       name: "NUR Finance",
-      url: "https://nurfinans.com",
+      url: "https://nurfinance.com",
     },
   };
 

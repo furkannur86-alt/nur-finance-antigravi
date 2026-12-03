@@ -96,7 +96,7 @@ const PRICING_FAQ_ITEMS = [
   },
   {
     q: "How do B2B teams or Sovereign OSINT buyers activate their seats?",
-    a: "Institutional and Enterprise teams can check out via EUR invoice/Stripe or contact compliance@nurfinans.com; Sovereign B2B buyers can redeem their signed HMAC invite token directly on this page.",
+    a: "Institutional and Enterprise teams can check out via EUR invoice/Stripe or contact compliance@nurfinance.com; Sovereign B2B buyers can redeem their signed HMAC invite token directly on this page.",
   },
 ];
 

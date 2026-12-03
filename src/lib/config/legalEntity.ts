@@ -7,16 +7,16 @@
 export const LEGAL_ENTITY = {
   brandName: "NUR Finance",
   legalName: "NUR Financial Analytics Software (Gründung / SaaS Operations)",
-  canonicalOrigin: "https://nurfinans.com",
-  legacyRedirectHosts: ["nurfinance.com", "www.nurfinance.com", "www.nurfinans.com"] as const,
+  canonicalOrigin: "https://nurfinance.com",
+  legacyRedirectHosts: ["www.nurfinance.com", "nurfinans.com", "www.nurfinans.com"] as const,
   jurisdictionCountry: "DE",
   city: "Frankfurt am Main",
   countryLabel: "Germany / European Union",
   postalAddressPlaceholder: "c/o NUR Financial Analytics Desk, Frankfurt am Main, Deutschland",
   registrationNote: "Software-as-a-Service (SaaS) Quantitative Analytics & Media Platform — No Banking/Brokerage License (§32 KWG non-custodial analytics software)",
-  supportEmail: "support@nurfinans.com",
-  complianceEmail: "compliance@nurfinans.com",
-  securityEmail: "security@nurfinans.com",
+  supportEmail: "support@nurfinance.com",
+  complianceEmail: "compliance@nurfinance.com",
+  securityEmail: "security@nurfinance.com",
   billingModelStatement:
     "Accepted payment rails: EUR / USD recurring SaaS subscriptions and B2B invoices processed via Stripe. No customer fund custody, no crypto wallet settlement, no client-side mining.",
   taxToolBoundaryNotice:

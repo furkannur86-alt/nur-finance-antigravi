@@ -342,3 +342,12 @@
 [2026-11-28T12:30:56.535Z] [Electron] BrowserWindow initialized successfully.
 [2026-11-28T12:31:09.871Z] [Electron] did-finish-load successfully
 [2026-11-29T09:31:53.870Z] [Electron] MainWindow closed.
+[2026-12-03T11:21:17.867Z] [Electron] Starting NUR Finance Sovereign Workstation v5.0...
+[2026-12-03T11:21:17.917Z] [Electron] app.whenReady resolved.
+[2026-12-03T11:21:17.918Z] [Electron] Initializing BrowserWindow...
+[2026-12-03T11:21:17.990Z] [Electron] Loading URL: http://localhost:3000/terminal/pro
+[2026-12-03T11:21:18.005Z] [Electron] BrowserWindow initialized successfully.
+[2026-12-03T11:21:20.449Z] [Electron] did-finish-load successfully
+[2026-12-03T11:21:20.450Z] [Electron] Initial load failed, retrying in 2s: ERR_CONNECTION_REFUSED (-102) loading 'http://localhost:3000/terminal/pro'
+[2026-12-03T11:21:24.801Z] [Electron] did-finish-load successfully
+[2026-12-03T11:21:58.445Z] [Electron] MainWindow closed.

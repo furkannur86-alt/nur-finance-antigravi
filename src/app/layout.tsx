@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   },
   description:
     "Institutional quantitative terminal, 3D Geo-Financial Globe, multi-lingual macro briefings, and non-custodial cybersecurity defense by NUR Finance.",
-  metadataBase: new URL("https://nurfinans.com"),
+  metadataBase: new URL("https://nurfinance.com"),
   icons: { icon: "/favicon.ico" },
   openGraph: {
     title: "NUR Finance — Sovereign Quantitative & Geo-Financial Terminal",

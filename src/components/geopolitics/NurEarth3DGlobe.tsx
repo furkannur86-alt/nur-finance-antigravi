@@ -1810,7 +1810,7 @@ export default function NurEarth3DGlobe() {
                   LIVE OSINT / SIGINT / CYBERINT
                 </span>
                 <span className="text-[9px] px-2 py-0.5 rounded font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                  nurfinans.com
+                  nurfinance.com
                 </span>
               </div>
               <p className="text-[10px] text-[var(--ag-muted)] font-mono mt-0.5 flex items-center gap-2">

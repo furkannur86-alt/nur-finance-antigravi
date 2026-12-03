@@ -109,7 +109,7 @@ export async function chat(messages: ChatMessage[], opts: ChatOptions = {}): Pro
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${k}`,
-        "HTTP-Referer": "https://nurfinans.com",
+        "HTTP-Referer": "https://nurfinance.com",
         "X-Title": "NUR Finance Terminal",
       },
       body: JSON.stringify(payload),

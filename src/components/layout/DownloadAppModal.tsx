@@ -401,7 +401,7 @@ export default function DownloadAppModal({ open, onClose }: Props) {
           <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#00d4aa" }} />
             <span className="text-[9px] font-mono" style={{ color: "rgba(0,212,170,0.6)" }}>
-              NUR Finance Desktop · Beta Q1 2027 · nurfinans.com
+              NUR Finance Desktop · Beta Q1 2027 · nurfinance.com
             </span>
           </div>
           <button
