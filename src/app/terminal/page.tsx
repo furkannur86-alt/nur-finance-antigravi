@@ -23,6 +23,7 @@ import ComplianceBanner from "@/components/compliance/ComplianceBanner";
 import VoiceQuantConcierge from "@/components/ai/VoiceQuantConcierge";
 import KeyboardShortcutsModal from "@/components/layout/KeyboardShortcutsModal";
 import FloatingWindowManager from "@/components/layout/FloatingWindowManager";
+import MobileBottomDock from "@/components/layout/MobileBottomDock";
 import {
   buildGeoFinancialSignals,
   normalizeSignalTicker,
@@ -577,6 +578,7 @@ export default function UnifiedTerminalPage() {
         </div>
       </div>
       <StatusBar />
+      <MobileBottomDock />
       <FloatingWindowManager />
       <FloatingPiPTV />
       <VoiceQuantConcierge />

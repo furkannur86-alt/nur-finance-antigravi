@@ -1,6 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#06080d",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -10,11 +17,23 @@ export const metadata: Metadata = {
   description:
     "Institutional quantitative terminal, 3D Geo-Financial Globe, multi-lingual macro briefings, and non-custodial cybersecurity defense by NUR Finance.",
   metadataBase: new URL("https://nurfinance.com"),
-  icons: { icon: "/favicon.ico" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "NUR Finance",
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
     title: "NUR Finance — Sovereign Quantitative & Geo-Financial Terminal",
     description:
-      "Browser-native quantitative finance workstation with live public feeds, Monte Carlo backtesting, 3D OSINT globe, and 8-market macro briefings.",
+      "Browser-native quantitative finance workstation with Monte Carlo analytics, 3D OSINT globe, and 8-market macro briefings.",
     type: "website",
     siteName: "NUR Finance",
     locale: "en_US",

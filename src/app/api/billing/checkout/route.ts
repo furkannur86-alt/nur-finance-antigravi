@@ -16,6 +16,7 @@ import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/db/supabase";
 import {
   createBankWireInvoice,
   createIyzicoCheckout,
+  createKomojuCheckout,
   createLemonSqueezyCheckout,
   createPaddleCheckout,
   createPayPalCheckout,
@@ -25,7 +26,7 @@ export interface CheckoutRequest {
   tierId: TierId | string;
   interval?: BillingInterval;
   zoneId?: PricingZoneId;
-  provider?: "stripe" | "paddle" | "lemonsqueezy" | "iyzico" | "paypal" | "bank_wire" | "ncc_credits" | string;
+  provider?: "stripe" | "paddle" | "lemonsqueezy" | "iyzico" | "paypal" | "komoju" | "bank_wire" | "ncc_credits" | string;
   customerEmail?: string;
   inviteToken?: string;
   idempotencyKey?: string;
@@ -216,6 +217,7 @@ export async function POST(req: NextRequest) {
       "lemonsqueezy",
       "iyzico",
       "paypal",
+      "komoju",
       "bank_wire",
       "ncc_credits",
     ]);
@@ -349,6 +351,7 @@ export async function POST(req: NextRequest) {
           sessionId: wire.sessionId,
           referenceCode: wire.referenceCode,
           wireDetails: wire.wireDetails,
+          regionalAccounts: wire.regionalAccounts,
           amount: quote.unitAmountCents / 100,
           unitAmountCents: quote.unitAmountCents,
           currency: quote.currency.toUpperCase(),
@@ -363,7 +366,8 @@ export async function POST(req: NextRequest) {
       provider === "paddle" ||
       provider === "lemonsqueezy" ||
       provider === "iyzico" ||
-      provider === "paypal"
+      provider === "paypal" ||
+      provider === "komoju"
     ) {
       const railInput = {
         provider,
@@ -385,7 +389,9 @@ export async function POST(req: NextRequest) {
             ? await createLemonSqueezyCheckout(railInput)
             : provider === "iyzico"
               ? await createIyzicoCheckout(railInput)
-              : await createPayPalCheckout(railInput);
+              : provider === "paypal"
+                ? await createPayPalCheckout(railInput)
+                : await createKomojuCheckout(railInput);
 
       if (!outcome.ok) {
         return NextResponse.json(

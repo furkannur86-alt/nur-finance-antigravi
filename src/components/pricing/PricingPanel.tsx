@@ -238,7 +238,7 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
   const [sovereignEmail, setSovereignEmail] = useState("");
   const [isRedeemingSovereign, setIsRedeemingSovereign] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<
-    "paddle" | "lemonsqueezy" | "iyzico" | "stripe" | "paypal" | "bank_wire"
+    "paddle" | "lemonsqueezy" | "iyzico" | "stripe" | "paypal" | "komoju" | "bank_wire"
   >("bank_wire");
   const [copiedWireField, setCopiedWireField] = useState<string | null>(null);
   const [sovereignResult, setSovereignResult] = useState<{
@@ -247,11 +247,12 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
   } | null>(null);
 
   const PAYMENT_RAILS = [
-    { id: "bank_wire" as const, label: "🏦 Havale / EFT / SWIFT", sub: "LIVE NOW · Türkiye İş Bankası · TR & Global" },
-    { id: "paddle" as const, label: "🌍 Paddle", sub: "Global Card · Apple/Google Pay · PayPal · Auto VAT" },
+    { id: "bank_wire" as const, label: "🏦 Havale / Wise / SWIFT", sub: "LIVE NOW · İş Bankası + Multi-FX" },
+    { id: "paddle" as const, label: "🌍 Paddle", sub: "Global Card · Apple/Google Pay · PayPal · VAT" },
     { id: "lemonsqueezy" as const, label: "🍋 Lemon Squeezy", sub: "Global SaaS · Apple/Google Pay · PayPal" },
+    { id: "paypal" as const, label: "🅿️ PayPal", sub: "DE / JP / US / EU Digital Wallet & Cards" },
     { id: "iyzico" as const, label: "🇹🇷 iyzico", sub: "Türkiye TRY / Taksit · Troy · 3D Secure" },
-    { id: "paypal" as const, label: "🅿️ PayPal", sub: "Japan / US / EU Digital Wallet & Cards" },
+    { id: "komoju" as const, label: "🇯🇵 KOMOJU (JP)", sub: "Japan PayPay · Konbini · LINE Pay · JCB" },
     { id: "stripe" as const, label: "💳 Stripe", sub: "EU/US Card · SEPA · B2B Invoice" },
   ];
   const activeRail = PAYMENT_RAILS.find((r) => r.id === selectedProvider) || PAYMENT_RAILS[0];
@@ -762,7 +763,7 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
 
             <div className="space-y-1.5">
               <div className="text-xs font-semibold text-slate-300">
-                Select Payment Method (6 Global &amp; Local Rails)
+                Select Payment Method (7 Global, Digital Wallet &amp; Local Rails)
               </div>
               <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-0.5">
                 {PAYMENT_RAILS.map((rail) => {

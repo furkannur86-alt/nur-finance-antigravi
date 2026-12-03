@@ -5,10 +5,12 @@ import {
   CORPORATE_BANK_WIRE_DETAILS,
   createBankWireInvoice,
   createIyzicoCheckout,
+  createKomojuCheckout,
   createLemonSqueezyCheckout,
   createPaddleCheckout,
   createPayPalCheckout,
   getPaymentProviderCatalog,
+  verifyKomojuSignature,
   verifyLemonSqueezySignature,
   verifyPaddleSignature,
 } from "./multiRailProviders";
@@ -30,11 +32,32 @@ describe("multiRailProviders — Paddle, Lemon Squeezy, iyzico & Stripe", () => 
     process.env = { ...savedEnv };
   });
 
-  it("exposes all 6 payment rails in provider catalog (including PayPal & Live Bank Wire)", () => {
+  it("exposes all 7 payment rails in provider catalog (including PayPal, KOMOJU JP & Live Bank Wire)", () => {
     const ids = getPaymentProviderCatalog().map((p) => p.id);
-    expect(ids).toEqual(["paddle", "lemonsqueezy", "iyzico", "stripe", "paypal", "bank_wire"]);
+    expect(ids).toEqual(["paddle", "lemonsqueezy", "iyzico", "stripe", "paypal", "komoju", "bank_wire"]);
     const wire = getPaymentProviderCatalog().find((p) => p.id === "bank_wire");
     expect(wire?.configured).toBe(true);
+  });
+
+  it("verifies KOMOJU Japan HMAC-SHA256 webhook signature and fails closed when key unset", async () => {
+    const secret = "kmj_whsec_test_789";
+    const body = '{"type":"payment.captured"}';
+    const sig = createHmac("sha256", secret).update(body).digest("hex");
+    expect(verifyKomojuSignature(body, sig, secret)).toBe(true);
+    expect(verifyKomojuSignature(body, "0".repeat(64), secret)).toBe(false);
+
+    const k = await createKomojuCheckout({
+      provider: "komoju",
+      tierId: "pro",
+      tierName: "Pro Charting",
+      interval: "month",
+      zoneId: "zone1_sovereign_usd",
+      unitAmountCents: 4900,
+      currency: "JPY",
+      origin: "https://nurfinance.com",
+    });
+    expect(k.ok).toBe(false);
+    expect(k.status).toBe(503);
   });
 
   it("generates a live Corporate Bank Wire / EFT / SWIFT invoice with verified İş Bankası IBAN", async () => {

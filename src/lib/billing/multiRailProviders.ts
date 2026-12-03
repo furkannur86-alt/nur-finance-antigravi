@@ -8,7 +8,56 @@ export type PaymentProviderId =
   | "iyzico"
   | "stripe"
   | "paypal"
+  | "komoju"
   | "bank_wire";
+
+export interface RegionalWireAccount {
+  currency: "TRY" | "EUR" | "USD" | "JPY";
+  label: string;
+  bankName: string;
+  accountDetail: string;
+  routingOrSwift: string;
+}
+
+export function getActiveRegionalWireAccounts(): RegionalWireAccount[] {
+  const accounts: RegionalWireAccount[] = [
+    {
+      currency: "TRY",
+      label: "Türkiye İş Bankası A.Ş. (TR FAST / EFT / SWIFT)",
+      bankName: "Türkiye İş Bankası A.Ş. (Samsun)",
+      accountDetail: CORPORATE_BANK_WIRE_DETAILS.iban,
+      routingOrSwift: CORPORATE_BANK_WIRE_DETAILS.swiftBic,
+    },
+  ];
+  if (process.env.WISE_EUR_IBAN) {
+    accounts.push({
+      currency: "EUR",
+      label: "Wise Business EUR (SEPA Local)",
+      bankName: "Wise Europe SA",
+      accountDetail: process.env.WISE_EUR_IBAN,
+      routingOrSwift: process.env.WISE_EUR_BIC || "TRWIBEB1XXX",
+    });
+  }
+  if (process.env.WISE_USD_ACCOUNT) {
+    accounts.push({
+      currency: "USD",
+      label: "Wise Business USD (ACH / Wire Local)",
+      bankName: "Wise US / Community Federal Savings Bank",
+      accountDetail: process.env.WISE_USD_ACCOUNT,
+      routingOrSwift: process.env.WISE_USD_ROUTING || "ACH Routing configured",
+    });
+  }
+  if (process.env.WISE_JPY_ACCOUNT) {
+    accounts.push({
+      currency: "JPY",
+      label: "Wise Business JPY (Japan Local Bank)",
+      bankName: "GMO Aozora Net Bank / Wise JP",
+      accountDetail: process.env.WISE_JPY_ACCOUNT,
+      routingOrSwift: process.env.WISE_JPY_BRANCH || "Wise JP Branch",
+    });
+  }
+  return accounts;
+}
 
 export const CORPORATE_BANK_WIRE_DETAILS = {
   beneficiary: LEGAL_ENTITY.legalName,
@@ -109,12 +158,22 @@ export function getPaymentProviderCatalog(): PaymentProviderMeta[] {
       envKeys: ["PAYPAL_CLIENT_ID", "PAYPAL_CLIENT_SECRET", "PAYPAL_WEBHOOK_ID"],
     },
     {
+      id: "komoju",
+      name: "KOMOJU (Japan)",
+      badge: "PayPay · Konbini · JCB",
+      methods: "PayPay · Konbini (7-Eleven / Lawson) · LINE Pay · JCB · Visa/MC",
+      bestFor: "Japan domestic digital wallets & convenience-store payments",
+      currencies: "JPY / USD",
+      configured: Boolean(process.env.KOMOJU_SECRET_KEY),
+      envKeys: ["KOMOJU_SECRET_KEY", "KOMOJU_WEBHOOK_SECRET"],
+    },
+    {
       id: "bank_wire",
-      name: "Bank Wire / EFT / SWIFT",
-      badge: "LIVE NOW · B2B & Direct",
-      methods: "TR Havale/EFT (FAST) · International SWIFT (ISBKTRISXXX)",
-      bestFor: "Instant corporate & individual direct bank transfers to İş Bankası",
-      currencies: "TRY / EUR / USD",
+      name: "Bank Wire / Wise / SWIFT",
+      badge: "LIVE NOW · Direct & Multi-FX",
+      methods: "TR İş Bankası (FAST/EFT/SWIFT) + Wise EUR/USD/JPY Local Rails",
+      bestFor: "Instant corporate & direct transfers (zero card fees)",
+      currencies: "TRY / EUR / USD / JPY",
       configured: true,
       envKeys: [],
     },
@@ -552,9 +611,89 @@ export async function createPayPalCheckout(
   };
 }
 
+export function verifyKomojuSignature(
+  rawBody: string,
+  signatureHeader: string | null | undefined,
+  webhookSecret: string | null | undefined
+): boolean {
+  if (!signatureHeader || !webhookSecret) return false;
+  const hex = signatureHeader.trim();
+  if (!/^[0-9a-f]{64}$/i.test(hex)) return false;
+  const expected = createHmac("sha256", webhookSecret).update(rawBody).digest();
+  const provided = Buffer.from(hex, "hex");
+  if (expected.length !== provided.length) return false;
+  return timingSafeEqual(expected, provided);
+}
+
+export async function createKomojuCheckout(
+  input: MultiRailCheckoutInput
+): Promise<MultiRailCheckoutOutcome> {
+  const secretKey = process.env.KOMOJU_SECRET_KEY;
+  if (!secretKey) {
+    return {
+      ok: false,
+      status: 503,
+      provider: "komoju",
+      checkoutUnavailable: true,
+      message:
+        "KOMOJU (Japan PayPay / Konbini / JCB) is not yet activated (configure KOMOJU_SECRET_KEY in Vercel Production).",
+    };
+  }
+
+  const basicAuth = Buffer.from(`${secretKey}:`, "utf-8").toString("base64");
+  const isJpy = input.currency.toUpperCase() === "JPY";
+  const amount = isJpy ? Math.round(input.unitAmountCents / 100) : input.unitAmountCents;
+  const doFetch = input.fetchImpl ?? fetch;
+
+  const res = await doFetch("https://komoju.com/api/v1/sessions", {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${basicAuth}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      amount,
+      currency: isJpy ? "JPY" : input.currency.toUpperCase(),
+      default_locale: "ja",
+      return_url: `${input.origin}/terminal?status=success`,
+      payment_types: isJpy ? ["paypay", "konbini", "credit_card", "bank_transfer"] : ["credit_card", "paypay"],
+      metadata: {
+        tierId: input.tierId,
+        interval: input.interval,
+        userId: input.userId ?? "",
+        customerEmail: input.customerEmail ?? "",
+      },
+    }),
+  });
+
+  const data = (await res.json()) as {
+    id?: string;
+    session_url?: string;
+    error?: { message?: string };
+  };
+  if (!res.ok || !data.session_url) {
+    return {
+      ok: false,
+      status: 502,
+      provider: "komoju",
+      message: data?.error?.message || "KOMOJU Japan session creation failed.",
+    };
+  }
+
+  return {
+    ok: true,
+    status: 200,
+    provider: "komoju",
+    sessionId: data.id,
+    checkoutUrl: data.session_url,
+    message: `${input.tierName} KOMOJU (PayPay / Konbini / JCB) checkout created.`,
+  };
+}
+
 export interface BankWireInvoiceOutcome extends MultiRailCheckoutOutcome {
   referenceCode: string;
   wireDetails: typeof CORPORATE_BANK_WIRE_DETAILS;
+  regionalAccounts: RegionalWireAccount[];
 }
 
 export function createBankWireInvoice(input: MultiRailCheckoutInput): BankWireInvoiceOutcome {
@@ -567,6 +706,7 @@ export function createBankWireInvoice(input: MultiRailCheckoutInput): BankWireIn
     sessionId: referenceCode,
     referenceCode,
     wireDetails: CORPORATE_BANK_WIRE_DETAILS,
+    regionalAccounts: getActiveRegionalWireAccounts(),
     message: `Bank Wire / EFT / SWIFT invoice generated (Ref: ${referenceCode}). Transfer ${(input.unitAmountCents / 100).toFixed(2)} ${input.currency.toUpperCase()} with this reference code; access activates upon bank receipt confirmation.`,
   };
 }
