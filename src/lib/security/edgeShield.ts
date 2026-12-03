@@ -63,7 +63,11 @@ const PARASITE_SCRAPER_UAS: readonly RegExp[] = [
 export const PUBLIC_NON_DATA_API_ALLOWLIST: readonly string[] = [
   "/api/billing/checkout",
   "/api/billing/cancel",
+  "/api/billing/providers",
   "/api/webhooks/stripe",
+  "/api/webhooks/paddle",
+  "/api/webhooks/lemonsqueezy",
+  "/api/webhooks/iyzico",
   "/api/verify-invitation",
   "/api/verify-payment",
   "/api/verify-sovereign-key",
@@ -71,6 +75,9 @@ export const PUBLIC_NON_DATA_API_ALLOWLIST: readonly string[] = [
 
 const WEBHOOK_EXEMPT_PREFIXES: readonly string[] = [
   "/api/webhooks/stripe",
+  "/api/webhooks/paddle",
+  "/api/webhooks/lemonsqueezy",
+  "/api/webhooks/iyzico",
 ];
 
 export function isWebhookEndpoint(pathname: string): boolean {

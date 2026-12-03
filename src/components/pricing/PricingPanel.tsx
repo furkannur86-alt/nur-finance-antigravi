@@ -228,10 +228,19 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
   const [sovereignToken, setSovereignToken] = useState("");
   const [sovereignEmail, setSovereignEmail] = useState("");
   const [isRedeemingSovereign, setIsRedeemingSovereign] = useState(false);
+  const [selectedProvider, setSelectedProvider] = useState<"paddle" | "lemonsqueezy" | "iyzico" | "stripe">("paddle");
   const [sovereignResult, setSovereignResult] = useState<{
     success: boolean;
     message: string;
   } | null>(null);
+
+  const PAYMENT_RAILS = [
+    { id: "paddle" as const, label: "🌍 Paddle", sub: "Global Card · Apple/Google Pay · PayPal · Auto VAT" },
+    { id: "lemonsqueezy" as const, label: "🍋 Lemon Squeezy", sub: "Global SaaS · Apple/Google Pay · PayPal" },
+    { id: "iyzico" as const, label: "🇹🇷 iyzico", sub: "Türkiye TRY / Taksit · Troy · 3D Secure" },
+    { id: "stripe" as const, label: "💳 Stripe", sub: "EU/US Card · SEPA · B2B Invoice" },
+  ];
+  const activeRail = PAYMENT_RAILS.find((r) => r.id === selectedProvider) || PAYMENT_RAILS[0];
 
   const foundingActive = PRICING_EXPERIMENT_FLAGS.foundingCohortActive;
   const activeZone = PRICING_ZONES[zoneId];
@@ -269,7 +278,7 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
           tierId: checkoutTier.id,
           interval,
           zoneId,
-          provider: "stripe",
+          provider: selectedProvider,
           customerEmail: customerEmail.trim() || undefined,
         }),
       });
@@ -720,7 +729,7 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
                 </span>
               </div>
               <div className="text-[11px] text-slate-400">
-                Region: {activeZoneMeta.shortLabel} · Payment Rail: Stripe EUR/USD SaaS Checkout
+                Region: {activeZoneMeta.shortLabel} · Payment Rail: {activeRail.label}
               </div>
               {activeZone.requiresLocalCardBin && (
                 <div className="text-[10px] text-amber-300 font-mono">
@@ -729,12 +738,41 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
               )}
             </div>
 
+            <div className="space-y-1.5">
+              <div className="text-xs font-semibold text-slate-300">
+                Select Payment Method (4 Global &amp; Local Rails)
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {PAYMENT_RAILS.map((rail) => {
+                  const active = selectedProvider === rail.id;
+                  return (
+                    <button
+                      key={rail.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedProvider(rail.id);
+                        setCheckoutResult(null);
+                      }}
+                      className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                        active
+                          ? "border-emerald-400 bg-emerald-950/35 text-white"
+                          : "border-slate-800 bg-[#050811] text-slate-300 hover:border-slate-600"
+                      }`}
+                    >
+                      <div className="text-xs font-bold">{rail.label}</div>
+                      <div className="text-[10px] text-slate-400 leading-tight mt-0.5">{rail.sub}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div>
               <label
                 htmlFor="checkout-email"
                 className="block text-xs font-semibold text-slate-300 mb-1"
               >
-                Billing Email (for Stripe receipt &amp; SaaS access)
+                Billing Email (for receipt &amp; instant SaaS access)
               </label>
               <input
                 id="checkout-email"
@@ -749,7 +787,7 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
 
             <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 text-xs text-slate-300 space-y-1">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-emerald-300">Stripe Checkout (Card / SEPA)</span>
+                <span className="font-bold text-emerald-300">{activeRail.label} Checkout</span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
                   PCI-DSS Level 1
                 </span>
@@ -785,8 +823,8 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
                 className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all disabled:opacity-50"
               >
                 {isCheckingOut
-                  ? "Connecting Stripe..."
-                  : `Continue to Stripe (${formatCents(modalQuote.unitAmountCents, modalQuote.currency)})`}
+                  ? `Connecting ${activeRail.label}...`
+                  : `Pay with ${activeRail.label} (${formatCents(modalQuote.unitAmountCents, modalQuote.currency)})`}
               </button>
             </div>
           </form>

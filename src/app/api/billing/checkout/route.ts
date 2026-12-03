@@ -13,12 +13,17 @@ import {
 } from "@/lib/config/tierCatalog";
 import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/db/supabase";
+import {
+  createIyzicoCheckout,
+  createLemonSqueezyCheckout,
+  createPaddleCheckout,
+} from "@/lib/billing/multiRailProviders";
 
 export interface CheckoutRequest {
   tierId: TierId | string;
   interval?: BillingInterval;
   zoneId?: PricingZoneId;
-  provider?: "stripe" | "lemonsqueezy" | "ncc_credits" | string;
+  provider?: "stripe" | "paddle" | "lemonsqueezy" | "iyzico" | "ncc_credits" | string;
   customerEmail?: string;
   inviteToken?: string;
   idempotencyKey?: string;
@@ -203,7 +208,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Missing tierId" }, { status: 400 });
     }
 
-    if (provider !== "stripe" && provider !== "ncc_credits") {
+    const allowedProviders = new Set(["stripe", "paddle", "lemonsqueezy", "iyzico", "ncc_credits"]);
+    if (!allowedProviders.has(provider)) {
       return NextResponse.json(
         {
           success: false,
@@ -303,6 +309,64 @@ export async function POST(req: NextRequest) {
     }
 
     const tierMeta = TIER_CATALOG[resolvedTier];
+    const origin = req.nextUrl?.origin || LEGAL_ENTITY.canonicalOrigin;
+    const effectiveEmail = customerEmail?.trim() || authUser?.email;
+
+    if (provider === "paddle" || provider === "lemonsqueezy" || provider === "iyzico") {
+      const railInput = {
+        provider,
+        tierId: resolvedTier,
+        tierName: tierMeta.name,
+        interval,
+        zoneId,
+        unitAmountCents: quote.unitAmountCents,
+        currency: quote.currency.toUpperCase(),
+        origin,
+        customerEmail: effectiveEmail,
+        userId: authUser?.id,
+      } as const;
+
+      const outcome =
+        provider === "paddle"
+          ? await createPaddleCheckout(railInput)
+          : provider === "lemonsqueezy"
+            ? await createLemonSqueezyCheckout(railInput)
+            : await createIyzicoCheckout(railInput);
+
+      if (!outcome.ok) {
+        return NextResponse.json(
+          {
+            success: false,
+            checkoutUnavailable: outcome.checkoutUnavailable ?? false,
+            tierId: resolvedTier,
+            provider,
+            message: outcome.message,
+          },
+          { status: outcome.status }
+        );
+      }
+
+      return persistIdempotencyRecord(
+        resolvedKey,
+        200,
+        {
+          success: true,
+          tierId: resolvedTier,
+          provider,
+          interval,
+          zoneId,
+          sessionId: outcome.sessionId,
+          checkoutUrl: outcome.checkoutUrl,
+          amount: quote.unitAmountCents / 100,
+          unitAmountCents: quote.unitAmountCents,
+          currency: quote.currency.toUpperCase(),
+          billingMode: "RECURRING_SAAS",
+          message: outcome.message,
+        },
+        authUser?.id
+      );
+    }
+
     const stripeKey = process.env.STRIPE_SECRET_KEY;
 
     // Never grant a free €0 paid-tier redirect when STRIPE_SECRET_KEY is absent
@@ -344,8 +408,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const origin = req.nextUrl?.origin || LEGAL_ENTITY.canonicalOrigin;
-    const effectiveEmail = customerEmail?.trim() || authUser?.email;
     const form = new URLSearchParams();
     form.set("mode", quote.mode);
     form.set("success_url", `${origin}/terminal?tier=${encodeURIComponent(resolvedTier)}&status=success`);

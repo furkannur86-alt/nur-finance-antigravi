@@ -45,16 +45,22 @@ describe("Billing: Hardened Checkout Flow & v8.1 Tier Catalog", () => {
     expect(data.success).toBe(false);
   });
 
-  it("rejects unsupported provider (lemonsqueezy) with 400", async () => {
-    const req = new NextRequest("http://localhost:3000/api/billing/checkout", {
+  it("rejects unsupported provider with 400 and fails closed (503) for unconfigured multi-rail providers", async () => {
+    const unsupportedReq = new NextRequest("http://localhost:3000/api/billing/checkout", {
+      method: "POST",
+      body: JSON.stringify({ tierId: "pro", provider: "unknown_gateway_xyz" }),
+    });
+    const unsupportedRes = await POST(unsupportedReq);
+    expect(unsupportedRes.status).toBe(400);
+    expect((await unsupportedRes.json()).success).toBe(false);
+
+    const lsReq = new NextRequest("http://localhost:3000/api/billing/checkout", {
       method: "POST",
       body: JSON.stringify({ tierId: "pro", provider: "lemonsqueezy" }),
     });
-
-    const res = await POST(req);
-    expect(res.status).toBe(400);
-    const data = await res.json();
-    expect(data.success).toBe(false);
+    const lsRes = await POST(lsReq);
+    expect(lsRes.status).toBe(503);
+    expect((await lsRes.json()).checkoutUnavailable).toBe(true);
   });
 
   it("rejects unknown tierId with 400", async () => {
