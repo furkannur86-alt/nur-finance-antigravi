@@ -1,3 +1,6 @@
+import { assertServerOnlyModule } from "@/lib/security/serverOnlyGuard";
+assertServerOnlyModule("portfolio-optimizer");
+
 /**
  * NUR FINANCE — INSTITUTIONAL QUANTITATIVE ENGINE
  * Multi-Asset Portfolio Optimization Framework:

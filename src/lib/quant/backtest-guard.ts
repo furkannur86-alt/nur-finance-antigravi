@@ -1,3 +1,6 @@
+import { assertServerOnlyModule } from "@/lib/security/serverOnlyGuard";
+assertServerOnlyModule("backtest-guard");
+
 /**
  * NUR FINANCE — INSTITUTIONAL BACKTEST DISCIPLINE & OVERFITTING GUARD
  *

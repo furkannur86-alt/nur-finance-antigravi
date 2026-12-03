@@ -1,3 +1,6 @@
+import { assertServerOnlyModule } from "@/lib/security/serverOnlyGuard";
+assertServerOnlyModule("vpin-darkpool-engine");
+
 /**
  * NUR Finance Sovereign v6.5 — Phase 19
  * Easley, López de Prado & O'Hara Bulk Volume Classification (BVC) & VPIN Toxicity Engine

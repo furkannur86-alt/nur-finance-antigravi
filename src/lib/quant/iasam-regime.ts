@@ -1,3 +1,6 @@
+import { assertServerOnlyModule } from "@/lib/security/serverOnlyGuard";
+assertServerOnlyModule("iasam-regime");
+
 /**
  * NUR FINANCE — BAYESIAN IASAM MACRO REGIME TRANSITION ENGINE
  *

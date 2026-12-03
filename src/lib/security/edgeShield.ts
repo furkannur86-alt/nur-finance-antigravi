@@ -1,11 +1,12 @@
 /**
- * NUR Finance Sovereign Edge Anti-Hacking, Anti-Parasite & Zero-Trust API Shield
+ * NUR Finance Sovereign Edge Anti-Hacking, Anti-Parasite & Kale Modu (Fortress) Shield
  *
- * Security Model: DEFAULT-DENY for ALL `/api/*` data endpoints!
+ * Security Model: DEFAULT-DENY + CRYPTOGRAPHIC SUPABASE JWT VERIFICATION!
  * - Zero free data scraping / zero API leeching: anonymous visitors CANNOT pull ANY
  *   market, news, macro, quant, vertical, AI, cyber, or system-health data from `/api/*`.
- * - ONLY checkout, subscription verification, and cryptographically-signed Stripe webhooks
- *   are reachable without an authenticated subscriber session or internal sovereign key.
+ * - Forged `sb-*-auth-token` cookies are REJECTED: the JWT access_token is extracted and
+ *   cryptographically verified live against Supabase Auth (`/auth/v1/user`), AND checked
+ *   for an active paid tier (`pro` / `quant_pro` / `institutional` / `enterprise_team` / `sovereign`).
  */
 
 export interface RateLimitResult {
@@ -13,6 +14,21 @@ export interface RateLimitResult {
   remaining: number;
   retryAfterSec: number;
 }
+
+export interface VerifiedSubscriberResult {
+  authorized: boolean;
+  tier?: string;
+  reason?: string;
+}
+
+const PAID_TIERS = new Set([
+  "pro",
+  "quant_pro",
+  "institutional",
+  "enterprise_team",
+  "sovereign",
+  "admin",
+]);
 
 const MALICIOUS_PATH_PATTERNS: readonly RegExp[] = [
   /\/\.(env|git|hg|svn|htaccess|htpasswd|aws|ssh|docker|npmrc|DS_Store)/i,
@@ -36,12 +52,12 @@ const BLOCKED_SCANNER_UAS: readonly RegExp[] = [
 const PARASITE_SCRAPER_UAS: readonly RegExp[] = [
   /\b(curl|wget|python-requests|python-urllib|httpx|aiohttp|scrapy|axios|node-fetch|undici|go-http-client|libwww-perl|postmanruntime|insomnia|httpie)\b/i,
   /\b(headlesschrome|puppeteer|playwright|phantomjs|selenium|webdriver)\b/i,
-  /\b(gptbot|ccbot|claudebot|bytespider|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|dataforseobot|amazonbot|applebot-extended|omgili|diffbot|scrapy)\b/i,
+  /\b(gptbot|ccbot|claudebot|bytespider|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|dataforseobot|amazonbot|applebot-extended|omgili|diffbot)\b/i,
 ];
 
 /**
  * STRICT ALLOWLIST — ONLY non-data billing, auth & license verification routes
- * are allowed without an authenticated subscriber session.
+ * are allowed without an authenticated paid subscriber session.
  * EVERY OTHER `/api/*` ROUTE IS DEFAULT-DENIED (401 NO_FREE_DATA_ACCESS).
  */
 export const PUBLIC_NON_DATA_API_ALLOWLIST: readonly string[] = [
@@ -53,7 +69,6 @@ export const PUBLIC_NON_DATA_API_ALLOWLIST: readonly string[] = [
   "/api/verify-sovereign-key",
 ];
 
-/** Webhook endpoints verified by cryptographic signature rather than browser Origin/UA */
 const WEBHOOK_EXEMPT_PREFIXES: readonly string[] = [
   "/api/webhooks/stripe",
 ];
@@ -100,17 +115,12 @@ export function isMaliciousProbe(pathname: string, search: string, userAgent: st
   return { blocked: false };
 }
 
-/** Detects non-browser scraping tools, headless bots & AI crawlers attempting to leech data */
 export function isAutomatedScraperClient(userAgent: string | null | undefined): boolean {
   const ua = (userAgent || "").trim();
   if (ua.length < 8) return true;
   return PARASITE_SCRAPER_UAS.some((pat) => pat.test(ua));
 }
 
-/**
- * Default-Deny check: returns true for EVERY `/api/*` route EXCEPT the strict
- * public non-data billing/verification allowlist.
- */
 export function isPaidOrRestrictedApi(pathname: string): boolean {
   const normalized = pathname.toLowerCase();
   if (!normalized.startsWith("/api/")) return false;
@@ -120,7 +130,6 @@ export function isPaidOrRestrictedApi(pathname: string): boolean {
   return !isPublicAllowlisted;
 }
 
-/** Constant-time string comparison safe for Edge runtime */
 export function constantTimeEqual(a: string, b: string): boolean {
   if (!a || !b || a.length !== b.length) return false;
   let diff = 0;
@@ -130,11 +139,94 @@ export function constantTimeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+function decodeBase64Url(input: string): string {
+  const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = normalized.length % 4 === 0 ? "" : "=".repeat(4 - (normalized.length % 4));
+  return atob(normalized + pad);
+}
+
 /**
- * Verifies whether an incoming request carries either:
- * 1) A Supabase authenticated session cookie (`sb-<ref>-auth-token` / `.0` chunk), OR
- * 2) A valid `x-nur-sovereign-key` header matching server env `NUR_INTERNAL_API_KEY`.
+ * Extracts a structurally valid 3-segment JWT (`header.payload.signature`) from
+ * either an `Authorization: Bearer <jwt>` header or `@supabase/ssr` cookies
+ * (raw, chunked `.0`/`.1`, URL-encoded JSON, or `base64-` prefixed).
  */
+export function extractSupabaseJwt(
+  cookieHeader: string | null | undefined,
+  authHeader?: string | null | undefined
+): string | null {
+  const jwtPattern = /^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}$/;
+
+  if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
+    const bearer = authHeader.slice(7).trim();
+    if (jwtPattern.test(bearer)) return bearer;
+  }
+
+  if (!cookieHeader) return null;
+
+  // Assemble potential chunked Supabase SSR auth cookies (`sb-<ref>-auth-token.0`, `.1`, ...)
+  const chunkMap = new Map<string, Array<{ idx: number; val: string }>>();
+  const singleValues: string[] = [];
+
+  for (const raw of cookieHeader.split(";")) {
+    const eq = raw.indexOf("=");
+    if (eq <= 0) continue;
+    const name = raw.slice(0, eq).trim();
+    const val = raw.slice(eq + 1).trim();
+    const m = /^sb-[a-z0-9-]+-auth-token(?:\.(\d+))?$/i.exec(name);
+    if (!m) continue;
+    if (m[1] !== undefined) {
+      const base = name.slice(0, name.lastIndexOf("."));
+      const list = chunkMap.get(base) ?? [];
+      list.push({ idx: Number(m[1]), val });
+      chunkMap.set(base, list);
+    } else {
+      singleValues.push(val);
+    }
+  }
+
+  for (const list of chunkMap.values()) {
+    list.sort((a, b) => a.idx - b.idx);
+    singleValues.push(list.map((c) => c.val).join(""));
+  }
+
+  for (const rawVal of singleValues) {
+    let candidate = rawVal;
+    try {
+      candidate = decodeURIComponent(rawVal);
+    } catch {
+      // keep raw
+    }
+    if (jwtPattern.test(candidate)) return candidate;
+    if (candidate.startsWith("base64-")) {
+      try {
+        candidate = decodeBase64Url(candidate.slice(7));
+      } catch {
+        continue;
+      }
+    }
+    if (jwtPattern.test(candidate)) return candidate;
+    try {
+      const parsed = JSON.parse(candidate) as unknown;
+      if (Array.isArray(parsed) && typeof parsed[0] === "string" && jwtPattern.test(parsed[0])) {
+        return parsed[0];
+      }
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        "access_token" in parsed &&
+        typeof (parsed as { access_token?: unknown }).access_token === "string"
+      ) {
+        const tok = (parsed as { access_token: string }).access_token;
+        if (jwtPattern.test(tok)) return tok;
+      }
+    } catch {
+      // ignore non-JSON garbage / forged cookies
+    }
+  }
+  return null;
+}
+
+/** Legacy synchronous structural check kept for non-async callers */
 export function hasValidSessionOrKey(
   cookieHeader: string | null | undefined,
   sovereignKeyHeader: string | null | undefined,
@@ -145,18 +237,101 @@ export function hasValidSessionOrKey(
       return true;
     }
   }
-  if (!cookieHeader) return false;
-  const cookies = cookieHeader.split(";");
-  for (const raw of cookies) {
-    const idx = raw.indexOf("=");
-    if (idx <= 0) continue;
-    const name = raw.slice(0, idx).trim();
-    const val = raw.slice(idx + 1).trim();
-    if (/^sb-[a-z0-9-]+-auth-token(\.\d+)?$/i.test(name) && val.length >= 32) {
-      return true;
+  return extractSupabaseJwt(cookieHeader) !== null;
+}
+
+interface CachedJwtCheck {
+  result: VerifiedSubscriberResult;
+  expiresAtMs: number;
+}
+
+const verifiedJwtCache = new Map<string, CachedJwtCheck>();
+
+export function resetVerifiedJwtCache(): void {
+  verifiedJwtCache.clear();
+}
+
+/**
+ * KALE MODU — Cryptographic Supabase Auth JWT + Paid Tier Verification.
+ * Rejects forged, expired, revoked, OR free-Observer-tier sessions with 401!
+ */
+export async function verifyPaidSubscriberSession(params: {
+  cookieHeader: string | null | undefined;
+  authHeader?: string | null | undefined;
+  sovereignKeyHeader: string | null | undefined;
+  expectedInternalKey: string | null | undefined;
+  supabaseUrl: string | null | undefined;
+  supabaseAnonKey: string | null | undefined;
+  fetchImpl?: typeof fetch;
+}): Promise<VerifiedSubscriberResult> {
+  // 1. Constant-time internal sovereign key bypass (server-to-server / owner automation)
+  if (params.expectedInternalKey && params.sovereignKeyHeader) {
+    if (constantTimeEqual(params.sovereignKeyHeader.trim(), params.expectedInternalKey.trim())) {
+      return { authorized: true, tier: "sovereign" };
     }
   }
-  return false;
+
+  // 2. Extract real 3-segment JWT (forged garbage cookies fail immediately here)
+  const jwt = extractSupabaseJwt(params.cookieHeader, params.authHeader);
+  if (!jwt) {
+    return { authorized: false, reason: "MISSING_OR_MALFORMED_JWT" };
+  }
+
+  if (!params.supabaseUrl || !params.supabaseAnonKey) {
+    return { authorized: false, reason: "AUTH_BACKEND_UNCONFIGURED" };
+  }
+
+  // 3. Short 15-second cache to keep latency near 0ms for valid subscribers
+  const now = Date.now();
+  const cached = verifiedJwtCache.get(jwt);
+  if (cached && cached.expiresAtMs > now) {
+    return cached.result;
+  }
+
+  try {
+    const doFetch = params.fetchImpl ?? fetch;
+    const base = params.supabaseUrl.replace(/\/+$/, "");
+    const res = await doFetch(`${base}/auth/v1/user`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${jwt}`,
+        apikey: params.supabaseAnonKey,
+      },
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      const fail: VerifiedSubscriberResult = { authorized: false, reason: "INVALID_OR_EXPIRED_JWT" };
+      return fail;
+    }
+
+    const user = (await res.json()) as {
+      id?: string;
+      app_metadata?: { tier?: string; role?: string };
+      user_metadata?: { tier?: string };
+    };
+    if (!user?.id) {
+      return { authorized: false, reason: "INVALID_USER_PAYLOAD" };
+    }
+
+    // Only accept paid tier from trusted server-managed app_metadata (NEVER client-editable user_metadata alone!)
+    const trustedTier = (user.app_metadata?.tier || "").toLowerCase().trim();
+    const isAdmin = (user.app_metadata?.role || "").toLowerCase().trim() === "admin";
+    const isPaid = isAdmin || PAID_TIERS.has(trustedTier);
+
+    const result: VerifiedSubscriberResult = isPaid
+      ? { authorized: true, tier: isAdmin ? "sovereign" : trustedTier }
+      : { authorized: false, tier: trustedTier || "observer", reason: "FREE_OBSERVER_NO_API_ACCESS" };
+
+    if (verifiedJwtCache.size >= 1000) {
+      const oldest = verifiedJwtCache.keys().next().value;
+      if (oldest) verifiedJwtCache.delete(oldest);
+    }
+    verifiedJwtCache.set(jwt, { result, expiresAtMs: now + 15_000 });
+    return result;
+  } catch {
+    return { authorized: false, reason: "AUTH_VERIFICATION_ERROR" };
+  }
 }
 
 export function isCrossOriginCsrfViolation(

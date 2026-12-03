@@ -1,3 +1,6 @@
+import { assertServerOnlyModule } from "@/lib/security/serverOnlyGuard";
+assertServerOnlyModule("central-bank-rate-arb");
+
 /**
  * NUR Finance Sovereign v6.5 — Phase 17
  * Modified Inertial Taylor-Rule Central Bank Rate-Path Predictor (Fed, ECB, TCMB, BoJ)

@@ -1,3 +1,6 @@
+import { assertServerOnlyModule } from "@/lib/security/serverOnlyGuard";
+assertServerOnlyModule("alpha-vault");
+
 /**
  * NUR FINANCE — PROPRIETARY ALPHA VAULT & IP OPSEC CONFIG LOADER
  *

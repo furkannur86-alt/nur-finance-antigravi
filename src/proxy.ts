@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   checkSlidingWindowRateLimit,
-  hasValidSessionOrKey,
   isAutomatedScraperClient,
   isCrossOriginCsrfViolation,
   isMaliciousProbe,
   isPaidOrRestrictedApi,
   isWebhookEndpoint,
+  verifyPaidSubscriberSession,
 } from "@/lib/security/edgeShield";
 
 function getClientIp(request: NextRequest): string {
@@ -20,7 +20,7 @@ function getClientIp(request: NextRequest): string {
 
 const ANTI_SCRAPE_PROTECTED_PAGES = ["/terminal", "/earth", "/reports", "/admin", "/status"];
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const userAgent = request.headers.get("user-agent") || "";
   const ip = getClientIp(request);
@@ -41,19 +41,30 @@ export function proxy(request: NextRequest) {
   const enforceProdGates =
     process.env.NODE_ENV === "production" || process.env.NUR_ENFORCE_API_GATE === "true";
 
-  const authorized = hasValidSessionOrKey(
-    request.headers.get("cookie"),
-    request.headers.get("x-nur-sovereign-key"),
-    process.env.NUR_INTERNAL_API_KEY
-  );
-
-  // 2. Anti-Parasite Bot / Scraper Shield on protected pages & all non-webhook APIs
   const isProtectedPage = ANTI_SCRAPE_PROTECTED_PAGES.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)
   );
+  const needsAuthCheck =
+    enforceProdGates &&
+    !isWebhookEndpoint(pathname) &&
+    ((pathname.startsWith("/api/") && (isPaidOrRestrictedApi(pathname) || isAutomatedScraperClient(userAgent))) ||
+      (isProtectedPage && isAutomatedScraperClient(userAgent)));
+
+  const authResult = needsAuthCheck
+    ? await verifyPaidSubscriberSession({
+        cookieHeader: request.headers.get("cookie"),
+        authHeader: request.headers.get("authorization"),
+        sovereignKeyHeader: request.headers.get("x-nur-sovereign-key"),
+        expectedInternalKey: process.env.NUR_INTERNAL_API_KEY,
+        supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+        supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      })
+    : { authorized: false };
+
+  // 2. Anti-Parasite Bot / Scraper Shield on protected pages & all non-webhook APIs
   if (
     enforceProdGates &&
-    !authorized &&
+    !authResult.authorized &&
     !isWebhookEndpoint(pathname) &&
     (pathname.startsWith("/api/") || isProtectedPage) &&
     isAutomatedScraperClient(userAgent)
@@ -73,7 +84,7 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  // 3. API-level anti-abuse, CSRF & Default-Deny Zero Free Data Gate
+  // 3. API-level anti-abuse, CSRF & Kale Modu Cryptographic Default-Deny Gate
   if (pathname.startsWith("/api/")) {
     // 3a. Strict same-origin CSRF protection for mutating API routes
     if (
@@ -99,7 +110,7 @@ export function proxy(request: NextRequest) {
       );
     }
 
-    // 3c. Per-IP sliding-window rate limiter (tight anti-parasite cap)
+    // 3c. Per-IP sliding-window rate limiter
     const isSensitiveWrite =
       request.method !== "GET" ||
       pathname.startsWith("/api/billing/") ||
@@ -125,19 +136,19 @@ export function proxy(request: NextRequest) {
       );
     }
 
-    // 3d. DEFAULT-DENY: Zero free data pulling! EVERY data API requires paid/authenticated session.
-    if (enforceProdGates && isPaidOrRestrictedApi(pathname) && !authorized) {
+    // 3d. KALE MODU DEFAULT-DENY: Cryptographically verified PAID subscriber required for EVERY data API
+    if (enforceProdGates && isPaidOrRestrictedApi(pathname) && !authResult.authorized) {
       return NextResponse.json(
         {
-          error: "No free API data access. Paid NUR Finance Terminal subscription required.",
-          code: "NO_FREE_DATA_ACCESS",
+          error: "No free API data access. Verified paid NUR Finance Terminal subscription required.",
+          code: authResult.reason || "NO_FREE_DATA_ACCESS",
           upgradeUrl: "/pricing",
         },
         {
           status: 401,
           headers: {
             "Cache-Control": "no-store",
-            "X-NUR-Shield": "default-deny-locked",
+            "X-NUR-Shield": "fortress-locked",
           },
         }
       );
@@ -145,7 +156,7 @@ export function proxy(request: NextRequest) {
   }
 
   const response = NextResponse.next();
-  response.headers.set("X-NUR-Shield", "active");
+  response.headers.set("X-NUR-Shield", "fortress-active");
   return response;
 }
 

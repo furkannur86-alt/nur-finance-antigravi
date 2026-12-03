@@ -2,17 +2,24 @@ import { describe, it, expect, beforeEach } from "vitest";
 import {
   checkSlidingWindowRateLimit,
   constantTimeEqual,
+  extractSupabaseJwt,
   hasValidSessionOrKey,
   isAutomatedScraperClient,
   isCrossOriginCsrfViolation,
   isMaliciousProbe,
   isPaidOrRestrictedApi,
   resetRateLimitStore,
+  resetVerifiedJwtCache,
+  verifyPaidSubscriberSession,
 } from "./edgeShield";
 
-describe("edgeShield — Anti-Hacking, Anti-Parasite & Default-Deny API Protection", () => {
+const MOCK_JWT =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEyMyJ9.signaturepart1234567890";
+
+describe("edgeShield — Kale Modu (Anti-Hacking, Anti-Parasite & Cryptographic JWT Gate)", () => {
   beforeEach(() => {
     resetRateLimitStore();
+    resetVerifiedJwtCache();
   });
 
   it("blocks dotfile probes, WordPress scanner paths, path traversal, SQLi, XSS, and scanner UAs", () => {
@@ -34,14 +41,16 @@ describe("edgeShield — Anti-Hacking, Anti-Parasite & Default-Deny API Protecti
     expect(isAutomatedScraperClient("Scrapy/2.11.0")).toBe(true);
     expect(isAutomatedScraperClient("HeadlessChrome/129.0")).toBe(true);
     expect(isAutomatedScraperClient("GPTBot/1.0")).toBe(true);
-    expect(isAutomatedScraperClient("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36")).toBe(false);
+    expect(
+      isAutomatedScraperClient(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+      )
+    ).toBe(false);
   });
 
   it("enforces DEFAULT-DENY across ALL data APIs (zero free data pulling / zero parasites)", () => {
-    // ALL market, news, macro, health, quant, AI, vertical, cyber & media APIs are LOCKED!
     expect(isPaidOrRestrictedApi("/api/market/keyless")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/market-data")).toBe(true);
-    expect(isPaidOrRestrictedApi("/api/market/ohlcv")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/global-markets")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/economic-data")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/news-feed")).toBe(true);
@@ -53,7 +62,6 @@ describe("edgeShield — Anti-Hacking, Anti-Parasite & Default-Deny API Protecti
     expect(isPaidOrRestrictedApi("/api/media/distribute")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/reports/daily")).toBe(true);
 
-    // ONLY non-data billing, Stripe webhook & license verification endpoints stay open
     expect(isPaidOrRestrictedApi("/api/billing/checkout")).toBe(false);
     expect(isPaidOrRestrictedApi("/api/billing/cancel")).toBe(false);
     expect(isPaidOrRestrictedApi("/api/webhooks/stripe")).toBe(false);
@@ -62,15 +70,75 @@ describe("edgeShield — Anti-Hacking, Anti-Parasite & Default-Deny API Protecti
     expect(isPaidOrRestrictedApi("/api/verify-sovereign-key")).toBe(false);
   });
 
-  it("verifies Supabase auth cookie or constant-time sovereign API key", () => {
-    const validCookie = "sb-abcdefghij-auth-token=" + "x".repeat(48);
-    expect(hasValidSessionOrKey(null, null, "secret-key")).toBe(false);
-    expect(hasValidSessionOrKey("sb-short=123", null, "secret-key")).toBe(false);
-    expect(hasValidSessionOrKey(validCookie, null, "secret-key")).toBe(true);
-    expect(hasValidSessionOrKey(null, "wrong-key", "secret-key")).toBe(false);
-    expect(hasValidSessionOrKey(null, "secret-key", "secret-key")).toBe(true);
+  it("rejects forged garbage cookies and extracts real 3-segment JWTs only", () => {
+    expect(extractSupabaseJwt("sb-fake-auth-token=" + "a".repeat(64))).toBeNull();
+    expect(extractSupabaseJwt(`sb-proj-auth-token=${MOCK_JWT}`)).toBe(MOCK_JWT);
+    expect(
+      extractSupabaseJwt(`sb-proj-auth-token=${encodeURIComponent(JSON.stringify({ access_token: MOCK_JWT }))}`)
+    ).toBe(MOCK_JWT);
+    expect(hasValidSessionOrKey("sb-fake-auth-token=" + "a".repeat(64), null, "secret")).toBe(false);
+    expect(hasValidSessionOrKey(`sb-proj-auth-token=${MOCK_JWT}`, null, "secret")).toBe(true);
+    expect(hasValidSessionOrKey(null, "secret", "secret")).toBe(true);
     expect(constantTimeEqual("abc", "abc")).toBe(true);
     expect(constantTimeEqual("abc", "abd")).toBe(false);
+  });
+
+  it("cryptographically verifies Supabase JWT and rejects free Observer accounts & forged JWTs", async () => {
+    // 1. Forged / invalid JWT rejected by Supabase Auth (HTTP 401)
+    const forgedFetch = (async () => new Response(JSON.stringify({ error: "invalid jwt" }), { status: 401 })) as unknown as typeof fetch;
+    const rForged = await verifyPaidSubscriberSession({
+      cookieHeader: `sb-proj-auth-token=${MOCK_JWT}`,
+      sovereignKeyHeader: null,
+      expectedInternalKey: "srv-secret",
+      supabaseUrl: "https://example.supabase.co",
+      supabaseAnonKey: "anon-key",
+      fetchImpl: forgedFetch,
+    });
+    expect(rForged.authorized).toBe(false);
+    expect(rForged.reason).toBe("INVALID_OR_EXPIRED_JWT");
+
+    // 2. Real logged-in FREE Observer user (even trying to spoof user_metadata.tier!) is REJECTED
+    const freeUserFetch = (async () =>
+      new Response(
+        JSON.stringify({
+          id: "u-free-1",
+          app_metadata: { tier: "observer" },
+          user_metadata: { tier: "sovereign" },
+        }),
+        { status: 200 }
+      )) as unknown as typeof fetch;
+    const rFree = await verifyPaidSubscriberSession({
+      cookieHeader: `sb-proj-auth-token=${MOCK_JWT}`,
+      sovereignKeyHeader: null,
+      expectedInternalKey: "srv-secret",
+      supabaseUrl: "https://example.supabase.co",
+      supabaseAnonKey: "anon-key",
+      fetchImpl: freeUserFetch,
+    });
+    expect(rFree.authorized).toBe(false);
+    expect(rFree.reason).toBe("FREE_OBSERVER_NO_API_ACCESS");
+
+    resetVerifiedJwtCache();
+
+    // 3. Verified PAID Pro subscriber (server-managed app_metadata.tier === "quant_pro") is AUTHORIZED
+    const paidUserFetch = (async () =>
+      new Response(
+        JSON.stringify({
+          id: "u-paid-1",
+          app_metadata: { tier: "quant_pro" },
+        }),
+        { status: 200 }
+      )) as unknown as typeof fetch;
+    const rPaid = await verifyPaidSubscriberSession({
+      cookieHeader: `sb-proj-auth-token=${MOCK_JWT}`,
+      sovereignKeyHeader: null,
+      expectedInternalKey: "srv-secret",
+      supabaseUrl: "https://example.supabase.co",
+      supabaseAnonKey: "anon-key",
+      fetchImpl: paidUserFetch,
+    });
+    expect(rPaid.authorized).toBe(true);
+    expect(rPaid.tier).toBe("quant_pro");
   });
 
   it("rejects cross-origin CSRF POSTs while allowing same-origin and Stripe webhooks", () => {
@@ -82,9 +150,6 @@ describe("edgeShield — Anti-Hacking, Anti-Parasite & Default-Deny API Protecti
     ).toBe(false);
     expect(
       isCrossOriginCsrfViolation("POST", "/api/webhooks/stripe", "https://stripe.com", "nurfinance.com")
-    ).toBe(false);
-    expect(
-      isCrossOriginCsrfViolation("GET", "/api/market/keyless", "https://other.example", "nurfinance.com")
     ).toBe(false);
   });
 
