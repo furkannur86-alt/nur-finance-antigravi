@@ -1,1 +1,1 @@
-export { default } from "./terminal/page";
+export { default } from "./landing/page";

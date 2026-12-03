@@ -8,7 +8,6 @@ import {
   TIER_CATALOG,
   getRequiredTierForPanel,
   isPanelUnlockedForTier,
-  resolveTierId,
 } from "@/lib/config/tierCatalog";
 import { fetchMarketCached } from "@/lib/market/marketClientCache";
 import TopBar from "@/components/layout/TopBar";
@@ -224,10 +223,8 @@ export default function UnifiedTerminalPage() {
       const symParam = urlParams.get("symbol");
       const arcParam = urlParams.get("arc");
       const planParam = urlParams.get("plan") || urlParams.get("tier");
-      const tierParam = resolveTierId(planParam);
-      if (tierParam) {
-        setUserTier(tierParam);
-      } else if (planParam && (planParam.toLowerCase() === "free" || planParam.toLowerCase() === "observer")) {
+      // Security: never allow unauthenticated URL query params to escalate above Free Observer tier
+      if (planParam && (planParam.toLowerCase() === "free" || planParam.toLowerCase() === "observer")) {
         setUserTier("observer");
       }
       if (symParam) {
@@ -463,53 +460,44 @@ export default function UnifiedTerminalPage() {
     }
   };
 
-  // §4.1 Tier Preview Gate: blurred live preview + Upgrade CTA for locked panels
+  // §4.1 Strict Tier Entitlement Gate: NEVER mount or render paid modules for Observer/Free visitors
   const renderPanelByView = (view: PanelView) => {
-    const content = renderPanelContent(view);
     if (isPanelUnlockedForTier(view, userTier)) {
-      return content;
+      return renderPanelContent(view);
     }
 
     const requiredTier = getRequiredTierForPanel(view);
     const tierDef = TIER_CATALOG[requiredTier];
     return (
-      <div className="relative h-full w-full min-h-[360px] overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="h-full w-full pointer-events-none select-none blur-[5px] opacity-40 saturate-50"
-        >
-          {content}
-        </div>
-        <div className="absolute inset-0 z-20 flex items-center justify-center p-6 bg-slate-950/65 backdrop-blur-[2px]">
-          <div className="max-w-md w-full rounded-2xl border border-amber-500/40 bg-[#070b14]/95 p-6 text-center shadow-2xl space-y-4">
-            <span className="inline-block px-2.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
-              {tierDef.name} Preview Lock
-            </span>
-            <h2 className="text-lg font-extrabold text-white">
-              Unlock {view.toUpperCase()} with {tierDef.name}
-            </h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Your current workspace is on{" "}
-              <strong className="text-white">{TIER_CATALOG[userTier]?.name ?? "Observer"}</strong>.
-              Upgrade cleanly via Stripe EUR/USD SaaS Checkout to unlock full real-time telemetry,
-              quant solvers, and institutional forensics.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setActiveView("pricing")}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-colors cursor-pointer"
-              >
-                Upgrade to {tierDef.name}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveView("geopolitics")}
-                className="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-200 text-xs font-semibold cursor-pointer"
-              >
-                Explore Free 3D Globe
-              </button>
-            </div>
+      <div className="relative h-full w-full min-h-[380px] flex items-center justify-center p-6 bg-[#050811]">
+        <div className="max-w-md w-full rounded-2xl border border-amber-500/40 bg-[#070b14]/95 p-7 text-center shadow-2xl space-y-4">
+          <span className="inline-block px-2.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
+            🔒 {tierDef.name} Terminal Module
+          </span>
+          <h2 className="text-lg font-extrabold text-white">
+            {view.toUpperCase()} — Paid Terminal Access Required
+          </h2>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            Your current public web session is limited to the{" "}
+            <strong className="text-white">{TIER_CATALOG[userTier]?.name ?? "Observer (€0)"}</strong> tier.
+            Paid institutional quant engines, 10 Sovereign Verticals, NUR-FCDS Cyber Defense, and AI Debate Council are exclusively available to{" "}
+            <strong className="text-emerald-300">{tierDef.name}</strong> subscribers.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => setActiveView("pricing")}
+              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-colors cursor-pointer"
+            >
+              Upgrade to {tierDef.name}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView("dashboard")}
+              className="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-200 text-xs font-semibold cursor-pointer"
+            >
+              Return to Free Observer
+            </button>
           </div>
         </div>
       </div>
@@ -533,7 +521,7 @@ export default function UnifiedTerminalPage() {
       <TopBar />
       <WorkspaceSubNav />
 
-      {sov6DrawerOpen && (
+      {sov6DrawerOpen && isPanelUnlockedForTier("sovereign-v6", userTier) && (
         <div className="z-50 relative border-b border-amber-500/40 shadow-2xl bg-[#05080D]/98 backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between px-3 py-1 bg-amber-950/40 border-b border-amber-500/20 text-[10px] font-mono">
             <span className="text-amber-400 font-bold">⚡ SOVEREIGN v6.5 QUANT TELEMETRY</span>

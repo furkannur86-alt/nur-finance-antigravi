@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import EagleCrest from "@/components/ui/EagleCrest";
+import { useIDEStore } from "@/stores/useIDEStore";
+import { isPanelUnlockedForTier } from "@/lib/config/tierCatalog";
 import { REGIONAL_DISTRIBUTION_MATRIX } from "@/lib/media/omnichannelCatalog";
 import {
   buildQuark19Split3Command,
@@ -63,6 +65,8 @@ const PIPELINE_STEPS = [
 const ARC_STATES: StoryArcState[] = ["ACTIVE", "COOLING", "CLOSED"];
 
 export default function InternalMediaPipelineAdminPage() {
+  const userTier = useIDEStore((s) => s.userTier);
+  const canAccessAdmin = isPanelUnlockedForTier("social-distribution", userTier);
   const [symbol, setSymbol] = useState("THYAO");
   const [snapshot, setSnapshot] = useState<PipelineApiSnapshot | null>(null);
   const [storyArcs, setStoryArcs] = useState<StoryArcRecord[]>(INITIAL_STORY_ARCS);
@@ -106,8 +110,9 @@ export default function InternalMediaPipelineAdminPage() {
   }, []);
 
   useEffect(() => {
+    if (!canAccessAdmin) return;
     void loadPipeline(symbol);
-  }, [loadPipeline, symbol]);
+  }, [canAccessAdmin, loadPipeline, symbol]);
 
   const handleTransitionArc = async (arcId: string, nextState: StoryArcState) => {
     try {
@@ -188,6 +193,41 @@ export default function InternalMediaPipelineAdminPage() {
 
   const split3Spec =
     snapshot?.quark19Split3 ?? buildQuark19Split3Command(`brief-${symbol.toLowerCase()}`);
+
+  if (!canAccessAdmin) {
+    return (
+      <div className="min-h-screen bg-[#05070b] text-[#eef0f6] font-mono flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-amber-500/40 bg-[#070b14] p-7 text-center space-y-4">
+          <div className="flex justify-center">
+            <EagleCrest size={34} />
+          </div>
+          <span className="inline-block px-2.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+            🔒 Internal Studio &amp; Paid Terminal Access Only
+          </span>
+          <h1 className="text-lg font-extrabold text-white">
+            NUR Media Pipeline — Restricted Access
+          </h1>
+          <p className="text-xs text-slate-300 leading-relaxed font-sans">
+            Internal media orchestration, V2 Fail-Closed QA automation, and 28-channel broadcast controls are restricted to authenticated paid terminal &amp; studio accounts.
+          </p>
+          <div className="flex items-center justify-center gap-3 pt-1">
+            <Link
+              href="/pricing"
+              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs font-sans"
+            >
+              View Plans
+            </Link>
+            <Link
+              href="/"
+              className="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-200 text-xs font-sans font-semibold"
+            >
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#05070b] text-[#eef0f6] font-mono p-6">

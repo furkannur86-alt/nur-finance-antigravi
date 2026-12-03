@@ -407,9 +407,7 @@ export const TIER_RANK: Record<TierId, number> = {
  * §4.1 Panel Entitlement Gate SSOT — maps each workspace PanelView to its minimum TierId.
  */
 export const PANEL_ENTITLEMENT_MAP: Record<string, TierId> = {
-  editor: "observer",
   dashboard: "observer",
-  terminal: "observer",
   charts: "observer",
   news: "observer",
   "news-feed": "observer",
@@ -417,10 +415,13 @@ export const PANEL_ENTITLEMENT_MAP: Record<string, TierId> = {
   "economic-data": "observer",
   geopolitics: "observer",
   pricing: "observer",
-  briefing: "observer",
-  "nuclear-radar": "observer",
-  "gen-ui": "observer",
-  research: "observer",
+  "media-library": "observer",
+  editor: "pro",
+  terminal: "pro",
+  briefing: "pro",
+  "gen-ui": "pro",
+  research: "pro",
+  "nuclear-radar": "quant_pro",
   portfolio: "pro",
   backtest: "pro",
   alerts: "pro",
@@ -441,7 +442,6 @@ export const PANEL_ENTITLEMENT_MAP: Record<string, TierId> = {
   "sovereign-verticals": "quant_pro",
   "fcds-command": "institutional",
   graphify: "quant_pro",
-  "media-library": "observer",
   "social-distribution": "pro",
 };
 

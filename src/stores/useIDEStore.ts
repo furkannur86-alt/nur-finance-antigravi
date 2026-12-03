@@ -338,7 +338,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   autopilotPaused: false,
   activeGeoEvent: null,
   pauseThreeRender: false,
-  userTier: "sovereign", // Default to Sovereign (NUR Finance B - 100% Unlocked) for Desktop Terminal & Dev
+  userTier: "observer", // Strictly default to Free Observer (€0) on public web — paid modules require subscription
   activeArcId: null,
   focusCoords: null,
 
