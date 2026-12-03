@@ -122,7 +122,7 @@ async function probeEcb(signal: AbortSignal): Promise<string | null> {
 async function probeGemini(_signal: AbortSignal): Promise<string | null> {
   const key = process.env.GOOGLE_AI_KEY || process.env.GEMINI_API_KEY;
   if (!key) return "Deterministic Offline Mock Active (GOOGLE_AI_KEY unset)";
-  return `Google Generative AI Active (${key.slice(0, 4)}...${key.slice(-4)})`;
+  return "Google Generative AI Active";
 }
 
 async function probeHeyGen(_signal: AbortSignal): Promise<string | null> {

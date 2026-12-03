@@ -4,11 +4,27 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        userAgent: [
+          "GPTBot",
+          "CCBot",
+          "ClaudeBot",
+          "Bytespider",
+          "Amazonbot",
+          "Applebot-Extended",
+          "Google-Extended",
+          "AhrefsBot",
+          "SemrushBot",
+          "MJ12bot",
+          "DotBot",
+        ],
+        disallow: "/",
+      },
+      {
         userAgent: "*",
-        allow: "/",
-        disallow: ["/api/", "/admin/", "/auth/callback", "/messages/", "/terminal?*"],
+        allow: ["/", "/landing", "/pricing", "/about", "/enterprise", "/legal/", "/impressum", "/agb"],
+        disallow: ["/api/", "/admin/", "/terminal", "/earth", "/reports", "/status", "/auth/"],
       },
     ],
-    sitemap: "https://nurfinans.com/sitemap.xml",
+    sitemap: "https://nurfinance.com/sitemap.xml",
   };
 }

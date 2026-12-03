@@ -3,13 +3,14 @@ import {
   checkSlidingWindowRateLimit,
   constantTimeEqual,
   hasValidSessionOrKey,
+  isAutomatedScraperClient,
   isCrossOriginCsrfViolation,
   isMaliciousProbe,
   isPaidOrRestrictedApi,
   resetRateLimitStore,
 } from "./edgeShield";
 
-describe("edgeShield — Anti-Hacking & Paid-API Protection", () => {
+describe("edgeShield — Anti-Hacking, Anti-Parasite & Default-Deny API Protection", () => {
   beforeEach(() => {
     resetRateLimitStore();
   });
@@ -26,21 +27,39 @@ describe("edgeShield — Anti-Hacking & Paid-API Protection", () => {
     expect(isMaliciousProbe("/terminal", "?symbol=SAP.DE", "Mozilla/5.0").blocked).toBe(false);
   });
 
-  it("strictly locks paid/proprietary APIs while keeping public Observer & health APIs open", () => {
+  it("blocks parasite scrapers, curl, python-requests, headless bots & AI crawlers", () => {
+    expect(isAutomatedScraperClient("")).toBe(true);
+    expect(isAutomatedScraperClient("curl/8.7.1")).toBe(true);
+    expect(isAutomatedScraperClient("python-requests/2.32.3")).toBe(true);
+    expect(isAutomatedScraperClient("Scrapy/2.11.0")).toBe(true);
+    expect(isAutomatedScraperClient("HeadlessChrome/129.0")).toBe(true);
+    expect(isAutomatedScraperClient("GPTBot/1.0")).toBe(true);
+    expect(isAutomatedScraperClient("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36")).toBe(false);
+  });
+
+  it("enforces DEFAULT-DENY across ALL data APIs (zero free data pulling / zero parasites)", () => {
+    // ALL market, news, macro, health, quant, AI, vertical, cyber & media APIs are LOCKED!
+    expect(isPaidOrRestrictedApi("/api/market/keyless")).toBe(true);
+    expect(isPaidOrRestrictedApi("/api/market-data")).toBe(true);
+    expect(isPaidOrRestrictedApi("/api/market/ohlcv")).toBe(true);
+    expect(isPaidOrRestrictedApi("/api/global-markets")).toBe(true);
+    expect(isPaidOrRestrictedApi("/api/economic-data")).toBe(true);
+    expect(isPaidOrRestrictedApi("/api/news-feed")).toBe(true);
+    expect(isPaidOrRestrictedApi("/api/system-health")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/quant/sovereign-v6")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/verticals")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/fcds/audit")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/ai/analyze")).toBe(true);
     expect(isPaidOrRestrictedApi("/api/media/distribute")).toBe(true);
-    expect(isPaidOrRestrictedApi("/api/media/pipeline")).toBe(true);
-    expect(isPaidOrRestrictedApi("/api/backtest")).toBe(true);
-    expect(isPaidOrRestrictedApi("/api/trading/order")).toBe(true);
+    expect(isPaidOrRestrictedApi("/api/reports/daily")).toBe(true);
 
-    // Public free Observer / billing / health endpoints stay accessible
-    expect(isPaidOrRestrictedApi("/api/market/keyless")).toBe(false);
-    expect(isPaidOrRestrictedApi("/api/system-health")).toBe(false);
+    // ONLY non-data billing, Stripe webhook & license verification endpoints stay open
     expect(isPaidOrRestrictedApi("/api/billing/checkout")).toBe(false);
+    expect(isPaidOrRestrictedApi("/api/billing/cancel")).toBe(false);
     expect(isPaidOrRestrictedApi("/api/webhooks/stripe")).toBe(false);
+    expect(isPaidOrRestrictedApi("/api/verify-invitation")).toBe(false);
+    expect(isPaidOrRestrictedApi("/api/verify-payment")).toBe(false);
+    expect(isPaidOrRestrictedApi("/api/verify-sovereign-key")).toBe(false);
   });
 
   it("verifies Supabase auth cookie or constant-time sovereign API key", () => {
@@ -78,8 +97,6 @@ describe("edgeShield — Anti-Hacking & Paid-API Protection", () => {
     const blocked = checkSlidingWindowRateLimit("1.2.3.4", "test", now + 400, 3, 60_000);
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfterSec).toBeGreaterThan(0);
-
-    // Different IP is unaffected
     expect(checkSlidingWindowRateLimit("5.6.7.8", "test", now + 400, 3, 60_000).allowed).toBe(true);
   });
 });

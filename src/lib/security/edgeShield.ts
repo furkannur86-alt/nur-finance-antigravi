@@ -1,7 +1,11 @@
 /**
- * NUR Finance Sovereign Edge Anti-Hacking & Paid-API Shield
- * Pure, zero-dependency security evaluation logic shared by Next.js 16 src/proxy.ts
- * and Vitest security verification suites.
+ * NUR Finance Sovereign Edge Anti-Hacking, Anti-Parasite & Zero-Trust API Shield
+ *
+ * Security Model: DEFAULT-DENY for ALL `/api/*` data endpoints!
+ * - Zero free data scraping / zero API leeching: anonymous visitors CANNOT pull ANY
+ *   market, news, macro, quant, vertical, AI, cyber, or system-health data from `/api/*`.
+ * - ONLY checkout, subscription verification, and cryptographically-signed Stripe webhooks
+ *   are reachable without an authenticated subscriber session or internal sovereign key.
  */
 
 export interface RateLimitResult {
@@ -28,40 +32,36 @@ const BLOCKED_SCANNER_UAS: readonly RegExp[] = [
   /\b(sqlmap|nikto|nmap|dirbuster|gobuster|masscan|zgrab|wpscan|acunetix|nessus|nuclei|hydra|wfuzz|ffuf|havij|netsparker|burpsuite)\b/i,
 ];
 
-/**
- * Paid / Proprietary / Internal API prefixes that MUST NEVER return data to
- * anonymous public website visitors.
- */
-export const PAID_OR_RESTRICTED_API_PREFIXES: readonly string[] = [
-  "/api/verticals",
-  "/api/fcds",
-  "/api/quant",
-  "/api/ai",
-  "/api/media/distribute",
-  "/api/media/pipeline",
-  "/api/backtest",
-  "/api/trading",
-  "/api/execute",
-  "/api/ingest-all",
-  "/api/graphify",
-  "/api/alerts",
-  "/api/cyber-threats",
-  "/api/conflicts",
-  "/api/nuclear-seismic",
-  "/api/youtube",
-  "/api/credits",
-  "/api/screener",
-  "/api/fundamentals",
-  "/api/indicators",
-  "/api/historical-data",
-  "/api/research",
-  "/api/social",
+/** Automated data-harvesting, scraper, CLI & AI-training bots blocked from APIs & terminal routes */
+const PARASITE_SCRAPER_UAS: readonly RegExp[] = [
+  /\b(curl|wget|python-requests|python-urllib|httpx|aiohttp|scrapy|axios|node-fetch|undici|go-http-client|libwww-perl|postmanruntime|insomnia|httpie)\b/i,
+  /\b(headlesschrome|puppeteer|playwright|phantomjs|selenium|webdriver)\b/i,
+  /\b(gptbot|ccbot|claudebot|bytespider|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|dataforseobot|amazonbot|applebot-extended|omgili|diffbot|scrapy)\b/i,
 ];
 
-/** Webhook endpoints verified by cryptographic signature rather than browser Origin */
-const CSRF_EXEMPT_PREFIXES: readonly string[] = [
+/**
+ * STRICT ALLOWLIST — ONLY non-data billing, auth & license verification routes
+ * are allowed without an authenticated subscriber session.
+ * EVERY OTHER `/api/*` ROUTE IS DEFAULT-DENIED (401 NO_FREE_DATA_ACCESS).
+ */
+export const PUBLIC_NON_DATA_API_ALLOWLIST: readonly string[] = [
+  "/api/billing/checkout",
+  "/api/billing/cancel",
+  "/api/webhooks/stripe",
+  "/api/verify-invitation",
+  "/api/verify-payment",
+  "/api/verify-sovereign-key",
+];
+
+/** Webhook endpoints verified by cryptographic signature rather than browser Origin/UA */
+const WEBHOOK_EXEMPT_PREFIXES: readonly string[] = [
   "/api/webhooks/stripe",
 ];
+
+export function isWebhookEndpoint(pathname: string): boolean {
+  const normalized = pathname.toLowerCase();
+  return WEBHOOK_EXEMPT_PREFIXES.some((p) => normalized === p || normalized.startsWith(`${p}/`));
+}
 
 export function isMaliciousProbe(pathname: string, search: string, userAgent: string): {
   blocked: boolean;
@@ -100,11 +100,24 @@ export function isMaliciousProbe(pathname: string, search: string, userAgent: st
   return { blocked: false };
 }
 
+/** Detects non-browser scraping tools, headless bots & AI crawlers attempting to leech data */
+export function isAutomatedScraperClient(userAgent: string | null | undefined): boolean {
+  const ua = (userAgent || "").trim();
+  if (ua.length < 8) return true;
+  return PARASITE_SCRAPER_UAS.some((pat) => pat.test(ua));
+}
+
+/**
+ * Default-Deny check: returns true for EVERY `/api/*` route EXCEPT the strict
+ * public non-data billing/verification allowlist.
+ */
 export function isPaidOrRestrictedApi(pathname: string): boolean {
   const normalized = pathname.toLowerCase();
-  return PAID_OR_RESTRICTED_API_PREFIXES.some(
+  if (!normalized.startsWith("/api/")) return false;
+  const isPublicAllowlisted = PUBLIC_NON_DATA_API_ALLOWLIST.some(
     (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
   );
+  return !isPublicAllowlisted;
 }
 
 /** Constant-time string comparison safe for Edge runtime */
@@ -159,7 +172,7 @@ export function isCrossOriginCsrfViolation(
   if (!pathname.startsWith("/api/")) {
     return false;
   }
-  if (CSRF_EXEMPT_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+  if (isWebhookEndpoint(pathname)) {
     return false;
   }
   if (!originHeader || !hostHeader) {
@@ -190,7 +203,6 @@ export function checkSlidingWindowRateLimit(
 ): RateLimitResult {
   const key = `${bucket}:${ip || "unknown"}`;
   if (!rateBuckets.has(key) && rateBuckets.size >= MAX_TRACKED_KEYS) {
-    // Evict oldest entry to prevent memory exhaustion under DDoS
     const oldestKey = rateBuckets.keys().next().value;
     if (oldestKey) rateBuckets.delete(oldestKey);
   }
