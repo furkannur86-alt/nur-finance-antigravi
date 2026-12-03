@@ -2,9 +2,12 @@ import { createHmac } from "node:crypto";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   buildIyzicoAuthHeader,
+  CORPORATE_BANK_WIRE_DETAILS,
+  createBankWireInvoice,
   createIyzicoCheckout,
   createLemonSqueezyCheckout,
   createPaddleCheckout,
+  createPayPalCheckout,
   getPaymentProviderCatalog,
   verifyLemonSqueezySignature,
   verifyPaddleSignature,
@@ -27,9 +30,33 @@ describe("multiRailProviders — Paddle, Lemon Squeezy, iyzico & Stripe", () => 
     process.env = { ...savedEnv };
   });
 
-  it("exposes all 4 payment rails in provider catalog", () => {
+  it("exposes all 6 payment rails in provider catalog (including PayPal & Live Bank Wire)", () => {
     const ids = getPaymentProviderCatalog().map((p) => p.id);
-    expect(ids).toEqual(["paddle", "lemonsqueezy", "iyzico", "stripe"]);
+    expect(ids).toEqual(["paddle", "lemonsqueezy", "iyzico", "stripe", "paypal", "bank_wire"]);
+    const wire = getPaymentProviderCatalog().find((p) => p.id === "bank_wire");
+    expect(wire?.configured).toBe(true);
+  });
+
+  it("generates a live Corporate Bank Wire / EFT / SWIFT invoice with verified İş Bankası IBAN", async () => {
+    const baseInput = {
+      tierId: "pro" as const,
+      tierName: "Pro Charting",
+      interval: "month" as const,
+      zoneId: "zone2_eea_eur" as const,
+      unitAmountCents: 3900,
+      currency: "EUR",
+      origin: "https://nurfinance.com",
+    };
+
+    const wire = createBankWireInvoice({ ...baseInput, provider: "bank_wire" });
+    expect(wire.ok).toBe(true);
+    expect(wire.referenceCode).toMatch(/^NUR-PRO-[A-F0-9]{8}$/);
+    expect(wire.wireDetails.iban).toBe(CORPORATE_BANK_WIRE_DETAILS.iban);
+    expect(wire.wireDetails.swiftBic).toBe("ISBKTRISXXX");
+
+    const pp = await createPayPalCheckout({ ...baseInput, provider: "paypal" });
+    expect(pp.ok).toBe(false);
+    expect(pp.status).toBe(503);
   });
 
   it("verifies Paddle Billing v2 ts;h1 HMAC-SHA256 signatures and rejects tampered payloads", () => {

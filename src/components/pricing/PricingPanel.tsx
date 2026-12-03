@@ -222,25 +222,47 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
     message: string;
     checkoutUrl?: string;
     redirectUrl?: string;
+    referenceCode?: string;
+    wireDetails?: {
+      beneficiary: string;
+      bankName: string;
+      iban: string;
+      swiftBic: string;
+      taxOffice: string;
+      taxId: string;
+    };
   } | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [sovereignModalOpen, setSovereignModalOpen] = useState(false);
   const [sovereignToken, setSovereignToken] = useState("");
   const [sovereignEmail, setSovereignEmail] = useState("");
   const [isRedeemingSovereign, setIsRedeemingSovereign] = useState(false);
-  const [selectedProvider, setSelectedProvider] = useState<"paddle" | "lemonsqueezy" | "iyzico" | "stripe">("paddle");
+  const [selectedProvider, setSelectedProvider] = useState<
+    "paddle" | "lemonsqueezy" | "iyzico" | "stripe" | "paypal" | "bank_wire"
+  >("bank_wire");
+  const [copiedWireField, setCopiedWireField] = useState<string | null>(null);
   const [sovereignResult, setSovereignResult] = useState<{
     success: boolean;
     message: string;
   } | null>(null);
 
   const PAYMENT_RAILS = [
+    { id: "bank_wire" as const, label: "🏦 Havale / EFT / SWIFT", sub: "LIVE NOW · Türkiye İş Bankası · TR & Global" },
     { id: "paddle" as const, label: "🌍 Paddle", sub: "Global Card · Apple/Google Pay · PayPal · Auto VAT" },
     { id: "lemonsqueezy" as const, label: "🍋 Lemon Squeezy", sub: "Global SaaS · Apple/Google Pay · PayPal" },
     { id: "iyzico" as const, label: "🇹🇷 iyzico", sub: "Türkiye TRY / Taksit · Troy · 3D Secure" },
+    { id: "paypal" as const, label: "🅿️ PayPal", sub: "Japan / US / EU Digital Wallet & Cards" },
     { id: "stripe" as const, label: "💳 Stripe", sub: "EU/US Card · SEPA · B2B Invoice" },
   ];
   const activeRail = PAYMENT_RAILS.find((r) => r.id === selectedProvider) || PAYMENT_RAILS[0];
+
+  const copyWireText = (key: string, value: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(value);
+      setCopiedWireField(key);
+      setTimeout(() => setCopiedWireField(null), 1800);
+    }
+  };
 
   const foundingActive = PRICING_EXPERIMENT_FLAGS.foundingCohortActive;
   const activeZone = PRICING_ZONES[zoneId];
@@ -740,9 +762,9 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
 
             <div className="space-y-1.5">
               <div className="text-xs font-semibold text-slate-300">
-                Select Payment Method (4 Global &amp; Local Rails)
+                Select Payment Method (6 Global &amp; Local Rails)
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-0.5">
                 {PAYMENT_RAILS.map((rail) => {
                   const active = selectedProvider === rail.id;
                   return (
@@ -799,13 +821,58 @@ export default function PricingPanel({ standalone = false }: PricingPanelProps) 
 
             {checkoutResult && (
               <div
-                className={`p-3 rounded-xl text-xs ${
+                className={`p-3 rounded-xl text-xs space-y-2 ${
                   checkoutResult.success
                     ? "bg-emerald-950/40 border border-emerald-500/30 text-emerald-300"
                     : "bg-red-950/40 border border-red-500/30 text-red-300"
                 }`}
               >
-                {checkoutResult.message}
+                <div>{checkoutResult.message}</div>
+                {checkoutResult.success && checkoutResult.wireDetails && (
+                    <div className="mt-2 p-2.5 rounded-lg bg-[#050811] border border-emerald-500/30 font-mono text-[11px] text-slate-200 space-y-1.5">
+                      <div className="text-emerald-400 font-bold">
+                        {checkoutResult.wireDetails.bankName}
+                      </div>
+                      <div className="text-[10px] text-slate-300">
+                        {checkoutResult.wireDetails.beneficiary}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="text-white font-bold">
+                          IBAN: {checkoutResult.wireDetails.iban}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyWireText("iban", checkoutResult.wireDetails!.iban)}
+                          className="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[10px]"
+                        >
+                          {copiedWireField === "iban" ? "✓ Kopyalandı" : "Kopyala"}
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span>
+                          SWIFT:{" "}
+                          <strong className="text-cyan-300">
+                            {checkoutResult.wireDetails.swiftBic}
+                          </strong>
+                        </span>
+                        <span>VKN: {checkoutResult.wireDetails.taxId}</span>
+                      </div>
+                      {checkoutResult.referenceCode && (
+                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-800">
+                          <span className="text-amber-300 font-bold">
+                            Ref: {checkoutResult.referenceCode}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => copyWireText("ref", checkoutResult.referenceCode!)}
+                            className="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[10px]"
+                          >
+                            {copiedWireField === "ref" ? "✓ Kopyalandı" : "Ref Kopyala"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
               </div>
             )}
 

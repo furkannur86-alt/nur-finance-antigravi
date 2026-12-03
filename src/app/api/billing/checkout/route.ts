@@ -14,16 +14,18 @@ import {
 import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/db/supabase";
 import {
+  createBankWireInvoice,
   createIyzicoCheckout,
   createLemonSqueezyCheckout,
   createPaddleCheckout,
+  createPayPalCheckout,
 } from "@/lib/billing/multiRailProviders";
 
 export interface CheckoutRequest {
   tierId: TierId | string;
   interval?: BillingInterval;
   zoneId?: PricingZoneId;
-  provider?: "stripe" | "paddle" | "lemonsqueezy" | "iyzico" | "ncc_credits" | string;
+  provider?: "stripe" | "paddle" | "lemonsqueezy" | "iyzico" | "paypal" | "bank_wire" | "ncc_credits" | string;
   customerEmail?: string;
   inviteToken?: string;
   idempotencyKey?: string;
@@ -208,7 +210,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Missing tierId" }, { status: 400 });
     }
 
-    const allowedProviders = new Set(["stripe", "paddle", "lemonsqueezy", "iyzico", "ncc_credits"]);
+    const allowedProviders = new Set([
+      "stripe",
+      "paddle",
+      "lemonsqueezy",
+      "iyzico",
+      "paypal",
+      "bank_wire",
+      "ncc_credits",
+    ]);
     if (!allowedProviders.has(provider)) {
       return NextResponse.json(
         {
@@ -312,7 +322,49 @@ export async function POST(req: NextRequest) {
     const origin = req.nextUrl?.origin || LEGAL_ENTITY.canonicalOrigin;
     const effectiveEmail = customerEmail?.trim() || authUser?.email;
 
-    if (provider === "paddle" || provider === "lemonsqueezy" || provider === "iyzico") {
+    if (provider === "bank_wire") {
+      const wire = createBankWireInvoice({
+        provider: "bank_wire",
+        tierId: resolvedTier,
+        tierName: tierMeta.name,
+        interval,
+        zoneId,
+        unitAmountCents: quote.unitAmountCents,
+        currency: quote.currency.toUpperCase(),
+        origin,
+        customerEmail: effectiveEmail,
+        userId: authUser?.id,
+      });
+
+      return persistIdempotencyRecord(
+        resolvedKey,
+        200,
+        {
+          success: true,
+          tierId: resolvedTier,
+          provider: "bank_wire",
+          mode: "BANK_WIRE_INVOICE",
+          interval,
+          zoneId,
+          sessionId: wire.sessionId,
+          referenceCode: wire.referenceCode,
+          wireDetails: wire.wireDetails,
+          amount: quote.unitAmountCents / 100,
+          unitAmountCents: quote.unitAmountCents,
+          currency: quote.currency.toUpperCase(),
+          billingMode: "DIRECT_BANK_WIRE",
+          message: wire.message,
+        },
+        authUser?.id
+      );
+    }
+
+    if (
+      provider === "paddle" ||
+      provider === "lemonsqueezy" ||
+      provider === "iyzico" ||
+      provider === "paypal"
+    ) {
       const railInput = {
         provider,
         tierId: resolvedTier,
@@ -331,7 +383,9 @@ export async function POST(req: NextRequest) {
           ? await createPaddleCheckout(railInput)
           : provider === "lemonsqueezy"
             ? await createLemonSqueezyCheckout(railInput)
-            : await createIyzicoCheckout(railInput);
+            : provider === "iyzico"
+              ? await createIyzicoCheckout(railInput)
+              : await createPayPalCheckout(railInput);
 
       if (!outcome.ok) {
         return NextResponse.json(

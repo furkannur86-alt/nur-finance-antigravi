@@ -1,7 +1,25 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type { BillingInterval, PricingZoneId, TierId } from "@/lib/config/tierCatalog";
+import { LEGAL_ENTITY } from "@/lib/config/legalEntity";
 
-export type PaymentProviderId = "paddle" | "lemonsqueezy" | "iyzico" | "stripe";
+export type PaymentProviderId =
+  | "paddle"
+  | "lemonsqueezy"
+  | "iyzico"
+  | "stripe"
+  | "paypal"
+  | "bank_wire";
+
+export const CORPORATE_BANK_WIRE_DETAILS = {
+  beneficiary: LEGAL_ENTITY.legalName,
+  bankName: "Türkiye İş Bankası A.Ş. (Samsun)",
+  iban: "TR79 0006 4000 0017 3003 2008 40",
+  ibanCompact: "TR790006400000173003200840",
+  swiftBic: "ISBKTRISXXX",
+  taxOffice: LEGAL_ENTITY.taxOffice,
+  taxId: LEGAL_ENTITY.taxId,
+  supportEmail: LEGAL_ENTITY.supportEmail,
+} as const;
 
 export interface PaymentProviderMeta {
   id: PaymentProviderId;
@@ -79,6 +97,26 @@ export function getPaymentProviderCatalog(): PaymentProviderMeta[] {
       currencies: "EUR / USD / CHF",
       configured: Boolean(process.env.STRIPE_SECRET_KEY),
       envKeys: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
+    },
+    {
+      id: "paypal",
+      name: "PayPal",
+      badge: "Global Digital Wallet",
+      methods: "PayPal Balance · PayPal Credit · Linked Cards (JP / US / EU)",
+      bestFor: "Japan, US, EU & global digital wallet subscribers",
+      currencies: "USD / EUR / JPY / GBP",
+      configured: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET),
+      envKeys: ["PAYPAL_CLIENT_ID", "PAYPAL_CLIENT_SECRET", "PAYPAL_WEBHOOK_ID"],
+    },
+    {
+      id: "bank_wire",
+      name: "Bank Wire / EFT / SWIFT",
+      badge: "LIVE NOW · B2B & Direct",
+      methods: "TR Havale/EFT (FAST) · International SWIFT (ISBKTRISXXX)",
+      bestFor: "Instant corporate & individual direct bank transfers to İş Bankası",
+      currencies: "TRY / EUR / USD",
+      configured: true,
+      envKeys: [],
     },
   ];
 }
@@ -415,5 +453,120 @@ export async function createIyzicoCheckout(
     sessionId: data.token,
     checkoutUrl: data.paymentPageUrl,
     message: `${input.tierName} iyzico 3D Secure checkout created.`,
+  };
+}
+
+export async function createPayPalCheckout(
+  input: MultiRailCheckoutInput
+): Promise<MultiRailCheckoutOutcome> {
+  const clientId = process.env.PAYPAL_CLIENT_ID;
+  const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    return {
+      ok: false,
+      status: 503,
+      provider: "paypal",
+      checkoutUnavailable: true,
+      message:
+        "Direct PayPal checkout is not yet activated (configure PAYPAL_CLIENT_ID & PAYPAL_CLIENT_SECRET — or pay via PayPal inside Paddle / Lemon Squeezy).",
+    };
+  }
+
+  const baseUrl =
+    process.env.PAYPAL_ENV === "sandbox"
+      ? "https://api-m.sandbox.paypal.com"
+      : "https://api-m.paypal.com";
+  const doFetch = input.fetchImpl ?? fetch;
+
+  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`, "utf-8").toString("base64");
+  const tokRes = await doFetch(`${baseUrl}/v1/oauth2/token`, {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${basicAuth}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: "grant_type=client_credentials",
+  });
+  const tokData = (await tokRes.json()) as { access_token?: string };
+  if (!tokRes.ok || !tokData.access_token) {
+    return {
+      ok: false,
+      status: 502,
+      provider: "paypal",
+      message: "PayPal OAuth2 token request failed.",
+    };
+  }
+
+  const amountVal = (input.unitAmountCents / 100).toFixed(2);
+  const currencyCode = input.currency.toUpperCase();
+  const customId = `${input.tierId}|${input.interval}|${input.userId || ""}|${input.customerEmail || ""}`;
+
+  const orderRes = await doFetch(`${baseUrl}/v2/checkout/orders`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${tokData.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      intent: "CAPTURE",
+      purchase_units: [
+        {
+          custom_id: customId.slice(0, 127),
+          description: `NUR Finance — ${input.tierName} (${input.interval})`,
+          amount: {
+            currency_code: currencyCode,
+            value: amountVal,
+          },
+        },
+      ],
+      application_context: {
+        brand_name: "NUR Finance",
+        return_url: `${input.origin}/terminal?status=success`,
+        cancel_url: `${input.origin}/pricing?status=cancelled`,
+      },
+    }),
+  });
+
+  const orderData = (await orderRes.json()) as {
+    id?: string;
+    links?: Array<{ rel?: string; href?: string }>;
+    message?: string;
+  };
+  const approveLink = orderData.links?.find((l) => l.rel === "approve")?.href;
+  if (!orderRes.ok || !approveLink) {
+    return {
+      ok: false,
+      status: 502,
+      provider: "paypal",
+      message: orderData.message || "PayPal order creation failed.",
+    };
+  }
+
+  return {
+    ok: true,
+    status: 200,
+    provider: "paypal",
+    sessionId: orderData.id,
+    checkoutUrl: approveLink,
+    message: `${input.tierName} PayPal checkout created.`,
+  };
+}
+
+export interface BankWireInvoiceOutcome extends MultiRailCheckoutOutcome {
+  referenceCode: string;
+  wireDetails: typeof CORPORATE_BANK_WIRE_DETAILS;
+}
+
+export function createBankWireInvoice(input: MultiRailCheckoutInput): BankWireInvoiceOutcome {
+  const shortCode = randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+  const referenceCode = `NUR-${input.tierId.toUpperCase()}-${shortCode}`;
+  return {
+    ok: true,
+    status: 200,
+    provider: "bank_wire",
+    sessionId: referenceCode,
+    referenceCode,
+    wireDetails: CORPORATE_BANK_WIRE_DETAILS,
+    message: `Bank Wire / EFT / SWIFT invoice generated (Ref: ${referenceCode}). Transfer ${(input.unitAmountCents / 100).toFixed(2)} ${input.currency.toUpperCase()} with this reference code; access activates upon bank receipt confirmation.`,
   };
 }

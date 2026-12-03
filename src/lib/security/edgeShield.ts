@@ -68,6 +68,7 @@ export const PUBLIC_NON_DATA_API_ALLOWLIST: readonly string[] = [
   "/api/webhooks/paddle",
   "/api/webhooks/lemonsqueezy",
   "/api/webhooks/iyzico",
+  "/api/webhooks/paypal",
   "/api/verify-invitation",
   "/api/verify-payment",
   "/api/verify-sovereign-key",
@@ -78,6 +79,7 @@ const WEBHOOK_EXEMPT_PREFIXES: readonly string[] = [
   "/api/webhooks/paddle",
   "/api/webhooks/lemonsqueezy",
   "/api/webhooks/iyzico",
+  "/api/webhooks/paypal",
 ];
 
 export function isWebhookEndpoint(pathname: string): boolean {
