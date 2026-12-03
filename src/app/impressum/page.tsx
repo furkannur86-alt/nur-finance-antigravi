@@ -47,6 +47,13 @@ export default function ImpressumPage() {
           <p>
             Location: {LEGAL_ENTITY.city}, {LEGAL_ENTITY.countryLabel} ({LEGAL_ENTITY.jurisdictionCountry})
           </p>
+          <p className="text-slate-300">
+            Tax Office / VKN: <strong className="text-white">{LEGAL_ENTITY.taxOffice}</strong> · VKN:{" "}
+            <code className="text-emerald-300">{LEGAL_ENTITY.taxId}</code> · Est. {LEGAL_ENTITY.incorporationDate}
+          </p>
+          <p className="text-slate-300 text-xs">
+            NACE {LEGAL_ENTITY.naceCode}: {LEGAL_ENTITY.naceDescription}
+          </p>
           <p>
             Canonical Platform Domain:{" "}
             <code className="text-emerald-300">{LEGAL_ENTITY.canonicalOrigin}</code>
