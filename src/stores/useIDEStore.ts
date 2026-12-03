@@ -29,6 +29,7 @@ import {
 } from "@/lib/geo/geoFinancialBridge";
 import type { TierId } from "@/lib/config/tierCatalog";
 import { type Locale, RTL_LOCALES } from "@/lib/i18n/translations";
+import { detectInitialClientLocale, MANUAL_LOCALE_COOKIE } from "@/lib/i18n/geoLocale";
 
 export interface FocusCoords {
   lat: number;
@@ -272,10 +273,12 @@ interface IDEState {
 }
 
 export const useIDEStore = create<IDEState>((set, get) => ({
-  locale: (typeof window !== "undefined" && (localStorage.getItem("nur-finance-locale") as Locale)) || "en",
+  locale: detectInitialClientLocale(),
   setLocale: (newLocale: Locale) => {
     if (typeof window !== "undefined") {
       localStorage.setItem("nur-finance-locale", newLocale);
+      localStorage.setItem("nur-finance-locale-manual", "1");
+      document.cookie = `${MANUAL_LOCALE_COOKIE}=1; path=/; max-age=31536000; samesite=lax`;
       document.documentElement.dir = RTL_LOCALES.includes(newLocale) ? "rtl" : "ltr";
       document.documentElement.lang = newLocale;
       window.dispatchEvent(new CustomEvent("nur-locale-change", { detail: { locale: newLocale } }));

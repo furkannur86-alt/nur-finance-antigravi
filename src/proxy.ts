@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  GEO_COUNTRY_COOKIE,
+  GEO_LOCALE_COOKIE,
+  resolveGeoLocale,
+} from "@/lib/i18n/geoLocale";
+import {
   checkSlidingWindowRateLimit,
   isAutomatedScraperClient,
   isCrossOriginCsrfViolation,
@@ -157,6 +162,33 @@ export async function proxy(request: NextRequest) {
 
   const response = NextResponse.next();
   response.headers.set("X-NUR-Shield", "fortress-active");
+
+  // 4. Zero-Cost Geo-IP Auto-Language Detection on page requests (Vercel x-vercel-ip-country / CF cf-ipcountry)
+  if (!pathname.startsWith("/api/")) {
+    const countryHeader =
+      request.headers.get("x-vercel-ip-country") ||
+      request.headers.get("cf-ipcountry") ||
+      null;
+    const geo = resolveGeoLocale({
+      countryHeader,
+      acceptLanguageHeader: request.headers.get("accept-language"),
+    });
+    response.headers.set("X-NUR-Geo-Locale", geo.locale);
+    if (geo.country) {
+      response.headers.set("X-NUR-Geo-Country", geo.country);
+      response.cookies.set(GEO_COUNTRY_COOKIE, geo.country, {
+        path: "/",
+        sameSite: "lax",
+        maxAge: 86_400,
+      });
+    }
+    response.cookies.set(GEO_LOCALE_COOKIE, geo.locale, {
+      path: "/",
+      sameSite: "lax",
+      maxAge: 86_400,
+    });
+  }
+
   return response;
 }
 
