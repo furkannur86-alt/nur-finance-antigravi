@@ -263,9 +263,9 @@ export default function DashboardPanel() {
           <div className="p-2 border-t border-white/10 shrink-0 hidden lg:block">
             <GlobeWidget
               title="GLOBAL MARKETS SATELLITE"
-              rotationSpeed={0.035}
-              size={170}
-              themeColor="#00c896"
+              rotationPeriodSec={20}
+              size={185}
+              themeColor="#10b981"
             />
           </div>
         </div>

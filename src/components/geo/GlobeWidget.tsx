@@ -6,6 +6,7 @@ import MetallicGlobe, { GlobeHeadline } from "./MetallicGlobe";
 interface GlobeWidgetProps {
   title?: string;
   headlines?: GlobeHeadline[];
+  rotationPeriodSec?: number;
   rotationSpeed?: number;
   size?: number;
   themeColor?: string;
@@ -17,6 +18,7 @@ interface GlobeWidgetProps {
 export default function GlobeWidget({
   title = "GLOBAL INTELLIGENCE",
   headlines,
+  rotationPeriodSec = 20,
   rotationSpeed = 0.04,
   size = 200,
   themeColor = "#00c896",
@@ -63,6 +65,7 @@ export default function GlobeWidget({
         <MetallicGlobe
           title={title}
           headlines={headlines}
+          rotationPeriodSec={rotationPeriodSec}
           rotationSpeed={rotationSpeed}
           size={size}
           themeColor={themeColor}
