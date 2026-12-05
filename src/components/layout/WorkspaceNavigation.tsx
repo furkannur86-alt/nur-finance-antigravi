@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useIDEStore } from "@/stores/useIDEStore";
 import { PanelView } from "@/types";
-import { cyberSound } from "@/lib/audio/sound-synth";
 
 export type NavCategory = "MARKETS" | "TRADING" | "ANALYSIS" | "RISK" | "MEDIA" | "INTELLIGENCE";
 
@@ -204,102 +203,128 @@ function findCategoryForView(view: PanelView): NavCategory {
 
 export default function WorkspaceSubNav() {
   const { activeView, setActiveView } = useIDEStore();
-  const currentCategory = findCategoryForView(activeView);
-  const [selectedCategory, setSelectedCategory] = useState<NavCategory>(currentCategory);
+  const activeCategory = findCategoryForView(activeView);
+  const [openCategory, setOpenCategory] = useState<NavCategory | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
-  // Sync selectedCategory when activeView changes from external events
-  React.useEffect(() => {
-    setSelectedCategory(findCategoryForView(activeView));
-  }, [activeView]);
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenCategory(null);
+      }
+    }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpenCategory(null);
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, []);
 
   const activeGroup =
-    BLOOMBERG_NAV_GROUPS.find((g) => g.id === selectedCategory) || BLOOMBERG_NAV_GROUPS[0];
+    BLOOMBERG_NAV_GROUPS.find((g) => g.id === activeCategory) || BLOOMBERG_NAV_GROUPS[0];
+  const activeItem = activeGroup.views.find((v) => v.id === activeView);
 
   return (
     <nav
-      aria-label="Bloomberg Workstation Categorized Navigation"
-      className="bg-[#050810]/95 border-b border-slate-800/90 text-xs select-none backdrop-blur-md shrink-0 z-30"
+      ref={navRef}
+      aria-label="Institutional Desk Menu"
+      className="h-7 px-2.5 bg-[#06070b] border-b border-zinc-800/90 text-xs select-none shrink-0 z-30 flex items-center justify-between relative"
     >
-      {/* Category Level Bar */}
-      <div className="h-7 px-3 flex items-center justify-between border-b border-white/[0.04] overflow-x-auto no-scrollbar">
-        <div className="flex items-center gap-1.5 shrink-0">
-          {BLOOMBERG_NAV_GROUPS.map((group) => {
-            const isCategoryActive = selectedCategory === group.id;
-            return (
-              <button
-                key={group.id}
-                onClick={() => {
-                  cyberSound.playClick();
-                  setSelectedCategory(group.id);
-                  // Also switch to primary view if not currently in this category
-                  if (findCategoryForView(activeView) !== group.id && group.views.length > 0) {
-                    setActiveView(group.views[0].id);
-                  }
-                }}
-                className={`px-2.5 py-0.5 rounded text-[11px] font-mono font-bold tracking-wide transition-all flex items-center gap-1.5 ${
-                  isCategoryActive
-                    ? "bg-white/10 text-white shadow-sm border border-white/20"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent"
-                }`}
-                style={isCategoryActive ? { color: group.color, borderColor: `${group.color}40` } : {}}
-              >
-                <span className="text-xs">{group.icon}</span>
-                <span>{group.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="hidden lg:flex items-center gap-3 text-[10px] font-mono text-slate-400 shrink-0">
-          <span>
-            Quick Switch: <kbd className="text-emerald-400 font-bold">⌘K</kbd>
-          </span>
-          <span className="flex items-center gap-1 text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            60 FPS STREAMING
-          </span>
-        </div>
-      </div>
-
-      {/* Sub-Views Level Bar */}
-      <div className="h-6 px-3 bg-[#03060d]/90 flex items-center gap-1 overflow-x-auto no-scrollbar">
-        <span
-          className="text-[9px] font-mono font-bold tracking-widest uppercase mr-2 shrink-0"
-          style={{ color: activeGroup.color }}
-        >
-          {activeGroup.id} &gt;
-        </span>
-
-        {activeGroup.views.map((v) => {
-          const isActive = activeView === v.id;
+      {/* Single 28px Dropdown Category Menu Bar (G2) */}
+      <div className="flex items-center gap-0.5">
+        {BLOOMBERG_NAV_GROUPS.map((group) => {
+          const isCategoryActive = activeCategory === group.id;
+          const isOpen = openCategory === group.id;
           return (
-            <button
-              key={v.id}
-              onClick={() => {
-                cyberSound.playClick();
-                setActiveView(v.id);
-              }}
-              className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all flex items-center gap-1 shrink-0 ${
-                isActive
-                  ? "bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40 shadow-xs"
-                  : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent"
-              }`}
-            >
-              <span>{v.icon}</span>
-              <span>{v.label}</span>
-              {v.hotkeyTag && (
-                <span className="text-[8px] px-1 py-0.2 rounded bg-black/40 text-slate-400 border border-white/10">
-                  {v.hotkeyTag}
+            <div key={group.id} className="relative">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-haspopup="menu"
+                onClick={() => setOpenCategory(isOpen ? null : group.id)}
+                className={`h-6 px-2 rounded text-[11px] font-mono font-semibold tracking-wide transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 cursor-pointer ${
+                  isOpen
+                    ? "bg-zinc-900 text-white border border-amber-500/50"
+                    : isCategoryActive
+                    ? "bg-white/[0.06] text-white border border-zinc-700/80"
+                    : "text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent"
+                }`}
+              >
+                <span className="text-[11px]" aria-hidden="true">
+                  {group.icon}
                 </span>
-              )}
-              {v.shortcut && (
-                <span className="text-[8px] text-amber-400 font-bold">
-                  [{v.shortcut}]
+                <span className="hidden lg:inline">{group.label}</span>
+                <span
+                  className="text-[8px] opacity-60 ml-0.5"
+                  style={isCategoryActive ? { color: group.color, opacity: 1 } : undefined}
+                >
+                  ▾
                 </span>
+              </button>
+
+              {isOpen && (
+                <div
+                  role="menu"
+                  className="absolute left-0 top-7 w-60 bg-[#080a0f] border border-zinc-700 rounded-lg shadow-2xl p-1 z-50 font-mono"
+                >
+                  <div className="px-2 py-1 text-[9px] font-bold tracking-widest uppercase border-b border-zinc-800/90 flex items-center justify-between">
+                    <span style={{ color: group.color }}>{group.label}</span>
+                    <span className="text-zinc-500">{group.views.length} DESKS</span>
+                  </div>
+                  <div className="py-0.5 space-y-0.5">
+                    {group.views.map((v) => {
+                      const isCurrent = activeView === v.id;
+                      return (
+                        <button
+                          key={v.id}
+                          role="menuitem"
+                          type="button"
+                          onClick={() => {
+                            setActiveView(v.id);
+                            setOpenCategory(null);
+                          }}
+                          className={`w-full text-left px-2 py-1.5 rounded text-[11px] flex items-center justify-between transition-colors cursor-pointer ${
+                            isCurrent
+                              ? "bg-red-600/20 text-white font-bold border border-red-500/45"
+                              : "text-slate-300 hover:text-white hover:bg-zinc-900 border border-transparent"
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5 truncate">
+                            <span aria-hidden="true">{v.icon}</span>
+                            <span className="truncate">{v.label}</span>
+                          </span>
+                          <span className="flex items-center gap-1.5 shrink-0 ml-2">
+                            {v.hotkeyTag && (
+                              <span className="text-[9px] px-1 rounded bg-black/70 text-amber-300 border border-amber-500/30 font-bold">
+                                {v.hotkeyTag}
+                              </span>
+                            )}
+                            {v.shortcut && (
+                              <span className="text-[9px] text-zinc-500">{v.shortcut}</span>
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
-            </button>
+            </div>
           );
         })}
+      </div>
+
+      {/* Compact Active Breadcrumb (Zero decorative noise) */}
+      <div className="hidden md:flex items-center gap-1.5 text-[10px] font-mono text-zinc-400 shrink-0">
+        <span className="uppercase font-bold" style={{ color: activeGroup.color }}>
+          {activeGroup.label}
+        </span>
+        <span className="text-zinc-600">/</span>
+        <span className="text-white font-semibold">{activeItem?.label ?? activeView}</span>
       </div>
     </nav>
   );

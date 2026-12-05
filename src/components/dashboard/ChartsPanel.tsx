@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import EagleCrest from "@/components/ui/EagleCrest";
+import PanelHeader from "@/components/layout/PanelHeader";
 import NurChart from "@/components/chart/NurChart";
 import type { ChartSummarySnapshot, ChartMode } from "@/components/chart/NurChartEngine";
 import { useIDEStore } from "@/stores/useIDEStore";
@@ -61,7 +61,6 @@ export default function ChartsPanel({ tier: tierOverride }: ChartsPanelProps) {
   const tier: "FREE" | "PRO" = tierOverride ?? (resolvedTier === "observer" ? "FREE" : "PRO");
 
   const [selectedSymbol, setSelectedSymbol] = useState<string>(activeSymbol || "NVDA");
-  const [customTickerInput, setCustomTickerInput] = useState("");
   const [selectedInterval, setSelectedInterval] = useState<ChartInterval>("15m");
   const [chartMode, setChartMode] = useState<ChartMode>("CANDLE");
   const [showEMA, setShowEMA] = useState(true);
@@ -69,14 +68,29 @@ export default function ChartsPanel({ tier: tierOverride }: ChartsPanelProps) {
   const [showBollinger, setShowBollinger] = useState(tier === "PRO");
   const [showVWAP, setShowVWAP] = useState(false);
   const [showVolume, setShowVolume] = useState(true);
+  const [studiesOpen, setStudiesOpen] = useState(false);
+  const studiesRef = useRef<HTMLDivElement>(null);
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
   const [proPromptFeature, setProPromptFeature] = useState<string | null>(null);
 
   const [snapshot, setSnapshot] = useState<ChartSummarySnapshot | null>(null);
-  const [feedMeta, setFeedMeta] = useState<{ provider: string; live: boolean }>({
+  const [, setFeedMeta] = useState<{ provider: string; live: boolean }>({
     provider: "syncing",
     live: false,
   });
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (studiesRef.current && !studiesRef.current.contains(e.target as Node)) {
+        setStudiesOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const activeStudiesCount =
+    Number(showEMA) + Number(showRSI) + Number(showBollinger) + Number(showVWAP) + Number(showVolume);
 
   // Synchronize with global store ticker (from 3D Globe, Omni-Command, or Search)
   useEffect(() => {
@@ -147,154 +161,176 @@ export default function ChartsPanel({ tier: tierOverride }: ChartsPanelProps) {
 
   return (
     <div className="flex flex-col h-full bg-[#06070a] text-slate-100 font-sans select-none overflow-hidden">
-      {/* ── HEADER TOOLBAR ─────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between px-4 py-2.5 bg-[#080a0f] border-b border-red-600/35 gap-2 shrink-0">
-        <div className="flex items-center gap-3">
-          <EagleCrest size={28} animate={true} />
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-extrabold tracking-wider text-amber-400 font-mono">
-                {instrument.symbol}
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-red-600/20 text-red-200 font-bold border border-red-500/40">
-                {instrument.category}
-              </span>
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded font-mono font-bold ${
-                  feedMeta.live
-                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40"
-                    : "bg-zinc-800 text-slate-300 border border-zinc-700"
-                }`}
-              >
-                {feedMeta.live ? `CANVAS2D • ${feedMeta.provider.toUpperCase()}` : "CANVAS2D • SYNCING"}
-              </span>
+      {/* ── SLIM 32px PANEL HEADER (HEADER_COMPACTION_SPEC §4) ─────────────── */}
+      <PanelHeader
+        title={instrument.symbol}
+        badge={instrument.category}
+        subtitle={instrument.name}
+        rightSlot={
+          <>
+            {/* Timeframe Switcher */}
+            <div className="flex bg-zinc-950 border border-zinc-800 rounded p-0.5">
+              {TIMEFRAME_OPTIONS.map((tf) => (
+                <button
+                  key={tf.interval}
+                  type="button"
+                  onClick={() => setSelectedInterval(tf.interval)}
+                  className={`px-1.5 py-0.5 text-[10px] font-mono font-bold rounded cursor-pointer ${
+                    selectedInterval === tf.interval
+                      ? "bg-amber-500 text-black"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {tf.label}
+                </button>
+              ))}
             </div>
-            <p className="text-[10px] text-slate-400 hidden md:block">
-              {instrument.name} • TradingView Lightweight-Charts Canvas2D (60fps • Zero Math.random)
-            </p>
-          </div>
-        </div>
 
-        {/* Timeframe, Chart Style & Technical Indicator Controls */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <div className="flex bg-zinc-900 border border-zinc-800 rounded-lg p-0.5">
-            {TIMEFRAME_OPTIONS.map((tf) => (
+            {/* Consolidated Studies & Chart Mode Dropdown */}
+            <div className="relative" ref={studiesRef}>
               <button
-                key={tf.interval}
-                onClick={() => setSelectedInterval(tf.interval)}
-                className={`px-2 py-1 text-[10px] font-mono font-bold rounded ${
-                  selectedInterval === tf.interval
-                    ? "bg-amber-500 text-black"
-                    : "text-slate-400 hover:text-white"
+                type="button"
+                aria-expanded={studiesOpen}
+                onClick={() => setStudiesOpen(!studiesOpen)}
+                className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded border flex items-center gap-1 cursor-pointer transition-colors ${
+                  studiesOpen
+                    ? "bg-zinc-800 border-amber-500/60 text-amber-300"
+                    : "bg-zinc-950 border-zinc-800 text-zinc-200 hover:border-zinc-600"
                 }`}
               >
-                {tf.label}
+                <span>Studies</span>
+                <span className="text-[9px] px-1 rounded bg-amber-500/20 text-amber-300">
+                  {activeStudiesCount}
+                </span>
+                <span className="text-[8px] opacity-70">▾</span>
               </button>
-            ))}
-          </div>
 
-          <div className="flex bg-slate-900 border border-white/10 rounded-lg p-0.5">
-            {(["CANDLE", "LINE", "AREA"] as const).map((mode) => (
-              <button
-                key={mode}
-                onClick={() => setChartMode(mode)}
-                className={`px-2 py-1 text-[10px] font-mono font-bold rounded ${
-                  chartMode === mode ? "bg-purple-600 text-white" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
+              {studiesOpen && (
+                <div className="absolute right-0 top-7 w-56 bg-[#080a0f] border border-zinc-700 rounded-lg shadow-2xl p-2 z-50 font-mono text-[10px] space-y-2">
+                  <div>
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-wider mb-1">
+                      Chart Type
+                    </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {(["CANDLE", "LINE", "AREA"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setChartMode(mode)}
+                          className={`py-1 rounded font-bold cursor-pointer ${
+                            chartMode === mode
+                              ? "bg-amber-500 text-black"
+                              : "bg-zinc-900 text-zinc-400 hover:text-white"
+                          }`}
+                        >
+                          {mode}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-          <button
-            onClick={() => setShowEMA(!showEMA)}
-            className={`px-2 py-1 text-[10px] font-mono rounded border ${
-              showEMA ? "bg-amber-500/20 border-amber-500/40 text-amber-300" : "border-white/10 text-slate-500"
-            }`}
-          >
-            EMA 20/50
-          </button>
+                  <div className="border-t border-zinc-800 pt-1.5 space-y-1">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-wider">
+                      Technical Studies
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowEMA(!showEMA)}
+                      className="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-zinc-900 cursor-pointer"
+                    >
+                      <span className="text-zinc-200">EMA 20 / 50</span>
+                      <span className={showEMA ? "text-amber-400 font-bold" : "text-zinc-600"}>
+                        {showEMA ? "ON" : "OFF"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowRSI(!showRSI)}
+                      className="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-zinc-900 cursor-pointer"
+                    >
+                      <span className="text-zinc-200">RSI (14)</span>
+                      <span className={showRSI ? "text-amber-400 font-bold" : "text-zinc-600"}>
+                        {showRSI ? "ON" : "OFF"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleProOverlay("Bollinger Bands (20,2)", showBollinger, setShowBollinger)}
+                      className="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-zinc-900 cursor-pointer"
+                    >
+                      <span className="text-zinc-200">{tier === "FREE" ? "🔒 BB (20,2)" : "Bollinger (20,2)"}</span>
+                      <span className={showBollinger ? "text-amber-400 font-bold" : "text-zinc-600"}>
+                        {showBollinger ? "ON" : "OFF"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleProOverlay("Session VWAP", showVWAP, setShowVWAP)}
+                      className="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-zinc-900 cursor-pointer"
+                    >
+                      <span className="text-zinc-200">{tier === "FREE" ? "🔒 VWAP" : "Session VWAP"}</span>
+                      <span className={showVWAP ? "text-amber-400 font-bold" : "text-zinc-600"}>
+                        {showVWAP ? "ON" : "OFF"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowVolume(!showVolume)}
+                      className="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-zinc-900 cursor-pointer"
+                    >
+                      <span className="text-zinc-200">Volume Histogram</span>
+                      <span className={showVolume ? "text-emerald-400 font-bold" : "text-zinc-600"}>
+                        {showVolume ? "ON" : "OFF"}
+                      </span>
+                    </button>
+                  </div>
 
-          <button
-            onClick={() => setShowRSI(!showRSI)}
-            className={`px-2 py-1 text-[10px] font-mono rounded border ${
-              showRSI ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-300" : "border-white/10 text-slate-500"
-            }`}
-          >
-            RSI (14)
-          </button>
-
-          <button
-            onClick={() => handleToggleProOverlay("Bollinger Bands (20,2)", showBollinger, setShowBollinger)}
-            className={`px-2 py-1 text-[10px] font-mono rounded border ${
-              tier === "FREE"
-                ? "border-amber-500/30 text-amber-400/75 bg-amber-950/20"
-                : showBollinger
-                ? "bg-slate-700/60 border-slate-400 text-slate-100"
-                : "border-white/10 text-slate-500"
-            }`}
-          >
-            {tier === "FREE" ? "🔒 BB (20,2)" : "BB (20,2)"}
-          </button>
-
-          <button
-            onClick={() => handleToggleProOverlay("Session VWAP", showVWAP, setShowVWAP)}
-            className={`px-2 py-1 text-[10px] font-mono rounded border ${
-              tier === "FREE"
-                ? "border-amber-500/30 text-amber-400/75 bg-amber-950/20"
-                : showVWAP
-                ? "bg-purple-500/25 border-purple-400 text-purple-200"
-                : "border-white/10 text-slate-500"
-            }`}
-          >
-            {tier === "FREE" ? "🔒 VWAP" : "VWAP"}
-          </button>
-
-          <button
-            onClick={() => setShowVolume(!showVolume)}
-            className={`px-2 py-1 text-[10px] font-mono rounded border ${
-              showVolume ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300" : "border-white/10 text-slate-500"
-            }`}
-          >
-            VOL
-          </button>
-
-          {tier === "PRO" && (
-            <>
-              <button
-                onClick={() => openFloatingWindow("charts", `📊 ${instrument.symbol} Pro Chart`)}
-                className="px-2 py-1 rounded bg-black/50 border border-white/10 text-slate-300 hover:text-white text-xs font-bold font-mono"
-                title="Float Window"
-              >
-                ⤢ FLOAT
-              </button>
-              <button
-                onClick={() => popoutToNativeWindow("charts")}
-                className="px-2 py-1 rounded bg-black/50 border border-white/10 text-slate-300 hover:text-white text-xs font-bold font-mono"
-                title="Pop out"
-              >
-                ↗ DUAL-SCREEN
-              </button>
-            </>
-          )}
-        </div>
-      </div>
+                  {tier === "PRO" && (
+                    <div className="border-t border-zinc-800 pt-1.5 flex gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          openFloatingWindow("charts", `📊 ${instrument.symbol} Chart`);
+                          setStudiesOpen(false);
+                        }}
+                        className="flex-1 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 cursor-pointer"
+                      >
+                        ⤢ Float
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          popoutToNativeWindow("charts");
+                          setStudiesOpen(false);
+                        }}
+                        className="flex-1 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 cursor-pointer"
+                      >
+                        ↗ Popout
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {/* Free → Pro Conversion Callout */}
       {proPromptFeature && (
-        <div className="px-4 py-2 bg-amber-950/70 border-b border-amber-500/40 flex items-center justify-between text-xs font-mono shrink-0">
+        <div className="px-3 py-1.5 bg-amber-950/70 border-b border-amber-500/40 flex items-center justify-between text-xs font-mono shrink-0">
           <span className="text-amber-200">
             🔒 <strong>{proPromptFeature}</strong> ve 25+ ileri teknik gösterge NUR Pro (€49/ay) ile açılır.
           </span>
           <div className="flex items-center gap-2">
             <Link
               href="/pricing"
-              className="px-2.5 py-1 rounded bg-amber-500 text-black font-bold text-[10px] hover:brightness-110"
+              className="px-2 py-0.5 rounded bg-amber-500 text-black font-bold text-[10px] hover:brightness-110"
             >
               Pro&apos;ya Geç →
             </Link>
             <button
+              type="button"
               onClick={() => setProPromptFeature(null)}
               className="text-slate-400 hover:text-white text-[11px] px-1"
             >
@@ -306,34 +342,9 @@ export default function ChartsPanel({ tier: tierOverride }: ChartsPanelProps) {
 
       {/* ── MAIN CONTENT AREA ──────────────────────────────────────────────── */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Side: Instrument Watchlist + Custom Symbol Lookup */}
-        <div className="w-64 border-r border-zinc-800 bg-[#07090d] flex flex-col shrink-0 hidden lg:flex">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (customTickerInput.trim()) {
-                selectSymbol(customTickerInput);
-                setCustomTickerInput("");
-              }
-            }}
-            className="p-2 border-b border-zinc-800 flex gap-1"
-          >
-            <input
-              type="text"
-              value={customTickerInput}
-              onChange={(e) => setCustomTickerInput(e.target.value)}
-              placeholder="Sembol ara (ör. THYAO, BTC)"
-              className="flex-1 bg-black border border-zinc-800 rounded px-2 py-1 text-[11px] font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-500"
-            />
-            <button
-              type="submit"
-              className="px-2 py-1 rounded bg-red-600/20 border border-red-500/45 text-red-200 text-[10px] font-mono font-bold hover:bg-red-600/35"
-            >
-              RUN
-            </button>
-          </form>
-
-          <div className="p-2 border-b border-zinc-800 flex gap-1 overflow-x-auto">
+        {/* Left Side: Instrument Watchlist (Duplicate symbol search bar removed) */}
+        <div className="w-56 border-r border-zinc-800 bg-[#07090d] flex flex-col shrink-0 hidden lg:flex">
+          <div className="p-1.5 border-b border-zinc-800 flex gap-1 overflow-x-auto">
             {["ALL", "EQUITIES", "COMMODITIES", "FOREX", "CRYPTO"].map((cat) => (
               <button
                 key={cat}

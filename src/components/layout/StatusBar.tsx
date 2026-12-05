@@ -187,6 +187,8 @@ export default function StatusBar() {
 
         <span style={{ color: "rgba(148,163,184,0.75)" }}>UTF-8</span>
         <span style={{ color: "rgba(255,255,255,0.18)" }}>│</span>
+        <span className="hidden sm:inline" style={{ color: "#10b981" }}>● LIVE · YAHOO</span>
+        <span className="hidden sm:inline" style={{ color: "rgba(255,255,255,0.18)" }}>│</span>
 
         {/* Clock */}
         <span suppressHydrationWarning style={{ color: "#fbbf24", letterSpacing: "0.1em" }}>
