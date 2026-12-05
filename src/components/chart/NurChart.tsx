@@ -262,20 +262,21 @@ export default function NurChart({
             className={`px-1.5 py-0.5 rounded font-bold ${
               meta.live
                 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                : "bg-slate-700/40 text-slate-300 border border-slate-600/40"
+                : "bg-zinc-800 text-zinc-300 border border-zinc-700"
             }`}
+            title={meta.live ? `Live market feed (${meta.provider})` : "Reference snapshot"}
           >
-            {meta.live ? meta.provider.toUpperCase() : "OFFLINE REF"}
+            {meta.live ? "● LIVE" : "REF"}
           </span>
         </div>
       </div>
 
-      {/* Canvas2D Chart Container */}
+      {/* Chart Container */}
       <div className="relative w-full" style={{ height }}>
         <div ref={containerRef} className="w-full h-full" />
         {loading && (
-          <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/70 text-[10px] font-mono text-emerald-400 border border-emerald-500/30">
-            Canvas2D Sync...
+          <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono text-amber-400 border border-amber-500/35">
+            Syncing...
           </div>
         )}
       </div>
