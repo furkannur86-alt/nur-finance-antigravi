@@ -78,6 +78,7 @@ const MediaProductionPanel = dynamic(() => import("@/components/terminal/MediaPr
 const MediaLibraryPanel = dynamic(() => import("@/components/media/MediaLibraryPanel"), { ssr: false, loading: PanelFallback });
 const AlphaPulsePanel = dynamic(() => import("@/components/intelligence/AlphaPulsePanel"), { ssr: false, loading: PanelFallback });
 const ProvenanceDossierPanel = dynamic(() => import("@/components/intelligence/ProvenanceDossierPanel"), { ssr: false, loading: PanelFallback });
+const ResearchMatrixPanel = dynamic(() => import("@/components/intelligence/ResearchMatrixPanel"), { ssr: false, loading: PanelFallback });
 const PortfolioAttributionPanel = dynamic(() => import("@/components/analysis/PortfolioAttributionPanel"), { ssr: false, loading: PanelFallback });
 const SupplyChainPanel = dynamic(() => import("@/components/analysis/SupplyChainPanel"), { ssr: false, loading: PanelFallback });
 const YieldCurvePanel = dynamic(() => import("@/components/analysis/YieldCurvePanel"), { ssr: false, loading: PanelFallback });
@@ -114,7 +115,7 @@ const MAX_CONSOLE_HEIGHT = 500;
 const DEFAULT_CONSOLE_HEIGHT = 200;
 
 const FULLSCREEN_VIEWS = [
-  "dashboard", "alpha-pulse", "dd-dossier",
+  "dashboard", "alpha-pulse", "dd-dossier", "research-matrix",
   "global-markets", "economic-data", "data-ingest", "geopolitics",
   "fundamentals", "screener", "news-feed", "pricing",
   "options", "ai-tools", "news", "alerts", "research", "terminal",
@@ -477,6 +478,8 @@ export default function UnifiedTerminalPage() {
         return <AlphaPulsePanel />;
       case "dd-dossier":
         return <ProvenanceDossierPanel />;
+      case "research-matrix":
+        return <ResearchMatrixPanel />;
       case "editor":
       default:
         return (

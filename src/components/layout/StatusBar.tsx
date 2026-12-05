@@ -66,6 +66,7 @@ const viewLabels: Record<PanelView, string> = {
   "social-distribution": "SOCIAL DISTRIBUTION",
   "alpha-pulse": "ALPHA PULSE ($0 LIVE)",
   "dd-dossier": "DD DOSSIER & STRESS LAB",
+  "research-matrix": "RESEARCH MATRIX · ZERO-HALLUCINATION VERIFIER",
 };
 
 const legalLinks = [

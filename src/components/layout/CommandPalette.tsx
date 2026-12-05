@@ -34,6 +34,7 @@ const views: { id: PanelView; label: string; num?: number; shortcut?: string; gr
 
   // 2. CORE TERMINAL
   { id: "dashboard", label: "Dashboard & Treasury Overview", num: 1, group: "Core Terminal" },
+  { id: "research-matrix", label: "Research Matrix — Parallel Peer Grid, Zero-Hallucination Verifier, IC Memo & MCP (MTX)", group: "Core Terminal" },
   { id: "dd-dossier", label: "Institutional DD Dossier — Click-to-Citation Provenance & Stress-Test Lab (DD)", group: "Core Terminal" },
   { id: "alpha-pulse", label: "Alpha Pulse — Prediction Markets, CFTC COT, TGA Liquidity, SEC EDGAR & OpenFIGI", group: "Core Terminal" },
   { id: "charts", label: "60 FPS Interactive Charts (GP)", num: 2, shortcut: "F2", group: "Core Terminal" },

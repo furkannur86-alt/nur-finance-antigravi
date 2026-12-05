@@ -130,7 +130,8 @@ export type PanelView =
   | "fcds-command"
   | "social-distribution"
   | "alpha-pulse"
-  | "dd-dossier";
+  | "dd-dossier"
+  | "research-matrix";
 
 export type LinkGroupId = "A" | "B" | "C" | "D";
 

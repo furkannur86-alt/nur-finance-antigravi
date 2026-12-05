@@ -159,6 +159,17 @@ export interface CanonicalCommandSpec {
 export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   // 1. EQUITY (F8) — Full Bloomberg + Reuters/LSEG Eikon Dual Parity
   {
+    code: "MTX",
+    bloombergCode: "MATRIX",
+    reutersCode: "GRID",
+    aliases: ["MATRIX", "GRID", "VERIFY", "VERIFIER", "MEMO", "ICMEMO", "MCP", "LEDGER"],
+    category: "NUR_AI",
+    title: "Research Matrix — Parallel Peer Grid, Zero-Hallucination Verifier & IC Memo",
+    classicOrigin: "NUR Sovereign",
+    targetView: "research-matrix",
+    description: "Hebbia Matrix tarzı paralel çoklu varlık araştırma tablosu + deterministik sıfır-halüsinasyon doğrulayıcı + tek tık IC Memo + canlı MCP JSON-RPC 2.0.",
+  },
+  {
     code: "DD",
     bloombergCode: "DD",
     reutersCode: "DOSSIER",

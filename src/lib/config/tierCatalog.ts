@@ -410,6 +410,7 @@ export const PANEL_ENTITLEMENT_MAP: Record<string, TierId> = {
   dashboard: "observer",
   "alpha-pulse": "observer",
   "dd-dossier": "observer",
+  "research-matrix": "observer",
   charts: "observer",
   news: "observer",
   "news-feed": "observer",

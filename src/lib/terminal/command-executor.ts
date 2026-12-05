@@ -87,6 +87,8 @@ export const CLI_COMMAND_CATALOG: CliCommandMeta[] = [
   { code: "FIGI", aliases: ["ISIN"], category: "EQUITY & QUANT", usage: "FIGI <SYM|ISIN>", desc: "Live Bloomberg OpenFIGI v3 global instrument symbology" },
   { code: "EDGAR", aliases: ["SEC"], category: "EQUITY & QUANT", usage: "EDGAR <SYM>", desc: "Live SEC EDGAR official 10-K/10-Q/8-K/Form 4 filings" },
   { code: "DD", aliases: ["DOSSIER", "STRESS"], category: "TRADING & AI", usage: "DD <SYM|RIC>", desc: "Run citation-backed institutional DD Dossier (0-100 score + SEC + FIGI)" },
+  { code: "MATRIX", aliases: ["MTX", "GRID"], category: "TRADING & AI", usage: "MATRIX <S1,S2..>", desc: "Run parallel Zero-Hallucination Verified Research Matrix" },
+  { code: "MCP", aliases: [], category: "SYSTEM", usage: "MCP", desc: "Inspect live NUR Finance MCP JSON-RPC 2.0 endpoint & tool catalog" },
 ];
 
 const YELLOW_KEY_TOKENS = new Set([
@@ -1073,6 +1075,54 @@ export async function executeTerminalCommand(
       });
     }
     return { resolvedSymbol: inst.displaySymbol, lines };
+  }
+
+  if (cmd === "MATRIX" || cmd === "MTX" || cmd === "GRID") {
+    const syms =
+      args.length > 0
+        ? args.join(",").split(/[,\s]+/).filter(Boolean).slice(0, 6)
+        : ["NVDA", "AAPL", "MSFT", "THYAO.IS"];
+    const data = await safeJson("/api/research/matrix", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ symbols: syms }),
+    });
+    const rows = (data?.rows as Array<{ symbol: string; convictionScore: number; cells: Record<string, { displayValue: string; status: string }> }> | undefined) ?? [];
+    const summary = data?.summary as { verificationRatePct?: number; verifiedCells?: number; totalCells?: number } | undefined;
+    if (rows.length === 0) {
+      return { lines: [{ type: "error", text: "  Parallel Research Matrix failed." }] };
+    }
+    const lines: TerminalOutputLine[] = [
+      {
+        type: "info",
+        text: `  VERIFIED RESEARCH MATRIX — ${summary?.verificationRatePct ?? 0}% VERIFIED (${summary?.verifiedCells}/${summary?.totalCells}) · Audit ${String(data?.auditHash || "")}`,
+      },
+      { type: "sep", text: "  " + "─".repeat(62) },
+      { type: "data", text: "  TICKER    SCORE   PRICE         1Y RET    SHARPE   MAX DD" },
+    ];
+    for (const r of [...rows].sort((a, b) => b.convictionScore - a.convictionScore)) {
+      lines.push({
+        type: r.convictionScore >= 70 ? "success" : "data",
+        text: `  ${r.symbol.padEnd(9)} ${String(r.convictionScore + "/100").padEnd(7)} ${(r.cells.spot_price?.displayValue || "—").padEnd(13)} ${(r.cells.return_1y?.displayValue || "—").padEnd(9)} ${(r.cells.sharpe_1y?.displayValue || "—").padEnd(8)} ${r.cells.max_drawdown?.displayValue || "—"}`,
+      });
+    }
+    return { lines };
+  }
+
+  if (cmd === "MCP") {
+    const data = await safeJson("/api/mcp");
+    const tools = (data?.tools as Array<{ name: string; description: string }> | undefined) ?? [];
+    if (tools.length === 0) {
+      return { lines: [{ type: "error", text: "  MCP discovery endpoint /api/mcp unavailable." }] };
+    }
+    const lines: TerminalOutputLine[] = [
+      { type: "success", text: `  🔌 NUR FINANCE MCP SERVER ONLINE — ${String(data?.endpoint || "/api/mcp")} (JSON-RPC 2.0)` },
+      { type: "sep", text: "  " + "─".repeat(62) },
+    ];
+    for (const t of tools) {
+      lines.push({ type: "info", text: `  • ${t.name.padEnd(22)} ${t.description.slice(0, 52)}` });
+    }
+    return { lines };
   }
 
   // ── 7. DEFAULT: DUAL BLOOMBERG ⟺ REUTERS/LSEG CHOREOGRAPHY DISPATCH ───────
