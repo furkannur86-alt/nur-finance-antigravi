@@ -308,9 +308,9 @@ export default function TopBar() {
               <button
                 type="submit"
                 className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-black font-mono font-black text-[10px] tracking-wider transition-colors cursor-pointer"
-                title="Execute Bloomberg / Reuters / NUR Command (<GO>)"
+                title="Execute NUR Institutional Command (Enter)"
               >
-                &lt;GO&gt;
+                RUN ↵
               </button>
               <button
                 type="button"

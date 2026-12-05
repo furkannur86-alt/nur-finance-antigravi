@@ -257,7 +257,7 @@ export default function CommandPalette() {
           className="flex items-center px-3 border-b"
           style={{ borderColor: "#222631" }}
         >
-          <span className="text-amber-400 mr-2 font-mono font-bold text-sm">&lt;GO&gt;</span>
+          <span className="text-amber-400 mr-2 font-mono font-bold text-sm">&gt;_</span>
           <input
             ref={inputRef}
             value={query}
@@ -287,7 +287,7 @@ export default function CommandPalette() {
               ⚡ <strong>Run NUR AI Omni-Command:</strong> &ldquo;{query}&rdquo;
             </span>
             <span className="px-2 py-0.5 rounded bg-red-600 text-white font-bold">
-              &lt;GO&gt; ↵
+              RUN ↵
             </span>
           </button>
         )}

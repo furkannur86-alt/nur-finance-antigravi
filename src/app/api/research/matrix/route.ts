@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { buildYahooChartUrl } from "@/lib/market/keyless-feeds";
 import { resolveInstrumentFromArgs } from "@/lib/terminal/command-executor";
 import { computeQuantFromCloses, computeStressScenario } from "@/lib/research/provenanceDossier";
+import { fetchSecXbrlAudit, formatCompactUsd } from "@/lib/data/xbrl/edgarXbrl";
 import {
   MATRIX_COLUMNS,
   computeAuditFingerprint,
@@ -172,13 +173,25 @@ export async function POST(req: NextRequest) {
     Promise.all(resolved.map((r) => fetchRowOhlcv(r.apiSymbol))),
   ]);
 
-  // Parallel SEC filing lookups only for tickers with a SEC CIK
-  const secFilingsList = await Promise.all(
-    resolved.map((r) => {
-      const entry = secMap.get(r.displaySymbol);
-      return entry ? fetchLatestSecFiling(entry.cik) : Promise.resolve(null);
-    })
-  );
+  const needXbrl = requestedCols.includes("xbrl_rev") || requestedCols.includes("restatements");
+
+  // Parallel SEC filing & optional official XBRL companyfacts lookups for US-CIK tickers
+  const [secFilingsList, xbrlList] = await Promise.all([
+    Promise.all(
+      resolved.map((r) => {
+        const entry = secMap.get(r.displaySymbol);
+        return entry ? fetchLatestSecFiling(entry.cik) : Promise.resolve(null);
+      })
+    ),
+    needXbrl
+      ? Promise.all(
+          resolved.map((r) => {
+            const entry = secMap.get(r.displaySymbol);
+            return entry ? fetchSecXbrlAudit(r.displaySymbol).catch(() => null) : Promise.resolve(null);
+          })
+        )
+      : Promise.resolve(resolved.map(() => null)),
+  ]);
 
   const rows: MatrixRowResult[] = resolved.map((inst, idx) => {
     const mkt = ohlcvList[idx];
@@ -186,6 +199,7 @@ export async function POST(req: NextRequest) {
     const figiInfo = figiMap.get(inst.displaySymbol);
     const secEntry = secMap.get(inst.displaySymbol);
     const secFiling = secFilingsList[idx];
+    const xbrl = xbrlList[idx];
     const companyName = secEntry?.title || figiInfo?.name || mkt.name || inst.displaySymbol;
 
     // Independent recomputations for deterministic Zero-Hallucination Verifier
@@ -293,6 +307,57 @@ export async function POST(req: NextRequest) {
         formula: secEntry ? `GET data.sec.gov/submissions/CIK${secEntry.cik}.json` : "No US SEC CIK registered",
         citationUrl: secFiling?.url || (secEntry ? `https://www.sec.gov/edgar/browse/?CIK=${secEntry.cik}` : undefined),
       }),
+      xbrl_rev: (() => {
+        const ann = xbrl?.latestAnnual;
+        if (!ann || ann.revenues === null) {
+          return verifyFinancialClaim({
+            metricKey: "xbrl_rev",
+            displayedValue: secEntry ? "—" : "Non-US",
+            sourceName: "US SEC EDGAR XBRL companyfacts",
+            fetchedAtIso: nowIso,
+            formula: secEntry ? `CIK${secEntry.cik} 10-K XBRL Revenues` : "No US SEC CIK registered (EU ESEF via /api/research/xbrl)",
+            citationUrl: xbrl?.sourceUrl,
+          });
+        }
+        const marginPart = ann.operatingMarginPct !== null ? ` (${ann.operatingMarginPct.toFixed(1)}% OpM)` : "";
+        return verifyFinancialClaim({
+          metricKey: "xbrl_rev",
+          displayedValue: `${formatCompactUsd(ann.revenues)}${marginPart}`,
+          numericValue: ann.revenues,
+          recomputedValue: ann.revenues,
+          sourceName: "US SEC EDGAR XBRL companyfacts",
+          fetchedAtIso: nowIso,
+          formula: `FY${ann.fiscalYear} US-GAAP Revenues = ${formatCompactUsd(ann.revenues)}; OpMargin = ${ann.operatingMarginPct ?? "—"}%; Altman Z = ${xbrl.forensic.altmanZScore ?? "—"}`,
+          citationUrl: ann.filingUrl || xbrl.sourceUrl,
+        });
+      })(),
+      restatements: (() => {
+        if (!xbrl) {
+          return verifyFinancialClaim({
+            metricKey: "restatements",
+            displayedValue: secEntry ? "—" : "Non-US",
+            sourceName: "US SEC EDGAR XBRL Restatement Auditor",
+            fetchedAtIso: nowIso,
+            formula: "Point-in-time accession diff across 10-K filings (>=1% revision)",
+          });
+        }
+        const cnt = xbrl.forensic.restatementCount;
+        const latestFlag = xbrl.restatements[0];
+        const disp = cnt === 0 ? "0 CLEAN" : `${cnt} FLAG${cnt > 1 ? "S" : ""} (${latestFlag.deltaPct > 0 ? "+" : ""}${latestFlag.deltaPct}%)`;
+        return verifyFinancialClaim({
+          metricKey: "restatements",
+          displayedValue: disp,
+          numericValue: cnt,
+          recomputedValue: cnt,
+          sourceName: "US SEC EDGAR XBRL Restatement Auditor",
+          fetchedAtIso: nowIso,
+          formula: latestFlag
+            ? `${latestFlag.concept} FY${latestFlag.fiscalYear}: ${formatCompactUsd(latestFlag.originalValue)} → ${formatCompactUsd(latestFlag.restatedValue)} (${latestFlag.deltaPct}%)`
+            : "0 material (>=1%) prior-period revisions across filed 10-K accessions",
+          citationUrl: latestFlag?.restatedFilingUrl || xbrl.sourceUrl,
+          restatementCount: cnt,
+        });
+      })(),
       stress_pnl: verifyFinancialClaim({
         metricKey: "stress_pnl",
         displayedValue: `${stress.projectedReturnPct >= 0 ? "+" : ""}${stress.projectedReturnPct.toFixed(1)}%`,
@@ -317,14 +382,19 @@ export async function POST(req: NextRequest) {
   let totalCells = 0;
   let verifiedCells = 0;
   let partialCells = 0;
+  let staleCells = 0;
   let blockedCells = 0;
+  let escalatedCells = 0;
   for (const r of rows) {
     for (const cid of requestedCols) {
       totalCells++;
-      const st = r.cells[cid]?.status;
+      const cell = r.cells[cid];
+      const st = cell?.status;
       if (st === "VERIFIED") verifiedCells++;
       else if (st === "PARTIAL") partialCells++;
+      else if (st === "STALE") staleCells++;
       else blockedCells++;
+      if (cell?.escalate) escalatedCells++;
     }
   }
 
@@ -346,7 +416,9 @@ export async function POST(req: NextRequest) {
       totalCells,
       verifiedCells,
       partialCells,
+      staleCells,
       blockedCells,
+      escalatedCells,
       verificationRatePct,
     },
     rows,

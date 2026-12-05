@@ -329,7 +329,7 @@ export default function ChartsPanel({ tier: tierOverride }: ChartsPanelProps) {
               type="submit"
               className="px-2 py-1 rounded bg-red-600/20 border border-red-500/45 text-red-200 text-[10px] font-mono font-bold hover:bg-red-600/35"
             >
-              &lt;GO&gt;
+              RUN
             </button>
           </form>
 

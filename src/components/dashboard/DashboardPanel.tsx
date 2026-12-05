@@ -105,7 +105,7 @@ export default function DashboardPanel() {
               NUR <span className="text-red-500">//</span> INSTITUTIONAL DESK
             </span>
             <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">
-              &lt;GO&gt; WORKSTATION
+              PRO WORKSTATION
             </span>
           </div>
         </div>

@@ -171,6 +171,30 @@ export default function ResearchMatrixPanel() {
     });
   };
 
+  const handleCopyExcelFormula = async () => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+    const firstSym = parsedSymbols[0] || "NVDA";
+    const snippet = [
+      `# NUR Finance Verified Spreadsheet Formulas (Cost: $0.00)`,
+      `# Google Sheets (live scalar with X-NUR-Audit-Hash):`,
+      `=IMPORTDATA("${origin}/api/excel/nur?ticker=${encodeURIComponent(firstSym)}&metric=revenue&format=text")`,
+      `=IMPORTDATA("${origin}/api/excel/nur?ticker=${encodeURIComponent(firstSym)}&metric=operating_margin&format=text")`,
+      `=IMPORTDATA("${origin}/api/excel/nur?ticker=${encodeURIComponent(firstSym)}&metric=restatement_count&format=text")`,
+      ``,
+      `# Excel Office.js / WEBSERVICE JSON endpoint (carries auditHash + sourceUrl):`,
+      `${origin}/api/excel/nur?ticker=${encodeURIComponent(firstSym)}&metric=revenue`,
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(snippet);
+      addNotification({
+        title: "Excel & Sheets =NUR() Formulas Copied",
+        message: `Live $0 verified formulas for ${firstSym} copied (SEC XBRL revenue, margin & restatement count).`,
+        severity: "SUCCESS",
+        category: "SYSTEM",
+      });
+    } catch {}
+  };
+
   const handleCopyMcpConfig = async () => {
     const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
     const snippet = JSON.stringify(
@@ -221,12 +245,21 @@ export default function ResearchMatrixPanel() {
           </button>
           <button
             type="button"
+            onClick={handleCopyExcelFormula}
+            className="px-2 py-1 rounded border text-[10px] font-mono hover:border-amber-400 cursor-pointer"
+            style={{ background: "var(--ag-surface2)", borderColor: "var(--ag-border)", color: "#ffffff" }}
+            title="Copy live verified Excel / Google Sheets =NUR() formulas"
+          >
+            📊 EXCEL =NUR()
+          </button>
+          <button
+            type="button"
             onClick={handleCopyMcpConfig}
             className="px-2 py-1 rounded border text-[10px] font-mono hover:border-amber-400 cursor-pointer"
             style={{ background: "var(--ag-surface2)", borderColor: "var(--ag-border)", color: "var(--ag-accent)" }}
-            title="Copy live NUR Finance MCP JSON-RPC 2.0 config for Claude / Cursor / ChatGPT"
+            title="Copy live NUR Finance MCP Apps v2 JSON-RPC 2.0 config for Claude / Cursor / ChatGPT"
           >
-            🔌 MCP API
+            🔌 MCP APPS
           </button>
         </div>
       }
