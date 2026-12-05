@@ -65,6 +65,7 @@ export interface VerifiedCellResult {
   displayValue: string;
   numericValue: number | null;
   recomputedValue?: number | null;
+  recomputed: boolean;
   deltaPct?: number;
   status: VerificationStatus;
   confidencePct: number;
@@ -73,6 +74,7 @@ export interface VerifiedCellResult {
   checks: {
     hasPrimarySource: boolean;
     isFresh: boolean;
+    independentlyRecomputed: boolean;
     mathRecomputedMatch: boolean;
     unitGuardPassed: boolean;
     hasCitation: boolean;
@@ -363,6 +365,7 @@ export function verifyFinancialClaim(input: ClaimVerificationInput): VerifiedCel
 
   let unitGuardPassed = true;
   let mathRecomputedMatch = true;
+  let independentlyRecomputed = false;
   let resolvedRecomputed: number | null =
     input.recomputedValue !== undefined && input.recomputedValue !== null && Number.isFinite(input.recomputedValue)
       ? input.recomputedValue
@@ -374,12 +377,15 @@ export function verifyFinancialClaim(input: ClaimVerificationInput): VerifiedCel
     try {
       const out = recomputeFormula(input.formulaId, input.formulaInputs);
       resolvedRecomputed = out.value;
+      independentlyRecomputed = true;
       resolvedFormula = input.formula || out.trace;
     } catch (err) {
       unitGuardPassed = false;
       mathRecomputedMatch = false;
       formulaError = err instanceof Error ? err.message : "In-engine recomputation failed";
     }
+  } else if (resolvedRecomputed !== null) {
+    independentlyRecomputed = true;
   }
 
   let deltaPct: number | undefined;
@@ -393,7 +399,6 @@ export function verifyFinancialClaim(input: ClaimVerificationInput): VerifiedCel
       const denom = Math.max(Math.abs(resolvedRecomputed), 1e-6);
       const relErr = diff / denom;
       deltaPct = Number((relErr * 100).toFixed(4));
-      // Allow tiny rounding near 0 (<= 0.01) or within relative tolerance
       mathRecomputedMatch = Math.abs(resolvedRecomputed) < 1e-6 ? diff <= 0.01 : relErr <= relTol;
     }
   }
@@ -403,7 +408,8 @@ export function verifyFinancialClaim(input: ClaimVerificationInput): VerifiedCel
     input.displayedValue === "—" ||
     input.displayedValue === "Unresolved" ||
     input.displayedValue === "Non-US";
-  const hasCitation = Boolean(input.citationUrl || resolvedFormula);
+  // Finding B fix: VERIFIED requires a real primary HTTP(S) citation URL — not just a formula string
+  const hasCitation = Boolean(input.citationUrl && /^https?:\/\//i.test(input.citationUrl.trim()));
   const restatementCount = input.restatementCount ?? 0;
 
   let status: VerificationStatus = "VERIFIED";
@@ -426,6 +432,14 @@ export function verifyFinancialClaim(input: ClaimVerificationInput): VerifiedCel
     status = "PARTIAL";
     confidencePct = 65;
     rejectionReason = "Primary feed returned no US/exchange record for this symbol.";
+  } else if (hasNumeric && !independentlyRecomputed) {
+    status = "PARTIAL";
+    confidencePct = 70;
+    rejectionReason = "Numeric claim lacked an independent in-engine recomputation (capped at PARTIAL).";
+  } else if (!hasCitation) {
+    status = "PARTIAL";
+    confidencePct = 70;
+    rejectionReason = "Missing primary click-to-source citation URL (capped at PARTIAL).";
   } else if (restatementCount > 0) {
     status = "VERIFIED";
     confidencePct = 85;
@@ -443,6 +457,7 @@ export function verifyFinancialClaim(input: ClaimVerificationInput): VerifiedCel
     displayValue: status === "UNVERIFIED_BLOCKED" ? "⚠ VERIFY" : input.displayedValue,
     numericValue: hasNumeric ? input.numericValue! : null,
     recomputedValue: resolvedRecomputed,
+    recomputed: independentlyRecomputed,
     deltaPct,
     status,
     confidencePct,
@@ -451,6 +466,7 @@ export function verifyFinancialClaim(input: ClaimVerificationInput): VerifiedCel
     checks: {
       hasPrimarySource,
       isFresh,
+      independentlyRecomputed,
       mathRecomputedMatch,
       unitGuardPassed,
       hasCitation,

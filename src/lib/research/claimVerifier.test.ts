@@ -145,11 +145,44 @@ describe("Zero-Hallucination Claim Verifier (PART E Hardened)", () => {
       fetchedAtIso: now.toISOString(),
       nowMs: now.getTime(),
       formula: "XBRL accession diff",
+      citationUrl: "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
       restatementCount: 2,
     });
     expect(restated.status).toBe("VERIFIED");
     expect(restated.escalate).toBe(true);
     expect(restated.restatementCount).toBe(2);
+  });
+
+  it("caps numeric claims at PARTIAL when independent recompute OR primary https citationUrl is missing (Review Fix B)", () => {
+    const now = new Date("2026-12-05T12:00:00.000Z");
+
+    const noRecompute = verifyFinancialClaim({
+      metricKey: "revenue",
+      displayedValue: "$100.00B",
+      numericValue: 100,
+      sourceName: "US SEC EDGAR XBRL companyfacts",
+      fetchedAtIso: now.toISOString(),
+      nowMs: now.getTime(),
+      formula: "Revenues",
+      citationUrl: "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+    });
+    expect(noRecompute.status).toBe("PARTIAL");
+    expect(noRecompute.recomputed).toBe(false);
+    expect(noRecompute.escalate).toBe(true);
+
+    const noUrl = verifyFinancialClaim({
+      metricKey: "revenue",
+      displayedValue: "$100.00B",
+      numericValue: 100,
+      recomputedValue: 100,
+      sourceName: "US SEC EDGAR XBRL companyfacts",
+      fetchedAtIso: now.toISOString(),
+      nowMs: now.getTime(),
+      formula: "Revenues",
+    });
+    expect(noUrl.status).toBe("PARTIAL");
+    expect(noUrl.checks.hasCitation).toBe(false);
+    expect(noUrl.escalate).toBe(true);
   });
 
   it("suggests XBRL and restatement columns for fundamental forensic mandates", () => {

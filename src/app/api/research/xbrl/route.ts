@@ -37,6 +37,8 @@ export async function GET(req: NextRequest) {
         forensic: {
           altmanZScore: null,
           altmanZone: "INSUFFICIENT_DATA",
+          beneishMScore: null,
+          beneishZone: "INSUFFICIENT_DATA",
           cashConversionRatio: null,
           restatementCount: 0,
           restatementSeverity: "CLEAN",

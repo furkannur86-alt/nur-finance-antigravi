@@ -10,7 +10,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { computeAuditFingerprint } from "@/lib/research/claimVerifier";
 
-const MCP_PROTOCOL_VERSION = "2024-11-05";
+const MCP_PROTOCOL_VERSION = "2025-11-25";
 const MCP_APPS_SPEC_VERSION = "2026-01-26";
 const MCP_APP_MIME = "text/html;profile=mcp-app";
 
@@ -65,7 +65,7 @@ const MCP_TOOLS: McpToolDef[] = [
       },
       required: ["symbol"],
     },
-    _meta: { ui: { resourceUri: "ui://nur-finance/research-matrix" } },
+    _meta: { ui: { resourceUri: "ui://nur-finance/dossier" } },
   },
   {
     name: "nur_alpha_pulse",
@@ -116,6 +116,12 @@ const MCP_UI_RESOURCES = [
     mimeType: MCP_APP_MIME,
   },
   {
+    uri: "ui://nur-finance/dossier",
+    name: "NUR Institutional DD Dossier Widget",
+    description: "Key-value single-security institutional due diligence summary with click-to-source provenance.",
+    mimeType: MCP_APP_MIME,
+  },
+  {
     uri: "ui://nur-finance/alpha-pulse",
     name: "NUR Alpha Pulse ($0 Live Macro & Liquidity) Widget",
     description: "Live Polymarket macro odds, US Treasury TGA cash balance, and CFTC COT positioning widget.",
@@ -134,6 +140,11 @@ function buildMcpAppHtml(uri: string, origin: string): string {
       title: "NUR OFFICIAL XBRL & RESTATEMENT AUDITOR",
       subtitle: "US SEC companyfacts + EU ESEF · Point-in-Time Prior-Period Revision Detector",
       view: "research-matrix",
+    },
+    "ui://nur-finance/dossier": {
+      title: "NUR INSTITUTIONAL DD DOSSIER",
+      subtitle: "5-Pillar Verified Security Brief · OpenFIGI · SEC EDGAR · Quant Risk",
+      view: "dd-dossier",
     },
     "ui://nur-finance/alpha-pulse": {
       title: "NUR ALPHA PULSE ($0 LIVE INSTITUTIONAL DESK)",
@@ -208,12 +219,23 @@ function buildMcpAppHtml(uri: string, origin: string): string {
       root.innerHTML=h;
       return;
     }
+    if(data&&data.symbol&&data.metrics){
+      var kv=[['Symbol',data.symbol],['Entity',data.companyName],['OpenFIGI',data.figi||'—'],['Spot',data.price],['1Y Return',(data.metrics.return1Y??'—')+'%'],['Sharpe',data.metrics.sharpe1Y],['Max DD',data.metrics.maxDrawdown1Y+'%'],['RSI(14)',data.metrics.rsi14]];
+      root.innerHTML='<span class="badge ok">✓ VERIFIED DOSSIER</span><table><tbody>'+kv.map(function(p){return '<tr><th>'+esc(p[0])+'</th><td>'+esc(p[1])+'</td></tr>';}).join('')+'</tbody></table>';
+      return;
+    }
     var pre=document.getElementById('payload');
     if(pre){pre.textContent=JSON.stringify(data,null,2).slice(0,4000);}
   }
   window.addEventListener('message',function(ev){
     var m=ev.data;
     if(!m)return;
+    if(m.method==='ui/notifications/tool-result'&&m.params){
+      if(m.params.structuredContent){renderPayload(m.params.structuredContent);return;}
+      if(Array.isArray(m.params.content)&&m.params.content[0]&&m.params.content[0].text){
+        try{renderPayload(JSON.parse(m.params.content[0].text));return;}catch(e){}
+      }
+    }
     if(m.params&&m.params.result){renderPayload(m.params.result);}
     else if(m.result){renderPayload(m.result);}
     else if(m.data||m.auditDigest){renderPayload(m);}

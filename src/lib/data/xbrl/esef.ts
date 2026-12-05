@@ -101,7 +101,7 @@ export async function fetchEuEsefFilings(query: string, limit = 8): Promise<Xbrl
     symbol: cleanQ.toUpperCase() || "EU-ESEF",
     entityName: esefFilings[0]?.entityName || `EU ESEF Filings (${cleanQ || "Latest"})`,
     jurisdiction: "EU_ESEF",
-    sourceName: "XBRL International EU ESEF Repository (filings.xbrl.org)",
+    sourceName: "XBRL International EU ESEF Filing Discovery (filings.xbrl.org)",
     sourceUrl: `${ESEF_BASE}/`,
     costUsd: 0,
     fetchedAtIso,
@@ -112,10 +112,12 @@ export async function fetchEuEsefFilings(query: string, limit = 8): Promise<Xbrl
     forensic: {
       altmanZScore: null,
       altmanZone: "INSUFFICIENT_DATA",
+      beneishMScore: null,
+      beneishZone: "INSUFFICIENT_DATA",
       cashConversionRatio: null,
       restatementCount: 0,
       restatementSeverity: "CLEAN",
-      formulaNote: "ESMA ESEF iXBRL filing validation registry (errors & warnings per filing).",
+      formulaNote: "EU ESEF filing discovery & ESMA validation registry (xBRL-JSON statement normalization scheduled for Tier 2).",
     },
     esefFilings,
     note:

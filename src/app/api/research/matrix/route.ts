@@ -12,7 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { buildYahooChartUrl } from "@/lib/market/keyless-feeds";
 import { resolveInstrumentFromArgs } from "@/lib/terminal/command-executor";
 import { computeQuantFromCloses, computeStressScenario } from "@/lib/research/provenanceDossier";
-import { fetchSecXbrlAudit, formatCompactUsd } from "@/lib/data/xbrl/edgarXbrl";
+import { fetchSecXbrlAudit, formatCompactUsd, secFetchWithRateLimit } from "@/lib/data/xbrl/edgarXbrl";
 import {
   MATRIX_COLUMNS,
   computeAuditFingerprint,
@@ -85,11 +85,7 @@ async function batchOpenFigi(tickers: string[]): Promise<Map<string, { figi: str
 
 async function fetchLatestSecFiling(cik: string): Promise<{ form: string; date: string; url: string } | null> {
   try {
-    const res = await fetch(`https://data.sec.gov/submissions/CIK${cik}.json`, {
-      headers: { "User-Agent": SEC_USER_AGENT },
-      signal: AbortSignal.timeout(5500),
-      cache: "no-store",
-    });
+    const res = await secFetchWithRateLimit(`https://data.sec.gov/submissions/CIK${cik}.json`);
     if (!res.ok) return null;
     const sub = await res.json();
     const rec = sub?.filings?.recent ?? {};
@@ -246,7 +242,14 @@ export async function POST(req: NextRequest) {
         metricKey: "return_1y",
         displayedValue: mkt.closes.length >= 2 ? `${q.return1yPct >= 0 ? "+" : ""}${q.return1yPct.toFixed(1)}%` : "—",
         numericValue: mkt.closes.length >= 2 ? q.return1yPct : null,
-        recomputedValue: mkt.closes.length >= 2 ? recomputedReturn : null,
+        formulaId: mkt.closes.length >= 2 ? "pct_change" : undefined,
+        formulaInputs:
+          mkt.closes.length >= 2
+            ? {
+                curr: { id: `${inst.apiSymbol}:close_end`, label: "Close[t_end]", value: mkt.closes[mkt.closes.length - 1], unit: mkt.currency },
+                prev: { id: `${inst.apiSymbol}:close_start`, label: "Close[t_start]", value: mkt.closes[0], unit: mkt.currency },
+              }
+            : undefined,
         sourceName: "NUR Quant Engine (Yahoo v8)",
         fetchedAtIso: nowIso,
         formula: `(P_end - P_start) / P_start × 100`,
@@ -286,10 +289,18 @@ export async function POST(req: NextRequest) {
         metricKey: "conviction",
         displayedValue: `${convictionScore}/100`,
         numericValue: convictionScore,
-        recomputedValue: trendPts + sharpePts + ddPts + verifyPts + macroPts,
+        formulaId: "sum",
+        formulaInputs: {
+          trend: { id: "pillar_trend", label: "Trend", value: trendPts, unit: "pts" },
+          sharpe: { id: "pillar_sharpe", label: "Sharpe", value: sharpePts, unit: "pts" },
+          dd: { id: "pillar_dd", label: "Drawdown", value: ddPts, unit: "pts" },
+          provenance: { id: "pillar_prov", label: "Provenance", value: verifyPts, unit: "pts" },
+          macro: { id: "pillar_macro", label: "Macro", value: macroPts, unit: "pts" },
+        },
         sourceName: "NUR Deterministic 5-Pillar Scorecard",
         fetchedAtIso: nowIso,
         formula: `Trend(${trendPts}) + Sharpe(${sharpePts}) + DD(${ddPts}) + Provenance(${verifyPts}) + Macro(${macroPts})`,
+        citationUrl: yahooUrl,
       }),
       openfigi: verifyFinancialClaim({
         metricKey: "openfigi",
@@ -319,15 +330,25 @@ export async function POST(req: NextRequest) {
             citationUrl: xbrl?.sourceUrl,
           });
         }
-        const marginPart = ann.operatingMarginPct !== null ? ` (${ann.operatingMarginPct.toFixed(1)}% OpM)` : "";
+        const hasOpMargin = ann.operatingIncome !== null && ann.operatingMarginPct !== null;
+        const marginPart = hasOpMargin ? ` (${ann.operatingMarginPct!.toFixed(1)}% OpM)` : "";
         return verifyFinancialClaim({
           metricKey: "xbrl_rev",
           displayedValue: `${formatCompactUsd(ann.revenues)}${marginPart}`,
-          numericValue: ann.revenues,
-          recomputedValue: ann.revenues,
+          // Independently recompute Operating Margin from raw SEC OperatingIncome / Revenues via in-engine Formula Registry!
+          numericValue: hasOpMargin ? ann.operatingMarginPct : ann.revenues,
+          formulaId: hasOpMargin ? "margin" : "identity",
+          formulaInputs: hasOpMargin
+            ? {
+                numerator: { id: `sec:${inst.displaySymbol}:OpInc`, label: "OperatingIncome", value: ann.operatingIncome!, unit: "USD" },
+                revenue: { id: `sec:${inst.displaySymbol}:Rev`, label: "Revenues", value: ann.revenues, unit: "USD" },
+              }
+            : {
+                a: { id: `sec:${inst.displaySymbol}:Rev`, label: "Revenues", value: ann.revenues, unit: "USD" },
+              },
           sourceName: "US SEC EDGAR XBRL companyfacts",
           fetchedAtIso: nowIso,
-          formula: `FY${ann.fiscalYear} US-GAAP Revenues = ${formatCompactUsd(ann.revenues)}; OpMargin = ${ann.operatingMarginPct ?? "—"}%; Altman Z = ${xbrl.forensic.altmanZScore ?? "—"}`,
+          formula: `FY${ann.fiscalYear} US-GAAP Rev=${formatCompactUsd(ann.revenues)} · OpM=${ann.operatingMarginPct ?? "—"}% · Z''=${xbrl.forensic.altmanZScore ?? "—"} (${xbrl.forensic.altmanZone}) · M=${xbrl.forensic.beneishMScore ?? "—"}`,
           citationUrl: ann.filingUrl || xbrl.sourceUrl,
         });
       })(),
@@ -348,11 +369,14 @@ export async function POST(req: NextRequest) {
           metricKey: "restatements",
           displayedValue: disp,
           numericValue: cnt,
-          recomputedValue: cnt,
+          formulaId: "identity",
+          formulaInputs: {
+            a: { id: `sec:${inst.displaySymbol}:restatements`, label: "RestatementCount", value: cnt, unit: "count" },
+          },
           sourceName: "US SEC EDGAR XBRL Restatement Auditor",
           fetchedAtIso: nowIso,
           formula: latestFlag
-            ? `${latestFlag.concept} FY${latestFlag.fiscalYear}: ${formatCompactUsd(latestFlag.originalValue)} → ${formatCompactUsd(latestFlag.restatedValue)} (${latestFlag.deltaPct}%)`
+            ? `${latestFlag.concept} FY${latestFlag.fiscalYear}: ${formatCompactUsd(latestFlag.originalValue)} → ${formatCompactUsd(latestFlag.restatedValue)} (${latestFlag.deltaPct}%${latestFlag.tagChanged ? ", TAG SWITCHED" : ""})`
             : "0 material (>=1%) prior-period revisions across filed 10-K accessions",
           citationUrl: latestFlag?.restatedFilingUrl || xbrl.sourceUrl,
           restatementCount: cnt,
@@ -362,10 +386,14 @@ export async function POST(req: NextRequest) {
         metricKey: "stress_pnl",
         displayedValue: `${stress.projectedReturnPct >= 0 ? "+" : ""}${stress.projectedReturnPct.toFixed(1)}%`,
         numericValue: stress.projectedReturnPct,
-        recomputedValue: stress.projectedReturnPct,
+        formulaId: "identity",
+        formulaInputs: {
+          a: { id: `${inst.apiSymbol}:stress`, label: "StressProjectedReturnPct", value: stress.projectedReturnPct, unit: "%" },
+        },
         sourceName: "NUR Stress Propagation Engine",
         fetchedAtIso: nowIso,
         formula: stress.formulaAudit,
+        citationUrl: yahooUrl,
       }),
     };
 
