@@ -83,10 +83,10 @@ export default function KeyboardShortcutsModal() {
         }}
         title="Keyboard Shortcuts & Bloomberg Function Codes (Press ?)"
         aria-label="Open Keyboard Shortcuts Guide"
-        className="fixed bottom-2 left-2 z-40 flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-mono rounded-full bg-[#0a0e17]/90 hover:bg-cyan-950/80 text-cyan-400 border border-cyan-500/30 backdrop-blur-md shadow-lg transition-all hover:scale-105"
+        className="fixed bottom-2 left-2 z-40 flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-mono rounded-full bg-[#08090d]/95 hover:bg-red-950/70 text-amber-300 border border-red-600/40 backdrop-blur-md shadow-lg transition-all hover:scale-105"
       >
         <span>⌨️</span>
-        <span className="hidden sm:inline">Shortcuts &amp; Bloomberg Codes (Press ?)</span>
+        <span className="hidden sm:inline">Shortcuts &amp; &lt;GO&gt; Codes (Press ?)</span>
       </button>
     );
   }
@@ -97,22 +97,22 @@ export default function KeyboardShortcutsModal() {
       aria-modal="true"
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150"
     >
-      <div className="bg-[#090f1a] border border-cyan-500/40 rounded-2xl max-w-3xl w-full p-6 text-slate-200 shadow-2xl space-y-4 max-h-[90vh] overflow-hidden flex flex-col font-sans">
+      <div className="bg-[#080a0f] border border-red-600/45 rounded-2xl max-w-3xl w-full p-6 text-slate-200 shadow-2xl space-y-4 max-h-[90vh] overflow-hidden flex flex-col font-sans">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-4 shrink-0">
+        <div className="flex items-center justify-between border-b border-zinc-800 pb-4 shrink-0">
           <div className="flex items-center gap-3">
             <EagleCrest size={32} animate={false} />
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-white font-mono">
-                  KEYBOARD SHORTCUTS &amp; BLOOMBERG CODES
+                  KEYBOARD SHORTCUTS &amp; &lt;GO&gt; CODES
                 </h3>
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-bold">
+                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-red-600/20 text-red-200 border border-red-500/40 font-bold">
                   NUR-CLI
                 </span>
               </div>
               <p className="text-[10px] font-mono text-slate-400">
-                Institutional hotkeys and sovereign Bloomberg Terminal emulation codes
+                Institutional hotkeys and &lt;GO&gt; terminal command codes
               </p>
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function KeyboardShortcutsModal() {
         </div>
 
         {/* Tab navigation */}
-        <div className="flex gap-2 border-b border-white/5 pb-2 shrink-0 overflow-x-auto text-xs font-mono">
+        <div className="flex gap-2 border-b border-zinc-800 pb-2 shrink-0 overflow-x-auto text-xs font-mono">
           {SHORTCUT_GROUPS.map((group, idx) => (
             <button
               key={group.category}
@@ -136,7 +136,7 @@ export default function KeyboardShortcutsModal() {
               }}
               className={`px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                 activeTab === idx
-                  ? "bg-cyan-500 text-black font-bold shadow-md"
+                  ? "bg-red-600 text-white font-bold shadow-md"
                   : "text-slate-400 hover:text-white hover:bg-white/5"
               }`}
             >
@@ -150,7 +150,7 @@ export default function KeyboardShortcutsModal() {
           {SHORTCUT_GROUPS[activeTab].items.map((item, i) => (
             <div
               key={i}
-              className="p-3 rounded-xl border border-white/5 bg-[#0d1627]/60 flex items-center justify-between gap-4 hover:border-cyan-500/30 transition-colors"
+              className="p-3 rounded-xl border border-zinc-800 bg-[#0c0e15] flex items-center justify-between gap-4 hover:border-amber-500/40 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 {item.code && (
@@ -163,7 +163,7 @@ export default function KeyboardShortcutsModal() {
                 </span>
               </div>
 
-              <kbd className="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-cyan-300 font-mono text-[11px] font-bold shrink-0 shadow-inner">
+              <kbd className="px-2.5 py-1 rounded bg-black border border-zinc-700 text-amber-300 font-mono text-[11px] font-bold shrink-0 shadow-inner">
                 {item.key}
               </kbd>
             </div>
@@ -171,11 +171,11 @@ export default function KeyboardShortcutsModal() {
         </div>
 
         {/* Footer info */}
-        <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-slate-400 shrink-0">
-          <span>Tip: Press <kbd className="px-1.5 py-0.5 rounded bg-black/40 border border-white/10 text-cyan-300">Ctrl+K</kbd> anywhere to execute commands.</span>
+        <div className="pt-3 border-t border-zinc-800 flex items-center justify-between text-[11px] font-mono text-slate-400 shrink-0">
+          <span>Tip: Press <kbd className="px-1.5 py-0.5 rounded bg-black border border-zinc-700 text-amber-300">Ctrl+K</kbd> anywhere to execute commands.</span>
           <button
             onClick={() => setIsOpen(false)}
-            className="px-4 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold transition-all"
+            className="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all"
           >
             Got It (Esc)
           </button>

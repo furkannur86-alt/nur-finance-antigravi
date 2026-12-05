@@ -40,7 +40,7 @@ export const BLOOMBERG_NAV_GROUPS: NavGroup[] = [
     id: "TRADING",
     label: "Trading",
     icon: "⚡",
-    color: "#00d4aa",
+    color: "#f59e0b",
     views: [
       { id: "charts", label: "Candlestick 60FPS", icon: "📈", shortcut: "F8", hotkeyTag: "GP" },
       { id: "options", label: "Options & Greeks", icon: "⚙️", shortcut: "F10", hotkeyTag: "OMON" },
@@ -94,9 +94,12 @@ export const BLOOMBERG_NAV_GROUPS: NavGroup[] = [
   {
     id: "INTELLIGENCE",
     label: "Intelligence",
-    icon: "👥",
-    color: "#10b981",
+    icon: "🧪",
+    color: "#dc2626",
     views: [
+      { id: "research-matrix", label: "Research Matrix & Verifier", icon: "🧪", hotkeyTag: "MTX" },
+      { id: "dd-dossier", label: "DD Dossier & Stress", icon: "📑", hotkeyTag: "DD" },
+      { id: "alpha-pulse", label: "Alpha Pulse ($0)", icon: "⚡", hotkeyTag: "ALPHA" },
       { id: "congress-trading", label: "Congress Trades", icon: "🏛️", hotkeyTag: "CAP" },
       { id: "insider-trading", label: "Insider Blotter", icon: "🕵️", hotkeyTag: "INS" },
       { id: "social-sentiment", label: "Sentiment Index", icon: "💬", hotkeyTag: "SENT" },

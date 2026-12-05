@@ -258,12 +258,12 @@ export default function TopBar() {
           <div className="relative">
             <button
               onClick={() => setSymbolSwitchOpen(!symbolSwitchOpen)}
-              className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/90 border border-slate-700/80 hover:border-emerald-500/50 text-[11px] font-mono transition-all text-slate-200"
+              className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#0b0d13] border border-red-600/45 hover:border-amber-400 text-[11px] font-mono transition-all text-white"
               title="Aktif Sembolü Değiştir"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
               <span className="font-bold text-white">{activeSymbol}</span>
-              <span className="text-slate-400 text-[10px]">▼</span>
+              <span className="text-amber-400 text-[10px]">▼</span>
             </button>
 
             {symbolSwitchOpen && (
@@ -378,10 +378,10 @@ export default function TopBar() {
                   aria-selected={isActive}
                   aria-label={`${ws.label} çalışma alanı`}
                   onClick={() => handleSwitchWorkspace(ws.id)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all flex items-center gap-1 font-mono focus-visible:ring-1 focus-visible:ring-emerald-400 focus-visible:outline-none ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all flex items-center gap-1 font-mono focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none ${
                     isActive
-                      ? "bg-slate-800 text-white shadow-sm border border-slate-700/60 font-bold"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+                      ? "bg-red-600/25 text-white shadow-sm border border-red-500/55 font-bold"
+                      : "text-slate-300 hover:text-white hover:bg-zinc-800/70"
                   }`}
                   title={ws.label}
                 >

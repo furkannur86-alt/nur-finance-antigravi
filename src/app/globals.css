@@ -58,19 +58,20 @@ body {
 ::selection { background: rgba(245, 158, 11, 0.28); color: #ffffff; }
 
 /* ═══════════════════════════════════════════════════════════
-   INSTITUTIONAL WORKSTATION SURFACES
+   INSTITUTIONAL WORKSTATION SURFACES (CRIMSON · OBSIDIAN · WHITE + AMBER DATA)
    ═══════════════════════════════════════════════════════════ */
 header, [data-topbar] {
-  background: #080a0f !important;
-  border-bottom: 1px solid #1e2736 !important;
+  background: #06070a !important;
+  border-top: 2px solid #dc2626 !important;
+  border-bottom: 1px solid #262934 !important;
 }
 
 nav, aside, [data-sidebar] {
-  background: #07090e !important;
-  border-right: 1px solid #1e2736 !important;
+  background: #050609 !important;
+  border-right: 1px solid #222631 !important;
 }
 
 footer, [data-statusbar] {
-  background: #05070b !important;
-  border-top: 1px solid #1e2736 !important;
+  background: #040508 !important;
+  border-top: 1px solid rgba(220, 38, 38, 0.45) !important;
 }

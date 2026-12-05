@@ -223,7 +223,7 @@ export default function FloatingWindowManager() {
         <div className="relative">
           <button
             onClick={() => setShowPresetMenu((v) => !v)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-emerald-500/40 hover:border-emerald-400 text-emerald-400 hover:text-emerald-300 font-mono text-xs shadow-xl backdrop-blur-md transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#08090d]/95 border border-red-600/45 hover:border-amber-400 text-amber-300 hover:text-white font-mono text-xs shadow-xl backdrop-blur-md transition"
             title="Switch Workspace Layout Preset"
           >
             <span>▤</span>
@@ -271,18 +271,18 @@ export default function FloatingWindowManager() {
       </div>
 
       {minimizedWindows.length > 0 && (
-        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 p-1.5 rounded-2xl bg-black/90 backdrop-blur-2xl border border-cyan-500/50 shadow-2xl shadow-cyan-950 font-mono text-xs">
-          <span className="text-[10px] text-cyan-400 font-bold px-2 flex items-center gap-1.5 border-r border-white/10">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 p-1.5 rounded-2xl bg-black/95 backdrop-blur-2xl border border-red-600/50 shadow-2xl shadow-red-950/60 font-mono text-xs">
+          <span className="text-[10px] text-amber-400 font-bold px-2 flex items-center gap-1.5 border-r border-zinc-800">
+            <span className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
             <span>DOCK ({minimizedWindows.length})</span>
           </span>
           {minimizedWindows.map((w) => (
             <div
               key={w.id}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-900/90 hover:bg-cyan-950/60 border border-white/10 hover:border-cyan-400/50 transition-all cursor-pointer group"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-red-950/60 border border-zinc-800 hover:border-amber-400/50 transition-all cursor-pointer group"
               onClick={() => focusFloatingWindow(w.id)}
             >
-              <span className="text-white font-bold text-[11px] group-hover:text-cyan-300">
+              <span className="text-white font-bold text-[11px] group-hover:text-amber-300">
                 {w.title.split(" ")[0]} {w.title.split(" ")[1] || ""}
               </span>
               <button

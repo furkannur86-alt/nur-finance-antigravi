@@ -227,13 +227,13 @@ export default function CommandPalette() {
     >
       <div
         className="w-full max-w-2xl rounded-xl border shadow-2xl overflow-hidden"
-        style={{ background: "var(--ag-surface)", borderColor: "rgba(0,212,170,0.4)" }}
+        style={{ background: "#080a0f", borderColor: "rgba(220, 38, 38, 0.5)" }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Brain Selector Strip */}
-        <div className="px-3 py-2 bg-black/50 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[10px] font-mono text-emerald-400 font-bold">
-            🧠 SOVEREIGN NUR AI ENGINE ($0.00 FREE):
+        <div className="px-3 py-2 bg-[#050609] border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[10px] font-mono text-amber-400 font-bold">
+            🧠 NUR INSTITUTIONAL AI ENGINE ($0.00 FREE):
           </span>
           <div className="flex flex-wrap gap-1">
             {NUR_AI_BRAINS.map((b) => (
@@ -242,8 +242,8 @@ export default function CommandPalette() {
                 onClick={() => setSelectedBrain(b.id as NurAiBrainId)}
                 className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all border ${
                   selectedBrain === b.id
-                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50 font-bold"
-                    : "bg-white/5 text-slate-400 border-white/10 hover:text-white"
+                    ? "bg-red-600/20 text-white border-red-500/60 font-bold"
+                    : "bg-zinc-900 text-slate-400 border-zinc-800 hover:text-white"
                 }`}
               >
                 {b.icon} {b.shortLabel}
@@ -255,9 +255,9 @@ export default function CommandPalette() {
         {/* Input */}
         <div
           className="flex items-center px-3 border-b"
-          style={{ borderColor: "var(--ag-border)" }}
+          style={{ borderColor: "#222631" }}
         >
-          <span className="text-emerald-400 mr-2 font-mono font-bold text-sm">⌘</span>
+          <span className="text-amber-400 mr-2 font-mono font-bold text-sm">&lt;GO&gt;</span>
           <input
             ref={inputRef}
             value={query}
@@ -266,10 +266,10 @@ export default function CommandPalette() {
               setSelectedIndex(0);
             }}
             onKeyDown={handleKey}
-            placeholder='Bloomberg/Reuters Code ("NVDA GP + FA", "CYBER", "NUKE", "DEBATE AAPL") or type natural language...'
+            placeholder='Bloomberg/Reuters Code ("NVDA MTX", "NVDA DD", "ALPHA", "NVDA GP + FA") or natural language...'
             className="flex-1 bg-transparent py-3 text-sm outline-none font-mono text-white placeholder-slate-500"
           />
-          <kbd className="text-[10px] px-1.5 py-0.5 rounded border border-white/15 text-slate-400 font-mono">
+          <kbd className="text-[10px] px-1.5 py-0.5 rounded border border-zinc-700 text-slate-400 font-mono">
             ESC
           </kbd>
         </div>
@@ -281,13 +281,13 @@ export default function CommandPalette() {
               executeOmniCommand(query);
               close();
             }}
-            className="w-full text-left px-4 py-2.5 bg-emerald-500/15 hover:bg-emerald-500/25 border-b border-emerald-500/30 flex items-center justify-between text-xs font-mono text-emerald-300"
+            className="w-full text-left px-4 py-2.5 bg-amber-500/15 hover:bg-amber-500/25 border-b border-amber-500/35 flex items-center justify-between text-xs font-mono text-amber-200"
           >
             <span>
               ⚡ <strong>Run NUR AI Omni-Command:</strong> &ldquo;{query}&rdquo;
             </span>
-            <span className="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold">
-              ENTER ↵
+            <span className="px-2 py-0.5 rounded bg-red-600 text-white font-bold">
+              &lt;GO&gt; ↵
             </span>
           </button>
         )}
@@ -304,18 +304,18 @@ export default function CommandPalette() {
               onMouseEnter={() => setSelectedIndex(i)}
               className="flex items-center justify-between w-full px-3 py-2 text-xs text-left transition-colors"
               style={{
-                background: i === selectedIndex ? "rgba(0,212,170,0.14)" : "transparent",
+                background: i === selectedIndex ? "rgba(220, 38, 38, 0.16)" : "transparent",
                 color: "var(--ag-text)",
               }}
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400 font-mono shrink-0">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-slate-400 font-mono shrink-0">
                   {cmd.group}
                 </span>
                 <span className="truncate">{cmd.label}</span>
               </div>
               {cmd.shortcut && (
-                <kbd className="text-[10px] px-1.5 py-0.5 rounded border border-white/15 font-mono text-emerald-300 shrink-0 ml-2">
+                <kbd className="text-[10px] px-1.5 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 font-mono text-amber-300 shrink-0 ml-2">
                   {cmd.shortcut}
                 </kbd>
               )}

@@ -278,50 +278,50 @@ export default function LandingPage() {
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-to-tr from-[#00d4ff]/10 via-[#00c896]/10 to-[#f5a623]/5 blur-[120px] pointer-events-none" />
 
         <div className="max-w-4xl mx-auto space-y-6 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#10141e] border border-[#1e2538] text-xs font-medium text-[#00c896]">
-            <span className="w-2 h-2 rounded-full bg-[#00c896] animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0b0d12] border border-red-600/45 text-xs font-medium text-amber-300">
+            <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
             <span>{copy.badge}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
             {copy.heroTitle1}{" "}
-            <span className="bg-gradient-to-r from-[#00d4ff] via-[#00c896] to-[#f5a623] bg-clip-text text-transparent block mt-2">
+            <span className="bg-gradient-to-r from-[#dc2626] via-[#ffffff] to-[#f59e0b] bg-clip-text text-transparent block mt-2">
               {copy.heroTitle2}
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base lg:text-lg text-[#9aa2b1] max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base lg:text-lg text-[#a1a8b8] max-w-2xl mx-auto leading-relaxed">
             {copy.heroDesc}
           </p>
 
           {/* Primary CTAs */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
             <Link
-              href="/terminal?view=geopolitics"
+              href="/terminal?view=research-matrix"
               onClick={() => cyberSound.playClick()}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl text-base font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-[0_0_25px_rgba(6,182,212,0.35)] hover:scale-105 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-8 py-3.5 rounded-xl text-base font-bold bg-gradient-to-r from-red-700 to-red-600 hover:from-red-600 hover:to-red-500 text-white shadow-[0_0_25px_rgba(220,38,38,0.4)] hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-300"></span>
               </span>
-              <span>{copy.ctaEarth}</span>
+              <span>🧪 Research Matrix &amp; Verifier</span>
             </Link>
 
             <Link
               href="/terminal"
               onClick={() => cyberSound.playClick()}
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl text-base font-bold bg-[#00c896] hover:bg-[#00b084] text-black shadow-[0_0_25px_rgba(0,200,150,0.35)] hover:scale-105 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-xl text-base font-bold bg-amber-500 hover:bg-amber-400 text-black shadow-[0_0_25px_rgba(245,158,11,0.35)] hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
               <span>{copy.ctaFree}</span>
             </Link>
 
             <Link
-              href="/earth"
+              href="/terminal?view=geopolitics"
               onClick={() => cyberSound.playClick()}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl text-base font-bold bg-[#141926] hover:bg-[#1e2436] text-white border border-[#2a344a] hover:scale-105 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-xl text-base font-bold bg-[#11131a] hover:bg-[#1a1e29] text-white border border-zinc-700 hover:border-red-500/60 hover:scale-105 transition-all flex items-center justify-center gap-2"
             >
-              <span>{copy.ctaDownload}</span>
+              <span>{copy.ctaEarth}</span>
             </Link>
           </div>
 

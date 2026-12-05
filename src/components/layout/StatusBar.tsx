@@ -95,11 +95,12 @@ export default function StatusBar() {
 
   return (
     <div
+      data-statusbar
       className="flex items-center h-6 px-3 shrink-0 select-none relative"
       style={{
-        background: "linear-gradient(180deg, #060c18 0%, #040a14 100%)",
-        borderTop: "1px solid rgba(0,212,170,0.12)",
-        boxShadow: "0 -1px 0 rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.02)",
+        background: "linear-gradient(180deg, #07080c 0%, #040508 100%)",
+        borderTop: "1px solid rgba(220, 38, 38, 0.45)",
+        boxShadow: "0 -1px 0 rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.03)",
       }}
     >
       {/* Left cluster */}
@@ -113,33 +114,35 @@ export default function StatusBar() {
           <span style={{ color: statusColor }}>{isRunning ? "RUNNING" : "READY"}</span>
         </div>
 
-        <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
+        <span style={{ color: "rgba(255,255,255,0.18)" }}>│</span>
 
-        <span style={{ color: "rgba(0,212,170,0.6)" }}>NUR FINANCE v8.1</span>
+        <span style={{ color: "#ffffff" }}>
+          NUR <span style={{ color: "#dc2626" }}>FINANCE</span> v8.2
+        </span>
 
-        <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
+        <span style={{ color: "rgba(255,255,255,0.18)" }}>│</span>
 
         <span
           className="hidden md:inline px-1.5 py-0.5 rounded-sm"
           style={{
-            background: "rgba(56,189,248,0.08)",
-            border: "1px solid rgba(56,189,248,0.2)",
-            color: "#38bdf8",
+            background: "rgba(220, 38, 38, 0.14)",
+            border: "1px solid rgba(220, 38, 38, 0.35)",
+            color: "#fca5a5",
           }}
           title="Alman Bankacılık Kanunu §32 KWG / MiFID II: Non-Custodial Lisans Muaf Yazılım Aracı (Hilfsmittel)"
         >
           §32 KWG HILFSMITTEL
         </span>
 
-        <span className="hidden md:inline" style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
+        <span className="hidden md:inline" style={{ color: "rgba(255,255,255,0.18)" }}>│</span>
 
         {/* Active view */}
         <span
           className="px-1.5 py-0.5 rounded-sm"
           style={{
-            background: "rgba(0,212,170,0.07)",
-            border: "1px solid rgba(0,212,170,0.15)",
-            color: "#00d4aa",
+            background: "rgba(245, 158, 11, 0.12)",
+            border: "1px solid rgba(245, 158, 11, 0.35)",
+            color: "#fbbf24",
           }}
         >
           {viewLabel}
@@ -157,36 +160,36 @@ export default function StatusBar() {
               key={link.href}
               href={link.href}
               className="transition-colors"
-              style={{ color: "rgba(78,98,128,0.8)", textDecoration: "none" }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "#00d4aa")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(78,98,128,0.8)")}
+              style={{ color: "rgba(148,163,184,0.75)", textDecoration: "none" }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#fbbf24")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(148,163,184,0.75)")}
             >
               {link.label}
             </Link>
           ))}
         </div>
 
-        <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
+        <span style={{ color: "rgba(255,255,255,0.18)" }}>│</span>
 
         {activeTab && (
           <>
-            <span style={{ color: "rgba(0,212,170,0.5)" }}>{activeTab.language.toUpperCase()}</span>
+            <span style={{ color: "#e2e8f0" }}>{activeTab.language.toUpperCase()}</span>
             <span
               style={{
-                color: activeTab.modified ? "#f59e0b" : "rgba(0,212,170,0.4)",
+                color: activeTab.modified ? "#f59e0b" : "#94a3b8",
               }}
             >
               {activeTab.modified ? "● MODIFIED" : "✓ SAVED"}
             </span>
-            <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
+            <span style={{ color: "rgba(255,255,255,0.18)" }}>│</span>
           </>
         )}
 
-        <span style={{ color: "rgba(78,98,128,0.8)" }}>UTF-8</span>
-        <span style={{ color: "rgba(0,212,170,0.2)" }}>│</span>
+        <span style={{ color: "rgba(148,163,184,0.75)" }}>UTF-8</span>
+        <span style={{ color: "rgba(255,255,255,0.18)" }}>│</span>
 
         {/* Clock */}
-        <span suppressHydrationWarning style={{ color: "rgba(0,212,170,0.55)", letterSpacing: "0.1em" }}>
+        <span suppressHydrationWarning style={{ color: "#fbbf24", letterSpacing: "0.1em" }}>
           {clock} UTC
         </span>
       </div>

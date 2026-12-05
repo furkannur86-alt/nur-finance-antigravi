@@ -95,17 +95,17 @@ export default function DashboardPanel() {
   }, [marketFilter, searchQuery]);
 
   return (
-    <div className="flex flex-col h-full w-full overflow-hidden bg-transparent select-none text-slate-200">
+    <div className="flex flex-col h-full w-full overflow-hidden bg-[#050609] select-none text-slate-200">
       {/* ── TOP INSTITUTIONAL TICKER & METRIC BAR ── */}
-      <div className="h-9 px-3 border-b border-cyan-500/20 bg-[#050813]/90 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 z-10">
+      <div className="h-9 px-3 border-b border-red-600/35 bg-[#08090d] flex items-center justify-between gap-3 shrink-0 z-10">
         <div className="flex items-center gap-2.5 shrink-0">
-          <EagleCrest size={20} />
+          <EagleCrest size={22} />
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-black tracking-wider text-cyan-300">
-              NUR // SOVEREIGN DESK
+            <span className="font-mono text-xs font-black tracking-wider text-white">
+              NUR <span className="text-red-500">//</span> INSTITUTIONAL DESK
             </span>
-            <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              TRIPLE-COLUMN WORKSTATION
+            <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">
+              &lt;GO&gt; WORKSTATION
             </span>
           </div>
         </div>
@@ -140,22 +140,52 @@ export default function DashboardPanel() {
         </div>
 
         {/* Right HUD info */}
-        <div className="flex items-center gap-3 font-mono text-[10px] shrink-0">
+        <div className="flex items-center gap-2 font-mono text-[10px] shrink-0">
           <div className="hidden sm:flex items-center gap-1 text-slate-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
             <span>{utcStr}</span>
-            <span className="text-slate-600">|</span>
-            <span className="text-cyan-300 font-bold">{timeStr}</span>
+            <span className="text-zinc-600">|</span>
+            <span className="text-amber-400 font-bold">{timeStr}</span>
           </div>
+          <button
+            onClick={() => {
+              cyberSound.playClick();
+              setActiveView("research-matrix");
+            }}
+            className="px-2 py-0.5 rounded bg-red-600/20 text-red-200 border border-red-500/45 hover:bg-red-600/35 transition-all flex items-center gap-1 text-[10px] font-bold"
+            title="Research Matrix & Zero-Hallucination Verifier [MTX]"
+          >
+            <span>🧪 MATRIX</span>
+          </button>
+          <button
+            onClick={() => {
+              cyberSound.playClick();
+              setActiveView("dd-dossier");
+            }}
+            className="hidden md:flex px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition-all items-center gap-1 text-[10px] font-bold"
+            title="Institutional DD Dossier & Stress Lab [DD]"
+          >
+            <span>📑 DD</span>
+          </button>
+          <button
+            onClick={() => {
+              cyberSound.playClick();
+              setActiveView("alpha-pulse");
+            }}
+            className="hidden xl:flex px-2 py-0.5 rounded bg-white/5 text-white border border-white/15 hover:border-amber-500/50 transition-all items-center gap-1 text-[10px] font-bold"
+            title="Alpha Pulse $0 Live Desk [ALPHA]"
+          >
+            <span>⚡ ALPHA</span>
+          </button>
           <button
             onClick={() => {
               cyberSound.playClick();
               setActiveView("geopolitics");
             }}
-            className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-all flex items-center gap-1 text-[10px] font-bold"
+            className="px-2 py-0.5 rounded bg-zinc-900 text-slate-200 border border-zinc-700 hover:border-red-500/60 transition-all flex items-center gap-1 text-[10px] font-bold"
             title="Expand into full 3D Earth Geopolitical Radar (F5)"
           >
-            <span>🌍 3D Earth</span>
+            <span>🌍 3D</span>
           </button>
         </div>
       </div>
@@ -163,14 +193,14 @@ export default function DashboardPanel() {
       {/* ── 3-COLUMN INSTITUTIONAL WORKSPACE ── */}
       <div className="flex-1 grid grid-cols-12 gap-2 p-2 min-h-0 overflow-hidden">
         {/* ── COLUMN 1: WORLD STOCK EXCHANGES & GLOBAL ASSETS (3.5 / 12 ~ 29%) ── */}
-        <div className="col-span-12 md:col-span-4 xl:col-span-3 flex flex-col min-h-0 rounded-xl border border-cyan-500/20 bg-[#050914]/85 backdrop-blur-md overflow-hidden shadow-2xl">
+        <div className="col-span-12 md:col-span-4 xl:col-span-3 flex flex-col min-h-0 rounded-lg border border-zinc-800 bg-[#090b10] overflow-hidden shadow-2xl">
           {/* Header & Tabs */}
-          <div className="p-2.5 border-b border-white/10 bg-black/40 space-y-2 shrink-0">
+          <div className="p-2.5 border-b border-zinc-800 bg-[#06070a] space-y-2 shrink-0">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-black text-cyan-300 tracking-wider flex items-center gap-1.5">
-                <span>🌐</span> WORLD EXCHANGES
+              <span className="text-xs font-mono font-black text-white tracking-wider flex items-center gap-1.5">
+                <span className="text-red-500">■</span> WORLD EXCHANGES
               </span>
-              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">
                 {filteredAssets.length} ACTIVE
               </span>
             </div>
@@ -186,8 +216,8 @@ export default function DashboardPanel() {
                   }}
                   className={`px-1.5 py-0.5 text-[9px] font-mono rounded transition-all ${
                     marketFilter === cat
-                      ? "bg-cyan-500 text-black font-black shadow-sm"
-                      : "bg-white/5 text-slate-400 hover:text-white"
+                      ? "bg-red-600 text-white font-black shadow-sm"
+                      : "bg-zinc-900 text-slate-400 hover:text-white border border-zinc-800"
                   }`}
                 >
                   {cat}
@@ -201,12 +231,12 @@ export default function DashboardPanel() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search ticker (SPX, DAX, BRENT, BTC)..."
-              className="w-full h-6 px-2 text-[10px] font-mono rounded bg-black/60 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+              className="w-full h-6 px-2 text-[10px] font-mono rounded bg-black border border-zinc-800 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
             />
           </div>
 
           {/* Asset List Rows */}
-          <div className="flex-1 overflow-y-auto divide-y divide-white/5 font-mono text-[11px]">
+          <div className="flex-1 overflow-y-auto divide-y divide-zinc-900 font-mono text-[11px]">
             {filteredAssets.map((asset) => {
               const isSelected = activeSymbol === asset.symbol;
               const isPos = asset.changePercent >= 0;
@@ -219,7 +249,7 @@ export default function DashboardPanel() {
                   }}
                   className={`w-full p-2 flex items-center justify-between text-left transition-all ${
                     isSelected
-                      ? "bg-cyan-500/15 border-l-2 border-cyan-400"
+                      ? "bg-red-600/15 border-l-2 border-red-500"
                       : "hover:bg-white/5"
                   }`}
                 >
@@ -271,14 +301,14 @@ export default function DashboardPanel() {
         </div>
 
         {/* ── COLUMN 2: REAL-TIME INTERACTIVE LIVE CHART (5.5 / 12 ~ 46%) ── */}
-        <div className="col-span-12 md:col-span-8 xl:col-span-6 flex flex-col min-h-0 rounded-xl border border-cyan-500/20 bg-[#050914]/85 backdrop-blur-md overflow-hidden shadow-2xl">
+        <div className="col-span-12 md:col-span-8 xl:col-span-6 flex flex-col min-h-0 rounded-lg border border-zinc-800 bg-[#090b10] overflow-hidden shadow-2xl">
           <ChartsPanel tier="PRO" />
         </div>
 
         {/* ── COLUMN 3: LIVE WIRE & ORDER PREPARATION / RISK (3 / 12 ~ 25%) ── */}
-        <div className="col-span-12 xl:col-span-3 flex flex-col min-h-0 rounded-xl border border-cyan-500/20 bg-[#050914]/85 backdrop-blur-md overflow-hidden shadow-2xl">
+        <div className="col-span-12 xl:col-span-3 flex flex-col min-h-0 rounded-lg border border-zinc-800 bg-[#090b10] overflow-hidden shadow-2xl">
           {/* Top Tab Switcher */}
-          <div className="h-8 px-2 border-b border-white/10 bg-black/40 flex items-center justify-between shrink-0 font-mono text-[10px]">
+          <div className="h-8 px-2 border-b border-zinc-800 bg-[#06070a] flex items-center justify-between shrink-0 font-mono text-[10px]">
             <div className="flex items-center gap-1">
               {[
                 { id: "NEWS" as const, label: "📰 WIRE", icon: "📰" },
@@ -294,7 +324,7 @@ export default function DashboardPanel() {
                   }}
                   className={`px-2 py-1 rounded transition-all ${
                     rightTab === tab.id
-                      ? "bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40"
+                      ? "bg-amber-500/20 text-amber-300 font-bold border border-amber-500/45"
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
@@ -303,7 +333,7 @@ export default function DashboardPanel() {
               ))}
             </div>
 
-            <span className="text-[9px] text-emerald-400 font-bold">● DMA LIVE</span>
+            <span className="text-[9px] text-red-400 font-bold">● LIVE</span>
           </div>
 
           {/* Tab 1: Live Wire */}
@@ -319,7 +349,7 @@ export default function DashboardPanel() {
               <div className="p-2.5 rounded-lg bg-black/50 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-slate-400">Target Instrument:</span>
-                  <span className="text-cyan-300 font-bold text-sm">{activeSymbol}</span>
+                  <span className="text-amber-300 font-bold text-sm">{activeSymbol}</span>
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-slate-400">Order Routing:</span>
@@ -377,7 +407,7 @@ export default function DashboardPanel() {
                 <div className="space-y-1.5">
                   {[
                     { label: "VIX Volatility Regime", val: "14.2 (Low Vol / Long Bull)", col: "text-emerald-400" },
-                    { label: "Beta vs SPX", val: "0.78 (Defensive Alpha)", col: "text-cyan-300" },
+                    { label: "Beta vs SPX", val: "0.78 (Defensive Alpha)", col: "text-amber-300" },
                     { label: "Sharpe Ratio (3Y)", val: "1.42 (Tier-1 Institutional)", col: "text-emerald-400" },
                     { label: "Calmar Ratio", val: "2.11 (+EV Drift)", col: "text-emerald-400" },
                     { label: "Max Drawdown Exposure", val: "-8.4% (VaR 99% Capped)", col: "text-rose-400" },
@@ -396,7 +426,7 @@ export default function DashboardPanel() {
                   cyberSound.playClick();
                   setActiveView("macro-risk");
                 }}
-                className="w-full py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-bold text-xs transition-all"
+                className="w-full py-2 rounded-lg bg-red-600/20 hover:bg-red-600/35 border border-red-500/45 text-red-200 font-bold text-xs transition-all"
               >
                 OPEN FULL 10-FACTOR RISK RADAR →
               </button>

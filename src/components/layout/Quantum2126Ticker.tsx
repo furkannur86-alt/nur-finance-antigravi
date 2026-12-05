@@ -80,22 +80,22 @@ export default function Quantum2126Ticker() {
     <div
       className="flex items-center h-[26px] px-3 select-none overflow-hidden shrink-0 relative z-30 font-mono text-[10px]"
       style={{
-        background: "linear-gradient(90deg, #060910 0%, #0a0e17 50%, #060910 100%)",
-        borderBottom: "1px solid rgba(0, 212, 170, 0.15)",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.4)",
+        background: "linear-gradient(90deg, #050609 0%, #0b0d12 50%, #050609 100%)",
+        borderBottom: "1px solid rgba(220, 38, 38, 0.35)",
+        boxShadow: "0 2px 8px rgba(0,0,0,0.6)",
       }}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Live Indicator Badge */}
-      <div className="flex items-center gap-1.5 shrink-0 pr-3 border-r border-[#1e2433]">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#00c896] animate-pulse shadow-[0_0_6px_#00c896]" />
-        <span className="text-[9px] font-black tracking-widest text-[#00c896]">LIVE TICK</span>
+      <div className="flex items-center gap-1.5 shrink-0 pr-3 border-r border-zinc-800">
+        <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse shadow-[0_0_6px_#dc2626]" />
+        <span className="text-[9px] font-black tracking-widest text-white">LIVE <span className="text-red-500">WIRE</span></span>
       </div>
 
       {/* Breaking Flash Badge */}
-      <div className="flex items-center gap-2 shrink-0 px-3 border-r border-[#1e2433]">
-        <span className="px-1.5 py-0.2 rounded bg-[#f5a623]/20 text-[#f5a623] border border-[#f5a623]/40 text-[8.5px] font-bold tracking-wider">
+      <div className="flex items-center gap-2 shrink-0 px-3 border-r border-zinc-800">
+        <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 text-[8.5px] font-bold tracking-wider">
           FLASH
         </span>
         <span className="text-slate-200 font-semibold truncate max-w-[200px] sm:max-w-[280px]">
