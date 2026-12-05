@@ -159,6 +159,17 @@ export interface CanonicalCommandSpec {
 export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   // 1. EQUITY (F8) — Full Bloomberg + Reuters/LSEG Eikon Dual Parity
   {
+    code: "DD",
+    bloombergCode: "DD",
+    reutersCode: "DOSSIER",
+    aliases: ["DOSSIER", "PROVENANCE", "STRESS", "AUDIT", "TEARSHEET", "IC"],
+    category: "NUR_AI",
+    title: "Institutional DD Dossier — Click-to-Citation Provenance & Interactive Stress Lab",
+    classicOrigin: "NUR Sovereign",
+    targetView: "dd-dossier",
+    description: "Her sayının tıkla-kaynağına git (OpenFIGI, SEC EDGAR, OHLCV, TGA, Polymarket) kanıt zinciri + canlı makro stres testi ve Half-Kelly boyutlama.",
+  },
+  {
     code: "ALPHA",
     bloombergCode: "FIGI",
     reutersCode: "POLY",

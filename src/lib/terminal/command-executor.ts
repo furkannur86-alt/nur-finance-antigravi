@@ -86,6 +86,7 @@ export const CLI_COMMAND_CATALOG: CliCommandMeta[] = [
   { code: "TGA", aliases: ["DEBT"], category: "RATES & FX", usage: "TGA", desc: "Live US Treasury Debt to the Penny & TGA cash liquidity" },
   { code: "FIGI", aliases: ["ISIN"], category: "EQUITY & QUANT", usage: "FIGI <SYM|ISIN>", desc: "Live Bloomberg OpenFIGI v3 global instrument symbology" },
   { code: "EDGAR", aliases: ["SEC"], category: "EQUITY & QUANT", usage: "EDGAR <SYM>", desc: "Live SEC EDGAR official 10-K/10-Q/8-K/Form 4 filings" },
+  { code: "DD", aliases: ["DOSSIER", "STRESS"], category: "TRADING & AI", usage: "DD <SYM|RIC>", desc: "Run citation-backed institutional DD Dossier (0-100 score + SEC + FIGI)" },
 ];
 
 const YELLOW_KEY_TOKENS = new Set([
@@ -1033,6 +1034,42 @@ export async function executeTerminalCommand(
       lines.push({
         type: f.form === "10-K" || f.form === "10-Q" ? "success" : "data",
         text: `  ${f.form.padEnd(7)}  ${f.filingDate}  ${f.description.slice(0, 44)}`,
+      });
+    }
+    return { resolvedSymbol: inst.displaySymbol, lines };
+  }
+
+  if (cmd === "DD" || cmd === "DOSSIER" || cmd === "STRESS") {
+    const inst = resolveInstrumentFromArgs(args, ctx.activeSymbol || "NVDA");
+    const data = await safeJson(`/api/research/dossier?symbol=${encodeURIComponent(inst.displaySymbol)}`);
+    if (!data || data.convictionScore == null) {
+      return { lines: [{ type: "error", text: `  Failed to generate DD Dossier for ${inst.displaySymbol}.` }] };
+    }
+    ctx.setActiveSymbol?.(inst.displaySymbol);
+    const pillars = (data.pillars as Array<{ name: string; score: number; maxScore: number; rationale: string }> | undefined) ?? [];
+    const figi = (data.openFigi as { figi?: string } | undefined)?.figi;
+    const filings = (data.secFilings as Array<{ form: string; filingDate: string }> | undefined) ?? [];
+    const lines: TerminalOutputLine[] = [
+      {
+        type: "info",
+        text: `  AUDITED DD DOSSIER — ${String(data.symbol)} (${String(data.companyName)}) [${String(data.latencyMs)}ms · $0]`,
+      },
+      { type: "sep", text: "  " + "─".repeat(60) },
+      {
+        type: Number(data.convictionScore) >= 70 ? "success" : "warning",
+        text: `  Conviction: ${String(data.convictionScore)}/100 (${String(data.convictionVerdict)})  |  OpenFIGI: ${figi || "N/A"}`,
+      },
+    ];
+    for (const p of pillars) {
+      lines.push({
+        type: p.score >= 14 ? "success" : "data",
+        text: `  [${String(p.score).padStart(2)}/${p.maxScore}] ${p.name.padEnd(28)} ${p.rationale.slice(0, 44)}`,
+      });
+    }
+    if (filings.length > 0) {
+      lines.push({
+        type: "info",
+        text: `  Latest SEC Filing: ${filings[0].form} (${filings[0].filingDate}) — Run DD view for Click-to-Citation & Stress Lab`,
       });
     }
     return { resolvedSymbol: inst.displaySymbol, lines };

@@ -29,6 +29,7 @@ const SIDEBAR_GROUPS: NavGroup[] = [
     title: "1. MARKET DESK & LIVE",
     items: [
       { id: "dashboard", label: "Live Market Desk", mnemonic: "DASH" },
+      { id: "dd-dossier", label: "DD Dossier & Stress Lab", mnemonic: "DD", badge: "CIT" },
       { id: "alpha-pulse", label: "Alpha Pulse (Future Desk)", mnemonic: "ALPHA", badge: "NEW" },
       { id: "global-markets", label: "World Equity & FX", mnemonic: "WEI" },
       { id: "news-feed", label: "Institutional News Wire", mnemonic: "TOP" },

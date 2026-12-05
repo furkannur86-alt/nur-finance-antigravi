@@ -129,7 +129,8 @@ export type PanelView =
   | "sovereign-verticals"
   | "fcds-command"
   | "social-distribution"
-  | "alpha-pulse";
+  | "alpha-pulse"
+  | "dd-dossier";
 
 export type LinkGroupId = "A" | "B" | "C" | "D";
 

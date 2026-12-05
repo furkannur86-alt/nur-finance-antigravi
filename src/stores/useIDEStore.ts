@@ -175,6 +175,7 @@ interface IDEState {
   hudDrawerOpen: boolean;
   sov6DrawerOpen: boolean;
   tickerVisible: boolean;
+  focusMode: boolean;
   breakingNewsTicker: string;
   orders: SimulatedOrder[];
   positions: SimulatedPosition[];
@@ -236,6 +237,8 @@ interface IDEState {
   toggleHUDDrawer: () => void;
   toggleSov6Drawer: () => void;
   toggleTickerVisible: () => void;
+  toggleFocusMode: () => void;
+  setFocusMode: (focus: boolean) => void;
   setBreakingNewsTicker: (headline: string) => void;
   runActiveFile: () => void;
   toggleSoundMuted: () => void;
@@ -303,6 +306,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   hudDrawerOpen: false,
   sov6DrawerOpen: false,
   tickerVisible: false,
+  focusMode: false,
   soundMuted: false,
   focusedCoordinates: null,
   breakingNewsTicker: "NUR TV GLOBAL: U.S. ISM Services PMI reaches 54.8; Quant Rotation active across Tech and Financials.",
@@ -540,6 +544,8 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   toggleHUDDrawer: () => set((s) => ({ hudDrawerOpen: !s.hudDrawerOpen })),
   toggleSov6Drawer: () => set((s) => ({ sov6DrawerOpen: !s.sov6DrawerOpen })),
   toggleTickerVisible: () => set((s) => ({ tickerVisible: !s.tickerVisible })),
+  toggleFocusMode: () => set((s) => ({ focusMode: !s.focusMode })),
+  setFocusMode: (focusMode) => set({ focusMode }),
   setBreakingNewsTicker: (breakingNewsTicker) => set({ breakingNewsTicker }),
 
   placeOrder: (orderData) => {

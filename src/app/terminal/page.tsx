@@ -77,6 +77,7 @@ const EditorialVideoInjectionPanel = dynamic(() => import("@/components/terminal
 const MediaProductionPanel = dynamic(() => import("@/components/terminal/MediaProductionPanel"), { ssr: false, loading: PanelFallback });
 const MediaLibraryPanel = dynamic(() => import("@/components/media/MediaLibraryPanel"), { ssr: false, loading: PanelFallback });
 const AlphaPulsePanel = dynamic(() => import("@/components/intelligence/AlphaPulsePanel"), { ssr: false, loading: PanelFallback });
+const ProvenanceDossierPanel = dynamic(() => import("@/components/intelligence/ProvenanceDossierPanel"), { ssr: false, loading: PanelFallback });
 const PortfolioAttributionPanel = dynamic(() => import("@/components/analysis/PortfolioAttributionPanel"), { ssr: false, loading: PanelFallback });
 const SupplyChainPanel = dynamic(() => import("@/components/analysis/SupplyChainPanel"), { ssr: false, loading: PanelFallback });
 const YieldCurvePanel = dynamic(() => import("@/components/analysis/YieldCurvePanel"), { ssr: false, loading: PanelFallback });
@@ -113,7 +114,7 @@ const MAX_CONSOLE_HEIGHT = 500;
 const DEFAULT_CONSOLE_HEIGHT = 200;
 
 const FULLSCREEN_VIEWS = [
-  "dashboard", "alpha-pulse",
+  "dashboard", "alpha-pulse", "dd-dossier",
   "global-markets", "economic-data", "data-ingest", "geopolitics",
   "fundamentals", "screener", "news-feed", "pricing",
   "options", "ai-tools", "news", "alerts", "research", "terminal",
@@ -142,6 +143,10 @@ export default function UnifiedTerminalPage() {
     sov6DrawerOpen,
     toggleSov6Drawer,
     tickerVisible,
+    focusMode,
+    toggleFocusMode,
+    setFocusMode,
+    setLinkGroup,
     addConsoleMessage,
     consoleMessages,
   } = useIDEStore();
@@ -206,6 +211,11 @@ export default function UnifiedTerminalPage() {
       ) {
         return;
       }
+      if (e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        toggleFocusMode();
+        return;
+      }
       const nextView = ALT_VIEW_SHORTCUTS[e.key];
       if (nextView) {
         e.preventDefault();
@@ -214,7 +224,7 @@ export default function UnifiedTerminalPage() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [setActiveView]);
+  }, [setActiveView, toggleFocusMode]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -223,6 +233,8 @@ export default function UnifiedTerminalPage() {
       const viewParam = urlParams.get("view");
       const splitParam = urlParams.get("split");
       const symParam = urlParams.get("symbol");
+      const groupParam = urlParams.get("group")?.toUpperCase();
+      const focusParam = urlParams.get("focus");
       const arcParam = urlParams.get("arc");
       const planParam = urlParams.get("plan") || urlParams.get("tier");
       // Security: never allow unauthenticated URL query params to escalate above Free Observer tier
@@ -234,6 +246,12 @@ export default function UnifiedTerminalPage() {
       ) {
         // Local owner dev workspace on localhost: unlock full Sovereign Terminal (compiled out in production)
         setUserTier("sovereign");
+      }
+      if (groupParam && ["A", "B", "C", "D"].includes(groupParam)) {
+        setLinkGroup(groupParam as "A" | "B" | "C" | "D");
+      }
+      if (focusParam === "1" || focusParam === "true") {
+        setFocusMode(true);
       }
       if (symParam) {
         setActiveSymbol(symParam);
@@ -457,6 +475,8 @@ export default function UnifiedTerminalPage() {
         return <OmnichannelDistributionPanel />;
       case "alpha-pulse":
         return <AlphaPulsePanel />;
+      case "dd-dossier":
+        return <ProvenanceDossierPanel />;
       case "editor":
       default:
         return (
@@ -530,10 +550,20 @@ export default function UnifiedTerminalPage() {
     <div className="flex flex-col h-screen relative overflow-hidden" style={{ background: "var(--ag-bg)" }}>
       <CommandPalette />
       <HUDNotificationSystem />
-      {tickerVisible && <Quantum2126Ticker />}
-      <ComplianceBanner compact={true} defaultDismissed={true} />
-      <TopBar />
-      <WorkspaceSubNav />
+      {tickerVisible && !focusMode && <Quantum2126Ticker />}
+      {!focusMode && <ComplianceBanner compact={true} defaultDismissed={true} />}
+      {!focusMode && <TopBar />}
+      {!focusMode && <WorkspaceSubNav />}
+      {focusMode && (
+        <button
+          type="button"
+          onClick={toggleFocusMode}
+          className="fixed top-2 right-3 z-50 px-2.5 py-1 rounded border border-amber-500/60 bg-black/85 hover:bg-amber-500 hover:text-black text-amber-300 text-[10px] font-mono font-bold shadow-lg transition-colors cursor-pointer"
+          title="Exit Zen Focus Mode (Alt+Z)"
+        >
+          ✕ EXIT FOCUS (Alt+Z)
+        </button>
+      )}
 
       {sov6DrawerOpen && isPanelUnlockedForTier("sovereign-v6", userTier) && (
         <div className="z-50 relative border-b border-amber-500/40 shadow-2xl bg-[#05080D]/98 backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
@@ -553,7 +583,7 @@ export default function UnifiedTerminalPage() {
       )}
 
       <div className="flex flex-1 min-h-0 relative">
-        {sidebarOpen && <Sidebar />}
+        {sidebarOpen && !focusMode && <Sidebar />}
         <div className="flex flex-col flex-1 min-w-0 relative z-10">
           {secondarySplitView ? (
             <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 divide-x divide-emerald-500/25 overflow-hidden">

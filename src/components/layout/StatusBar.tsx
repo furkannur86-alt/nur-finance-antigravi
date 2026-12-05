@@ -65,6 +65,7 @@ const viewLabels: Record<PanelView, string> = {
   "fcds-command": "NUR-FCDS DEFENSE",
   "social-distribution": "SOCIAL DISTRIBUTION",
   "alpha-pulse": "ALPHA PULSE ($0 LIVE)",
+  "dd-dossier": "DD DOSSIER & STRESS LAB",
 };
 
 const legalLinks = [

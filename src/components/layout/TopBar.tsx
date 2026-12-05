@@ -49,6 +49,8 @@ export default function TopBar() {
     locale,
     setLocale,
     applyLayoutPreset,
+    toggleFocusMode,
+    addNotification,
   } = useIDEStore();
 
   const { user } = useSupabaseAuth();
@@ -401,6 +403,44 @@ export default function TopBar() {
               ✕ Single Screen
             </button>
           )}
+
+          {/* Shareable Workspace Link & Zen Focus Mode (Beyond Bloomberg) */}
+          <button
+            type="button"
+            onClick={async () => {
+              if (typeof window === "undefined") return;
+              const params = new URLSearchParams();
+              params.set("view", activeView);
+              if (secondarySplitView) params.set("split", secondarySplitView);
+              if (activeSymbol) params.set("symbol", activeSymbol);
+              params.set("group", linkGroup);
+              const shareUrl = `${window.location.origin}/terminal?${params.toString()}`;
+              try {
+                await navigator.clipboard.writeText(shareUrl);
+                addNotification({
+                  title: "Workspace Link Copied",
+                  message: `Shareable live desk URL (${activeSymbol} · ${activeView.toUpperCase()}) copied.`,
+                  severity: "SUCCESS",
+                  category: "SYSTEM",
+                });
+              } catch {}
+            }}
+            className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/60 text-amber-300 text-[10px] font-mono font-bold transition flex items-center gap-1 cursor-pointer"
+            title="Copy Shareable Live Workspace URL (View + Split + Symbol + Color Group)"
+          >
+            <span>🔗</span>
+            <span className="hidden 2xl:inline">SHARE</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleFocusMode}
+            className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/60 text-slate-300 hover:text-amber-300 text-[10px] font-mono font-bold transition flex items-center gap-1 cursor-pointer"
+            title="Toggle Distraction-Free Zen Focus Mode (Alt+Z)"
+          >
+            <span>🎯</span>
+            <span className="hidden 2xl:inline">FOCUS</span>
+          </button>
 
           {/* Audio Briefing Shortcut Button */}
           <button
