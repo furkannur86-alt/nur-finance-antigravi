@@ -264,7 +264,7 @@ export default function TopBar() {
               type="text"
               value={omniInput}
               onChange={(e) => setOmniInput(e.target.value)}
-              placeholder='Komut veya analiz yazın ("THYAO GP", "CYBER", "DEBATE", "VIX")... (⌘K veya /)'
+              placeholder='BBG & Reuters/LSEG ("AAPL US Equity GP", "AAPL.O CHART", "THYAO.IS FIN", "REDI", "TOP", "NEWS")... (/)'
               className="w-full h-7 pl-7 pr-28 rounded-md bg-slate-900/80 border border-slate-800 focus:border-emerald-500/60 focus:bg-slate-900 text-xs font-mono text-slate-100 placeholder-slate-500 focus:outline-none transition-all shadow-inner"
             />
 

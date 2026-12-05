@@ -84,3 +84,9 @@ scripts/studio/work_de/*.mp4
 public/*.faceboxes.json
 public/*_office.mp4
 
+# Desktop Electron build outputs
+dist-electron/
+dist-desktop/
+electron-debug.log
+
+

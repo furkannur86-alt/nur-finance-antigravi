@@ -134,6 +134,8 @@ export interface WorkspaceChoreographyPlan {
 
 export interface CanonicalCommandSpec {
   code: string;
+  bloombergCode?: string;
+  reutersCode?: string;
   aliases: string[];
   category:
     | "EQUITY"
@@ -147,7 +149,7 @@ export interface CanonicalCommandSpec {
     | "NUR_AI";
   fKey?: string;
   title: string;
-  classicOrigin: "Bloomberg" | "Reuters" | "NUR Sovereign";
+  classicOrigin: "Bloomberg" | "Reuters" | "Bloomberg & Reuters" | "NUR Sovereign";
   targetView: PanelView;
   secondaryView?: PanelView;
   subTabHint?: string;
@@ -155,105 +157,125 @@ export interface CanonicalCommandSpec {
 }
 
 export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
-  // 1. EQUITY (F8)
+  // 1. EQUITY (F8) — Full Bloomberg + Reuters/LSEG Eikon Dual Parity
   {
     code: "GP",
-    aliases: ["G", "GPO", "GIP", "CHART"],
+    bloombergCode: "GP",
+    reutersCode: "CHART",
+    aliases: ["G", "GPO", "GIP", "GY", "TECH", "CHART", "CH", "QCHART", "TACHART", "LINE", "TA"],
     category: "EQUITY",
-    fKey: "F8",
-    title: "Graph Price & AI Candlesticks",
-    classicOrigin: "Bloomberg",
+    fKey: "F2",
+    title: "Graph Price & Technical Chart (BBG: GP / LSEG: CHART)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "charts",
     description: "60 FPS mum grafiği, RSI/MACD/Ichimoku/VWAP ve AI otomatik destek-direnç seviyeleri.",
   },
   {
     code: "HP",
-    aliases: ["HIST", "HISTORY", "PRICES", "GEÇMİŞ"],
+    bloombergCode: "HP",
+    reutersCode: "HIST",
+    aliases: ["HIST", "HISTORY", "PRICES", "TS", "TIMESERIES", "PHIST", "HVG", "GEÇMİŞ"],
     category: "EQUITY",
     fKey: "F8",
-    title: "Historical Price & Volume Table",
-    classicOrigin: "Bloomberg",
+    title: "Historical Price & Time Series (BBG: HP / LSEG: HIST)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "charts",
     description: "Tarihsel fiyat, hacim, VWAP, günlük getiri ve oynaklık dökümü tablosu.",
   },
   {
     code: "DES",
-    aliases: ["PROFILE", "INFO", "COMPANY", "TANIM"],
+    bloombergCode: "DES",
+    reutersCode: "OV",
+    aliases: ["OV", "OVW", "OVERVIEW", "PROFILE", "INFO", "COMPANY", "BQ", "Q", "QUOTE", "SNAP", "SUMMARY", "MVIEW", "TANIM"],
     category: "EQUITY",
     fKey: "F8",
-    title: "Security Description & Profile",
-    classicOrigin: "Bloomberg",
+    title: "Security Overview & Description (BBG: DES / LSEG: OV)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "fundamentals",
     description: "Şirket profili, yönetim kurulu, piyasa değeri, hisse sayısı, sektör ve genel bakış.",
   },
   {
     code: "DVD",
-    aliases: ["DIVIDEND", "DIV", "TEMETTU"],
+    bloombergCode: "DVD",
+    reutersCode: "DIV",
+    aliases: ["BDVD", "DIVIDEND", "DIV", "DIVS", "CA", "CORPACT", "CACS", "TEMETTU"],
     category: "EQUITY",
     fKey: "F8",
-    title: "Dividend History & Yield Analysis",
-    classicOrigin: "Bloomberg",
+    title: "Dividend History & Corporate Actions (BBG: DVD / LSEG: DIV)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "fundamentals",
     description: "Tarihsel temettü ödemeleri, temettü verimi, dağıtma oranı ve hak kullanım tarihleri.",
   },
   {
     code: "BETA",
-    aliases: ["CAPM", "REGRESSION", "COV"],
+    bloombergCode: "BETA",
+    reutersCode: "BETAS",
+    aliases: ["BETAS", "CAPM", "REGRESSION", "COV", "RISKSTAT"],
     category: "EQUITY",
     fKey: "F8",
-    title: "CAPM Beta & Benchmark Regression",
-    classicOrigin: "Bloomberg",
+    title: "CAPM Beta & Regression (BBG: BETA / LSEG: BETAS)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "fundamentals",
     description: "Endekse göre 1y/2y/5y Beta, R-kare, Alpha ve sistematik piyasa riski katsayısı.",
   },
   {
     code: "WACC",
-    aliases: ["DISCOUNT", "COSTOFCAPITAL", "SERMAYE"],
+    bloombergCode: "WACC",
+    reutersCode: "VAL",
+    aliases: ["DCF", "DISCOUNT", "COSTOFCAPITAL", "VAL", "INTRINSIC", "STARMINEVAL", "SERMAYE"],
     category: "EQUITY",
     fKey: "F8",
-    title: "Weighted Average Cost of Capital",
-    classicOrigin: "Bloomberg",
-    targetView: "fundamentals",
-    description: "Özkaynak maliyeti, borçlanma maliyeti ve ağırlıklı ortalama sermaye maliyeti hesaplayıcı.",
+    title: "WACC & Discounted Cash Flow Model (BBG: WACC / LSEG: VAL)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "dcf-calculator",
+    description: "Özkaynak maliyeti, borçlanma maliyeti, ağırlıklı sermaye maliyeti ve dinamik DCF değerleme.",
   },
   {
     code: "FA",
-    aliases: ["GF", "XBRL", "BILANCO"],
+    bloombergCode: "FA",
+    reutersCode: "FIN",
+    aliases: ["FIN", "FINS", "GF", "IS", "BS", "CF", "INC", "BAL", "CSH", "RATIO", "FUND", "MODL", "WSC", "XBRL", "BILANCO"],
     category: "EQUITY",
-    fKey: "F8",
-    title: "Financial Analysis & SEC/KAP XBRL",
-    classicOrigin: "Bloomberg",
+    fKey: "F3",
+    title: "Financial Analysis & Statements (BBG: FA / LSEG: FIN)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "fundamentals",
-    description: "SEC EDGAR 10-K/10-Q ve KAP XBRL bilançoları, F/K, FD/FAVÖK, ROE ve DCF değerleme.",
+    description: "SEC EDGAR 10-K/10-Q ve KAP XBRL bilançoları, F/K, FD/FAVÖK, ROE ve finansal oranlar.",
   },
   {
     code: "RV",
-    aliases: ["COMP", "PEERS", "AKRAN"],
+    bloombergCode: "RV",
+    reutersCode: "PEERS",
+    aliases: ["EQRV", "COMP", "COMPS", "PEERS", "RELVAL", "COMPSET", "TRBC", "AKRAN"],
     category: "EQUITY",
     fKey: "F8",
-    title: "Relative Valuation Peer Matrix",
-    classicOrigin: "Bloomberg",
+    title: "Relative Valuation & Peer Comps (BBG: RV / LSEG: PEERS)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "fundamentals",
     secondaryView: "charts",
     description: "Küresel sektör akranlarıyla çarpan (F/K, FD/FAVÖK, PEG) ve göreli güç karşılaştırması.",
   },
   {
     code: "SPLC",
-    aliases: ["SUPPLY", "TEDARIK", "CHAIN"],
+    bloombergCode: "SPLC",
+    reutersCode: "SUPP",
+    aliases: ["SUPP", "SUPPLY", "VCHAIN", "SCMAP", "TEDARIK", "CHAIN"],
     category: "EQUITY",
     fKey: "F8",
-    title: "4-Hop AI Supply Chain Contagion Graph",
-    classicOrigin: "Bloomberg",
+    title: "Supply Chain Contagion Graph (BBG: SPLC / LSEG: SUPP)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "forensic-quant",
     subTabHint: "supply-chain",
     description: "4-derece tedarikçi/müşteri ağında deprem, savaş veya gümrük şokunun bilanço bulaşıcılık simülatörü.",
   },
   {
     code: "FORENSIC",
-    aliases: ["MSCORE", "ZSCORE", "BENEISH", "HILE"],
+    bloombergCode: "FORENSIC",
+    reutersCode: "EQ",
+    aliases: ["MSCORE", "ZSCORE", "BENEISH", "EQ", "EARNQUAL", "HILE"],
     category: "EQUITY",
     fKey: "F8",
-    title: "Forensic Accounting & Fraud Hunter",
+    title: "Forensic Accounting & Earnings Quality (NUR / LSEG: EQ)",
     classicOrigin: "NUR Sovereign",
     targetView: "forensic-quant",
     subTabHint: "forensic",
@@ -261,33 +283,118 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "ANR",
-    aliases: ["EE", "ERN", "HDS", "OWN", "INS", "SI", "DCF", "CACS"],
+    bloombergCode: "ANR",
+    reutersCode: "EST",
+    aliases: ["EE", "ERN", "EST", "IBES", "STAR", "STARMINE", "EARN", "EVTS", "EERN", "CONSENSUS"],
     category: "EQUITY",
     fKey: "F8",
-    title: "Analyst Consensus, Insider & DCF Suite",
-    classicOrigin: "Bloomberg",
-    targetView: "fundamentals",
-    description: "Analist hedef fiyatları, içeriden CEO alımları (OpenInsider), 13F/MKK takas ve otomatik WACC/DCF.",
+    title: "Analyst Recommendations & I/B/E/S Estimates (BBG: ANR / LSEG: EST)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "earnings-calendar",
+    description: "Analist hedef fiyatları, I/B/E/S konsensüs EPS tahminleri, bilanço takvimi ve sürprizler.",
+  },
+  {
+    code: "OWN",
+    bloombergCode: "OWN",
+    reutersCode: "HOLD",
+    aliases: ["HDS", "GPTR", "INS", "INSIDER", "OWNERSHIP", "HOLD", "SHOLD", "SI", "SHORT"],
+    category: "EQUITY",
+    fKey: "F8",
+    title: "Ownership, 13F & Insider Transactions (BBG: OWN / LSEG: HOLD)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "insider-trading",
+    description: "SEC Form 4 içeriden yönetici işlemleri, kurumsal 13F takas ve açığa satış verileri.",
+  },
+  {
+    code: "CONGRESS",
+    bloombergCode: "POL",
+    reutersCode: "POLTRADE",
+    aliases: ["POL", "POLTRADE", "STOCKACT", "SENATE"],
+    category: "EQUITY",
+    title: "STOCK Act Congressional Trading Tracker",
+    classicOrigin: "NUR Sovereign",
+    targetView: "congress-trading",
+    description: "ABD Kongre ve Senato üyelerinin canlı hisse alım/satım bildirimleri.",
+  },
+  {
+    code: "ESG",
+    bloombergCode: "ESG",
+    reutersCode: "TRESG",
+    aliases: ["BESG", "ESGV", "TRESG", "SUST", "CARBON"],
+    category: "EQUITY",
+    title: "ESG & Sustainability Ratings (BBG: ESG / LSEG: TRESG)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "esg-score",
+    description: "Çevresel, Sosyal ve Kurumsal Yönetişim (ESG) skorları ve karbon yoğunluğu analizi.",
+  },
+  {
+    code: "TRNS",
+    bloombergCode: "TRNS",
+    reutersCode: "STREETS",
+    aliases: ["BI", "TRANSCRIPT", "STREETS", "SEVT", "CALL", "EARNCALL"],
+    category: "EQUITY",
+    title: "Earnings Call Transcripts NLP (BBG: TRNS / LSEG: STREETS)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "earnings-transcript",
+    description: "Şirket bilanço toplantısı metinleri ve yönetim kurulu ton/duygu NLP analizi.",
+  },
+  {
+    code: "TOP",
+    bloombergCode: "TOP",
+    reutersCode: "NEWS",
+    aliases: ["N", "CN", "NI", "BN", "FIRST", "NEWS", "TOPNEWS", "RTRS", "RNA", "WIRE", "HEAD", "REUTERS", "BLOOMBERG"],
+    category: "MACRO",
+    title: "Real-Time Institutional News Wire (BBG: TOP / LSEG: NEWS)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "news-feed",
+    description: "Bloomberg TOP / Reuters Top News tarzı gerçek zamanlı kurumsal piyasa haber akışı.",
+  },
+  {
+    code: "SENT",
+    bloombergCode: "TREN",
+    reutersCode: "TRMI",
+    aliases: ["TREN", "TRMI", "MPULSE", "SENTIMENT", "BUZZ"],
+    category: "QUANT",
+    title: "MarketPsych & Social Sentiment NLP (BBG: TREN / LSEG: TRMI)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "social-sentiment",
+    description: "Refinitiv MarketPsych (TRMI) ve sosyal medya gerçek zamanlı duygu/kalabalık akışı.",
   },
 
   // 2. DERIVATIVES & OPTIONS
   {
     code: "OVME",
-    aliases: ["OMON", "OVDV", "GEX", "WHALE", "FLW", "SKEW", "VOL", "OPT"],
+    bloombergCode: "OVME",
+    reutersCode: "OPTCHAIN",
+    aliases: ["OMON", "OSA", "OVML", "OPT", "OPTCHAIN", "OPTMON", "GEX", "WHALE", "FLW", "GREEKS", "STRAT"],
     category: "DERIV",
-    fKey: "F10",
-    title: "Options Valuation, SVI Surface & Dealer GEX",
-    classicOrigin: "Bloomberg",
+    fKey: "F4",
+    title: "Options Valuation, Chains & GEX (BBG: OVME / LSEG: OPTCHAIN)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "options",
-    description: "Black-Scholes Yunanlılar (Delta, Gamma, Vega, Theta, Vanna, Charm), 3D IV yüzeyi ve GEX duvarları.",
+    description: "Black-Scholes Yunanlılar (Delta, Gamma, Vega, Theta, Vanna, Charm), opsiyon zinciri ve GEX duvarları.",
+  },
+  {
+    code: "OVDV",
+    bloombergCode: "OVDV",
+    reutersCode: "VOLSURF",
+    aliases: ["VOLSURF", "IVOL", "SKEW", "VOL", "VOLS", "SMILE"],
+    category: "DERIV",
+    fKey: "F4",
+    title: "3D Volatility Surface & Skew (BBG: OVDV / LSEG: VOLSURF)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "volatility-surface",
+    description: "3D ima edilen volatilite yüzeyi (SVI), skew ve vade yapısı analizi.",
   },
   {
     code: "VIX",
-    aliases: ["VOLATILITY", "FEAR", "KORKU"],
+    bloombergCode: "VIX",
+    reutersCode: ".VIX",
+    aliases: ["VOLIDX", "VOLATILITY", "FEAR", "KORKU"],
     category: "DERIV",
     fKey: "F10",
-    title: "CBOE Volatility Index & Term Structure",
-    classicOrigin: "Bloomberg",
+    title: "CBOE Volatility Index & Term Structure (BBG: VIX / LSEG: .VIX)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "macro-risk",
     description: "VIX vadeli eğrisi, contango/backwardation, put/call rasyosu ve piyasa stres barometresi.",
   },
@@ -295,31 +402,49 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   // 3. MACRO, CENTRAL BANKS & FIXED INCOME (F2, F3, F5, F6)
   {
     code: "ECO",
-    aliases: ["ECAL", "ECST", "FRED", "ECB", "NFP", "CPI"],
+    bloombergCode: "ECO",
+    reutersCode: "ECON",
+    aliases: ["ECON", "ECAL", "ECST", "ECFC", "POLL", "RPOLL", "MACROEV", "FRED", "ECB", "NFP", "CPI"],
     category: "MACRO",
     fKey: "F6",
-    title: "840,000+ FRED Series & Central Bank Hub",
-    classicOrigin: "Bloomberg",
+    title: "Economic Calendar & Macro Hub (BBG: ECO / LSEG: ECON)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "economic-data",
-    description: "ABD Fed, ECB ve TCMB faiz, enflasyon, istihdam, M2 para arzı ve makro sürpriz Z-skoru.",
+    description: "ABD Fed, ECB ve TCMB faiz, enflasyon, istihdam, Reuters Poll/FRED ve makro sürpriz Z-skoru.",
   },
   {
     code: "FED",
-    aliases: ["FOMC", "RATES", "DOTPLOT", "FAIZ"],
+    bloombergCode: "WIRP",
+    reutersCode: "CBANK",
+    aliases: ["WIRP", "FOMC", "CBANK", "DFR", "RATES", "DOTPLOT", "FAIZ"],
     category: "MACRO",
     fKey: "F6",
-    title: "Federal Reserve & FOMC Probability Matrix",
-    classicOrigin: "Bloomberg",
+    title: "Central Bank & Rate Probability Matrix (BBG: WIRP / LSEG: CBANK)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "economic-data",
-    description: "Fed bilanço büyüklüğü, Fed Funds vadeli faiz olasılıkları ve nokta grafik projeksiyonları.",
+    description: "Fed/ECB/BoJ/TCMB bilanço büyüklüğü, vadeli faiz olasılıkları ve nokta grafik projeksiyonları.",
+  },
+  {
+    code: "YCRV",
+    bloombergCode: "YCRV",
+    reutersCode: "YC",
+    aliases: ["YC", "YCURVE", "CRVF", "IYC", "GC", "FWCV", "GGR", "SWAPS", "YAS", "BOND", "FI"],
+    category: "MACRO",
+    fKey: "F2",
+    title: "Sovereign Yield Curves & NSS Fitting (BBG: YCRV / LSEG: YC)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "yield-curve",
+    description: "ABD/Almanya/Japonya/TR getiri eğrileri, Nelson-Siegel-Svensson eğri uydurma ve spread analizi.",
   },
   {
     code: "CURVE",
-    aliases: ["IYC", "GC", "FWCV", "GOVT", "CDS", "WCDS", "LIQ", "WIRA", "CREDIT", "MARS", "RISK"],
+    bloombergCode: "WCDS",
+    reutersCode: "CDS",
+    aliases: ["GOVT", "GOV", "CDS", "WCDS", "CRVD", "LIQ", "WIRA", "CREDIT", "SPREAD", "MARS", "RISK"],
     category: "MACRO",
     fKey: "F2",
-    title: "Sovereign Yield Curves, Net Liquidity & Tail Risk",
-    classicOrigin: "Bloomberg",
+    title: "Sovereign Risk, Net Liquidity & Credit Spreads (BBG: WCDS / LSEG: CDS)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "macro-risk",
     description: "2s10s/3m10y getiri eğrileri, Küresel Net Likidite (Fed-TGA-RRP), CDS primleri ve 10-Faktör Risk Radarı.",
   },
@@ -327,7 +452,9 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   // 4. FX, COMMODITIES & MARITIME CHOKEPOINTS (F9, F11)
   {
     code: "CHOKE",
-    aliases: ["TANKER", "BOGAZ", "HORMUZ", "SUEZ"],
+    bloombergCode: "BMAP",
+    reutersCode: "EIKONMAP",
+    aliases: ["BMAP", "EIKONMAP", "TANKER", "BOGAZ", "HORMUZ", "SUEZ"],
     category: "FX_CMDTY",
     fKey: "F9",
     title: "Live Maritime Chokepoint AIS & Tanker Radar",
@@ -337,6 +464,8 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "AIS",
+    bloombergCode: "AIS",
+    reutersCode: "VESSEL",
     aliases: ["VESSEL", "VESSELS", "GEMI", "MARITIME"],
     category: "FX_CMDTY",
     fKey: "F9",
@@ -347,59 +476,106 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "FXIP",
-    aliases: ["FXC", "FXFC", "WCRS", "DXY", "GLCO", "GOLD", "OIL", "BOIL", "NRG"],
+    bloombergCode: "FXIP",
+    reutersCode: "FX",
+    aliases: ["FX", "FXC", "FXCA", "FXFC", "FXD", "FXALL", "FXVIEW", "FXMATRIX", "FXX", "WCRS", "DXY", "GLCO", "CRB", "BCOM", "CMDTY", "COMM", "ENERGY", "METALS", "GOLD", "OIL", "BOIL", "NRG"],
     category: "FX_CMDTY",
     fKey: "F11",
-    title: "FX Cross-Matrix, Gold & Global Commodities",
-    classicOrigin: "Bloomberg",
-    targetView: "global-markets",
-    description: "28 döviz çifti, DXY, Altın, Gümüş, Brent Petrol, Doğalgaz, Uranyum ve Carry Trade getiri matrisi.",
+    title: "FX Cross-Matrix & Global Commodities (BBG: FXIP / LSEG: FX)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "currency-matrix",
+    secondaryView: "global-markets",
+    description: "28 döviz çifti, DXY, Altın, Gümüş, Brent Petrol, Doğalgaz ve Carry Trade çapraz kur matrisi.",
   },
 
   // 5. GLOBAL INDICES, SCREENER & QUANT (F10, F12)
   {
     code: "WEI",
-    aliases: ["WEIT", "MRKT", "MOST", "IMAP", "WORLD"],
+    bloombergCode: "WEI",
+    reutersCode: "MKT",
+    aliases: ["WEIT", "WEIF", "WB", "WBF", "MRKT", "MKT", "MKTS", "INDICES", "EQM", "EM", "MOST", "WORLD"],
     category: "QUANT",
     fKey: "F10",
-    title: "World Equity Indices & 70+ Exchange Heatmap",
-    classicOrigin: "Bloomberg",
+    title: "World Equity Indices & Global Markets (BBG: WEI / LSEG: MKT)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "global-markets",
     description: "Amerika, Avrupa, Asya-Pasifik ve Borsa İstanbul canlı endeks performans ve hacim liderleri.",
   },
   {
+    code: "IMAP",
+    bloombergCode: "IMAP",
+    reutersCode: "HEATMAP",
+    aliases: ["GRR", "HEATMAP", "SECTOR", "MMAP", "TREEMAP"],
+    category: "QUANT",
+    fKey: "F10",
+    title: "Interactive Sector Heatmap Treemap (BBG: IMAP / LSEG: HEATMAP)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "sector-heatmap",
+    description: "Canlı sektör ve alt-endüstri piyasa değeri ısı haritası (treemap).",
+  },
+  {
     code: "EQS",
-    aliases: ["SCREEN", "TARAMA", "FILTER"],
+    bloombergCode: "EQS",
+    reutersCode: "SCREEN",
+    aliases: ["SRCH", "FSRC", "SCREEN", "SCREENER", "ESCR", "FIND", "TARAMA", "FILTER"],
     category: "QUANT",
     fKey: "F8",
-    title: "Multi-Factor Institutional Stock Screener",
-    classicOrigin: "Bloomberg",
+    title: "Multi-Factor Stock Screener (BBG: EQS / LSEG: SCREEN)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "screener",
     description: "10,000+ hisseyi değerleme, momentum, RSI, yabancı takas ve temettü verimine göre filtreleme.",
   },
   {
     code: "PORT",
-    aliases: ["KELLY", "HRP", "VAR", "PNL"],
+    bloombergCode: "PORT",
+    reutersCode: "PAM",
+    aliases: ["PRTU", "PAM", "EIKONPORT", "PANA", "KELLY", "HRP", "VAR", "PNL"],
     category: "QUANT",
     fKey: "F12",
-    title: "Portfolio Attribution, Kelly Sizer & GhostVault",
-    classicOrigin: "Bloomberg",
+    title: "Portfolio Manager, Kelly Sizer & GhostVault (BBG: PORT / LSEG: PAM)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "portfolio",
-    description: "Çoklu varlık P&L atıf, Kesirli Kelly kaldıraç koridoru, %99 CVaR ve GhostVault sıfır-iz kasa.",
+    description: "Çoklu varlık P&L, Kesirli Kelly kaldıraç koridoru, %99 CVaR ve GhostVault sıfır-iz kasa.",
+  },
+  {
+    code: "PATT",
+    bloombergCode: "PATT",
+    reutersCode: "PATTR",
+    aliases: ["PATTR", "ATTRIB", "BRINSON"],
+    category: "QUANT",
+    title: "Brinson-Fachler Portfolio Attribution (BBG: PATT / LSEG: PATTR)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "portfolio-attribution",
+    description: "Sektör tahsis, hisse seçimi ve etkileşim alfa ayrıştırma analizi.",
   },
   {
     code: "BTST",
-    aliases: ["BT", "BACKTEST", "MONTECARLO", "SIM"],
+    bloombergCode: "BTST",
+    reutersCode: "BACKTEST",
+    aliases: ["BT", "BACKTEST", "MONTECARLO", "SIM", "STRATTEST"],
     category: "QUANT",
     fKey: "F12",
-    title: "1990–2026 Vectorized Strategy Backtester",
-    classicOrigin: "Bloomberg",
+    title: "1990–2026 Vectorized Strategy Backtester (BBG: BTST / LSEG: BACKTEST)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "backtest",
     description: "Sharpe, Sortino, Calmar, Deflated Sharpe ve 10,000-yol Merton Jump-Diffusion Monte Carlo simülasyonu.",
   },
   {
+    code: "CORR",
+    bloombergCode: "CORR",
+    reutersCode: "CORREL",
+    aliases: ["XCOR", "CORREL", "CMAT", "MATRIX"],
+    category: "QUANT",
+    title: "Cross-Asset Correlation Matrix (BBG: CORR / LSEG: CORREL)",
+    classicOrigin: "Bloomberg & Reuters",
+    targetView: "correlation-matrix",
+    description: "Hisse, tahvil, döviz, emtia ve kripto arası dinamik korelasyon ısı matrisi.",
+  },
+  {
     code: "PAIR",
-    aliases: ["CORR", "STATARB", "TATAR", "EV", "QUANTLAB"],
+    bloombergCode: "HRA",
+    reutersCode: "STATARB",
+    aliases: ["HRA", "STATARB", "TATAR", "EV", "QUANTLAB"],
     category: "QUANT",
     fKey: "F12",
     title: "Quant Lab, HRP, Pairs & Tatar Finans (+EV)",
@@ -409,28 +585,80 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "IDE",
-    aliases: ["CODE", "PYTHON", "PINESCRIPT", "EDITOR"],
+    bloombergCode: "BQNT",
+    reutersCode: "CODEBOOK",
+    aliases: ["BQNT", "CODEBOOK", "CODE", "PYTHON", "PINESCRIPT", "EDITOR"],
     category: "QUANT",
-    title: "Monaco Python / TypeScript / PineScript Quant IDE",
-    classicOrigin: "NUR Sovereign",
+    title: "Quant IDE — Python / PineScript (BBG: BQNT / LSEG: CODEBOOK)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "editor",
-    description: "Canlı fiyat akışına bağlı tarayıcı içi algoritma geliştirme ve test ortamı.",
+    description: "Bloomberg BQuant / Refinitiv CodeBook tarzı canlı veri bağlı Python & PineScript v6 IDE.",
   },
 
-  // 6. ORDER PREPARATION SYSTEM (OPS) & PAPER SANDBOX (§32 KWG)
+  // 6. ORDER PREPARATION SYSTEM (OPS) & EXECUTION (BBG: EMSX / LSEG: REDI & FXT)
   {
     code: "EMSX",
-    aliases: ["DOM", "QUOTE", "BUY", "SELL", "TWAP", "VWAP", "ALGO", "BLOT", "ORDER"],
+    bloombergCode: "EMSX",
+    reutersCode: "REDI",
+    aliases: ["REDI", "FXT", "TSOX", "DOM", "BOOK", "DEPTH", "L2", "QRM", "QR", "ALLQ", "EXEC", "TRADE", "BUY", "SELL", "TWAP", "VWAP", "ALGO", "BLOT", "ORDER"],
     category: "TRADE",
-    title: "L2 DOM Ladder & Order Preparation System (OPS) Paper Sandbox",
-    classicOrigin: "Bloomberg",
+    fKey: "F6",
+    title: "L2 DOM & Execution Management (BBG: EMSX / LSEG: REDI)",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "oms-ems",
-    description: "L2 derinlik merdiveni, Almgren-Chriss TWAP/VWAP dilimleyici, dinamik NAV/ADV Risk Guard ve Paper Sandbox / FIX 4.4 bilet ihracı (§32 KWG).",
+    description: "L2 derinlik merdiveni, Almgren-Chriss TWAP/VWAP dilimleyici, NAV/ADV Risk Guard ve Paper Sandbox / FIX 4.4 (§32 KWG).",
   },
 
-  // 7. GLOBAL SOVEREIGN DESKS & AUDIO BRIEFINGS
+  // 7. GLOBAL SOVEREIGN DESKS, VERTICALS, CYBER DEFENSE & MEDIA
+  {
+    code: "VERT",
+    bloombergCode: "VERT",
+    reutersCode: "VERTICALS",
+    aliases: ["VERTICALS", "STRAITS", "SATELLITE", "REGTECH", "SUBSURFACE", "INSURANCE"],
+    category: "GTCRA",
+    title: "10 Sovereign Verticals (ESG, RegTech, 6 Straits, Satellite & Subsurface)",
+    classicOrigin: "NUR Sovereign",
+    targetView: "sovereign-verticals",
+    description: "10 kurumsal dikey: 6 kritik boğaz, uydu/SAR, RegTech, yeraltı jeofizik ve sigorta risk motorları.",
+  },
+  {
+    code: "FCDS",
+    bloombergCode: "FCDS",
+    reutersCode: "DORA",
+    aliases: ["DORA", "SWIFTIDS", "FIXIDS", "WALLETSHIELD", "DEFENSE"],
+    category: "GTCRA",
+    fKey: "F8",
+    title: "NUR-FCDS Financial Cyber Defense Command (SWIFT/FIX IDS & EU DORA)",
+    classicOrigin: "NUR Sovereign",
+    targetView: "fcds-command",
+    description: "SWIFT/FIX protokol anomali tespiti, EU DORA uyumluluğu, BGP/RPKI koruması ve cüzdan kalkanı.",
+  },
+  {
+    code: "SOCIAL",
+    bloombergCode: "MEDIA",
+    reutersCode: "DIST",
+    aliases: ["MEDIA", "DIST", "YOUTUBE", "STUDIO", "REELS", "TIKTOK"],
+    category: "NUR_AI",
+    title: "Omnichannel Media & 28-Channel Distribution Studio",
+    classicOrigin: "NUR Sovereign",
+    targetView: "social-distribution",
+    description: "YouTube, TikTok, Instagram Reels, X, LinkedIn ve Telegram çok kanallı stüdyo dağıtım merkezi.",
+  },
+  {
+    code: "PRICE",
+    bloombergCode: "BILL",
+    reutersCode: "LICENSE",
+    aliases: ["BILL", "BILLING", "SUB", "LICENSE", "PLAN", "UPGRADE"],
+    category: "NUR_AI",
+    title: "7-Rail Global Billing & Sovereign License Tiers",
+    classicOrigin: "NUR Sovereign",
+    targetView: "pricing",
+    description: "İş Bankası SWIFT/EFT, Paddle, Lemon Squeezy, PayPal, iyzico, KOMOJU ve Stripe abonelik yönetimi.",
+  },
   {
     code: "DESK",
+    bloombergCode: "DESK",
+    reutersCode: "REGION",
     aliases: ["REGION", "SOVEREIGN", "BOLGE", "MASA", "GLOBAL"],
     category: "MACRO",
     fKey: "F11",
@@ -441,16 +669,20 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "BRIEFING",
-    aliases: ["BRIEF", "AUDIO", "SESLI", "PODCAST", "OZET", "BULLETIN"],
+    bloombergCode: "BRF",
+    reutersCode: "BULLETIN",
+    aliases: ["BRF", "BRIEF", "AUDIO", "SESLI", "PODCAST", "OZET", "BULLETIN"],
     category: "NUR_AI",
     fKey: "F12",
     title: "NUR Audio Briefing — 7-Region Neural Morning & Closing Desk",
     classicOrigin: "NUR Sovereign",
     targetView: "briefing",
-    description: "Perplexity/NotebookLM modeli 7 egemen bölgede 14 nöral sesli piyasa brifingi ve word-boundary senkron altyazı.",
+    description: "7 egemen bölgede 14 nöral sesli piyasa brifingi ve word-boundary senkron altyazı.",
   },
   {
     code: "BIST",
+    bloombergCode: "XU100",
+    reutersCode: ".XU100",
     aliases: ["XU100", "KAP", "TAKAS", "MKK", "TCMB", "TEFAS", "VIOP", "EPDK", "TR"],
     category: "TR_ALPHA",
     fKey: "F11",
@@ -464,9 +696,11 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   // 8. GLOBAL CATASTROPHIC, CYBER WARFARE & NUCLEAR TELEMETRY (F7 - EXCLUSIVE TO NUR)
   {
     code: "CYBER",
+    bloombergCode: "CYBER",
+    reutersCode: "THREAT",
     aliases: ["HACK", "BGP", "RANSOM", "DDOS", "ZERO", "CISA", "CABLE", "SIBER"],
     category: "GTCRA",
-    fKey: "F7",
+    fKey: "F8",
     title: "Global Cyber Warfare, BGP Hijacking & Ransomware Radar",
     classicOrigin: "NUR Sovereign",
     targetView: "cyber-radar",
@@ -474,9 +708,11 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "NUKE",
+    bloombergCode: "NUKE",
+    reutersCode: "DEFCON",
     aliases: ["DEFCON", "NUKEMAP", "SOLAR", "GPSJAM", "RADIATION", "NUKLEER"],
     category: "GTCRA",
-    fKey: "F7",
+    fKey: "F9",
     title: "Nuclear Deterrence, Radiation & Space Weather Radar",
     classicOrigin: "NUR Sovereign",
     targetView: "nuclear-radar",
@@ -484,9 +720,11 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "CTBTO",
+    bloombergCode: "CTBTO",
+    reutersCode: "SEISMIC",
     aliases: ["SEISMIC", "SISMIK", "IMS", "DEPREM"],
     category: "GTCRA",
-    fKey: "F7",
+    fKey: "F9",
     title: "CTBTO Global Seismic & Nuclear Verification",
     classicOrigin: "NUR Sovereign",
     targetView: "nuclear-radar",
@@ -494,9 +732,11 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "GEO",
+    bloombergCode: "GEO",
+    reutersCode: "EARTH",
     aliases: ["EARTH", "GLOBE", "ACLED", "WAR"],
     category: "GTCRA",
-    fKey: "F7",
+    fKey: "F5",
     title: "3D Geopolitical Earth, ACLED Conflicts & Strategic Minerals",
     classicOrigin: "NUR Sovereign",
     targetView: "geopolitics",
@@ -506,9 +746,11 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   // 9. NEXT-GEN NUR AI SUPER-COMMANDS (EXCLUSIVE TO NUR)
   {
     code: "DEBATE",
+    bloombergCode: "DEBATE",
+    reutersCode: "COUNCIL",
     aliases: ["MUNAZARA", "MAHKEME", "COUNCIL", "BULLBEAR", "KONSEY"],
     category: "NUR_AI",
-    fKey: "F12",
+    fKey: "F7",
     title: "4-Agent Adversarial Investment Debate War Room",
     classicOrigin: "NUR Sovereign",
     targetView: "ai-debate",
@@ -516,9 +758,11 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "GEN",
-    aliases: ["GENERATE", "CUSTOM", "SENTEZ", "CREATE", "KODLA"],
+    bloombergCode: "GEN",
+    reutersCode: "SYNTH",
+    aliases: ["SYNTH", "GENERATE", "CUSTOM", "SENTEZ", "CREATE", "KODLA"],
     category: "NUR_AI",
-    fKey: "F12",
+    fKey: "F10",
     title: "On-The-Fly Generative UI Screen Synthesizer",
     classicOrigin: "NUR Sovereign",
     targetView: "gen-ui",
@@ -526,6 +770,8 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "REPLAY",
+    bloombergCode: "REPLAY",
+    reutersCode: "CRISIS",
     aliases: ["CRISIS", "KRIZ", "TIMEMACHINE", "2008", "1987", "2020"],
     category: "NUR_AI",
     targetView: "forensic-quant",
@@ -536,6 +782,8 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "VOICE",
+    bloombergCode: "VOICE",
+    reutersCode: "TWIN",
     aliases: ["TWIN", "OVERNIGHT", "STRESS", "CEO", "DAVRANIS"],
     category: "NUR_AI",
     targetView: "forensic-quant",
@@ -546,6 +794,8 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "AI",
+    bloombergCode: "AI",
+    reutersCode: "COPILOT",
     aliases: ["COPILOT", "ASK", "UMAY"],
     category: "NUR_AI",
     title: "NUR AI Quant Copilot & Natural Language DMA",
@@ -555,6 +805,8 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "SWARM",
+    bloombergCode: "SWARM",
+    reutersCode: "AGENTS",
     aliases: ["AGENTS", "SUBAGENTS"],
     category: "NUR_AI",
     title: "Autonomous AI Swarm Telemetry & Task Queue",
@@ -564,6 +816,8 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "GRAPHIFY",
+    bloombergCode: "GRAPHIFY",
+    reutersCode: "AST",
     aliases: ["GRAPH", "KNOWLEDGE", "AST", "ARCHITECTURE", "HARITA", "KODHARITASI"],
     category: "NUR_AI",
     fKey: "F11",
@@ -574,20 +828,24 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "MACRO",
+    bloombergCode: "ECST",
+    reutersCode: "MACRO",
     aliases: ["YIELD", "RECESSION"],
     category: "MACRO",
-    fKey: "F8",
+    fKey: "F6",
     title: "Global Macro Regime, US Treasury & Recession Radar",
-    classicOrigin: "Bloomberg",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "economic-data",
     secondaryView: "macro-risk",
     description: "ABD/AB makro takvimi, tahvil getiri eğrisi, resesyon olasılıkları ve merkez bankası likidite rejimi.",
   },
   {
     code: "SHIELD",
+    bloombergCode: "SHIELD",
+    reutersCode: "URL",
     aliases: ["URL", "PHISH", "PHISHING", "THREAT"],
     category: "GTCRA",
-    fKey: "F7",
+    fKey: "F8",
     title: "NUR Cyber Shield & URL Threat Scanner",
     classicOrigin: "NUR Sovereign",
     targetView: "cyber-radar",
@@ -596,6 +854,8 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "TAX",
+    bloombergCode: "TAX",
+    reutersCode: "STEUER",
     aliases: ["STEUER", "FIFO", "ABGELTUNG", "VERGI"],
     category: "TRADE",
     fKey: "F4",
@@ -607,6 +867,8 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "OSINT",
+    bloombergCode: "OSINT",
+    reutersCode: "ADSB",
     aliases: ["AIR", "ADSB", "FLIGHT", "MARITIME"],
     category: "GTCRA",
     fKey: "F7",
@@ -618,24 +880,124 @@ export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   },
   {
     code: "CLI",
-    aliases: ["TERM", "CONSOLE"],
+    bloombergCode: "CMD",
+    reutersCode: "EIKON",
+    aliases: ["CMD", "EIKON", "LSEG", "TERM", "CONSOLE", "CODES", "CHEAT"],
     category: "NUR_AI",
-    title: "NUR Sovereign CLI Command Shell",
-    classicOrigin: "Bloomberg",
+    title: "NUR Dual CLI Shell — Bloomberg & Reuters/LSEG Reference",
+    classicOrigin: "Bloomberg & Reuters",
     targetView: "terminal",
-    description: "Saf klavye odaklı Bloomberg/Reuters komut satırı kabuğu.",
+    description: "Saf klavye odaklı Bloomberg + Reuters/LSEG Eikon çift uyumlu komut satırı kabuğu.",
   },
 ];
 
 const KNOWN_TICKERS = new Set([
   "THYAO", "ASELS", "GARAN", "AKBNK", "TUPRS", "EREGL", "KCHOL", "SAHOL", "BIMAS", "SISE",
   "FROTO", "TOASO", "PGSUS", "TCELL", "TTKOM", "EKGYO", "PETKM", "KOZAL", "SASA", "ASTOR",
-  "XU100", "XU030", "XBANK", "USDTRY", "EURTRY", "NVDA", "AAPL", "MSFT", "AMZN", "GOOGL",
+  "XU100", "XU030", "XBANK", "USDTRY", "EURTRY", "EURUSD", "GBPUSD", "USDJPY", "USDCHF", "AUDUSD", "USDCAD", "USDCNY",
+  "NVDA", "AAPL", "MSFT", "AMZN", "GOOGL", "GOOG", "IBM", "INTC", "TSM", "ASML", "SAP", "SIE", "ALV", "VOW3", "AIR", "HSBA", "MC", "NESN",
   "META", "TSLA", "AMD", "AVGO", "NFLX", "CRWD", "PANW", "FTNT", "CSCO", "ORCL", "PLTR",
   "LMT", "RTX", "RHM", "BA", "JPM", "GS", "MS", "BAC", "BRK", "LLY", "UNH", "XOM", "CVX",
-  "SPX", "SPY", "QQQ", "NDX", "DAX", "FTSE", "N225", "VIX", "DXY", "BTC", "ETH", "SOL",
-  "XAUUSD", "GOLD", "BRENT", "OIL", "US10Y", "NUR",
+  "7203", "6758", "9984", "SONY", "TM",
+  "SPX", "SPY", "QQQ", "NDX", "DJI", "DAX", "SX5E", "FTSE", "CAC", "N225", "HSI", "VIX", "DXY",
+  "BTC", "BTCUSD", "ETH", "ETHUSD", "SOL",
+  "XAUUSD", "XAGUSD", "GOLD", "BRENT", "OIL", "NATGAS", "US10Y", "US2Y", "BUND10Y", "GT10", "NUR",
 ]);
+
+/** Direct Reuters RIC & Bloomberg shorthand -> canonical ticker symbol map */
+const RIC_AND_BBG_SYMBOL_MAP: Record<string, string> = {
+  ".SPX": "SPX",
+  ".NDX": "NDX",
+  ".DJI": "DJI",
+  ".GDAXI": "DAX",
+  ".STOXX50E": "SX5E",
+  ".FTSE": "FTSE",
+  ".FCHI": "CAC",
+  ".N225": "N225",
+  ".HSI": "HSI",
+  ".XU100": "XU100",
+  ".VIX": "VIX",
+  ".DXY": "DXY",
+  "EUR=": "EURUSD",
+  "EURUSD=": "EURUSD",
+  "GBP=": "GBPUSD",
+  "JPY=": "USDJPY",
+  "CHF=": "USDCHF",
+  "TRY=": "USDTRY",
+  "CNY=": "USDCNY",
+  "AUD=": "AUDUSD",
+  "CAD=": "USDCAD",
+  "XAU=": "XAUUSD",
+  "XAG=": "XAGUSD",
+  "XAU": "XAUUSD",
+  "CLC1": "OIL",
+  "CL1": "OIL",
+  "LCOC1": "BRENT",
+  "CO1": "BRENT",
+  "NGC1": "NATGAS",
+  "US10YT=RR": "US10Y",
+  "US2YT=RR": "US2Y",
+  "DE10YT=RR": "BUND10Y",
+  "GT10": "US10Y",
+  "SAPG": "SAP",
+  "SAPG.DE": "SAP",
+  "SIEGN.DE": "SIE",
+  "ALVG.DE": "ALV",
+  "RHMG.DE": "RHM",
+  "VOWG_P.DE": "VOW3",
+};
+
+const REUTERS_EXCHANGE_SUFFIX_RE = /\.(O|OQ|N|K|A|IS|DE|L|T|PA|SW|S|HK|TO|AS|MI|MC|F|AX|KS|TW|SS|SZ)$/i;
+
+/**
+ * Normalizes both Reuters/LSEG RICs (AAPL.O, THYAO.IS, SAPG.DE, EUR=, .SPX, US10YT=RR)
+ * and Bloomberg tickers (AAPL, THYAO, GT10, CL1) into a unified canonical symbol.
+ */
+export function normalizeTerminalSymbol(rawToken: string): {
+  symbol: string;
+  isExplicitInstrument: boolean;
+  dialect: "Reuters" | "Bloomberg" | "Neutral";
+} {
+  const up = rawToken.trim().toUpperCase().replace(/^0#/, "");
+  if (!up) return { symbol: "", isExplicitInstrument: false, dialect: "Neutral" };
+
+  if (RIC_AND_BBG_SYMBOL_MAP[up]) {
+    const isRic = up.startsWith(".") || up.includes("=") || up.includes(".");
+    return {
+      symbol: RIC_AND_BBG_SYMBOL_MAP[up],
+      isExplicitInstrument: true,
+      dialect: isRic ? "Reuters" : "Bloomberg",
+    };
+  }
+
+  if (REUTERS_EXCHANGE_SUFFIX_RE.test(up)) {
+    const base = up.replace(REUTERS_EXCHANGE_SUFFIX_RE, "");
+    const mapped = RIC_AND_BBG_SYMBOL_MAP[base] || base;
+    return { symbol: mapped, isExplicitInstrument: true, dialect: "Reuters" };
+  }
+
+  if (KNOWN_TICKERS.has(up)) {
+    return { symbol: up, isExplicitInstrument: true, dialect: "Neutral" };
+  }
+
+  return { symbol: up, isExplicitInstrument: false, dialect: "Neutral" };
+}
+
+export function getDualCommandReference(): Array<{
+  bloomberg: string;
+  reuters: string;
+  title: string;
+  category: string;
+  targetView: PanelView;
+}> {
+  return CANONICAL_COMMANDS.map((c) => ({
+    bloomberg: c.bloombergCode || c.code,
+    reuters: c.reutersCode || c.aliases[0] || c.code,
+    title: c.title,
+    category: c.category,
+    targetView: c.targetView,
+  }));
+}
 
 /**
  * Generates contextual proactive AI suggestions and shortcut lessons for any symbol + view combination.
@@ -957,19 +1319,20 @@ Respond ONLY with valid JSON matching this schema:
 }
 
 const BLOOMBERG_QUALIFIERS = new Set([
-  "EQUITY", "EQTY", "CORP", "GOVT", "CURNCY", "CMDTY", "INDEX", "IDX", "ETF",
-  "US", "LN", "GR", "TR", "DE", "GB", "CH", "JP", "FR", "HK", "CN", "TI",
-  "URL", "AIR",
+  "EQUITY", "EQTY", "CORP", "GOVT", "CURNCY", "CMDTY", "COMDTY", "INDEX", "IDX", "ETF",
+  "MUNI", "PFD", "MMKT", "MTGE",
+  "US", "LN", "GR", "GY", "TR", "DE", "GB", "CH", "JP", "JT", "FR", "FP", "HK", "CN", "TI",
+  "SW", "NA", "IM", "SM", "AU", "TT", "KS", "URL", "AIR",
 ]);
 
 /**
- * Master Stage 1-4 Parser & Workspace Choreographer.
+ * Master Stage 1-4 Parser & Workspace Choreographer (Dual Bloomberg + Reuters/LSEG Eikon Native).
  * Handles:
- *  - Multi-panel chains: "ASELS GP + FA", "THYAO FA + SPLC"
- *  - Ticker + Code: "NVDA OVME", "THYAO GP", "DEBATE BTC"
- *  - Code + Ticker: "OVME NVDA", "FORENSIC ENRN", "REPLAY 2008"
+ *  - Bloomberg syntax: "AAPL US Equity GP <GO>", "THYAO TI Equity FA", "NVDA OVME", "EMSX", "YCRV", "TOP"
+ *  - Reuters / Refinitiv Eikon / LSEG syntax: "AAPL.O CHART", "THYAO.IS FIN", "SAPG.DE OV", "EUR= FX", ".GDAXI", "REDI NVDA", "NEWS", "ECON", "EST", "OPTCHAIN"
+ *  - Multi-panel chains: "ASELS GP + FA", "AAPL.O CHART + FIN", "CYBER + NUKE"
  *  - Generative UI: "GEN BIST 30 dolar bazlı zirve ve RSI baloncuk grafiği"
- *  - Natural Language in TR/EN/DE: "THYAO ve Lufthansa çarpanlarını kıyasla, grafik aç"
+ *  - Natural Language in TR/EN/DE
  */
 export function parseAndChoreograph(
   rawInput: string,
@@ -1021,7 +1384,7 @@ export function parseAndChoreograph(
     };
   }
 
-  // 2. Check for Multi-Panel Chain syntax: e.g., "ASELS GP + FA" or "CYBER + NUKE"
+  // 2. Check for Multi-Panel Chain syntax: e.g., "ASELS GP + FA" or "AAPL.O CHART + FIN" or "CYBER + NUKE"
   if (trimmed.includes("+")) {
     const parts = trimmed.split("+").map((p) => p.trim()).filter(Boolean);
     const firstPlan = parseAndChoreograph(parts[0], selectedBrain, currentSymbol, currentView);
@@ -1043,45 +1406,70 @@ export function parseAndChoreograph(
     };
   }
 
-  // 3. Tokenize and check deterministic 85+ Bloomberg / Reuters / NUR codes
-  // Strip Bloomberg <GO> / GO execution terminator
+  // 3. Tokenize preserving Reuters RIC characters (., =, #) & stripping Bloomberg <GO> / GO
   const tokens = trimmed
     .toUpperCase()
     .replace(/<GO>/gi, "")
-    .replace(/[^A-Z0-9.\-_+/ ]/g, " ")
+    .replace(/[^A-Z0-9.\-_=+#/ ]/g, " ")
     .split(/\s+/)
     .filter((t) => t && t !== "GO");
 
   let detectedSymbol = currentSymbol;
+  let hasExplicitTicker = false;
   let matchedCommand: CanonicalCommandSpec | null = null;
+  let matchedToken = "";
   let allTokensStructured = tokens.length > 0;
+  const hasBloombergQualifier = tokens.some((t) => BLOOMBERG_QUALIFIERS.has(t));
 
-  for (const tok of tokens) {
-    const cleanTok = tok.replace(/\.IS$|\.DE$/i, "");
-    const isKnownTicker = KNOWN_TICKERS.has(cleanTok) || KNOWN_TICKERS.has(tok);
-    if (isKnownTicker) {
-      detectedSymbol = cleanTok;
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    const norm = normalizeTerminalSymbol(tok);
+    const cmd = CANONICAL_COMMANDS.find(
+      (c) =>
+        c.code === tok ||
+        c.bloombergCode === tok ||
+        c.reutersCode === tok ||
+        c.aliases.includes(tok)
+    );
+
+    if (norm.isExplicitInstrument) {
+      detectedSymbol = norm.symbol;
+      hasExplicitTicker = true;
     }
 
-    const cmd = CANONICAL_COMMANDS.find(
-      (c) => c.code === tok || c.aliases.includes(tok)
-    );
     if (!matchedCommand && cmd) {
       matchedCommand = cmd;
+      matchedToken = tok;
     }
 
     const isQualifier = BLOOMBERG_QUALIFIERS.has(tok);
-    if (!isKnownTicker && !cmd && !isQualifier) {
+    // Support arbitrary ticker before Bloomberg exchange/asset qualifier (e.g. "BMW GR Equity GP")
+    const isArbitraryQualifiedTicker =
+      !norm.isExplicitInstrument &&
+      !cmd &&
+      !isQualifier &&
+      hasBloombergQualifier &&
+      /^[A-Z0-9]{2,8}$/.test(tok) &&
+      i === 0;
+
+    if (isArbitraryQualifiedTicker) {
+      detectedSymbol = tok;
+      hasExplicitTicker = true;
+    } else if (!norm.isExplicitInstrument && !cmd && !isQualifier) {
       allTokensStructured = false;
     }
   }
 
   const isShieldWithArg = matchedCommand?.code === "SHIELD" && tokens.length >= 1 && tokens.length <= 4;
-  if (matchedCommand && (tokens.length <= 3 || (tokens.length <= 5 && allTokensStructured) || isShieldWithArg)) {
+  if (matchedCommand && (tokens.length <= 3 || (tokens.length <= 6 && allTokensStructured) || isShieldWithArg)) {
     const elapsed = Math.max(0.5, Number(((typeof performance !== "undefined" ? performance.now() : Date.now()) - startNs).toFixed(2)));
     const isGlobalMacroCmd =
       matchedCommand.category === "GTCRA" ||
       matchedCommand.category === "MACRO";
+    const dualTag =
+      matchedCommand.bloombergCode && matchedCommand.reutersCode && matchedCommand.bloombergCode !== matchedCommand.reutersCode
+        ? `BBG: ${matchedCommand.bloombergCode} ⟺ LSEG: ${matchedCommand.reutersCode}`
+        : `${matchedCommand.classicOrigin}: ${matchedCommand.code}`;
     return {
       rawInput: trimmed,
       resolvedBrain: selectedBrain,
@@ -1090,25 +1478,24 @@ export function parseAndChoreograph(
       primaryView: matchedCommand.targetView,
       secondarySplitView: matchedCommand.secondaryView || null,
       subTabHint: matchedCommand.subTabHint,
-      summaryResponse: `[${matchedCommand.classicOrigin} Kodu: ${matchedCommand.code}] → ${detectedSymbol} için "${matchedCommand.title}" ekranı açıldı. ${matchedCommand.description}`,
+      summaryResponse: `[${dualTag} | Giriş: ${matchedToken}] → ${detectedSymbol} için "${matchedCommand.title}" ekranı açıldı. ${matchedCommand.description}`,
       taughtShortcutCode: isGlobalMacroCmd && tokens.length === 1 ? matchedCommand.code : `${detectedSymbol} ${matchedCommand.code}`,
       proactiveSuggestions: buildProactiveSuggestions(detectedSymbol, matchedCommand.targetView),
     };
   }
 
-  // 4. If only a ticker was typed (e.g. "THYAO" or "AAPL"), open GP + FA split overview!
-  if (tokens.length === 1 && KNOWN_TICKERS.has(tokens[0])) {
-    const sym = tokens[0];
+  // 4. If only a ticker / RIC / Bloomberg security was typed (e.g. "THYAO", "AAPL.O", "EUR=", ".GDAXI", "AAPL US Equity"), open Charts (GP / CHART)!
+  if (hasExplicitTicker && allTokensStructured && tokens.length <= 4) {
     return {
       rawInput: trimmed,
       resolvedBrain: selectedBrain,
       executionLatencyMs: 0.7,
-      activeSymbol: sym,
+      activeSymbol: detectedSymbol,
       primaryView: "charts",
       secondarySplitView: null,
-      summaryResponse: `${sym} sembolü aktif edildi ve 60 FPS Kurumsal Grafik (GP) açıldı. Yan ekrana bilanço eklemek için "${sym} GP + FA" yazabilirsiniz.`,
-      taughtShortcutCode: `${sym} GP + FA`,
-      proactiveSuggestions: buildProactiveSuggestions(sym, "charts"),
+      summaryResponse: `${detectedSymbol} sembolü aktif edildi ve 60 FPS Kurumsal Grafik (BBG: GP / LSEG: CHART) açıldı. Yan ekrana bilanço eklemek için "${detectedSymbol} GP + FA" veya "${detectedSymbol} CHART + FIN" yazabilirsiniz.`,
+      taughtShortcutCode: `${detectedSymbol} GP + FA`,
+      proactiveSuggestions: buildProactiveSuggestions(detectedSymbol, "charts"),
     };
   }
 

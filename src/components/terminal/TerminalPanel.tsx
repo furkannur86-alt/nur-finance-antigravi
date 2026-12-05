@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useIDEStore } from "@/stores/useIDEStore";
 
 export default function TerminalPanel() {
-  const { consoleMessages, addConsoleMessage, clearConsole } = useIDEStore();
+  const { consoleMessages, addConsoleMessage, clearConsole, executeOmniCommand, activeSymbol } = useIDEStore();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
@@ -183,8 +183,14 @@ export default function TerminalPanel() {
         return;
       }
 
-      default:
-        addConsoleMessage({ type: "warning", text: `Unknown command: ${command}. Type 'help' for available commands.` });
+      default: {
+        // Dual Bloomberg + Reuters/LSEG native passthrough from IDE console
+        const plan = executeOmniCommand(cmd);
+        addConsoleMessage({
+          type: "success",
+          text: `[BBG/LSEG] ${plan.summaryResponse} (Symbol: ${plan.activeSymbol || activeSymbol})`,
+        });
+      }
     }
   };
 

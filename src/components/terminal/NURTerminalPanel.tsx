@@ -2,6 +2,12 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import EagleCrest from "@/components/ui/EagleCrest";
+import { useIDEStore } from "@/stores/useIDEStore";
+import {
+  CANONICAL_COMMANDS,
+  getDualCommandReference,
+  parseAndChoreograph,
+} from "@/lib/terminal/omni-engine";
 
 /* ─── Types ─────────────────────────────────────────────── */
 interface TickerItem { symbol: string; price: string; change: string; positive: boolean; }
@@ -444,6 +450,8 @@ export default function NURTerminalPanel() {
 
   useEffect(()=>{ if(outputRef.current) outputRef.current.scrollTop=outputRef.current.scrollHeight; },[output]);
 
+  const { executeOmniCommand, activeSymbol, selectedBrain } = useIDEStore();
+
   const runCommand = useCallback((raw: string)=>{
     const trimmed = raw.trim().toUpperCase();
     const [cmd,...args] = trimmed.split(/\s+/);
@@ -451,7 +459,25 @@ export default function NURTerminalPanel() {
 
     const newLines: OutputLine[] = [line("cmd",`▸ ${raw.trim()}`)];
 
-    if(cmd in COMMANDS){
+    if (["CODES", "BBG", "REUTERS", "EIKON", "LSEG", "MAP", "CHEAT"].includes(cmd)) {
+      const refs = getDualCommandReference();
+      newLines.push(
+        line("sep",  "╔══════════════════════════════════════════════════════════════╗"),
+        line("info", "║     BLOOMBERG  ⟺  REUTERS / LSEG EIKON DUAL COMMAND MAP     ║"),
+        line("sep",  "╠════════════╦════════════╦════════════════════════════════════╣"),
+        line("data", "║ BLOOMBERG  ║ LSEG/EIKON ║ PANEL / FUNCTION                   ║"),
+        line("sep",  "╠════════════╬════════════╬════════════════════════════════════╣"),
+      );
+      for (const r of refs.slice(0, 28)) {
+        newLines.push(
+          line("info", `║ ${r.bloomberg.padEnd(10)} ║ ${r.reuters.padEnd(10)} ║ ${r.targetView.toUpperCase().padEnd(34)} ║`)
+        );
+      }
+      newLines.push(
+        line("sep",  "╚════════════╩════════════╩════════════════════════════════════╝"),
+        line("success", "  RIC & Yellow-Key supported: AAPL.O CHART | AAPL US Equity GP | EUR= FX"),
+      );
+    } else if(cmd in COMMANDS){
       const result = COMMANDS[cmd].fn(args);
       if(result.length===1 && result[0].text==="__CLEAR__"){
         setOutput([line("data","  Terminal cleared.")]);
@@ -459,17 +485,22 @@ export default function NURTerminalPanel() {
       }
       newLines.push(...result);
     } else {
-      newLines.push(line("error",`  Unknown command: '${cmd}'. Type HELP for reference.`));
+      // Full Dual Bloomberg + Reuters/LSEG Eikon Command & RIC Dispatch
+      const plan = parseAndChoreograph(raw.trim(), selectedBrain, activeSymbol, "terminal");
+      newLines.push(
+        line("success", `  ✓ ${plan.summaryResponse}`),
+        line("data", `    Active Symbol: ${plan.activeSymbol}  |  View: ${plan.primaryView.toUpperCase()}${plan.secondarySplitView ? ` + ${plan.secondarySplitView.toUpperCase()}` : ""}`),
+      );
+      executeOmniCommand(raw.trim());
     }
 
     setOutput(p=>[...p,...newLines].slice(-200));
     setHistory(h=>[raw.trim(),...h].slice(0,50));
     setHistIdx(-1);
-  },[]);
+  },[activeSymbol, executeOmniCommand, selectedBrain]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>)=>{
     if(e.key==="Enter"){
-      if(suggestions.length>0){ setCmdInput(suggestions[0]); setSugg([]); return; }
       runCommand(cmdInput);
       setCmdInput("");
       setSugg([]);
@@ -496,8 +527,13 @@ export default function NURTerminalPanel() {
     setCmdInput(v);
     const up=v.trim().toUpperCase();
     if(up.length>=1){
-      const s=Object.keys(COMMANDS).filter(c=>c.startsWith(up)&&c!==up);
-      setSugg(s.slice(0,4));
+      const allCodes = Array.from(new Set([
+        ...Object.keys(COMMANDS),
+        "CODES", "BBG", "REUTERS", "EIKON", "LSEG",
+        ...CANONICAL_COMMANDS.flatMap((c) => [c.code, ...(c.bloombergCode ? [c.bloombergCode] : []), ...(c.reutersCode ? [c.reutersCode] : []), ...c.aliases]),
+      ]));
+      const s=allCodes.filter(c=>c.startsWith(up)&&c!==up);
+      setSugg(s.slice(0,6));
     } else { setSugg([]); }
   };
 

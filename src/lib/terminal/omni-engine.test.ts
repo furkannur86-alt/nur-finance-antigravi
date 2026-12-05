@@ -5,6 +5,8 @@ import {
   parseAndChoreograph,
   synthesizeGenerativeWidget,
   buildProactiveSuggestions,
+  normalizeTerminalSymbol,
+  getDualCommandReference,
 } from "./omni-engine";
 import {
   ZERO_COST_MESH_LAYERS,
@@ -119,5 +121,74 @@ describe("Doctoral v5.0 Omni-Command, Free NUR AI Mesh & Generative UI Engine", 
 
     const ctbtoPlan = parseAndChoreograph("CTBTO <GO>", "NUR-Flash", "AAPL", "dashboard");
     expect(ctbtoPlan.primaryView).toBe("nuclear-radar");
+  });
+
+  it("provides full Dual Bloomberg <-> Reuters/LSEG Eikon command parity and RIC normalization", () => {
+    // RIC & Bloomberg ticker normalization
+    expect(normalizeTerminalSymbol("AAPL.O").symbol).toBe("AAPL");
+    expect(normalizeTerminalSymbol("MSFT.OQ").symbol).toBe("MSFT");
+    expect(normalizeTerminalSymbol("THYAO.IS").symbol).toBe("THYAO");
+    expect(normalizeTerminalSymbol("SAPG.DE").symbol).toBe("SAP");
+    expect(normalizeTerminalSymbol("7203.T").symbol).toBe("7203");
+    expect(normalizeTerminalSymbol("EUR=").symbol).toBe("EURUSD");
+    expect(normalizeTerminalSymbol("XAU=").symbol).toBe("XAUUSD");
+    expect(normalizeTerminalSymbol(".GDAXI").symbol).toBe("DAX");
+    expect(normalizeTerminalSymbol("US10YT=RR").symbol).toBe("US10Y");
+
+    // Equivalent Bloomberg vs Reuters/LSEG command pairs MUST open the exact same terminal view
+    const equivalentPairs: Array<[string, string, string, string]> = [
+      ["AAPL US Equity GP <GO>", "AAPL.O CHART", "AAPL", "charts"],
+      ["THYAO TI Equity DES", "THYAO.IS OV", "THYAO", "fundamentals"],
+      ["SAP GR Equity FA", "SAPG.DE FIN", "SAP", "fundamentals"],
+      ["NVDA US Equity EMSX", "NVDA.O REDI", "NVDA", "oms-ems"],
+      ["NVDA OVME", "NVDA.O OPTCHAIN", "NVDA", "options"],
+      ["NVDA OVDV", "NVDA.O VOLSURF", "NVDA", "volatility-surface"],
+      ["TOP <GO>", "TOPNEWS", "AAPL", "news-feed"],
+      ["ECO <GO>", "ECON", "AAPL", "economic-data"],
+      ["WIRP", "CBANK", "AAPL", "economic-data"],
+      ["YCRV <GO>", "US10YT=RR YC", "US10Y", "yield-curve"],
+      ["EURUSD Curncy FXIP", "EUR= FX", "EURUSD", "currency-matrix"],
+      ["WEI <GO>", ".GDAXI MKT", "DAX", "global-markets"],
+      ["IMAP", "HEATMAP", "AAPL", "sector-heatmap"],
+      ["EQS", "SCREEN", "AAPL", "screener"],
+      ["PORT", "PAM", "AAPL", "portfolio"],
+      ["AAPL ANR", "AAPL.O EST", "AAPL", "earnings-calendar"],
+      ["NVDA OWN", "NVDA.O HOLD", "NVDA", "insider-trading"],
+      ["MSFT ESG", "MSFT.OQ TRESG", "MSFT", "esg-score"],
+      ["BQNT", "CODEBOOK", "AAPL", "editor"],
+      ["TRNS AAPL", "STREETS AAPL.O", "AAPL", "earnings-transcript"],
+      ["TREN NVDA", "TRMI NVDA.O", "NVDA", "social-sentiment"],
+    ];
+
+    for (const [bbgCmd, lsegCmd, expectedSym, expectedView] of equivalentPairs) {
+      const bbg = parseAndChoreograph(bbgCmd, "NUR-Flash", "AAPL", "dashboard");
+      const lseg = parseAndChoreograph(lsegCmd, "NUR-Flash", "AAPL", "dashboard");
+      expect(bbg.primaryView, `BBG "${bbgCmd}"`).toBe(expectedView);
+      expect(lseg.primaryView, `LSEG "${lsegCmd}"`).toBe(expectedView);
+      expect(lseg.activeSymbol, `LSEG symbol for "${lsegCmd}"`).toBe(expectedSym);
+    }
+
+    // Multi-panel Reuters chain & arbitrary qualified Bloomberg ticker
+    const lsegChain = parseAndChoreograph("AAPL.O CHART + FIN", "NUR-Flash", "NVDA", "dashboard");
+    expect(lsegChain.activeSymbol).toBe("AAPL");
+    expect(lsegChain.primaryView).toBe("charts");
+    expect(lsegChain.secondarySplitView).toBe("fundamentals");
+
+    const arbitraryBbg = parseAndChoreograph("BMW GR Equity GP <GO>", "NUR-Flash", "NVDA", "dashboard");
+    expect(arbitraryBbg.activeSymbol).toBe("BMW");
+    expect(arbitraryBbg.primaryView).toBe("charts");
+
+    // Standalone Reuters RIC opens chart immediately
+    const ricOnly = parseAndChoreograph("EUR=", "NUR-Flash", "NVDA", "dashboard");
+    expect(ricOnly.activeSymbol).toBe("EURUSD");
+    expect(ricOnly.primaryView).toBe("charts");
+
+    // Flagship Sovereign terminals & Dual reference table
+    expect(parseAndChoreograph("VERT").primaryView).toBe("sovereign-verticals");
+    expect(parseAndChoreograph("FCDS").primaryView).toBe("fcds-command");
+    expect(parseAndChoreograph("DORA").primaryView).toBe("fcds-command");
+    expect(parseAndChoreograph("SOCIAL").primaryView).toBe("social-distribution");
+    expect(parseAndChoreograph("PRICE").primaryView).toBe("pricing");
+    expect(getDualCommandReference().length).toBeGreaterThanOrEqual(35);
   });
 });

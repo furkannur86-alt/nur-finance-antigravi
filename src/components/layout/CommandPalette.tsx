@@ -13,6 +13,7 @@ interface Command {
   id: string;
   label: string;
   shortcut?: string;
+  keywords?: string;
   group: string;
   action: () => void;
 }
@@ -106,29 +107,39 @@ export default function CommandPalette() {
   } = useIDEStore();
 
   const commands: Command[] = [
-    ...CANONICAL_COMMANDS.map((cmd) => ({
-      id: `omni-${cmd.code}`,
-      label: `${cmd.code} — ${cmd.title} (${cmd.description.slice(0, 65)}...)`,
-      shortcut: cmd.fKey ? `${cmd.code} • ${cmd.fKey}` : cmd.code,
-      group: `${cmd.classicOrigin} Codes (${cmd.category})`,
-      action: () => executeOmniCommand(`${activeSymbol} ${cmd.code}`),
-    })),
+    ...CANONICAL_COMMANDS.map((cmd) => {
+      const bbg = cmd.bloombergCode || cmd.code;
+      const lseg = cmd.reutersCode || cmd.aliases[0] || cmd.code;
+      const dualBadge = bbg !== lseg ? `BBG:${bbg} • LSEG:${lseg}` : `${cmd.code}`;
+      return {
+        id: `omni-${cmd.code}`,
+        label: `${cmd.code} — ${cmd.title}`,
+        shortcut: cmd.fKey ? `${dualBadge} • ${cmd.fKey}` : dualBadge,
+        keywords: [cmd.code, bbg, lseg, ...cmd.aliases, cmd.description].join(" "),
+        group: `${cmd.classicOrigin} Codes (${cmd.category})`,
+        action: () => executeOmniCommand(`${activeSymbol} ${cmd.code}`),
+      };
+    }),
     ...views.map((v) => ({
       id: `view-${v.id}`,
       label: `Open: ${v.label}`,
       shortcut: v.shortcut || (v.num ? `Ctrl+${v.num}` : undefined),
+      keywords: `${v.id} ${v.label} ${v.group}`,
       group: v.group,
       action: () => setActiveView(v.id),
     })),
   ];
 
   const filtered = query
-    ? commands.filter(
-        (c) =>
-          c.label.toLowerCase().includes(query.toLowerCase()) ||
-          (c.shortcut && c.shortcut.toLowerCase().includes(query.toLowerCase())) ||
-          c.group.toLowerCase().includes(query.toLowerCase())
-      )
+    ? commands.filter((c) => {
+        const q = query.toLowerCase();
+        return (
+          c.label.toLowerCase().includes(q) ||
+          (c.shortcut && c.shortcut.toLowerCase().includes(q)) ||
+          (c.keywords && c.keywords.toLowerCase().includes(q)) ||
+          c.group.toLowerCase().includes(q)
+        );
+      })
     : commands;
 
   const close = useCallback(() => {

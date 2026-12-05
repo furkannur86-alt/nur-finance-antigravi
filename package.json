@@ -1,6 +1,8 @@
 {
   "name": "nur-finance-antigravi",
   "version": "3.0.0",
+  "description": "NUR Finance Sovereign Workstation — Dual Bloomberg & Reuters/LSEG Eikon Terminal",
+  "author": "NUR SOFTWARE CONSULTING YAZILIM IC DIS TICARET LTD. STI.",
   "private": true,
   "main": "electron-main.js",
   "scripts": {
@@ -19,22 +21,34 @@
   "build": {
     "appId": "com.nurfinance.terminal",
     "productName": "NUR Finance Sovereign Terminal",
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
     "directories": {
-      "output": "dist-electron"
+      "output": "dist-desktop"
     },
+    "files": [
+      "electron-main.js",
+      "package.json",
+      "public/favicon.ico",
+      "public/icon-512.png",
+      "!node_modules/**"
+    ],
     "win": {
+      "icon": "public/favicon.ico",
+      "signAndEditExecutable": false,
       "target": [
-        "nsis",
         "portable"
       ]
     },
     "mac": {
+      "icon": "public/icon-512.png",
       "target": [
         "dmg",
         "zip"
       ]
     },
     "linux": {
+      "icon": "public/icon-512.png",
       "target": [
         "AppImage",
         "deb"

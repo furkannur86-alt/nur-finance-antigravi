@@ -5,7 +5,7 @@ const path = require("path");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require("fs");
 
-const logFile = path.join(__dirname, "electron-debug.log");
+const logFile = path.join(app.getPath("userData"), "electron-debug.log");
 function log(...args) {
   const line = `[${new Date().toISOString()}] ${args.join(" ")}\n`;
   try {
@@ -21,15 +21,23 @@ process.on("unhandledRejection", (reason) => {
   log("[CRASH] unhandledRejection:", reason);
 });
 
+const BASE_ORIGIN =
+  process.env.ELECTRON_BASE_ORIGIN ||
+  (app.isPackaged ? "https://nurfinance.com" : "http://localhost:3000");
+
+const ICON_PATH = path.join(__dirname, "public", "favicon.ico");
+const APP_TITLE =
+  "NUR Finance Sovereign Workstation v8.1 — Dual Bloomberg & Reuters/LSEG Engine • Cyber Defense • 3D Earth";
+
 let mainWindow = null;
 const secondaryWindows = new Set();
 
-log("[Electron] Starting NUR Finance Sovereign Workstation v5.0...");
+log(`[Electron] Starting NUR Finance Sovereign Workstation v8.1 (origin: ${BASE_ORIGIN})...`);
 
 function sendViewCommand(win, view, splitView = null) {
   if (!win || win.isDestroyed()) return;
-  const baseUrl = "http://localhost:3000/terminal?plan=b";
-  const url = splitView ? `${baseUrl}&view=${view}&split=${splitView}` : `${baseUrl}&view=${view}`;
+  const baseUrl = `${BASE_ORIGIN}/terminal`;
+  const url = splitView ? `${baseUrl}?view=${view}&split=${splitView}` : `${baseUrl}?view=${view}`;
   win.loadURL(url).catch((e) => log("[Electron] Nav error:", e.message));
 }
 
@@ -40,8 +48,8 @@ function spawnSecondaryMonitorWindow(initialView = "cyber-radar", titleSuffix = 
       height: 860,
       minWidth: 960,
       minHeight: 640,
-      title: `NUR Sovereign Workstation v5.0 — ${titleSuffix}`,
-      icon: path.join(__dirname, "public", "favicon.ico"),
+      title: `NUR Sovereign Workstation v8.1 — ${titleSuffix}`,
+      icon: ICON_PATH,
       backgroundColor: "#06080f",
       webPreferences: {
         nodeIntegration: false,
@@ -53,7 +61,7 @@ function spawnSecondaryMonitorWindow(initialView = "cyber-radar", titleSuffix = 
       show: true,
     });
 
-    const url = `http://localhost:3000/terminal?plan=b&view=${initialView}`;
+    const url = `${BASE_ORIGIN}/terminal?view=${initialView}`;
     secWin.loadURL(url).catch((err) => log("[Electron] Secondary load error:", err.message));
     secWin.focus();
 
@@ -69,54 +77,69 @@ function spawnSecondaryMonitorWindow(initialView = "cyber-radar", titleSuffix = 
 function buildSovereignMenu() {
   const template = [
     {
-      label: "🖥️ Multi-Monitor & Desktop",
+      label: "🖥️ Multi-Monitor & Terminals",
       submenu: [
         {
-          label: "Open Synchronized Monitor Window (NUR-SYNC-BUS)",
+          label: "Monitor #2 — 60 FPS Charts (BBG: GP / LSEG: CHART)",
           accelerator: "CmdOrCtrl+Shift+N",
-          click: () => spawnSecondaryMonitorWindow("charts", "Monitor #2 — 60 FPS Charts & DOM"),
+          click: () => spawnSecondaryMonitorWindow("charts", "Monitor #2 — Charts (GP / CHART)"),
         },
         {
-          label: "Open Cyber Warfare & BGP Radar on Secondary Display (CYBER)",
+          label: "Monitor #2 — Dual CLI Shell (BBG & Reuters/LSEG Codes)",
+          accelerator: "CmdOrCtrl+Shift+L",
+          click: () => spawnSecondaryMonitorWindow("terminal", "Monitor #2 — Dual BBG + LSEG CLI"),
+        },
+        {
+          label: "Monitor #2 — NUR-FCDS Cyber Defense Command (FCDS / DORA)",
+          accelerator: "CmdOrCtrl+Shift+D",
+          click: () => spawnSecondaryMonitorWindow("fcds-command", "Monitor #2 — NUR-FCDS Cyber Defense"),
+        },
+        {
+          label: "Monitor #2 — 10 Sovereign Verticals (VERT)",
+          accelerator: "CmdOrCtrl+Shift+V",
+          click: () => spawnSecondaryMonitorWindow("sovereign-verticals", "Monitor #2 — 10 Sovereign Verticals"),
+        },
+        {
+          label: "Monitor #2 — Global Cyber Warfare & BGP Radar (CYBER)",
           accelerator: "CmdOrCtrl+Shift+C",
-          click: () => spawnSecondaryMonitorWindow("cyber-radar", "Monitor #2 — Global Cyber Warfare Radar"),
+          click: () => spawnSecondaryMonitorWindow("cyber-radar", "Monitor #2 — Cyber Warfare Radar"),
         },
         {
-          label: "Open CTBTO Nuclear & Seismic Radar on Secondary Display (NUKE)",
+          label: "Monitor #2 — CTBTO Nuclear & Seismic Radar (NUKE)",
           accelerator: "CmdOrCtrl+Shift+U",
-          click: () => spawnSecondaryMonitorWindow("nuclear-radar", "Monitor #2 — CTBTO Nuclear & EMP Radar"),
+          click: () => spawnSecondaryMonitorWindow("nuclear-radar", "Monitor #2 — CTBTO Nuclear Radar"),
         },
         {
-          label: "Open NUR Earth 3D Geopolitical Radar on Secondary Display (GEO)",
+          label: "Monitor #2 — NUR Earth 3D Geopolitics (GEO / EARTH)",
           accelerator: "CmdOrCtrl+Shift+G",
-          click: () => spawnSecondaryMonitorWindow("geopolitics", "Monitor #2 — NUR Earth 3D & Maritime Chokepoints"),
+          click: () => spawnSecondaryMonitorWindow("geopolitics", "Monitor #2 — NUR Earth 3D"),
         },
         {
-          label: "Open 7-Region Audio Briefing & Studio on Secondary Display (BRIEFING)",
+          label: "Monitor #2 — 7-Region Live TV & Audio Briefing (/tv)",
           accelerator: "CmdOrCtrl+Shift+T",
           click: () => {
             const tvWin = new BrowserWindow({
               width: 1440,
               height: 900,
-              title: "NUR Media — 7-Region Audio Briefing & WebGL Studio",
-              icon: path.join(__dirname, "public", "favicon.ico"),
+              title: "NUR Media — 7-Region Audio Briefing & Live TV Studio",
+              icon: ICON_PATH,
               backgroundColor: "#05070e",
               autoHideMenuBar: false,
             });
-            tvWin.loadURL("http://localhost:3000/tv");
+            tvWin.loadURL(`${BASE_ORIGIN}/tv`);
             tvWin.focus();
           },
         },
         { type: "separator" },
         {
-          label: "Full Screen Mode (Bloomberg Workstation)",
+          label: "Full Screen Workstation",
           accelerator: "F11",
           click: () => {
             if (mainWindow) mainWindow.setFullScreen(!mainWindow.isFullScreen());
           },
         },
         {
-          label: "Reload (Hard Reload)",
+          label: "Reload Terminal",
           accelerator: "CmdOrCtrl+R",
           click: () => {
             if (mainWindow) mainWindow.reload();
@@ -131,79 +154,104 @@ function buildSovereignMenu() {
       ],
     },
     {
-      label: "⌨️ Bloomberg & NUR Function Keys (F2-F12)",
+      label: "⌨️ Dual Bloomberg ⟺ Reuters/LSEG Keys",
       submenu: [
         {
-          label: "F2 — GP: 60 FPS Institutional Charts",
+          label: "F2 — GP / CHART: 60 FPS Institutional Charts",
           accelerator: "F2",
           click: () => sendViewCommand(mainWindow, "charts"),
         },
         {
-          label: "F3 — FA: SEC EDGAR XBRL Financials & Ratios",
+          label: "F3 — FA / FIN & DES / OV: Fundamentals & XBRL",
           accelerator: "F3",
           click: () => sendViewCommand(mainWindow, "fundamentals"),
         },
         {
-          label: "F4 — OVME: Options Chains & SVI Volatility Surface",
+          label: "F4 — OVME / OPTCHAIN: Options Chains & Greeks",
           accelerator: "F4",
           click: () => sendViewCommand(mainWindow, "options"),
         },
         {
-          label: "F5 — GEO: NUR Earth 3D (Conflicts, Nuclear & Chokepoints)",
+          label: "F5 — GEO / EARTH: 3D Geopolitical & Straits Radar",
           accelerator: "F5",
           click: () => sendViewCommand(mainWindow, "geopolitics"),
         },
         {
-          label: "F6 — EMSX: L2 Order Book (DOM) & Multi-Broker DMA",
+          label: "F6 — EMSX / REDI: L2 Order Book (DOM) & Execution",
           accelerator: "F6",
           click: () => sendViewCommand(mainWindow, "oms-ems"),
         },
         { type: "separator" },
         {
-          label: "F7 — DEBATE: 4-Agent Debate Council (NUR-Council)",
+          label: "F7 — DEBATE / COUNCIL: 4-Agent AI Investment Court",
           accelerator: "F7",
           click: () => sendViewCommand(mainWindow, "ai-debate"),
         },
         {
-          label: "F8 — CYBER: Global Cyber Warfare, BGP & 0-Day Radar",
+          label: "F8 — CYBER / FCDS: Cyber Warfare & EU DORA Defense",
           accelerator: "F8",
           click: () => sendViewCommand(mainWindow, "cyber-radar"),
         },
         {
-          label: "F9 — NUKE: CTBTO Nuclear Seismic, Radiation & NUKEMAP",
+          label: "F9 — NUKE / CTBTO: Nuclear Seismic & Radiation",
           accelerator: "F9",
           click: () => sendViewCommand(mainWindow, "nuclear-radar"),
         },
         {
-          label: "F10 — GEN: Real-Time Generative UI Synthesizer",
+          label: "F10 — WEI / MKT: World Indices & Global Markets",
           accelerator: "F10",
-          click: () => sendViewCommand(mainWindow, "gen-ui"),
+          click: () => sendViewCommand(mainWindow, "global-markets"),
         },
         {
-          label: "F12 — BRIEFING: 7-Region Neural Audio Briefing",
+          label: "F12 — BRIEFING / TOP & NEWS: Audio Desk & News Wire",
           accelerator: "F12",
           click: () => sendViewCommand(mainWindow, "briefing"),
         },
+        { type: "separator" },
         {
-          label: "DESK: Global Sovereign Regional Desks (7 Regions)",
-          click: () => sendViewCommand(mainWindow, "sovereign-desk"),
+          label: "TOP / NEWS — Institutional Real-Time News Wire",
+          click: () => sendViewCommand(mainWindow, "news-feed"),
         },
         {
-          label: "FORENSIC: Beneish M-Score Detection & Forensic Replay",
-          click: () => sendViewCommand(mainWindow, "forensic-quant"),
+          label: "YCRV / YC — Sovereign Yield Curves (NSS)",
+          click: () => sendViewCommand(mainWindow, "yield-curve"),
+        },
+        {
+          label: "FXIP / FX — Cross-FX Matrix & Commodities",
+          click: () => sendViewCommand(mainWindow, "currency-matrix"),
+        },
+        {
+          label: "EQS / SCREEN — Multi-Factor Equity Screener",
+          click: () => sendViewCommand(mainWindow, "screener"),
+        },
+        {
+          label: "BQNT / CODEBOOK — Python & PineScript Quant IDE",
+          click: () => sendViewCommand(mainWindow, "editor"),
+        },
+        {
+          label: "CODES — Dual Bloomberg ⟺ Reuters CLI Shell",
+          click: () => sendViewCommand(mainWindow, "terminal"),
         },
       ],
     },
     {
-      label: "🤖 AI Copilot & Neural Mesh",
+      label: "🛡️ Sovereign & Media",
       submenu: [
         {
-          label: "Open 4-Agent Debate Council (NUR-Council)",
-          click: () => sendViewCommand(mainWindow, "ai-debate"),
+          label: "10 Sovereign Verticals (VERT)",
+          click: () => sendViewCommand(mainWindow, "sovereign-verticals"),
         },
         {
-          label: "🧠 Local Ollama / Neural Bridge: CONNECTED (127.0.0.1:11434)",
-          click: () => sendViewCommand(mainWindow, "ai-debate"),
+          label: "NUR-FCDS Financial Cyber Defense (FCDS / DORA)",
+          click: () => sendViewCommand(mainWindow, "fcds-command"),
+        },
+        {
+          label: "Omnichannel Media & 28-Ch Studio (SOCIAL)",
+          click: () => sendViewCommand(mainWindow, "social-distribution"),
+        },
+        {
+          label: "7-Rail Global Billing & License (PRICE)",
+          click: () => sendViewCommand(mainWindow, "pricing"),
         },
         { type: "separator" },
         {
@@ -213,23 +261,27 @@ function buildSovereignMenu() {
       ],
     },
     {
-      label: "🌐 Web & Live TV",
+      label: "🌐 Web & Portals",
       submenu: [
         {
-          label: "Open Main Web Portal (Landing Page)",
-          click: () => mainWindow && mainWindow.loadURL("http://localhost:3000/"),
+          label: "Corporate Landing Page (/)",
+          click: () => mainWindow && mainWindow.loadURL(`${BASE_ORIGIN}/`),
         },
         {
-          label: "Free Web Terminal View",
-          click: () => mainWindow && mainWindow.loadURL("http://localhost:3000/terminal/free"),
+          label: "Sovereign Terminal (/terminal)",
+          click: () => mainWindow && mainWindow.loadURL(`${BASE_ORIGIN}/terminal`),
         },
         {
-          label: "Pro Sovereign Terminal View",
-          click: () => mainWindow && mainWindow.loadURL("http://localhost:3000/terminal?plan=b"),
+          label: "3D Earth Standalone (/earth)",
+          click: () => mainWindow && mainWindow.loadURL(`${BASE_ORIGIN}/earth`),
+        },
+        {
+          label: "Live TV Studio (/tv)",
+          click: () => mainWindow && mainWindow.loadURL(`${BASE_ORIGIN}/tv`),
         },
         {
           label: "Open in External Browser",
-          click: () => shell.openExternal("http://localhost:3000/terminal?plan=b"),
+          click: () => shell.openExternal(`${BASE_ORIGIN}/terminal`),
         },
       ],
     },
@@ -239,16 +291,26 @@ function buildSovereignMenu() {
   Menu.setApplicationMenu(menu);
 }
 
+function loadWithRetry(win, url, retriesLeft = 15) {
+  if (!win || win.isDestroyed()) return;
+  win.loadURL(url).catch((err) => {
+    log(`[Electron] Load failed (${retriesLeft} retries left):`, err.message);
+    if (retriesLeft > 0) {
+      setTimeout(() => loadWithRetry(win, url, retriesLeft - 1), 1500);
+    }
+  });
+}
+
 function createWindow() {
   try {
     log("[Electron] Initializing BrowserWindow...");
     mainWindow = new BrowserWindow({
       width: 1680,
       height: 980,
-      minWidth: 1280,
-      minHeight: 800,
-      title: "NUR Finance Sovereign Workstation v5.0 — Multi-Engine Financial Intelligence • Cyber & Nuclear Risk • Level 2 DMA",
-      icon: path.join(__dirname, "public", "favicon.ico"),
+      minWidth: 1180,
+      minHeight: 740,
+      title: APP_TITLE,
+      icon: ICON_PATH,
       backgroundColor: "#06080f",
       webPreferences: {
         nodeIntegration: false,
@@ -260,44 +322,26 @@ function createWindow() {
       show: true,
     });
 
-    const startUrl = process.env.ELECTRON_START_URL || "http://localhost:3000/terminal?plan=b";
+    const startUrl = process.env.ELECTRON_START_URL || `${BASE_ORIGIN}/terminal`;
     log("[Electron] Loading URL:", startUrl);
 
     mainWindow.webContents.on("did-finish-load", () => {
       log("[Electron] did-finish-load successfully");
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.setTitle(
-          "NUR Finance Sovereign Workstation v5.0 — Multi-Engine Financial Intelligence • Cyber & Nuclear Risk • Level 2 DMA"
-        );
+        mainWindow.setTitle(APP_TITLE);
       }
     });
 
-    mainWindow.loadURL(startUrl).catch((err) => {
-      log("[Electron] Initial load failed, retrying in 2s:", err.message);
-      setTimeout(() => {
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.loadURL(startUrl);
-        }
-      }, 2000);
-    });
+    loadWithRetry(mainWindow, startUrl, 15);
 
     mainWindow.maximize();
     mainWindow.show();
     mainWindow.focus();
-    // Briefly bring window to top of desktop so the user sees it immediately
-    mainWindow.setAlwaysOnTop(true);
-    setTimeout(() => {
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.setAlwaysOnTop(false);
-      }
-    }, 2500);
 
     mainWindow.on("closed", () => {
       log("[Electron] MainWindow closed.");
       mainWindow = null;
     });
-
-    log("[Electron] BrowserWindow initialized successfully.");
   } catch (err) {
     log("[Electron] Fatal error in createWindow:", err.stack || err);
   }
@@ -312,7 +356,7 @@ function notifyBriefingReady(edition = "MORNING") {
         ? "🎙️ NUR Finance — Morning Market Briefing Ready"
         : "🎙️ NUR Finance — Market Close Briefing Ready",
       body: "7 Sovereign Regions and Central Bank analysis ready with neural audio synthesis. Click to listen.",
-      icon: path.join(__dirname, "public", "favicon.ico"),
+      icon: ICON_PATH,
     });
     n.on("click", () => {
       if (mainWindow) {
@@ -335,7 +379,7 @@ app.whenReady()
 
     try {
       globalShortcut.register("CommandOrControl+Shift+N", () => {
-        spawnSecondaryMonitorWindow("cyber-radar", "Monitor #2 (NUR-SYNC-BUS)");
+        spawnSecondaryMonitorWindow("charts", "Monitor #2 — Charts (GP / CHART)");
       });
       globalShortcut.register("CommandOrControl+Shift+B", () => {
         if (mainWindow) {
