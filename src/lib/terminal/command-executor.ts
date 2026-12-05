@@ -81,6 +81,11 @@ export const CLI_COMMAND_CATALOG: CliCommandMeta[] = [
   { code: "RISK", aliases: [], category: "TRADING & AI", usage: "RISK [SYM]", desc: "Live portfolio exposure or symbol 1Y risk metrics" },
   { code: "ANALYZE", aliases: ["AI"], category: "TRADING & AI", usage: "ANALYZE <SYM>", desc: "Live NUR AI technical & risk signal engine" },
   { code: "BRIEF", aliases: [], category: "TRADING & AI", usage: "BRIEF", desc: "Live market morning/closing intelligence brief" },
+  { code: "POLY", aliases: ["ODDS"], category: "MARKET", usage: "POLY", desc: "Live Polymarket crowd-priced macro & geo event odds ($0)" },
+  { code: "COT", aliases: ["CFTC"], category: "RATES & FX", usage: "COT", desc: "Live CFTC institutional futures positioning (Asset Mgr vs HF)" },
+  { code: "TGA", aliases: ["DEBT"], category: "RATES & FX", usage: "TGA", desc: "Live US Treasury Debt to the Penny & TGA cash liquidity" },
+  { code: "FIGI", aliases: ["ISIN"], category: "EQUITY & QUANT", usage: "FIGI <SYM|ISIN>", desc: "Live Bloomberg OpenFIGI v3 global instrument symbology" },
+  { code: "EDGAR", aliases: ["SEC"], category: "EQUITY & QUANT", usage: "EDGAR <SYM>", desc: "Live SEC EDGAR official 10-K/10-Q/8-K/Form 4 filings" },
 ];
 
 const YELLOW_KEY_TOKENS = new Set([
@@ -918,6 +923,119 @@ export async function executeTerminalCommand(
       lines.push({ type: "data", text: `  • [${it.source}] ${it.title.slice(0, 68)}` });
     }
     return { lines };
+  }
+
+  // ── 6B. NEXT-GEN $0 INSTITUTIONAL FEEDS (POLYMARKET, CFTC, TGA, FIGI, EDGAR) ──
+  if (cmd === "POLY" || cmd === "ODDS") {
+    const data = await safeJson("/api/intelligence/alpha-pulse");
+    const items = (data?.predictionMarkets as Array<{ title: string; probabilityPct: number | null; volume24hUsd: number }> | undefined) ?? [];
+    if (items.length === 0) {
+      return { lines: [{ type: "error", text: "  Live Polymarket Gamma API unavailable." }] };
+    }
+    const lines: TerminalOutputLine[] = [
+      { type: "info", text: "  LIVE PREDICTION MARKETS — POLYMARKET (24H VOLUME RANK)" },
+      { type: "sep", text: "  " + "─".repeat(60) },
+    ];
+    for (const ev of items.slice(0, 8)) {
+      const pct = ev.probabilityPct != null ? `${ev.probabilityPct.toFixed(1)}%`.padStart(6) : "   —  ";
+      lines.push({
+        type: (ev.probabilityPct ?? 0) >= 50 ? "success" : "warning",
+        text: `  ${pct}  [${fmtCompact(ev.volume24hUsd).padStart(7)}]  ${ev.title.slice(0, 52)}`,
+      });
+    }
+    return { lines };
+  }
+
+  if (cmd === "COT" || cmd === "CFTC") {
+    const data = await safeJson("/api/intelligence/alpha-pulse");
+    const rows = (data?.cftcCot as Array<{ market: string; reportDate: string; assetMgrNet: number; levMoneyNet: number }> | undefined) ?? [];
+    if (rows.length === 0) {
+      return { lines: [{ type: "error", text: "  Live CFTC Commitments of Traders feed unavailable." }] };
+    }
+    const lines: TerminalOutputLine[] = [
+      { type: "info", text: `  CFTC SMART MONEY POSITIONING (${rows[0].reportDate})` },
+      { type: "sep", text: "  " + "─".repeat(58) },
+      { type: "data", text: "  CONTRACT             ASSET MGR NET     HEDGE FUND NET" },
+    ];
+    for (const r of rows) {
+      const am = `${r.assetMgrNet >= 0 ? "+" : ""}${Math.round(r.assetMgrNet).toLocaleString("en-US")}`;
+      const lm = `${r.levMoneyNet >= 0 ? "+" : ""}${Math.round(r.levMoneyNet).toLocaleString("en-US")}`;
+      lines.push({
+        type: r.levMoneyNet >= 0 ? "success" : "error",
+        text: `  ${r.market.padEnd(20)} ${am.padStart(13)}     ${lm.padStart(14)}`,
+      });
+    }
+    return { lines };
+  }
+
+  if (cmd === "TGA" || cmd === "DEBT") {
+    const data = await safeJson("/api/intelligence/alpha-pulse");
+    const tf = data?.treasuryFiscal as {
+      debtDate?: string;
+      totalPublicDebtUsd?: number;
+      debtChangeDailyUsd?: number;
+      tgaDate?: string;
+      tgaBalanceBillionsUsd?: number;
+    } | undefined;
+    if (!tf || (tf.totalPublicDebtUsd == null && tf.tgaBalanceBillionsUsd == null)) {
+      return { lines: [{ type: "error", text: "  US Treasury Fiscal Data API unavailable." }] };
+    }
+    return {
+      lines: [
+        { type: "info", text: "  US TREASURY FISCAL & LIQUIDITY PULSE (LIVE OFFICIAL)" },
+        { type: "sep", text: "  " + "─".repeat(54) },
+        { type: "data", text: `  Total Public Debt : ${fmtCompact(tf.totalPublicDebtUsd)}  (${tf.debtDate ?? ""})` },
+        {
+          type: (tf.debtChangeDailyUsd ?? 0) > 0 ? "warning" : "success",
+          text: `  Daily Debt Delta  : ${(tf.debtChangeDailyUsd ?? 0) >= 0 ? "+" : ""}${fmtCompact(tf.debtChangeDailyUsd)}`,
+        },
+        {
+          type: "success",
+          text: `  TGA Cash Balance  : ${tf.tgaBalanceBillionsUsd != null ? `$${tf.tgaBalanceBillionsUsd.toFixed(1)}B` : "—"}  (${tf.tgaDate ?? ""})`,
+        },
+      ],
+    };
+  }
+
+  if (cmd === "FIGI" || cmd === "ISIN") {
+    const q = (args[0] || ctx.activeSymbol || "AAPL").trim().toUpperCase();
+    const data = await safeJson(`/api/symbology/openfigi?q=${encodeURIComponent(q)}`);
+    const matches = (data?.matches as Array<{ figi: string; exchCode?: string; name?: string; marketSector?: string; securityType?: string }> | undefined) ?? [];
+    if (matches.length === 0) {
+      return { lines: [{ type: "warning", text: `  No OpenFIGI matches found for ${q}.` }] };
+    }
+    const lines: TerminalOutputLine[] = [
+      { type: "info", text: `  BLOOMBERG OPENFIGI v3 RESOLUTION — ${q} (${String(data?.idType ?? "TICKER")})` },
+      { type: "sep", text: "  " + "─".repeat(60) },
+    ];
+    for (const m of matches.slice(0, 6)) {
+      lines.push({
+        type: "success",
+        text: `  ${m.figi}  ${String(m.exchCode || "--").padEnd(4)}  ${String(m.marketSector || "").padEnd(8)}  ${String(m.name || "").slice(0, 32)}`,
+      });
+    }
+    return { lines };
+  }
+
+  if (cmd === "EDGAR" || cmd === "SEC") {
+    const inst = resolveInstrumentFromArgs(args, ctx.activeSymbol || "AAPL");
+    const data = await safeJson(`/api/sec/edgar?symbol=${encodeURIComponent(inst.displaySymbol)}&limit=8`);
+    const filings = (data?.filings as Array<{ form: string; filingDate: string; description: string }> | undefined) ?? [];
+    if (filings.length === 0) {
+      return { lines: [{ type: "warning", text: `  ${String(data?.message || `No SEC EDGAR filings found for ${inst.displaySymbol}.`)}` }] };
+    }
+    ctx.setActiveSymbol?.(inst.displaySymbol);
+    const lines: TerminalOutputLine[] = [
+      { type: "info", text: `  SEC EDGAR OFFICIAL FILINGS — ${String(data?.companyName || inst.displaySymbol)} (CIK ${String(data?.cik || "")})` },
+      { type: "sep", text: "  " + "─".repeat(60) },
+    ];
+    for (const f of filings) {
+      lines.push({
+        type: f.form === "10-K" || f.form === "10-Q" ? "success" : "data",
+        text: `  ${f.form.padEnd(7)}  ${f.filingDate}  ${f.description.slice(0, 44)}`,
+      });
+    }
+    return { resolvedSymbol: inst.displaySymbol, lines };
   }
 
   // ── 7. DEFAULT: DUAL BLOOMBERG ⟺ REUTERS/LSEG CHOREOGRAPHY DISPATCH ───────

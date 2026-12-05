@@ -45,6 +45,7 @@ const SIDEBAR_GROUPS: NavGroup[] = [
     icon: "📊",
     items: [
       { id: "dashboard", label: "Live Dashboard", icon: "📊" },
+      { id: "alpha-pulse", label: "Alpha Pulse (Future Desk)", icon: "⚡", badge: "LIVE $0", badgeColor: "bg-emerald-500/20 text-emerald-300" },
       { id: "portfolio", label: "Portfolio P&L", icon: "💼" },
       { id: "charts", label: "Interactive Charts", icon: "📈" },
       { id: "backtest", label: "Backtest Studio", icon: "⏪" },

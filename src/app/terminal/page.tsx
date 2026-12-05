@@ -24,6 +24,7 @@ import VoiceQuantConcierge from "@/components/ai/VoiceQuantConcierge";
 import KeyboardShortcutsModal from "@/components/layout/KeyboardShortcutsModal";
 import FloatingWindowManager from "@/components/layout/FloatingWindowManager";
 import MobileBottomDock from "@/components/layout/MobileBottomDock";
+import { PanelErrorBoundary } from "@/components/terminal/PanelShell";
 import {
   buildGeoFinancialSignals,
   normalizeSignalTicker,
@@ -75,7 +76,7 @@ const WarRoomImpactPanel = dynamic(() => import("@/components/terminal/WarRoomIm
 const EditorialVideoInjectionPanel = dynamic(() => import("@/components/terminal/EditorialVideoInjectionPanel"), { ssr: false, loading: PanelFallback });
 const MediaProductionPanel = dynamic(() => import("@/components/terminal/MediaProductionPanel"), { ssr: false, loading: PanelFallback });
 const MediaLibraryPanel = dynamic(() => import("@/components/media/MediaLibraryPanel"), { ssr: false, loading: PanelFallback });
-const VerificationPanel = dynamic(() => import("@/components/pricing/VerificationPanel"), { ssr: false, loading: PanelFallback });
+const AlphaPulsePanel = dynamic(() => import("@/components/intelligence/AlphaPulsePanel"), { ssr: false, loading: PanelFallback });
 const PortfolioAttributionPanel = dynamic(() => import("@/components/analysis/PortfolioAttributionPanel"), { ssr: false, loading: PanelFallback });
 const SupplyChainPanel = dynamic(() => import("@/components/analysis/SupplyChainPanel"), { ssr: false, loading: PanelFallback });
 const YieldCurvePanel = dynamic(() => import("@/components/analysis/YieldCurvePanel"), { ssr: false, loading: PanelFallback });
@@ -112,7 +113,7 @@ const MAX_CONSOLE_HEIGHT = 500;
 const DEFAULT_CONSOLE_HEIGHT = 200;
 
 const FULLSCREEN_VIEWS = [
-  "dashboard",
+  "dashboard", "alpha-pulse",
   "global-markets", "economic-data", "data-ingest", "geopolitics",
   "fundamentals", "screener", "news-feed", "pricing",
   "options", "ai-tools", "news", "alerts", "research", "terminal",
@@ -454,6 +455,8 @@ export default function UnifiedTerminalPage() {
         return <NurFcdsCommandPanel />;
       case "social-distribution":
         return <OmnichannelDistributionPanel />;
+      case "alpha-pulse":
+        return <AlphaPulsePanel />;
       case "editor":
       default:
         return (
@@ -470,7 +473,11 @@ export default function UnifiedTerminalPage() {
   // §4.1 Strict Tier Entitlement Gate: NEVER mount or render paid modules for Observer/Free visitors
   const renderPanelByView = (view: PanelView) => {
     if (isPanelUnlockedForTier(view, userTier)) {
-      return renderPanelContent(view);
+      return (
+        <PanelErrorBoundary panelName={view}>
+          {renderPanelContent(view)}
+        </PanelErrorBoundary>
+      );
     }
 
     const requiredTier = getRequiredTierForPanel(view);

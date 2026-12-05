@@ -159,6 +159,17 @@ export interface CanonicalCommandSpec {
 export const CANONICAL_COMMANDS: CanonicalCommandSpec[] = [
   // 1. EQUITY (F8) — Full Bloomberg + Reuters/LSEG Eikon Dual Parity
   {
+    code: "ALPHA",
+    bloombergCode: "FIGI",
+    reutersCode: "POLY",
+    aliases: ["POLY", "ODDS", "COT", "CFTC", "TGA", "FIGI", "EDGAR", "FUTURE", "SMARTMONEY", "PREDICT"],
+    category: "NUR_AI",
+    title: "Future Desk — Polymarket Odds, CFTC COT, TGA Liquidity, SEC EDGAR & OpenFIGI",
+    classicOrigin: "NUR Sovereign",
+    targetView: "alpha-pulse",
+    description: "Bloomberg & Reuters ötesi: canlı tahmin piyasası olasılıkları, CFTC kurumsal pozisyonlar, ABD Hazine TGA likiditesi, resmi SEC EDGAR ve OpenFIGI çözümleyici.",
+  },
+  {
     code: "GP",
     bloombergCode: "GP",
     reutersCode: "CHART",

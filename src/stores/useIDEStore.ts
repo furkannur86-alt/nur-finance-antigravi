@@ -188,6 +188,8 @@ interface IDEState {
 
   // Doctoral v5.0 Omni-Command & Multi-Brain State
   activeSymbol: string;
+  linkGroup: "A" | "B" | "C" | "D";
+  groupSymbols: Record<"A" | "B" | "C" | "D", string>;
   selectedBrain: NurAiBrainId;
   secondarySplitView: PanelView | null;
   forensicSubTab: string;
@@ -209,6 +211,7 @@ interface IDEState {
   setUserTier: (tier: TierId) => void;
   setActiveArcFocus: (arcId: string | null, coords?: FocusCoords | null) => void;
   setActiveSymbol: (symbol: string) => void;
+  setLinkGroup: (group: "A" | "B" | "C" | "D") => void;
   setGlobeAssetFilter: (cat: AssetCategory) => void;
   setAutopilotPaused: (paused: boolean) => void;
   setActiveGeoEvent: (event: GeoFinancialSignal | null) => void;
@@ -327,6 +330,8 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   },
   expandedPanel: null,
   activeSymbol: "THYAO",
+  linkGroup: "B",
+  groupSymbols: { A: "NVDA", B: "THYAO", C: "EURUSD", D: "BTC" },
   selectedBrain: "NUR-Flash",
   secondarySplitView: null,
   forensicSubTab: "forensic",
@@ -369,11 +374,25 @@ export const useIDEStore = create<IDEState>((set, get) => ({
 
   setActiveSymbol: (activeSymbol) => {
     const clean = activeSymbol.toUpperCase().trim() || "THYAO";
-    set({ activeSymbol: clean });
+    set((s) => ({
+      activeSymbol: clean,
+      groupSymbols: { ...s.groupSymbols, [s.linkGroup]: clean },
+    }));
     if (typeof window !== "undefined" && "BroadcastChannel" in window) {
       try {
         const bc = new BroadcastChannel("nur_terminal_sync_v5");
         bc.postMessage({ type: "SYMBOL_SYNC", symbol: clean });
+        bc.close();
+      } catch {}
+    }
+  },
+  setLinkGroup: (group) => {
+    const nextSym = get().groupSymbols[group] || get().activeSymbol || "AAPL";
+    set({ linkGroup: group, activeSymbol: nextSym });
+    if (typeof window !== "undefined" && "BroadcastChannel" in window) {
+      try {
+        const bc = new BroadcastChannel("nur_terminal_sync_v5");
+        bc.postMessage({ type: "SYMBOL_SYNC", symbol: nextSym });
         bc.close();
       } catch {}
     }

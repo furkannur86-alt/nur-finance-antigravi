@@ -64,6 +64,7 @@ const viewLabels: Record<PanelView, string> = {
   "sovereign-verticals": "SOVEREIGN VERTICALS",
   "fcds-command": "NUR-FCDS DEFENSE",
   "social-distribution": "SOCIAL DISTRIBUTION",
+  "alpha-pulse": "ALPHA PULSE ($0 LIVE)",
 };
 
 const legalLinks = [

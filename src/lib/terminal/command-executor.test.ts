@@ -124,5 +124,58 @@ describe("Unified Live Terminal Command Executor", () => {
     expect(codes).toContain("CHART");
     expect(codes).toContain("OVME");
     expect(codes).toContain("OPTCHAIN");
+    expect(codes).toContain("POLY");
+    expect(codes).toContain("COT");
+    expect(codes).toContain("TGA");
+    expect(codes).toContain("FIGI");
+    expect(codes).toContain("EDGAR");
+  });
+
+  it("routes POLY, FIGI, and EDGAR commands to live $0 institutional APIs", async () => {
+    const mockFetch = vi.fn().mockImplementation(async (url: string) => {
+      if (url.includes("/api/symbology/openfigi")) {
+        return {
+          ok: true,
+          json: async () => ({
+            idType: "TICKER",
+            matches: [{ figi: "BBG000B9XRY4", exchCode: "US", marketSector: "Equity", name: "APPLE INC" }],
+          }),
+        };
+      }
+      if (url.includes("/api/sec/edgar")) {
+        return {
+          ok: true,
+          json: async () => ({
+            cik: "0000320193",
+            companyName: "Apple Inc.",
+            filings: [{ form: "10-K", filingDate: "2026-10-31", description: "Annual Report" }],
+          }),
+        };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          predictionMarkets: [{ title: "Fed rate cut in Q1?", probabilityPct: 64.5, volume24hUsd: 2_400_000 }],
+        }),
+      };
+    });
+
+    const ctx = {
+      activeSymbol: "AAPL",
+      selectedBrain: "NUR-Flash" as const,
+      orders: [],
+      positions: [],
+      executeOmniCommand: (raw: string) => parseAndChoreograph(raw, "NUR-Flash", "AAPL", "terminal"),
+      fetcher: mockFetch as unknown as typeof fetch,
+    };
+
+    const figiRes = await executeTerminalCommand("FIGI AAPL", ctx);
+    expect(figiRes.lines.some((l) => l.text.includes("BBG000B9XRY4"))).toBe(true);
+
+    const edgarRes = await executeTerminalCommand("EDGAR AAPL.O", ctx);
+    expect(edgarRes.lines.some((l) => l.text.includes("0000320193"))).toBe(true);
+
+    const polyRes = await executeTerminalCommand("POLY", ctx);
+    expect(polyRes.lines.some((l) => l.text.includes("64.5%"))).toBe(true);
   });
 });

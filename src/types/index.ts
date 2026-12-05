@@ -128,7 +128,10 @@ export type PanelView =
   | "dcf-calculator"
   | "sovereign-verticals"
   | "fcds-command"
-  | "social-distribution";
+  | "social-distribution"
+  | "alpha-pulse";
+
+export type LinkGroupId = "A" | "B" | "C" | "D";
 
 export interface FloatingWindowConfig {
   id: string;

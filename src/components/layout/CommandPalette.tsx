@@ -34,6 +34,7 @@ const views: { id: PanelView; label: string; num?: number; shortcut?: string; gr
 
   // 2. CORE TERMINAL
   { id: "dashboard", label: "Dashboard & Treasury Overview", num: 1, group: "Core Terminal" },
+  { id: "alpha-pulse", label: "Alpha Pulse — Prediction Markets, CFTC COT, TGA Liquidity, SEC EDGAR & OpenFIGI", group: "Core Terminal" },
   { id: "charts", label: "60 FPS Interactive Charts (GP)", num: 2, shortcut: "F2", group: "Core Terminal" },
   { id: "portfolio", label: "Portfolio Manager & Multi-Broker P&L", num: 3, group: "Core Terminal" },
   { id: "backtest", label: "Quantitative Backtest Engine", group: "Core Terminal" },
@@ -89,7 +90,7 @@ const views: { id: PanelView; label: string; num?: number; shortcut?: string; gr
   { id: "news", label: "Curated Market Intelligence Briefs", group: "NFS & Plans" },
   { id: "alerts", label: "Tactical Risk Alerts HUD", group: "NFS & Plans" },
   { id: "research", label: "Institutional Macro Research Papers", group: "NFS & Plans" },
-  { id: "pricing", label: "Sovereign Tier Catalog & B2B Verification", group: "NFS & Plans" },
+  { id: "pricing", label: "Open Self-Serve Plans & Pricing", group: "NFS & Plans" },
 ];
 
 export default function CommandPalette() {

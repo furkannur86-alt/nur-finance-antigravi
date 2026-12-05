@@ -26,6 +26,9 @@ export default function TopBar() {
     setActiveView,
     activeSymbol,
     setActiveSymbol,
+    linkGroup,
+    groupSymbols,
+    setLinkGroup,
     selectedBrain,
     setSelectedBrain,
     secondarySplitView,
@@ -218,6 +221,39 @@ export default function TopBar() {
               NUR
             </span>
           </Link>
+
+          {/* Bloomberg-Style 4-Color Panel Link Group Switcher (A/B/C/D) */}
+          <div
+            className="hidden md:flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-slate-900/90 border border-slate-800"
+            title="Color Link Groups: switch pinned multi-asset context across all panels"
+          >
+            {(
+              [
+                { id: "A", dot: "#f43f5e", label: "Group A (Red)" },
+                { id: "B", dot: "#10b981", label: "Group B (Emerald)" },
+                { id: "C", dot: "#f59e0b", label: "Group C (Amber)" },
+                { id: "D", dot: "#38bdf8", label: "Group D (Cyan)" },
+              ] as const
+            ).map((g) => {
+              const isSelected = linkGroup === g.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setLinkGroup(g.id)}
+                  title={`${g.label}: ${groupSymbols[g.id]}`}
+                  className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-slate-800 text-white font-bold ring-1 ring-white/25"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: g.dot }} />
+                  <span>{g.id}</span>
+                </button>
+              );
+            })}
+          </div>
 
           {/* Quick Active Ticker Pill */}
           <div className="relative">
