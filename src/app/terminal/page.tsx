@@ -227,6 +227,12 @@ export default function UnifiedTerminalPage() {
       // Security: never allow unauthenticated URL query params to escalate above Free Observer tier
       if (planParam && (planParam.toLowerCase() === "free" || planParam.toLowerCase() === "observer")) {
         setUserTier("observer");
+      } else if (
+        process.env.NODE_ENV === "development" &&
+        (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+      ) {
+        // Local owner dev workspace on localhost: unlock full Sovereign Terminal (compiled out in production)
+        setUserTier("sovereign");
       }
       if (symParam) {
         setActiveSymbol(symParam);
