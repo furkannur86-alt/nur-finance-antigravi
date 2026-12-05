@@ -1,19 +1,25 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════
-   DESIGN TOKENS
-═══════════════════════════════════════════════════════════ */
+   NUR FINANCE — DUAL-COLOR INSTITUTIONAL DESIGN TOKENS
+   - Brand Identity: Crimson Red (#dc2626) + Obsidian Black + Pure White
+   - Data & Command Line Focus: Institutional Amber (#f59e0b)
+   - Market Direction: Emerald (#10b981) Up / Rose (#f43f5e) Down
+   Legally distinct from legacy trade-dress, instantly familiar to desk pros.
+   ═══════════════════════════════════════════════════════════ */
 :root {
   --font-geist-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --ag-bg: #030712;
-  --ag-surface: #090d16;
-  --ag-surface2: #0f172a;
-  --ag-border: #1e293b;
-  --ag-accent: #10b981;
-  --ag-accent2: #6366f1;
-  --ag-text: #f1f5f9;
-  --ag-muted: #64748b;
+  --ag-bg: #05070b;
+  --ag-surface: #0b0e14;
+  --ag-surface2: #121722;
+  --ag-border: #1e2736;
+  --ag-brand: #dc2626;
+  --ag-brand-soft: rgba(220, 38, 38, 0.16);
+  --ag-accent: #f59e0b;
+  --ag-accent2: #38bdf8;
+  --ag-text: #f8fafc;
+  --ag-muted: #7c8aa0;
   --ag-danger: #f43f5e;
   --ag-success: #10b981;
   --ag-warning: #f59e0b;
@@ -27,17 +33,21 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   SCROLLBARS
-═══════════════════════════════════════════════════════════ */
-* { scrollbar-width: thin; scrollbar-color: #0d1e3a transparent; }
+   SCROLLBARS & TABULAR NUMERICS (ZERO TICK JITTER)
+   ═══════════════════════════════════════════════════════════ */
+* { scrollbar-width: thin; scrollbar-color: #1e293b transparent; }
 *::-webkit-scrollbar { width: 4px; height: 4px; }
 *::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb { background: #0d1e3a; border-radius: 2px; }
-*::-webkit-scrollbar-thumb:hover { background: #1a3a60; }
+*::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 2px; }
+*::-webkit-scrollbar-thumb:hover { background: #dc2626; }
+
+table, .font-mono, [data-numeric] {
+  font-variant-numeric: tabular-nums;
+}
 
 /* ═══════════════════════════════════════════════════════════
    BASE
-═══════════════════════════════════════════════════════════ */
+   ═══════════════════════════════════════════════════════════ */
 body {
   background: var(--ag-bg);
   color: var(--ag-text);
@@ -45,22 +55,22 @@ body {
   overflow-x: hidden;
   overflow-y: auto;
 }
-::selection { background: rgba(16,185,129,0.25); color:#fff; }
+::selection { background: rgba(245, 158, 11, 0.28); color: #ffffff; }
 
 /* ═══════════════════════════════════════════════════════════
    INSTITUTIONAL WORKSTATION SURFACES
-═══════════════════════════════════════════════════════════ */
+   ═══════════════════════════════════════════════════════════ */
 header, [data-topbar] {
-  background: #080d1a !important;
-  border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+  background: #080a0f !important;
+  border-bottom: 1px solid #1e2736 !important;
 }
 
 nav, aside, [data-sidebar] {
-  background: #060913 !important;
-  border-right: 1px solid rgba(255,255,255,0.06) !important;
+  background: #07090e !important;
+  border-right: 1px solid #1e2736 !important;
 }
 
 footer, [data-statusbar] {
-  background: #04060c !important;
-  border-top: 1px solid rgba(255,255,255,0.08) !important;
+  background: #05070b !important;
+  border-top: 1px solid #1e2736 !important;
 }

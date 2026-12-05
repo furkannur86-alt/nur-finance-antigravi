@@ -8,6 +8,7 @@ import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import { getMyProfile } from "@/lib/auth/supabase-auth";
 import AccountAuthModal from "@/components/auth/AccountAuthModal";
 import ModuleLauncher from "@/components/layout/ModuleLauncher";
+import EagleCrest from "@/components/ui/EagleCrest";
 import {
   NUR_AI_BRAINS,
   NurAiBrainId,
@@ -209,16 +210,12 @@ export default function TopBar() {
   return (
     <>
       <header className="h-10 px-3 bg-slate-950/95 border-b border-slate-800/80 flex items-center justify-between gap-3 text-xs select-none backdrop-blur-xl shrink-0 z-30 font-sans">
-        {/* ── LEFT: BRAND LOGO & ACTIVE SYMBOL CHIP ─────────────────────── */}
+        {/* ── LEFT: DOUBLE-HEADED EAGLE BRAND CREST & COLOR LINK GROUPS ── */}
         <div className="flex items-center gap-2 shrink-0">
           <Link href="/" className="flex items-center gap-1.5 group">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-emerald-500 to-cyan-500 p-0.5 shadow-sm group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-slate-950 rounded-[4px] flex items-center justify-center font-mono font-black text-emerald-400 text-xs">
-                N
-              </div>
-            </div>
-            <span className="font-mono font-bold tracking-wider text-slate-100 text-xs hidden sm:inline group-hover:text-emerald-400 transition-colors">
-              NUR
+            <EagleCrest size={26} className="group-hover:scale-105 transition-transform" />
+            <span className="font-mono font-black tracking-wider text-white text-xs hidden sm:inline">
+              NUR <span className="text-[#ef4444]">FINANCE</span>
             </span>
           </Link>
 
@@ -291,21 +288,28 @@ export default function TopBar() {
           </div>
         </div>
 
-        {/* ── CENTER: STREAMLINED COMMAND PALETTE PILL ───────────────────── */}
+        {/* ── CENTER: INSTITUTIONAL AMBER <GO> COMMAND BAR (BBG ⟺ LSEG) ─── */}
         <div className="flex-1 max-w-xl mx-auto relative flex items-center">
           <form onSubmit={handleOmniSubmit} className="w-full flex items-center relative">
-            <span className="absolute left-2.5 text-slate-400 text-xs pointer-events-none">🔍</span>
+            <span className="absolute left-2 text-[10px] font-mono font-bold text-amber-400 pointer-events-none">&gt;_</span>
             <input
               ref={omniRef}
               type="text"
               value={omniInput}
               onChange={(e) => setOmniInput(e.target.value)}
-              placeholder='BBG & Reuters/LSEG ("AAPL US Equity GP", "AAPL.O CHART", "THYAO.IS FIN", "REDI", "TOP", "NEWS")... (/)'
-              className="w-full h-7 pl-7 pr-28 rounded-md bg-slate-900/80 border border-slate-800 focus:border-emerald-500/60 focus:bg-slate-900 text-xs font-mono text-slate-100 placeholder-slate-500 focus:outline-none transition-all shadow-inner"
+              placeholder='AAPL US Equity GP | THYAO.IS FA | ALPHA | POLY | COT | EDGAR AAPL  (/)'
+              className="w-full h-7 pl-7 pr-36 rounded bg-[#05070b] border border-amber-500/35 focus:border-amber-400 focus:bg-[#090d14] text-xs font-mono text-amber-100 placeholder-slate-500 focus:outline-none transition-all shadow-inner"
             />
 
-            {/* Model Badge Selector inside right edge of input */}
+            {/* <GO> Submit + AI Brain Selector inside right edge of input */}
             <div className="absolute right-1 flex items-center gap-1">
+              <button
+                type="submit"
+                className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-black font-mono font-black text-[10px] tracking-wider transition-colors cursor-pointer"
+                title="Execute Bloomberg / Reuters / NUR Command (<GO>)"
+              >
+                &lt;GO&gt;
+              </button>
               <button
                 type="button"
                 onClick={() => setBrainMenuOpen(!brainMenuOpen)}
